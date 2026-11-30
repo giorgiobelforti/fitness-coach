@@ -1,0 +1,95 @@
+import { MealCard } from '../components/MealCard';
+import { TYPE_EMOJI, sessionProgress } from '../components/Session';
+import { daysBetween, isoDate, mealDayIndex, prettyDate, weekdayIndex } from '../dates';
+import { setState, useAppState } from '../store';
+import type { Tab } from '../App';
+
+export function Today({ go }: { go: (t: Tab) => void }) {
+  const s = useAppState();
+  const today = isoDate();
+  const day = s.plan.week[weekdayIndex(today)];
+  const { done, total } = sessionProgress(day, today, s.logs);
+  const md = s.plan.mealPlan[mealDayIndex(s.planStart, today, s.plan.mealPlan.length)];
+  const mobKey = `${today}|mobility`;
+  const mobDone = !!s.mobilityDone[mobKey];
+  const dueIn = daysBetween(today, s.nextCheckIn);
+  const n = s.plan.nutrition;
+
+  return (
+    <div className="view">
+      <header className="page-head">
+        <p className="muted">{prettyDate(today)}</p>
+        <h1>Today</h1>
+      </header>
+
+      {(s.isDefaultPlan || dueIn <= 0) && (
+        <button type="button" className="banner" onClick={() => go('coach')}>
+          <strong>{s.isDefaultPlan ? '👋 Meet your coach' : '📋 Check-in time'}</strong>
+          <span>
+            {s.isDefaultPlan
+              ? 'Chat with your coach to set goals and get a plan built for you.'
+              : 'Review the last block with your coach and adjust goals & schedule.'}
+          </span>
+        </button>
+      )}
+      {!s.isDefaultPlan && dueIn > 0 && dueIn <= 3 && (
+        <p className="muted small center">Next coach check-in in {dueIn} day{dueIn > 1 ? 's' : ''}.</p>
+      )}
+
+      <button type="button" className="card session-card" onClick={() => go('train')}>
+        <div className="row between">
+          <span className="tag">{day.type}</span>
+          {total > 0 && (
+            <span className="muted small">
+              {done}/{total} done
+            </span>
+          )}
+        </div>
+        <h2>
+          {TYPE_EMOJI[day.type]} {day.title}
+        </h2>
+        <p className="muted">{day.focus}</p>
+        {total > 0 && (
+          <div className="progress">
+            <div style={{ width: `${(done / total) * 100}%` }} />
+          </div>
+        )}
+        <span className="link">Open session →</span>
+      </button>
+
+      <div className={`card row between ${mobDone ? 'done' : ''}`}>
+        <div>
+          <h3>🤸 Daily mobility</h3>
+          <p className="muted small">{s.plan.dailyMobility.length} moves · ~10 min</p>
+        </div>
+        <div className="row gap">
+          <button type="button" className="btn ghost" onClick={() => go('train')}>
+            View
+          </button>
+          <button
+            type="button"
+            className={`check ${mobDone ? 'on' : ''}`}
+            onClick={() => setState((st) => ({ mobilityDone: { ...st.mobilityDone, [mobKey]: !mobDone } }))}
+            aria-label="Mobility done"
+          >
+            {mobDone ? '✓' : ''}
+          </button>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3>🎯 Today’s targets</h3>
+        <div className="targets">
+          <div><b>{n.calories}</b><span>kcal</span></div>
+          <div><b>{n.proteinG}g</b><span>protein</span></div>
+          <div><b>{n.carbsG}g</b><span>carbs</span></div>
+          <div><b>{n.fatG}g</b><span>fat</span></div>
+          <div><b>{n.waterL}L</b><span>water</span></div>
+        </div>
+      </div>
+
+      <h3 className="section-label">Meals · plan day {md?.day ?? 1}</h3>
+      {md?.meals.map((m, i) => <MealCard key={i} meal={m} />)}
+    </div>
+  );
+}

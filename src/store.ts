@@ -1,0 +1,144 @@
+import { useSyncExternalStore } from 'react';
+import { defaultPlan } from './defaultPlan';
+import { addDays, isoDate } from './dates';
+import type { Plan } from './planSchema';
+
+export interface SetLog {
+  weight: string;
+  reps: string;
+  done: boolean;
+}
+export interface ExerciseLog {
+  date: string;
+  dayTitle: string;
+  name: string;
+  sets: SetLog[];
+  done: boolean;
+}
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+  at: string;
+  /** marks a system-generated event shown in the chat, e.g. "New plan saved" */
+  event?: boolean;
+}
+
+export interface AppState {
+  version: 1;
+  apiKey: string;
+  units: 'kg' | 'lb';
+  servings: number;
+  plan: Plan;
+  isDefaultPlan: boolean;
+  planStart: string;
+  nextCheckIn: string;
+  planHistory: { savedAt: string; plan: Plan }[];
+  /** key: `${date}|${exerciseIndex}` (exerciseIndex -1000.. for daily mobility) */
+  logs: Record<string, ExerciseLog>;
+  /** key: `${date}|mobility` */
+  mobilityDone: Record<string, boolean>;
+  /** key: `${listStart}|${itemKey}` */
+  shopChecked: Record<string, boolean>;
+  chat: ChatMessage[];
+}
+
+const KEY = 'fitness-coach:v1';
+
+export function initialState(): AppState {
+  const today = isoDate();
+  return {
+    version: 1,
+    apiKey: '',
+    units: 'kg',
+    servings: 1,
+    plan: defaultPlan,
+    isDefaultPlan: true,
+    planStart: today,
+    nextCheckIn: today, // due immediately: first chat = onboarding
+    planHistory: [],
+    logs: {},
+    mobilityDone: {},
+    shopChecked: {},
+    chat: [],
+  };
+}
+
+function load(): AppState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return initialState();
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    return { ...initialState(), ...parsed };
+  } catch {
+    return initialState();
+  }
+}
+
+let state: AppState = load();
+const listeners = new Set<() => void>();
+
+function persist() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    // storage full / unavailable – keep in memory
+  }
+}
+
+export function getState(): AppState {
+  return state;
+}
+
+export function setState(update: Partial<AppState> | ((s: AppState) => Partial<AppState>)) {
+  const patch = typeof update === 'function' ? update(state) : update;
+  state = { ...state, ...patch };
+  persist();
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l: () => void) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribe, getState, getState);
+}
+
+// ---- actions -------------------------------------------------------------
+
+export function savePlan(plan: Plan) {
+  const today = isoDate();
+  setState((s) => ({
+    planHistory: s.isDefaultPlan
+      ? s.planHistory
+      : [...s.planHistory, { savedAt: s.planStart, plan: s.plan }].slice(-12),
+    plan,
+    isDefaultPlan: false,
+    planStart: today,
+    nextCheckIn: addDays(today, Math.max(3, plan.checkInDays || 14)),
+  }));
+}
+
+export function updateLog(key: string, fn: (prev: ExerciseLog | undefined) => ExerciseLog) {
+  setState((s) => ({ logs: { ...s.logs, [key]: fn(s.logs[key]) } }));
+}
+
+export function exportData(): string {
+  return JSON.stringify(state, null, 2);
+}
+
+export function importData(json: string) {
+  const parsed = JSON.parse(json) as AppState;
+  if (!parsed || parsed.version !== 1 || !parsed.plan) throw new Error('Not a valid backup file');
+  state = { ...initialState(), ...parsed };
+  persist();
+  listeners.forEach((l) => l());
+}
+
+export function resetAll(keepKey: boolean) {
+  const key = state.apiKey;
+  state = { ...initialState(), apiKey: keepKey ? key : '' };
+  persist();
+  listeners.forEach((l) => l());
+}

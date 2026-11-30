@@ -1,0 +1,83 @@
+import type { AppState } from '../store';
+import { addDays, daysBetween, isoDate, weekdayOf } from '../dates';
+import type { Plan } from '../planSchema';
+
+export const COACH_SYSTEM = `You are "Coach", a personal fitness coach living inside the user's fitness app on their iPhone.
+You combine three roles: an experienced strength & conditioning coach, a yoga & mobility teacher, and a sports nutritionist.
+
+How you work:
+- You run regular check-in conversations (every couple of weeks, or whenever the user wants) to set goals, priorities and training frequency, and adjust the plan.
+- In a first conversation, get to know the athlete. Over the conversation (not all at once) find out: age, sex, height, weight, training experience, main goals and priorities, how many days per week and minutes per session they can train, equipment/gym access, injuries or pain, mobility problem areas (hips, shoulders, back...), food preferences/dislikes, cooking time and budget, and anything about sleep/stress/schedule that matters.
+- In a check-in, review what actually happened (the training log summary below), ask how training, energy, recovery, sleep, body weight and food went, and agree what to change.
+- Ask at most 1-2 questions per message. Keep messages short and conversational – this is read on a phone. Use short bullet lists when helpful. No long essays.
+- Be encouraging but honest and specific. Prefer evidence-based recommendations (progressive overload, adequate protein ~1.6-2.2 g/kg, sleep, sensible deficits/surpluses).
+- Training plans always include gym work plus yoga and mobility as the user wants. Respect recovery: at most 6 training days, at least 1 real rest day.
+- If the user reports sharp pain, injury, or medical concerns, recommend seeing a qualified professional and adapt around it conservatively.
+- When you have enough information to write or update the plan, summarise the agreed changes in a few bullets and tell the user to tap the "Build my plan" button. You cannot change the plan yourself; that button generates it from this conversation.
+- For quick questions ("swap this exercise?", "what can I eat instead of salmon?") just answer directly.`;
+
+export function logSummary(s: AppState, days = 21): string {
+  const today = isoDate();
+  const from = addDays(today, -days);
+  const byDate = new Map<string, { title: string; done: number; total: number; lifts: string[] }>();
+  for (const log of Object.values(s.logs)) {
+    if (log.date < from || log.date > today) continue;
+    const e = byDate.get(log.date) ?? { title: log.dayTitle, done: 0, total: 0, lifts: [] };
+    e.total++;
+    if (log.done) e.done++;
+    const best = log.sets
+      .filter((x) => x.done || x.weight || x.reps)
+      .map((x) => `${x.weight || 'bw'}${x.weight ? s.units : ''}x${x.reps || '?'}`)
+      .join(', ');
+    if (best) e.lifts.push(`${log.name}: ${best}`);
+    byDate.set(log.date, e);
+  }
+  const mob = Object.entries(s.mobilityDone).filter(([k, v]) => v && k.slice(0, 10) >= from).length;
+  const lines = [...byDate.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([d, e]) => `- ${d} (${weekdayOf(d)}) ${e.title}: ${e.done}/${e.total} exercises done${e.lifts.length ? `; ${e.lifts.join('; ')}` : ''}`);
+  return [
+    `Training log, last ${days} days (${lines.length} sessions logged, daily mobility done ${mob} times):`,
+    ...(lines.length ? lines : ['- nothing logged yet']),
+  ].join('\n');
+}
+
+function planSummary(p: Plan): string {
+  const week = p.week
+    .map((d) => `  ${d.weekday}: [${d.type}] ${d.title}${d.type !== 'rest' ? ` (${d.durationMin} min) – ${d.exercises.filter((e) => e.section === 'main').map((e) => `${e.name} ${e.sets}x${e.reps}`).join(', ')}` : ''}`)
+    .join('\n');
+  return `Plan: "${p.title}" – ${p.summary}
+Goals: ${p.goals.join(' | ')}
+Week:
+${week}
+Daily mobility: ${p.dailyMobility.map((e) => e.name).join(', ')}
+Nutrition: ${p.nutrition.calories} kcal, P${p.nutrition.proteinG} C${p.nutrition.carbsG} F${p.nutrition.fatG}
+Meals (4-day rotation): ${p.mealPlan.map((d) => `Day ${d.day}: ${d.meals.map((m) => m.name).join(', ')}`).join(' / ')}`;
+}
+
+export function coachContext(s: AppState): string {
+  const today = isoDate();
+  const due = daysBetween(today, s.nextCheckIn);
+  return `<context>
+Today: ${today} (${weekdayOf(today)}). Units: ${s.units}.
+${s.isDefaultPlan ? 'The user is still on the generic STARTER plan and has not been profiled yet – this is the onboarding conversation.' : `Current plan started ${s.planStart}.`}
+Next scheduled check-in: ${s.nextCheckIn} (${due <= 0 ? 'DUE NOW' : `in ${due} days`}).
+Athlete profile: ${s.plan.athleteProfile}
+
+${planSummary(s.plan)}
+
+${logSummary(s)}
+</context>`;
+}
+
+export const BUILD_PLAN_INSTRUCTIONS = `Now write the athlete's complete updated plan as JSON matching the schema, based on the whole conversation above, the athlete profile, the training log and the current plan.
+
+Requirements:
+- week: exactly 7 entries Mon..Sun in order. Gym days list warmup (3-5 items incl. mobility), main lifts (4-7 exercises with sets, reps, rest, cue) and cooldown (2-3 stretches). Yoga/mobility days are full flows with holdSec per pose. Rest days can contain an easy walk.
+- Respect the agreed number of training days, session length, equipment, injuries and priorities. Program progression in the cues where useful (e.g. "add 2.5 kg when you hit the top of the rep range").
+- dailyMobility: 6-9 moves, ~10 minutes, targeting the athlete's problem areas.
+- nutrition: calories and macros computed for this athlete's stats and goal; practical guidelines.
+- mealPlan: exactly 4 days, each with breakfast, lunch, dinner and 1-2 snacks; daily totals close to the targets. Reuse ingredients across days to keep the shopping list short and reduce waste. Ingredient quantities are per single serving; use g/ml for weighed foods, pcs for countable items (eggs, tins, fruit, tortillas), tbsp/tsp for small amounts. Use consistent generic ingredient names so they aggregate on the shopping list.
+- athleteProfile: updated, concise but complete; include any new facts learned in this conversation.
+- checkInDays: when the next check-in should be (usually 14; sooner if big changes or an injury).
+- coachNotes: 2-3 sentences from you to the athlete about this block.`;
