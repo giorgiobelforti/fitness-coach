@@ -1,6 +1,7 @@
 import type { AppState } from '../store';
 import { addDays, daysBetween, isoDate, weekdayOf } from '../dates';
 import type { Plan } from '../planSchema';
+import { getDailyMobility } from '../workout/routines';
 
 export const COACH_SYSTEM = `You are "Coach", a personal fitness coach living inside the user's fitness app on their iPhone.
 You combine three roles: an experienced strength & conditioning coach, a yoga & mobility teacher, and a sports nutritionist.
@@ -58,7 +59,7 @@ function planSummary(p: Plan): string {
 Goals: ${p.goals.join(' | ')}
 Week:
 ${week}
-Daily mobility: ${p.dailyMobility.map((e) => e.name).join(', ')}
+Daily mobility: ${getDailyMobility(p).map((e) => e.name).join(', ')}
 Nutrition: ${p.nutrition.calories} kcal, P${p.nutrition.proteinG} C${p.nutrition.carbsG} F${p.nutrition.fatG}
 Meals (4-day rotation): ${p.mealPlan.map((d) => `Day ${d.day}: ${d.meals.map((m) => m.name).join(', ')}`).join(' / ')}`;
 }

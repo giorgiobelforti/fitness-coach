@@ -14,7 +14,7 @@ import { startSync } from './server';
 
 startSync();
 
-export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings' | 'figures';
+export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings' | 'figures' | 'train-mobility';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'today', label: 'Today', icon: '🏠' },
@@ -27,7 +27,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 function parseHash(): { tab: Tab; ack: string | null } {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('ack=')) return { tab: 'today', ack: h.slice(4) };
-  const tab = ([...TABS.map((t) => t.id), 'settings', 'figures'] as string[]).includes(h) ? (h as Tab) : 'today';
+  const tab = ([...TABS.map((t) => t.id), 'settings', 'figures', 'train-mobility'] as string[]).includes(h) ? (h as Tab) : 'today';
   return { tab, ack: null };
 }
 
@@ -79,6 +79,7 @@ export default function App() {
       <main>
         {tab === 'today' && <Today go={setTab} highlight={ack} />}
         {tab === 'train' && <Train />}
+        {tab === 'train-mobility' && <Train initial="mobility" />}
         {tab === 'eat' && <Eat />}
         {tab === 'shop' && <Shop />}
         {tab === 'coach' && <Coach go={setTab} />}
@@ -87,7 +88,7 @@ export default function App() {
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
-          <button type="button" key={t.id} className={tab === t.id ? 'active' : ''} onClick={() => setTab(t.id)}>
+          <button type="button" key={t.id} className={tab === t.id || (t.id === 'train' && tab === 'train-mobility') ? 'active' : ''} onClick={() => setTab(t.id)}>
             <span className="tab-icon">
               {t.icon}
               {t.id === 'coach' && checkInDue && <span className="dot" />}

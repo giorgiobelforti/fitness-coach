@@ -6,6 +6,7 @@ import { fmtSec } from '../components/Timer';
 import { getState, setState, updateLog, useAppState, type ActiveWorkout, type ExerciseLog } from '../store';
 import { buildSteps, type Step, type WorkStep } from './steps';
 import type { Exercise } from '../planSchema';
+import { getDailyMobility } from './routines';
 
 const LEAD_IN = 3;
 
@@ -16,9 +17,9 @@ export function startWorkout(source: ActiveWorkout['source'], date: string) {
 
 function exercisesFor(aw: ActiveWorkout): { title: string; exercises: Exercise[] } {
   const plan = getState().plan;
-  if (aw.source.kind === 'mobility') return { title: 'Daily mobility', exercises: plan.dailyMobility };
+  if (aw.source.kind === 'mobility') return { title: 'Daily mobility', exercises: getDailyMobility(plan) };
   const day = plan.week[aw.source.weekday];
-  return { title: day.title, exercises: day.exercises };
+  return { title: day?.title ?? 'Workout', exercises: day?.exercises ?? [] };
 }
 
 const logKey = (aw: ActiveWorkout, exIdx: number) => (aw.source.kind === 'mobility' ? `${aw.date}|m${exIdx}` : `${aw.date}|${exIdx}`);
@@ -117,7 +118,7 @@ export function WorkoutMode() {
   useWakeLock();
   const { title, exercises } = useMemo(() => (aw ? exercisesFor(aw) : { title: '', exercises: [] }), [aw?.source, s.plan]); // eslint-disable-line react-hooks/exhaustive-deps
   const steps = useMemo(() => buildSteps(exercises), [exercises]);
-  const i = aw?.stepIdx ?? 0;
+  const i = Math.min(aw?.stepIdx ?? 0, steps.length);
   const step: Step | undefined = steps[i];
 
   const [phase, setPhase] = useState<Phase>({ k: 'reps' });
@@ -198,6 +199,20 @@ export function WorkoutMode() {
   const exit = () => {
     if (i >= steps.length || confirm('End this workout? Sets you finished are saved.')) setState({ activeWorkout: null });
   };
+
+  // ---- nothing to do (should not happen, but never show an empty "complete" screen) ----
+  if (steps.length === 0) {
+    return (
+      <div className="workout">
+        <div className="wo-summary">
+          <div className="wo-trophy">🤷</div>
+          <h1>No exercises here yet</h1>
+          <p className="muted">This routine is empty. Ask your coach to add some exercises, or pick another day.</p>
+          <button type="button" className="btn primary big" onClick={() => setState({ activeWorkout: null })}>Back</button>
+        </div>
+      </div>
+    );
+  }
 
   // ---- summary ----
   if (!step) {

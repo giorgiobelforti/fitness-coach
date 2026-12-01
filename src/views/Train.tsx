@@ -5,12 +5,13 @@ import { addDays, isoDate, prettyDate, weekdayIndex } from '../dates';
 import { WEEKDAYS } from '../planSchema';
 import { useAppState } from '../store';
 import { startWorkout } from '../workout/WorkoutMode';
+import { getDailyMobility } from '../workout/routines';
 
-export function Train() {
+export function Train({ initial = null }: { initial?: 'mobility' | null }) {
   const s = useAppState();
   const today = isoDate();
   const todayIdx = weekdayIndex(today);
-  const [sel, setSel] = useState<number | 'mobility'>(todayIdx);
+  const [sel, setSel] = useState<number | 'mobility'>(initial ?? todayIdx);
   const monday = addDays(today, -todayIdx);
 
   return (
@@ -50,7 +51,7 @@ export function Train() {
           <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'mobility' }, today)}>
             ▶ Start mobility
           </button>
-          {s.plan.dailyMobility.map((ex, i) => (
+          {getDailyMobility(s.plan).map((ex, i) => (
             <ExerciseCard key={`${today}-m${i}`} ex={ex} logKey={`${today}|m${i}`} date={today} dayTitle="Daily mobility" />
           ))}
         </div>

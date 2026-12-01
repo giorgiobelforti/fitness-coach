@@ -5,6 +5,7 @@ import { setState, useAppState } from '../store';
 import type { Tab } from '../App';
 import { RemindersCard } from '../components/RemindersCard';
 import { startWorkout } from '../workout/WorkoutMode';
+import { getDailyMobility } from '../workout/routines';
 
 export function Today({ go, highlight = null }: { go: (t: Tab) => void; highlight?: string | null }) {
   const s = useAppState();
@@ -67,10 +68,10 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
       )}
 
       <div className={`card row between ${mobDone ? 'done' : ''}`}>
-        <div>
+        <button type="button" className="mob-open" onClick={() => go('train-mobility')}>
           <h3>🤸 Daily mobility</h3>
-          <p className="muted small">{s.plan.dailyMobility.length} moves · ~10 min</p>
-        </div>
+          <p className="muted small">{getDailyMobility(s.plan).length} moves · ~10 min · see all →</p>
+        </button>
         <div className="row gap">
           <button type="button" className="btn ghost" onClick={() => startWorkout({ kind: 'mobility' }, today)}>
             ▶ Start

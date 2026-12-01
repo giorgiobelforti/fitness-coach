@@ -48,3 +48,14 @@ describe('buildSteps', () => {
     expect(nextWork(steps, 0)).toBeGreaterThan(0);
   });
 });
+
+describe('daily mobility routine', () => {
+  it('falls back to the starter routine when the plan has none', async () => {
+    const { getDailyMobility } = await import('./routines');
+    expect(getDailyMobility({ ...defaultPlan, dailyMobility: [] })).toBe(defaultPlan.dailyMobility);
+    expect(getDailyMobility({ ...defaultPlan, dailyMobility: undefined as unknown as Exercise[] })).toBe(defaultPlan.dailyMobility);
+    const own = [ex({ name: 'Cat-cow', holdSec: 30 })];
+    expect(getDailyMobility({ ...defaultPlan, dailyMobility: own })).toBe(own);
+    expect(buildSteps([])).toEqual([]);
+  });
+});
