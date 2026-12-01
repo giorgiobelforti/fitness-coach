@@ -7,6 +7,10 @@ import { Coach } from './views/Coach';
 import { Settings } from './views/Settings';
 import { daysBetween, isoDate } from './dates';
 import { useAppState } from './store';
+import { resumePendingJob } from './views/Coach';
+import { startSync } from './server';
+
+startSync();
 
 export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings';
 
@@ -18,20 +22,50 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'coach', label: 'Coach', icon: '💬' },
 ];
 
-function initialTab(): Tab {
-  const h = location.hash.slice(1) as Tab;
-  return [...TABS.map((t) => t.id), 'settings'].includes(h) ? h : 'today';
+function parseHash(): { tab: Tab; ack: string | null } {
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith('ack=')) return { tab: 'today', ack: h.slice(4) };
+  const tab = ([...TABS.map((t) => t.id), 'settings'] as string[]).includes(h) ? (h as Tab) : 'today';
+  return { tab, ack: null };
 }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>(initialTab);
+  const [tab, setTab] = useState<Tab>(() => parseHash().tab);
+  const [ack, setAck] = useState<string | null>(() => parseHash().ack);
   const s = useAppState();
-  const checkInDue = s.isDefaultPlan || daysBetween(isoDate(), s.nextCheckIn) <= 0;
+  const checkInDue = !!s.pendingJob || s.isDefaultPlan || daysBetween(isoDate(), s.nextCheckIn) <= 0;
 
   useEffect(() => {
     history.replaceState(null, '', `#${tab}`);
     window.scrollTo(0, 0);
   }, [tab]);
+
+  // Notification taps (service worker message or URL hash) and background jobs.
+  useEffect(() => {
+    const go = () => {
+      const p = parseHash();
+      setTab(p.tab);
+      setAck(p.ack);
+    };
+    const onMsg = (e: MessageEvent) => {
+      if (e.data?.type === 'navigate' && typeof e.data.url === 'string') {
+        location.hash = new URL(e.data.url).hash;
+        go();
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void resumePendingJob();
+    };
+    window.addEventListener('hashchange', go);
+    navigator.serviceWorker?.addEventListener('message', onMsg);
+    document.addEventListener('visibilitychange', onVisible);
+    void resumePendingJob();
+    return () => {
+      window.removeEventListener('hashchange', go);
+      navigator.serviceWorker?.removeEventListener('message', onMsg);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
 
   return (
     <div className="app">
@@ -39,7 +73,7 @@ export default function App() {
         ⚙️
       </button>
       <main>
-        {tab === 'today' && <Today go={setTab} />}
+        {tab === 'today' && <Today go={setTab} highlight={ack} />}
         {tab === 'train' && <Train />}
         {tab === 'eat' && <Eat />}
         {tab === 'shop' && <Shop />}

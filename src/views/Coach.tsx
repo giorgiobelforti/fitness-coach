@@ -1,5 +1,16 @@
 import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { buildPlan, coachReply, diffPlans } from '../coach/client';
+import {
+  CoachError,
+  buildPlan,
+  chatParams,
+  coachReply,
+  diffPlans,
+  planFromResult,
+  planParams,
+  replyFromResult,
+} from '../coach/client';
+import { ServerError, newJobId, serverReady, submitJob, waitForJob } from '../server';
+import type { Plan } from '../planSchema';
 import { logSummary } from '../coach/prompts';
 import { daysBetween, isoDate } from '../dates';
 import { getState, savePlan, setState, useAppState, type ChatMessage } from '../store';
@@ -30,9 +41,70 @@ const useUI = () =>
 const now = () => new Date().toISOString();
 const push = (m: ChatMessage) => setState((s) => ({ chat: [...s.chat, m].slice(-200) }));
 
+function savePlanEvent(plan: Plan) {
+  const before = getState().plan;
+  savePlan(plan);
+  const changes = diffPlans(before, plan);
+  push({
+    role: 'assistant',
+    event: true,
+    at: now(),
+    content: `✅ **New plan saved: ${plan.title}**\n${plan.coachNotes}\n${changes.slice(0, 8).map((c) => `- ${c}`).join('\n')}\nNext check-in in ${plan.checkInDays} days. Your shopping list has been updated.`,
+  });
+}
+
+/**
+ * Wait for the job stored in `pendingJob` (if any) and apply its result.
+ * Safe to call repeatedly: only one waiter runs at a time, and the result is
+ * applied only once.
+ */
+let resuming = false;
+export async function resumePendingJob() {
+  const job = getState().pendingJob;
+  if (!job || resuming || !serverReady()) return;
+  resuming = true;
+  setUI({ busy: job.kind, streaming: '', buildChars: 0, error: '' });
+  try {
+    const r = await waitForJob(job.id, (t) => (job.kind === 'reply' ? setUI({ streaming: t }) : setUI({ buildChars: t.length })));
+    if (getState().pendingJob?.id !== job.id) return; // already applied
+    setState({ pendingJob: null });
+    if (r.status === 'error') throw new CoachError(r.error ?? 'Coach error');
+    const result = { text: r.text, stopReason: r.stopReason };
+    if (job.kind === 'reply') {
+      const reply = replyFromResult(result);
+      if (reply) push({ role: 'assistant', content: reply, at: now() });
+    } else {
+      savePlanEvent(planFromResult(result));
+    }
+  } catch (e) {
+    if (e instanceof ServerError && e.status === 404) setState({ pendingJob: null });
+    setUI({ error: (e as Error).message });
+  } finally {
+    resuming = false;
+    setUI({ busy: 'idle', streaming: '', buildChars: 0 });
+  }
+}
+
+async function startJob(kind: 'reply' | 'build') {
+  const s = getState();
+  const params = kind === 'reply' ? chatParams(s, s.chat) : planParams(s, s.chat);
+  const id = newJobId();
+  setUI({ busy: kind, streaming: '', buildChars: 0, error: '' });
+  try {
+    await submitJob(id, kind, params);
+  } catch (e) {
+    setUI({ busy: 'idle', error: (e as Error).message });
+    return;
+  }
+  setState({ pendingJob: { id, kind, startedAt: now() } });
+  setUI({ busy: 'idle' });
+  await resumePendingJob();
+}
+
 async function send(text: string) {
-  if (!text.trim() || ui.busy !== 'idle') return;
+  if (!text.trim() || ui.busy !== 'idle' || getState().pendingJob) return;
   push({ role: 'user', content: text.trim(), at: now() });
+  if (serverReady()) return startJob('reply');
   setUI({ busy: 'reply', streaming: '', error: '' });
   try {
     const reply = await coachReply(getState(), getState().chat, (full) => setUI({ streaming: full }));
@@ -45,19 +117,11 @@ async function send(text: string) {
 }
 
 async function build() {
-  if (ui.busy !== 'idle') return;
+  if (ui.busy !== 'idle' || getState().pendingJob) return;
+  if (serverReady()) return startJob('build');
   setUI({ busy: 'build', buildChars: 0, error: '' });
   try {
-    const before = getState().plan;
-    const plan = await buildPlan(getState(), getState().chat, (n) => setUI({ buildChars: n }));
-    savePlan(plan);
-    const changes = diffPlans(before, plan);
-    push({
-      role: 'assistant',
-      event: true,
-      at: now(),
-      content: `✅ **New plan saved: ${plan.title}**\n${plan.coachNotes}\n${changes.slice(0, 8).map((c) => `- ${c}`).join('\n')}\nNext check-in in ${plan.checkInDays} days. Your shopping list has been updated.`,
-    });
+    savePlanEvent(await buildPlan(getState(), getState().chat, (n) => setUI({ buildChars: n })));
   } catch (e) {
     setUI({ error: (e as Error).message });
   } finally {
@@ -97,6 +161,10 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
   const [draft, setDraft] = useState('');
   const endRef = useRef<HTMLDivElement>(null);
   const dueIn = daysBetween(isoDate(), s.nextCheckIn);
+
+  useEffect(() => {
+    void resumePendingJob();
+  }, []);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -178,7 +246,10 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
             <p>
               🛠️ Building your plan… {u.buildChars > 0 ? `${Math.round(u.buildChars / 1000)}k characters written` : 'thinking it through'}
             </p>
-            <p className="muted small">This takes 1–3 minutes. Keep the app open.</p>
+            <p className="muted small">
+              This takes 1–3 minutes.{' '}
+              {serverReady() ? 'You can lock your phone – you’ll get a notification when it’s ready.' : 'Keep the app open.'}
+            </p>
           </div>
         )}
         {u.error && <div className="error">⚠️ {u.error}</div>}
@@ -187,12 +258,12 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
 
       <div className="chat-actions">
         {s.chat.length === 0 || (dueIn <= 0 && userTurns === 0) ? (
-          <button type="button" className="btn primary" disabled={u.busy !== 'idle'} onClick={startCheckIn}>
+          <button type="button" className="btn primary" disabled={u.busy !== 'idle' || !!s.pendingJob} onClick={startCheckIn}>
             {s.isDefaultPlan ? 'Start onboarding' : 'Start check-in'}
           </button>
         ) : null}
         {userTurns >= 2 && (
-          <button type="button" className="btn accent" disabled={u.busy !== 'idle'} onClick={build}>
+          <button type="button" className="btn accent" disabled={u.busy !== 'idle' || !!s.pendingJob} onClick={build}>
             🛠️ Build my plan
           </button>
         )}
@@ -219,7 +290,7 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
             }
           }}
         />
-        <button type="submit" className="btn primary" disabled={!draft.trim() || u.busy !== 'idle'}>
+        <button type="submit" className="btn primary" disabled={!draft.trim() || u.busy !== 'idle' || !!s.pendingJob}>
           ↑
         </button>
       </form>

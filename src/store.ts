@@ -2,6 +2,15 @@ import { useSyncExternalStore } from 'react';
 import { defaultPlan } from './defaultPlan';
 import { addDays, isoDate } from './dates';
 import type { Plan } from './planSchema';
+import { defaultPrefs, type NotifPrefs, type Reminder } from '../worker/src/schedule';
+
+export type { NotifPrefs, Reminder };
+
+export interface PendingJob {
+  id: string;
+  kind: 'reply' | 'build';
+  startedAt: string;
+}
 
 export interface SetLog {
   weight: string;
@@ -40,6 +49,15 @@ export interface AppState {
   /** key: `${listStart}|${itemKey}` */
   shopChecked: Record<string, boolean>;
   chat: ChatMessage[];
+  /** Code that authorises this phone on the coach server */
+  serverToken: string;
+  pushEnabled: boolean;
+  notifPrefs: NotifPrefs;
+  reminders: Reminder[];
+  /** key: `${date}|${reminderId}` -> 'done' */
+  remindersDone: Record<string, 'done'>;
+  /** coach request running on the server (survives lock / reload) */
+  pendingJob: PendingJob | null;
 }
 
 const KEY = 'fitness-coach:v1';
@@ -60,6 +78,12 @@ export function initialState(): AppState {
     mobilityDone: {},
     shopChecked: {},
     chat: [],
+    serverToken: '',
+    pushEnabled: false,
+    notifPrefs: defaultPrefs(),
+    reminders: [],
+    remindersDone: {},
+    pendingJob: null,
   };
 }
 
@@ -96,7 +120,7 @@ export function setState(update: Partial<AppState> | ((s: AppState) => Partial<A
   listeners.forEach((l) => l());
 }
 
-function subscribe(l: () => void) {
+export function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);
 }
@@ -137,8 +161,8 @@ export function importData(json: string) {
 }
 
 export function resetAll(keepKey: boolean) {
-  const key = state.apiKey;
-  state = { ...initialState(), apiKey: keepKey ? key : '' };
+  const { apiKey, serverToken, pushEnabled } = state;
+  state = keepKey ? { ...initialState(), apiKey, serverToken, pushEnabled } : initialState();
   persist();
   listeners.forEach((l) => l());
 }

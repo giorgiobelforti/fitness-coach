@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { prettyDate } from '../dates';
 import { exportData, importData, resetAll, setState, useAppState } from '../store';
 import { MODEL } from '../coach/client';
+import { NotificationSettings } from '../components/NotificationSettings';
+import { sendApiKeyToServer } from '../server';
 
 export function Settings() {
   const s = useAppState();
@@ -40,7 +42,10 @@ export function Settings() {
             className="btn primary"
             onClick={() => {
               setState({ apiKey: key.trim() });
-              setMsg('Key saved ✓');
+              sendApiKeyToServer(key.trim()).then(
+                () => setMsg('Key saved ✓'),
+                (e) => setMsg(`Key saved on this phone, but not on the server: ${(e as Error).message}`),
+              );
             }}
           >
             Save key
@@ -61,6 +66,8 @@ export function Settings() {
         </div>
         {msg && <p className="small">{msg}</p>}
       </div>
+
+      <NotificationSettings />
 
       <div className="card">
         <h3>⚙️ Preferences</h3>

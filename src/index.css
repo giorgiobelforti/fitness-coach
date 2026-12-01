@@ -160,3 +160,24 @@ label.row input[type='date'] { width: auto; }
 .tab-icon { font-size: 22px; position: relative; }
 .tab-label { font-size: 11px; font-weight: 600; }
 .dot { position: absolute; top: 0; right: -4px; width: 9px; height: 9px; background: #ef4444; border-radius: 50%; }
+
+.reminder-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.reminder-row:last-of-type { border-bottom: 0; }
+.reminder-row.done .reminder-title { text-decoration: line-through; opacity: 0.55; }
+.reminder-row.highlight { background: var(--accent-soft); margin: 0 -10px; padding: 10px; border-radius: 12px; }
+.reminder-info { display: flex; flex-direction: column; min-width: 0; }
+.reminder-title { font-weight: 600; }
+.toggle { appearance: none; -webkit-appearance: none; width: 46px; height: 28px; border-radius: 99px; background: var(--line); position: relative; flex: 0 0 46px; padding: 0; border: 0; transition: background 0.2s; }
+.toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.toggle:checked { background: var(--accent); }
+.toggle:checked::after { transform: translateX(18px); }
+.pref-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.pref-row:last-child { border-bottom: 0; }
+.pref-row .pref-label { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pref-row input[type='time'] { width: auto; padding: 6px 8px; }
+.days { display: flex; gap: 4px; flex-wrap: wrap; }
+.days button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); font-size: 12px; font-weight: 600; text-align: center; }
+.days button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.rem-edit { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.rem-edit .row input[type='time'] { width: auto; }
+.ok { color: var(--accent); }

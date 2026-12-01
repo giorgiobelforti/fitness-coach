@@ -3,8 +3,9 @@ import { TYPE_EMOJI, sessionProgress } from '../components/Session';
 import { daysBetween, isoDate, mealDayIndex, prettyDate, weekdayIndex } from '../dates';
 import { setState, useAppState } from '../store';
 import type { Tab } from '../App';
+import { RemindersCard } from '../components/RemindersCard';
 
-export function Today({ go }: { go: (t: Tab) => void }) {
+export function Today({ go, highlight = null }: { go: (t: Tab) => void; highlight?: string | null }) {
   const s = useAppState();
   const today = isoDate();
   const day = s.plan.week[weekdayIndex(today)];
@@ -35,6 +36,8 @@ export function Today({ go }: { go: (t: Tab) => void }) {
       {!s.isDefaultPlan && dueIn > 0 && dueIn <= 3 && (
         <p className="muted small center">Next coach check-in in {dueIn} day{dueIn > 1 ? 's' : ''}.</p>
       )}
+
+      <RemindersCard highlight={highlight} />
 
       <button type="button" className="card session-card" onClick={() => go('train')}>
         <div className="row between">

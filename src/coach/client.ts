@@ -53,90 +53,78 @@ function friendlyError(e: unknown): CoachError {
   return new CoachError(e instanceof Error ? e.message : String(e));
 }
 
-/** Stream a coach reply. Calls onText with the accumulated text. */
-export async function coachReply(
-  state: AppState,
-  chat: ChatMessage[],
+export interface CoachResult {
+  text: string;
+  stopReason: string | null;
+}
+
+/** Request params for a normal coach reply (sent as-is to the API or to the server). */
+export function chatParams(state: AppState, chat: ChatMessage[]) {
+  return {
+    model: MODEL,
+    max_tokens: 8000,
+    betas: [FALLBACK_BETA],
+    fallbacks: 'default' as const,
+    output_config: { effort: 'medium' as const },
+    system: system(state),
+    messages: toApiMessages(chat),
+  };
+}
+
+/** Request params for generating a full plan as structured JSON. */
+export function planParams(state: AppState, chat: ChatMessage[]) {
+  const messages = toApiMessages(chat);
+  if (messages.length && messages[messages.length - 1].role === 'user') {
+    const last = messages[messages.length - 1];
+    last.content = `${last.content as string}\n\n${BUILD_PLAN_INSTRUCTIONS}`;
+  } else {
+    messages.push({ role: 'user', content: BUILD_PLAN_INSTRUCTIONS });
+  }
+  return {
+    model: MODEL,
+    max_tokens: 64000,
+    betas: [FALLBACK_BETA],
+    fallbacks: 'default' as const,
+    output_config: { effort: 'medium' as const, format: zodOutputFormat(PlanSchema) },
+    system: system(state),
+    messages,
+  };
+}
+
+/** Run a request directly from the phone (used when no server is paired). */
+async function runDirect(
+  apiKey: string,
+  params: ReturnType<typeof chatParams> | ReturnType<typeof planParams>,
   onText: (full: string) => void,
   signal?: AbortSignal,
-): Promise<string> {
-  if (!state.apiKey) throw new CoachError('Add your Anthropic API key in Settings to talk to the coach.');
+): Promise<CoachResult> {
+  if (!apiKey) throw new CoachError('Add your Anthropic API key in Settings to talk to the coach.');
   try {
-    const stream = client(state.apiKey).beta.messages.stream(
-      {
-        model: MODEL,
-        max_tokens: 8000,
-        betas: [FALLBACK_BETA],
-        fallbacks: 'default',
-        output_config: { effort: 'medium' },
-        system: system(state),
-        messages: toApiMessages(chat),
-      },
-      { signal },
-    );
+    const stream = client(apiKey).beta.messages.stream(params, { signal });
     let full = '';
     stream.on('text', (delta) => {
       full += delta;
       onText(full);
     });
     const final = await stream.finalMessage();
-    if (final.stop_reason === 'refusal') {
-      throw new CoachError("The coach couldn't answer that one. Try rephrasing.");
-    }
-    return textOf(final) || full;
+    return { text: textOf(final) || full, stopReason: final.stop_reason };
   } catch (e) {
-    if (signal?.aborted) return '';
+    if (signal?.aborted) return { text: '', stopReason: 'aborted' };
     throw friendlyError(e);
   }
 }
 
-/** Generate a complete new plan from the conversation. onProgress gets streamed char count. */
-export async function buildPlan(
-  state: AppState,
-  chat: ChatMessage[],
-  onProgress: (chars: number) => void,
-  signal?: AbortSignal,
-): Promise<Plan> {
-  if (!state.apiKey) throw new CoachError('Add your Anthropic API key in Settings first.');
-  const messages = toApiMessages(chat);
-  const instruction = { role: 'user' as const, content: BUILD_PLAN_INSTRUCTIONS };
-  if (messages.length && messages[messages.length - 1].role === 'user') {
-    const last = messages[messages.length - 1];
-    last.content = `${last.content as string}\n\n${BUILD_PLAN_INSTRUCTIONS}`;
-  } else {
-    messages.push(instruction);
-  }
+export function replyFromResult(r: CoachResult): string {
+  if (r.stopReason === 'refusal') throw new CoachError("The coach couldn't answer that one. Try rephrasing.");
+  return r.text;
+}
 
-  let final: BetaMessage;
-  try {
-    const stream = client(state.apiKey).beta.messages.stream(
-      {
-        model: MODEL,
-        max_tokens: 64000,
-        betas: [FALLBACK_BETA],
-        fallbacks: 'default',
-        output_config: { effort: 'medium', format: zodOutputFormat(PlanSchema) },
-        system: system(state),
-        messages,
-      },
-      { signal },
-    );
-    let chars = 0;
-    stream.on('text', (delta) => {
-      chars += delta.length;
-      onProgress(chars);
-    });
-    final = await stream.finalMessage();
-  } catch (e) {
-    throw friendlyError(e);
-  }
-
-  if (final.stop_reason === 'refusal') throw new CoachError('The coach declined to build this plan. Try adjusting the request.');
-  if (final.stop_reason === 'max_tokens') throw new CoachError('The plan was too long and got cut off. Try again.');
-
+export function planFromResult(r: CoachResult): Plan {
+  if (r.stopReason === 'refusal') throw new CoachError('The coach declined to build this plan. Try adjusting the request.');
+  if (r.stopReason === 'max_tokens') throw new CoachError('The plan was too long and got cut off. Try again.');
   let parsed: Plan;
   try {
-    parsed = PlanSchema.parse(JSON.parse(textOf(final)));
+    parsed = PlanSchema.parse(JSON.parse(r.text));
   } catch {
     throw new CoachError('The coach returned a plan in an unexpected format. Please try again.');
   }
@@ -144,6 +132,16 @@ export async function buildPlan(
   const problems = validatePlan(plan);
   if (problems.length) throw new CoachError(`Plan check failed: ${problems.join('; ')}`);
   return plan;
+}
+
+/** Direct-mode coach reply. */
+export async function coachReply(state: AppState, chat: ChatMessage[], onText: (full: string) => void, signal?: AbortSignal) {
+  return replyFromResult(await runDirect(state.apiKey, chatParams(state, chat), onText, signal));
+}
+
+/** Direct-mode plan build. onProgress gets the streamed char count. */
+export async function buildPlan(state: AppState, chat: ChatMessage[], onProgress: (chars: number) => void, signal?: AbortSignal) {
+  return planFromResult(await runDirect(state.apiKey, planParams(state, chat), (t) => onProgress(t.length), signal));
 }
 
 /** Short human-readable diff between two plans. */
