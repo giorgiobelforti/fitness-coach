@@ -35,6 +35,8 @@ export interface ServerSettings {
   mobilityDone: string[];
   /** ms timestamp of the last change to reminders/prefs (phone or coach) */
   remindersUpdatedAt?: number;
+  /** where the user shops (synced from the phone, changed by the coach) */
+  shoppingStore?: 'waitrose' | 'generic';
 }
 
 export interface SentInfo {

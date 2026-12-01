@@ -81,3 +81,12 @@ describe('helpers', () => {
     expect(clientWins(undefined, 1)).toBe(false);
   });
 });
+
+describe('set_shopping_store', () => {
+  it('remembers the store', () => {
+    const o = applyToolCall(empty(), 'set_shopping_store', { store: 'waitrose' });
+    expect(o.state.store).toBe('waitrose');
+    expect(o.summary).toContain('Waitrose');
+    expect(applyToolCall(empty(), 'set_shopping_store', { store: 'tesco' }).isError).toBe(true);
+  });
+});

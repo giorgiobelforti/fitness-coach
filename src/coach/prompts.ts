@@ -1,6 +1,7 @@
 import type { AppState } from '../store';
 import { addDays, daysBetween, isoDate, weekdayOf } from '../dates';
 import type { Plan } from '../planSchema';
+import { WAITROSE } from '../shopping/stores/waitrose';
 import { getDailyMobility } from '../workout/routines';
 
 export const COACH_SYSTEM = `You are "Coach", a personal fitness coach living inside the user's fitness app on their iPhone.
@@ -23,7 +24,11 @@ Reminders and notifications:
 - If the request is ambiguous (no time given), ask once, or propose a sensible time and set it. After using a tool, confirm in one short sentence; the app also shows the change.
 - You may suggest a useful reminder (creatine, water, sleep, mobility) when it fits the conversation, but ask before creating it.
 - If notifications are not enabled on the phone (see context), tell the user to tap "Attiva notifiche" in ⚙️ → Notifiche.
-- Always reply in the language the user writes in.`;
+- Always reply in the language the user writes in.
+
+Shopping:
+- When the user tells you where they buy food, call set_shopping_store (currently only "waitrose" has real pack sizes; anything else = "generic"). It is remembered for the future.
+- With Waitrose selected, the shopping list buys whole Waitrose packs. When the user asks to adjust meals to the packs, agree briefly and tell them to tap "Build my plan" (or the "Fit meals to Waitrose packs" button in Shop); keep training unchanged unless they ask.`;
 
 export function logSummary(s: AppState, days = 21): string {
   const today = isoDate();
@@ -77,7 +82,8 @@ function remindersSummary(s: AppState): string {
   return `Reminders:
 ${r}
 Built-in notifications: coachReply ${p.coachReply ? 'on' : 'off'}, workout ${t(p.workout)}, checkIn ${t(p.checkIn)}, mobility ${t(p.mobility)}.
-Push notifications enabled on the phone: ${s.pushEnabled ? 'yes' : 'NO'}.`;
+Push notifications enabled on the phone: ${s.pushEnabled ? 'yes' : 'NO'}.
+Shopping store: ${s.shoppingStore === 'waitrose' ? 'Waitrose (London) – whole packs' : 'not set (generic quantities)'}.`;
 }
 
 export function coachContext(s: AppState): string {
@@ -109,3 +115,27 @@ Requirements:
 - athleteProfile: updated, concise but complete; include any new facts learned in this conversation.
 - checkInDays: when the next check-in should be (usually 14; sooner if big changes or an injury).
 - coachNotes: 2-3 sentences from you to the athlete about this block.`;
+
+/** Plan-building instructions, plus the store's pack sizes when the user shops at Waitrose. */
+export function buildPlanInstructions(s: AppState): string {
+  if (s.shoppingStore !== 'waitrose') return BUILD_PLAN_INSTRUCTIONS;
+  const packs = WAITROSE.filter((p) => !p.notSold)
+    .map((p) => {
+      const o = s.packOverrides[p.key];
+      const sizes = o?.sizes ?? p.sizes;
+      const unit = o?.unit ?? p.unit;
+      return `- ${p.key}: ${p.loose ? 'sold loose (per piece)' : sizes.map((x) => `${x}${unit === 'pcs' ? ' pcs' : ` ${unit}`}`).join(' / ')}`;
+    })
+    .join('\n');
+  return `${BUILD_PLAN_INSTRUCTIONS}
+
+The athlete shops at WAITROSE and buys whole packs. Build the 4-day meal plan around these packs:
+- Use these exact ingredient names whenever possible, so the shopping list can match the Waitrose product.
+- Over the 4 days, the total of each ingredient should use up whole packs (e.g. 500 g mince → two dinners of 250 g, or a batch-cooked meal eaten on two days; 6 eggs → spread over the days). Avoid ingredients where only a small part of a pack would be used.
+- If a leftover is unavoidable, choose something that freezes or keeps (and say so in that meal's steps).
+- Whey protein is not sold at Waitrose; only include it if the athlete already has it.
+- If the latest request is only about meals/shopping (e.g. fitting meals to Waitrose packs), keep the training week, daily mobility, goals and nutrition targets exactly as in the current plan and only revise the meal plan.
+
+Waitrose pack sizes:
+${packs}`;
+}

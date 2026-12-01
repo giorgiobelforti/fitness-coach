@@ -50,6 +50,7 @@ function settingsPayload() {
     nextCheckIn: s.isDefaultPlan ? '9999-12-31' : s.nextCheckIn,
     mobilityDone,
     remindersUpdatedAt: s.remindersUpdatedAt,
+    shoppingStore: s.shoppingStore,
   };
 }
 
@@ -183,6 +184,7 @@ export interface JobStatus {
   reminders?: Reminder[] | null;
   prefs?: NotifPrefs | null;
   remindersUpdatedAt?: number | null;
+  store?: 'waitrose' | 'generic' | null;
 }
 
 export const submitJob = (id: string, kind: 'reply' | 'build', params: unknown) => post('/jobs', { id, kind, params });

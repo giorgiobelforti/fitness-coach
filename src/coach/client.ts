@@ -1,11 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { BetaMessageParam, BetaMessage, BetaToolUnion } from '@anthropic-ai/sdk/resources/beta/messages/messages';
-import { COACH_TOOLS, applyToolCall } from '../../worker/src/reminderTools';
+import { COACH_TOOLS, applyToolCall, type ToolState } from '../../worker/src/reminderTools';
 import { getState, setState } from '../store';
 import { PlanSchema, normalizePlan, validatePlan, type Plan } from '../planSchema';
 import type { AppState, ChatMessage } from '../store';
-import { BUILD_PLAN_INSTRUCTIONS, COACH_SYSTEM, coachContext } from './prompts';
+import { COACH_SYSTEM, buildPlanInstructions, coachContext } from './prompts';
 
 export const MODEL = 'claude-opus-5-5';
 const FALLBACK_BETA = 'server-side-fallback-2026-07-01' as const;
@@ -81,9 +81,9 @@ export function planParams(state: AppState, chat: ChatMessage[]) {
   const messages = toApiMessages(chat);
   if (messages.length && messages[messages.length - 1].role === 'user') {
     const last = messages[messages.length - 1];
-    last.content = `${last.content as string}\n\n${BUILD_PLAN_INSTRUCTIONS}`;
+    last.content = `${last.content as string}\n\n${buildPlanInstructions(state)}`;
   } else {
-    messages.push({ role: 'user', content: BUILD_PLAN_INSTRUCTIONS });
+    messages.push({ role: 'user', content: buildPlanInstructions(state) });
   }
   return {
     model: MODEL,
@@ -125,14 +125,14 @@ async function runDirect(
       if (final.stop_reason !== 'tool_use' || !toolUses.length || round >= 5) {
         return { text: texts.join('\n\n'), stopReason: final.stop_reason, changes };
       }
-      let st = { reminders: getState().reminders, prefs: getState().notifPrefs };
+      let st: ToolState = { reminders: getState().reminders, prefs: getState().notifPrefs, store: getState().shoppingStore };
       const results = toolUses.map((tu) => {
         const o = applyToolCall(st, tu.name, tu.input);
         st = o.state;
         if (o.summary) changes.push(o.summary);
         return { type: 'tool_result' as const, tool_use_id: tu.id, content: o.result, is_error: o.isError };
       });
-      setState({ reminders: st.reminders, notifPrefs: st.prefs, remindersUpdatedAt: Date.now() });
+      setState({ reminders: st.reminders, notifPrefs: st.prefs, remindersUpdatedAt: Date.now(), shoppingStore: st.store ?? 'generic' });
       messages.push({ role: 'assistant', content: final.content } as unknown as BetaMessageParam);
       messages.push({ role: 'user', content: results });
     }

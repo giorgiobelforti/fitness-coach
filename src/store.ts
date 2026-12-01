@@ -70,6 +70,10 @@ export interface AppState {
   /** focused workout in progress (survives lock / reload) */
   activeWorkout: ActiveWorkout | null;
   workoutPrefs: { pace: boolean; tempo: number };
+  /** where the user shops; 'waitrose' = whole Waitrose packs on the list */
+  shoppingStore: 'waitrose' | 'generic';
+  /** user corrections to store pack sizes, by catalog key */
+  packOverrides: Record<string, { sizes: number[]; unit: 'g' | 'ml' | 'pcs' }>;
 }
 
 const KEY = 'fitness-coach:v1';
@@ -99,6 +103,8 @@ export function initialState(): AppState {
     pendingJob: null,
     activeWorkout: null,
     workoutPrefs: { pace: false, tempo: 3 },
+    shoppingStore: 'generic',
+    packOverrides: {},
   };
 }
 

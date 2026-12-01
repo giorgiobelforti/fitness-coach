@@ -81,7 +81,7 @@ export default function App() {
         {tab === 'train' && <Train />}
         {tab === 'train-mobility' && <Train initial="mobility" />}
         {tab === 'eat' && <Eat />}
-        {tab === 'shop' && <Shop />}
+        {tab === 'shop' && <Shop go={setTab} />}
         {tab === 'coach' && <Coach go={setTab} />}
         {tab === 'settings' && <Settings />}
         {tab === 'figures' && <Figures />}

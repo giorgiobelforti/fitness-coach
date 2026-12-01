@@ -251,3 +251,10 @@ label.row input[type='date'] { width: auto; }
 .rep-of { font-size: 18px; font-weight: 600; }
 .rep-hint { font-size: 12px; opacity: 0.7; margin-top: 4px; }
 .mob-open { flex: 1; min-width: 0; text-align: left; }
+
+/* ---- shop: store packs ---- */
+.shop-item .shop-name { flex: 1; text-align: left; min-width: 0; }
+.shop-product { font-weight: 500; }
+.shop-amt.pack { color: var(--accent); white-space: nowrap; border-bottom: 1px dashed var(--accent); }
+.leftovers ul { margin: 4px 0 8px; }
+.store-card { gap: 10px; }

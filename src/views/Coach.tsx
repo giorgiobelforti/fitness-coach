@@ -75,6 +75,7 @@ export async function resumePendingJob() {
     if (getState().pendingJob?.id !== job.id) return; // already applied
     setState({ pendingJob: null });
     adoptServerReminders(r); // the coach may have changed reminders on the server
+    if (r.store) setState({ shoppingStore: r.store });
     if (r.status === 'error') {
       pushChanges(r.changes);
       throw new CoachError(r.error ?? 'Coach error');
@@ -126,6 +127,18 @@ async function send(text: string) {
   } finally {
     setUI({ busy: 'idle', streaming: '' });
   }
+}
+
+/** Ask the coach to rework only the meal plan so ingredients use whole store packs. */
+export async function fitMealsToStorePacks() {
+  if (ui.busy !== 'idle' || getState().pendingJob) return;
+  push({
+    role: 'user',
+    content:
+      'I shop at Waitrose. Please adjust my 4-day meal plan so every ingredient uses whole Waitrose packs, with no small leftovers. Keep my training, mobility, goals and calorie/macro targets the same.',
+    at: now(),
+  });
+  await build();
 }
 
 async function build() {

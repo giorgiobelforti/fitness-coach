@@ -42,6 +42,7 @@ interface Job {
   reminders?: ServerSettings['reminders'];
   prefs?: ServerSettings['prefs'];
   remindersUpdatedAt?: number;
+  store?: 'waitrose' | 'generic';
 }
 
 const MAX_TOOL_ROUNDS = 5;
@@ -169,6 +170,7 @@ export class CoachDO extends DurableObject<Env> {
         reminders: job.reminders ?? null,
         prefs: job.prefs ?? null,
         remindersUpdatedAt: job.remindersUpdatedAt ?? null,
+        store: job.store ?? null,
       });
     }
 
@@ -224,7 +226,7 @@ export class CoachDO extends DurableObject<Env> {
 
         // Run the coach's tool calls against the stored reminders/prefs.
         const s = await this.settings();
-        toolState ??= { reminders: s.reminders, prefs: s.prefs };
+        toolState ??= { reminders: s.reminders, prefs: s.prefs, store: s.shoppingStore ?? 'generic' };
         const results = toolUses.map((tu) => {
           if (!TOOL_NAMES.has(tu.name)) {
             return { type: 'tool_result' as const, tool_use_id: tu.id, content: `Error: unknown tool ${tu.name}`, is_error: true };
@@ -236,7 +238,14 @@ export class CoachDO extends DurableObject<Env> {
         });
         if (changes.length) {
           const now = Date.now();
-          await this.ctx.storage.put('settings', { ...s, reminders: toolState.reminders, prefs: toolState.prefs, remindersUpdatedAt: now });
+          await this.ctx.storage.put('settings', {
+            ...s,
+            reminders: toolState.reminders,
+            prefs: toolState.prefs,
+            remindersUpdatedAt: now,
+            shoppingStore: toolState.store,
+          });
+          job.store = toolState.store;
           job.reminders = toolState.reminders;
           job.prefs = toolState.prefs;
           job.remindersUpdatedAt = now;

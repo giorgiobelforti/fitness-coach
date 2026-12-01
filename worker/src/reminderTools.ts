@@ -2,9 +2,13 @@
 // Pure and shared by the Worker (server-side tool loop) and the app (direct mode).
 import { parseHM, type NotifPrefs, type Reminder } from './schedule';
 
+export type ShoppingStore = 'waitrose' | 'generic';
+
 export interface ToolState {
   reminders: Reminder[];
   prefs: NotifPrefs;
+  /** where the user does their food shopping (affects pack sizes on the list) */
+  store?: ShoppingStore;
 }
 
 export interface ToolOutcome {
@@ -59,6 +63,18 @@ export const COACH_TOOLS = [
         enabled: { type: 'boolean' },
         time: { ...nullable('string'), description: '24h local time "HH:MM", or null to keep the current time.' },
       },
+    },
+  },
+  {
+    name: 'set_shopping_store',
+    description:
+      'Remember where the user buys their food. "waitrose" makes the shopping list use real Waitrose products and pack sizes (whole packs) and future meal plans are built around those packs; "generic" uses plain quantities. Call it when the user says where they shop.',
+    strict: true,
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['store'],
+      properties: { store: { type: 'string', enum: ['waitrose', 'generic'] } },
     },
   },
 ] as const;
@@ -202,6 +218,17 @@ export function applyToolCall(
       };
     }
     return err(state, 'type must be workout, checkIn, mobility or coachReply');
+  }
+
+  if (name === 'set_shopping_store') {
+    const store = input.store;
+    if (store !== 'waitrose' && store !== 'generic') return err(state, 'store must be waitrose or generic');
+    return {
+      state: { ...state, store },
+      result: `Shopping store set to ${store}`,
+      isError: false,
+      summary: store === 'waitrose' ? '🛒 Spesa da Waitrose: lista con confezioni Waitrose' : '🛒 Spesa: quantità generiche',
+    };
   }
 
   return err(state, `unknown tool ${name}`);
