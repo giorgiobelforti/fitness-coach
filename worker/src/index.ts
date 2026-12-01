@@ -1,0 +1,328 @@
+import { DurableObject } from 'cloudflare:workers';
+import Anthropic from '@anthropic-ai/sdk';
+import { buildPushPayload, type PushSubscription } from '@block65/webcrypto-web-push';
+import {
+  defaultSettings,
+  dueNotifications,
+  localParts,
+  markAcked,
+  markSent,
+  markSnoozed,
+  pruneState,
+  type ScheduleState,
+  type ServerSettings,
+} from './schedule';
+
+export interface Env {
+  COACH: DurableObjectNamespace<CoachDO>;
+  APP_TOKEN: string;
+  VAPID_PUBLIC_KEY: string;
+  VAPID_PRIVATE_KEY: string;
+  VAPID_SUBJECT: string;
+  ALLOWED_ORIGINS: string;
+  /** Optional, for local testing against a mock API */
+  ANTHROPIC_BASE_URL?: string;
+}
+
+interface Job {
+  id: string;
+  kind: 'reply' | 'build';
+  status: 'queued' | 'running' | 'done' | 'error';
+  params: Record<string, unknown>;
+  text: string;
+  stopReason?: string | null;
+  error?: string;
+  createdAt: number;
+  finishedAt?: number;
+  lastPolled: number;
+}
+
+const JOB_TTL_MS = 2 * 24 * 3600 * 1000;
+const POLL_FRESH_MS = 10_000;
+
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
+
+export class CoachDO extends DurableObject<Env> {
+  private partial = new Map<string, string>();
+
+  private async settings(): Promise<ServerSettings> {
+    const s = await this.ctx.storage.get<ServerSettings>('settings');
+    return { ...defaultSettings(), ...s, prefs: { ...defaultSettings().prefs, ...s?.prefs } };
+  }
+
+  async fetch(req: Request): Promise<Response> {
+    const url = new URL(req.url);
+    const path = url.pathname;
+    const body = req.method === 'GET' ? null : ((await req.json().catch(() => ({}))) as Record<string, unknown>);
+
+    if (path === '/settings' && req.method === 'PUT') {
+      const { apiKey, ...rest } = body as Partial<ServerSettings> & { apiKey?: string };
+      if (typeof apiKey === 'string') await this.ctx.storage.put('apiKey', apiKey.trim());
+      const merged = { ...(await this.settings()), ...rest };
+      await this.ctx.storage.put('settings', merged);
+      return json({ ok: true });
+    }
+
+    if (path === '/status' && req.method === 'GET') {
+      const s = await this.settings();
+      const subs = (await this.ctx.storage.get<PushSubscription[]>('subs')) ?? [];
+      const state = (await this.ctx.storage.get<ScheduleState>('state')) ?? {};
+      const today = localParts(Date.now(), s.tz).date;
+      return json({
+        ok: true,
+        hasApiKey: !!(await this.ctx.storage.get('apiKey')),
+        subscriptions: subs.length,
+        today,
+        todayState: state[today] ?? { sent: {}, acked: {} },
+      });
+    }
+
+    if (path === '/push/subscribe' && req.method === 'POST') {
+      const sub = body?.subscription as PushSubscription;
+      if (!sub?.endpoint || !sub.keys?.p256dh || !sub.keys.auth) return json({ error: 'invalid subscription' }, 400);
+      const subs = ((await this.ctx.storage.get<PushSubscription[]>('subs')) ?? []).filter((x) => x.endpoint !== sub.endpoint);
+      subs.push({ endpoint: sub.endpoint, expirationTime: sub.expirationTime ?? null, keys: sub.keys });
+      await this.ctx.storage.put('subs', subs.slice(-5));
+      return json({ ok: true });
+    }
+
+    if (path === '/push/unsubscribe' && req.method === 'POST') {
+      const endpoint = body?.endpoint as string;
+      const subs = ((await this.ctx.storage.get<PushSubscription[]>('subs')) ?? []).filter((x) => x.endpoint !== endpoint);
+      await this.ctx.storage.put('subs', subs);
+      return json({ ok: true });
+    }
+
+    if (path === '/test-push' && req.method === 'POST') {
+      const sent = await this.push({ title: 'Coach 💪', body: 'Le notifiche funzionano!', url: './#today', tag: 'test' });
+      return json({ ok: sent > 0, sent });
+    }
+
+    if ((path === '/ack' || path === '/snooze') && req.method === 'POST') {
+      const id = String(body?.id ?? '');
+      const s = await this.settings();
+      const date = String(body?.date ?? localParts(Date.now(), s.tz).date);
+      const state = (await this.ctx.storage.get<ScheduleState>('state')) ?? {};
+      const next = path === '/ack' ? markAcked(state, date, id, Date.now()) : markSnoozed(state, date, id, Date.now());
+      await this.ctx.storage.put('state', next);
+      return json({ ok: true });
+    }
+
+    if (path === '/jobs' && req.method === 'POST') {
+      const id = String(body?.id ?? '');
+      const kind = body?.kind === 'build' ? 'build' : 'reply';
+      if (!/^[\w-]{8,64}$/.test(id) || typeof body?.params !== 'object') return json({ error: 'invalid job' }, 400);
+      const existing = await this.ctx.storage.get<Job>(`job:${id}`);
+      if (!existing) {
+        const job: Job = {
+          id,
+          kind,
+          status: 'queued',
+          params: body.params as Record<string, unknown>,
+          text: '',
+          createdAt: Date.now(),
+          lastPolled: Date.now(),
+        };
+        await this.ctx.storage.put(`job:${id}`, job);
+        await this.ctx.storage.setAlarm(Date.now());
+      }
+      return json({ ok: true, id });
+    }
+
+    const jobMatch = /^\/jobs\/([\w-]{8,64})$/.exec(path);
+    if (jobMatch && req.method === 'GET') {
+      const job = await this.ctx.storage.get<Job>(`job:${jobMatch[1]}`);
+      if (!job) return json({ error: 'not found' }, 404);
+      job.lastPolled = Date.now();
+      await this.ctx.storage.put(`job:${job.id}`, job);
+      return json({
+        id: job.id,
+        kind: job.kind,
+        status: job.status,
+        text: job.status === 'running' ? (this.partial.get(job.id) ?? '') : job.text,
+        stopReason: job.stopReason ?? null,
+        error: job.error ?? null,
+      });
+    }
+
+    return json({ error: 'not found' }, 404);
+  }
+
+  /** Runs queued coach jobs. Alarms get a 15-minute wall-clock budget. */
+  async alarm(): Promise<void> {
+    const jobs = await this.ctx.storage.list<Job>({ prefix: 'job:' });
+    for (const job of jobs.values()) {
+      if (job.status === 'running' && Date.now() - job.createdAt > 20 * 60 * 1000) {
+        job.status = 'error';
+        job.error = 'Timed out';
+        await this.ctx.storage.put(`job:${job.id}`, job);
+      }
+      if (job.status !== 'queued') continue;
+      await this.runJob(job);
+    }
+  }
+
+  private async runJob(job: Job) {
+    const apiKey = await this.ctx.storage.get<string>('apiKey');
+    job.status = 'running';
+    await this.ctx.storage.put(`job:${job.id}`, job);
+    try {
+      if (!apiKey) throw new Error('Nessuna API key Anthropic sul server. Aprila in Impostazioni e premi Salva.');
+      const client = new Anthropic({ apiKey, baseURL: this.env.ANTHROPIC_BASE_URL || undefined, maxRetries: 3 });
+      // The client builds the full request (model, system, messages, output_config…).
+      const params = job.params as unknown as Parameters<typeof client.beta.messages.stream>[0];
+      const stream = client.beta.messages.stream(params);
+      let partial = '';
+      stream.on('text', (d) => {
+        partial += d;
+        this.partial.set(job.id, partial);
+      });
+      const final = await stream.finalMessage();
+      job.text = final.content
+        .filter((b) => b.type === 'text')
+        .map((b) => (b as { text: string }).text)
+        .join('');
+      job.stopReason = final.stop_reason;
+      job.status = 'done';
+    } catch (e) {
+      job.status = 'error';
+      job.error = friendlyError(e);
+    }
+    job.finishedAt = Date.now();
+    const stored = await this.ctx.storage.get<Job>(`job:${job.id}`);
+    job.lastPolled = stored?.lastPolled ?? job.lastPolled;
+    await this.ctx.storage.put(`job:${job.id}`, job);
+    this.partial.delete(job.id);
+
+    const appOpen = Date.now() - job.lastPolled < POLL_FRESH_MS;
+    const s = await this.settings();
+    if (s.prefs.coachReply && !appOpen) {
+      const title = job.kind === 'build' ? 'Il tuo nuovo piano è pronto 🛠️' : 'Il coach ha risposto 💬';
+      const body =
+        job.status === 'error'
+          ? 'Qualcosa è andato storto, apri l’app per riprovare.'
+          : job.kind === 'build'
+            ? 'Apri l’app per vederlo.'
+            : truncate(job.text.replace(/[*#]/g, ''), 140);
+      await this.push({ title, body, url: './#coach', tag: 'coach' });
+    }
+  }
+
+  /** Called every minute by the cron trigger. */
+  async tick(): Promise<{ sent: number }> {
+    const now = Date.now();
+    const s = await this.settings();
+    let state = (await this.ctx.storage.get<ScheduleState>('state')) ?? {};
+    const due = dueNotifications(s, state, now);
+    let sent = 0;
+    for (const n of due) {
+      const ok = await this.push({ title: n.title, body: n.body, url: n.url, tag: n.tag });
+      if (ok > 0) sent++;
+      // mark even if no device received it, so we don't hammer a dead subscription every minute
+      state = markSent(state, n.date, n.id, now);
+    }
+    const keepFrom = localParts(now - 3 * 86_400_000, s.tz).date;
+    state = pruneState(state, keepFrom);
+    await this.ctx.storage.put('state', state);
+
+    // clean up old jobs
+    const jobs = await this.ctx.storage.list<Job>({ prefix: 'job:' });
+    const old = [...jobs.values()].filter((j) => now - j.createdAt > JOB_TTL_MS).map((j) => `job:${j.id}`);
+    if (old.length) await this.ctx.storage.delete(old);
+    return { sent };
+  }
+
+  /** Sends to every subscription; returns how many accepted. Drops expired subscriptions. */
+  private async push(msg: { title: string; body: string; url: string; tag: string }): Promise<number> {
+    const subs = (await this.ctx.storage.get<PushSubscription[]>('subs')) ?? [];
+    if (!subs.length || !this.env.VAPID_PRIVATE_KEY) return 0;
+    const vapid = {
+      subject: this.env.VAPID_SUBJECT,
+      publicKey: this.env.VAPID_PUBLIC_KEY,
+      privateKey: this.env.VAPID_PRIVATE_KEY,
+    };
+    let ok = 0;
+    const keep: PushSubscription[] = [];
+    for (const sub of subs) {
+      try {
+        const payload = await buildPushPayload({ data: msg, options: { ttl: 3600, urgency: 'high', topic: msg.tag.replace(/[^\w-]/g, '').slice(0, 32) || 'coach' } }, sub, vapid);
+        const res = await fetch(sub.endpoint, payload);
+        if (res.status === 404 || res.status === 410) continue; // gone
+        if (res.ok) ok++;
+        else console.log('push failed', res.status, await res.text().catch(() => ''));
+      } catch (e) {
+        console.log('push error', String(e));
+      }
+      keep.push(sub);
+    }
+    if (keep.length !== subs.length) await this.ctx.storage.put('subs', keep);
+    return ok;
+  }
+}
+
+function truncate(s: string, n: number) {
+  const t = s.replace(/\s+/g, ' ').trim();
+  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+}
+
+function friendlyError(e: unknown): string {
+  if (e instanceof Anthropic.AuthenticationError) return 'La API key è stata rifiutata. Controllala in Impostazioni.';
+  if (e instanceof Anthropic.PermissionDeniedError) return 'Questa API key non può usare il modello.';
+  if (e instanceof Anthropic.RateLimitError) return 'Limite raggiunto o credito esaurito. Riprova tra poco o controlla il credito.';
+  if (e instanceof Anthropic.APIConnectionError) return 'Il server non riesce a contattare Anthropic. Riprova.';
+  if (e instanceof Anthropic.APIError) return `Errore del coach (${e.status ?? '?'}): ${e.message}`;
+  return e instanceof Error ? e.message : String(e);
+}
+
+// ---- Worker entry ----------------------------------------------------------
+
+function corsHeaders(req: Request, env: Env): Record<string, string> {
+  const origin = req.headers.get('origin') ?? '';
+  const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
+  const ok = allowed.includes(origin) || /^http:\/\/localhost(:\d+)?$/.test(origin);
+  return ok
+    ? {
+        'access-control-allow-origin': origin,
+        'access-control-allow-methods': 'GET,POST,PUT,OPTIONS',
+        'access-control-allow-headers': 'authorization,content-type',
+        'access-control-max-age': '86400',
+        vary: 'origin',
+      }
+    : {};
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (!a || !b || a.length !== b.length) return false;
+  let r = 0;
+  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    const cors = corsHeaders(req, env);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    const url = new URL(req.url);
+    let res: Response;
+    if (url.pathname === '/health') {
+      res = json({ ok: true });
+    } else {
+      const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
+      if (!timingSafeEqual(token, env.APP_TOKEN ?? '')) {
+        res = json({ error: 'unauthorized' }, 401);
+      } else {
+        const stub = env.COACH.get(env.COACH.idFromName('main'));
+        res = await stub.fetch(req);
+      }
+    }
+    const out = new Response(res.body, res);
+    for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+    return out;
+  },
+
+  async scheduled(_ev: ScheduledController, env: Env, ctx: ExecutionContext) {
+    const stub = env.COACH.get(env.COACH.idFromName('main'));
+    ctx.waitUntil(stub.tick());
+  },
+} satisfies ExportedHandler<Env>;
