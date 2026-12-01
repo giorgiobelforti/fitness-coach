@@ -182,3 +182,71 @@ label.row input[type='date'] { width: auto; }
 .rem-edit .row input[type='time'] { width: auto; }
 .ok { color: var(--accent); }
 .coach .page-head { padding-right: 44px; }
+
+/* ---- exercise figures ---- */
+.figure { display: block; width: 100%; height: auto; --fig: var(--text); --fig-far: color-mix(in srgb, var(--text) 40%, transparent); --fig-prop: var(--accent); }
+.figure .fig-ground line { stroke: var(--line); }
+.figure .fig-ground rect { fill: var(--accent-soft); }
+.figure .fig-far line { stroke: var(--fig-far); }
+.figure .fig-body line { stroke: var(--fig); }
+.figure .fig-body circle { fill: var(--fig); }
+.figure .fig-near line { stroke: var(--fig); }
+.figure .fig-prop line, .figure .fig-propFront line { stroke: var(--fig-prop); }
+.figure .fig-prop circle, .figure .fig-propFront circle { fill: none; stroke: var(--fig-prop); stroke-width: 3; }
+.figure .fig-prop circle.filled, .figure .fig-propFront circle.filled { fill: var(--fig-prop); }
+.figure .fig-prop rect, .figure .fig-propFront rect { fill: var(--fig-prop); opacity: 0.85; }
+.figure-sm { max-width: 220px; }
+.figure-md { max-width: 320px; margin: 0 auto; }
+.figure-lg { max-width: 520px; margin: 0 auto; }
+.fig-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.fig-cell { background: var(--card); border-radius: 12px; padding: 6px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+
+/* ---- buttons ---- */
+.btn.big { width: 100%; padding: 14px 18px; font-size: 18px; border-radius: 14px; }
+.link { color: var(--accent); font-weight: 600; text-decoration: none; background: none; }
+.ex-body .figure { max-width: 260px; margin: 0 auto; }
+.ex-body .steps { margin: 0; font-size: 14px; }
+
+/* ---- focused workout mode ---- */
+.workout { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; padding: calc(var(--safe-top) + 8px) 16px calc(var(--safe-bottom) + 8px); overflow-y: auto; max-width: 640px; margin: 0 auto; }
+.wo-top { display: flex; align-items: center; gap: 12px; }
+.wo-icon { font-size: 20px; width: 36px; height: 36px; border-radius: 50%; background: var(--card); text-align: center; }
+.wo-progress { flex: 1; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.wo-progress div { height: 100%; background: var(--accent); transition: width 0.3s; }
+.wo-count { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; }
+.wo-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding-top: 8px; }
+.wo-section { margin: 0; text-transform: uppercase; letter-spacing: 0.06em; font-size: 13px; font-weight: 700; color: var(--accent); }
+.wo-name { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
+.wo-target { margin: 0; font-size: 20px; font-weight: 600; color: var(--muted); }
+.wo-figure { width: 100%; background: var(--card); border-radius: 20px; padding: 4px 0; }
+.wo-figure .figure { max-height: 26vh; }
+.wo-cardio { font-size: 90px; line-height: 1.2; }
+.wo-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
+.wo-info { width: 100%; text-align: left; }
+.wo-info .cue { font-size: 15px; }
+.wo-next { width: 100%; text-align: left; background: var(--card); border-radius: 16px; padding: 12px; }
+.wo-next-fig { width: 90px; }
+.wo-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; }
+.wo-log { display: flex; flex-direction: column; gap: 10px; text-align: left; }
+.wo-field { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.wo-field input { font-size: 22px; text-align: center; }
+.wo-summary { margin: auto; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; width: 100%; }
+.wo-trophy { font-size: 72px; }
+.wo-summary .targets { width: 100%; }
+
+.ring { position: relative; width: 172px; height: 172px; }
+.ring svg { width: 100%; height: 100%; }
+.ring-bg { fill: none; stroke: var(--line); stroke-width: 10; }
+.ring-fg { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.2s linear; }
+.ring-rest .ring-fg { stroke: var(--accent-2); }
+.ring-lead .ring-fg { stroke: #f59e0b; }
+.ring-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-num { font-size: 52px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.ring-label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 4px; }
+
+.rep-tap { width: 172px; height: 172px; border-radius: 50%; background: var(--accent-soft); border: 4px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.rep-tap:active { transform: scale(0.97); }
+.rep-tap.reached { background: var(--accent); color: #fff; }
+.rep-num { font-size: 72px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.rep-of { font-size: 18px; font-weight: 600; }
+.rep-hint { font-size: 12px; opacity: 0.7; margin-top: 4px; }

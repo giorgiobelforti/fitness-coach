@@ -1,4 +1,5 @@
 import { z } from 'zod/v4';
+import { MEDIA_IDS } from './exercises/library';
 
 // Keep this schema structured-outputs friendly: plain types and enums,
 // every field required, no numeric/length constraints (validated in code instead).
@@ -26,6 +27,10 @@ export const ExerciseSchema = z.object({
   holdSec: z.int().describe('Seconds per set for timed holds/poses/intervals; 0 if rep-based.'),
   restSec: z.int().describe('Rest between sets in seconds; 0 for flows.'),
   cue: z.string().describe('One short coaching/form cue.'),
+  media: z
+    .enum(['none', ...MEDIA_IDS] as [string, ...string[]])
+    .describe('Closest movement from the app\'s illustration library (shown as an animation/picture). Use "cardio" for bike/run/row/walk and "none" if nothing is close.'),
+  howTo: z.array(z.string()).describe('3-4 very short steps explaining how to do the exercise, for someone who has never done it.'),
 });
 
 export const DaySchema = z.object({

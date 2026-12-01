@@ -1,24 +1,5 @@
+import { beep, unlockAudio } from '../audio';
 import { useEffect, useRef, useState } from 'react';
-
-let audioCtx: AudioContext | null = null;
-function beep() {
-  try {
-    audioCtx ??= new AudioContext();
-    const ctx = audioCtx;
-    [0, 0.25, 0.5].forEach((t) => {
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = 880;
-      g.gain.setValueAtTime(0.25, ctx.currentTime + t);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.2);
-      o.connect(g).connect(ctx.destination);
-      o.start(ctx.currentTime + t);
-      o.stop(ctx.currentTime + t + 0.2);
-    });
-  } catch {
-    /* audio unavailable */
-  }
-}
 
 export function fmtSec(s: number) {
   const m = Math.floor(s / 60);
@@ -38,7 +19,7 @@ export function Timer({ seconds, label = 'Start', onDone }: { seconds: number; l
       setLeft(l);
       if (l === 0) {
         setRunning(false);
-        beep();
+        beep('done');
         onDone?.();
       }
     }, 250);
@@ -46,13 +27,7 @@ export function Timer({ seconds, label = 'Start', onDone }: { seconds: number; l
   }, [running, onDone]);
 
   const start = () => {
-    // unlock audio on iOS with a user gesture
-    try {
-      audioCtx ??= new AudioContext();
-      void audioCtx.resume();
-    } catch {
-      /* ignore */
-    }
+    unlockAudio(); // iOS needs a user gesture
     const from = left === 0 ? seconds : left;
     endRef.current = Date.now() + from * 1000;
     setLeft(from);

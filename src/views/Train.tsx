@@ -4,6 +4,7 @@ import { Session, TYPE_EMOJI } from '../components/Session';
 import { addDays, isoDate, prettyDate, weekdayIndex } from '../dates';
 import { WEEKDAYS } from '../planSchema';
 import { useAppState } from '../store';
+import { startWorkout } from '../workout/WorkoutMode';
 
 export function Train() {
   const s = useAppState();
@@ -46,6 +47,9 @@ export function Train() {
             <h2>🤸 Daily mobility</h2>
             <p className="muted">Do this every day – morning or before bed. ~10 min.</p>
           </div>
+          <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'mobility' }, today)}>
+            ▶ Start mobility
+          </button>
           {s.plan.dailyMobility.map((ex, i) => (
             <ExerciseCard key={`${today}-m${i}`} ex={ex} logKey={`${today}|m${i}`} date={today} dayTitle="Daily mobility" />
           ))}
@@ -53,6 +57,11 @@ export function Train() {
       ) : (
         <>
           <p className="muted small center">{prettyDate(addDays(monday, sel))}{sel === todayIdx ? ' · today' : ''}</p>
+          {s.plan.week[sel].exercises.length > 0 && (
+            <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: sel }, addDays(monday, sel))}>
+              ▶ Start workout
+            </button>
+          )}
           <Session day={s.plan.week[sel]} date={addDays(monday, sel)} />
         </>
       )}

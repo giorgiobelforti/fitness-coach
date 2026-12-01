@@ -6,6 +6,13 @@ import { defaultPrefs, type NotifPrefs, type Reminder } from '../worker/src/sche
 
 export type { NotifPrefs, Reminder };
 
+export interface ActiveWorkout {
+  source: { kind: 'day'; weekday: number } | { kind: 'mobility' };
+  date: string;
+  stepIdx: number;
+  startedAt: number;
+}
+
 export interface PendingJob {
   id: string;
   kind: 'reply' | 'build';
@@ -60,6 +67,9 @@ export interface AppState {
   remindersDone: Record<string, 'done'>;
   /** coach request running on the server (survives lock / reload) */
   pendingJob: PendingJob | null;
+  /** focused workout in progress (survives lock / reload) */
+  activeWorkout: ActiveWorkout | null;
+  workoutPrefs: { pace: boolean; tempo: number };
 }
 
 const KEY = 'fitness-coach:v1';
@@ -87,6 +97,8 @@ export function initialState(): AppState {
     remindersUpdatedAt: 0,
     remindersDone: {},
     pendingJob: null,
+    activeWorkout: null,
+    workoutPrefs: { pace: false, tempo: 3 },
   };
 }
 

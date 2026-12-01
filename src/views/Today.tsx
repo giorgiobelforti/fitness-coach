@@ -4,6 +4,7 @@ import { daysBetween, isoDate, mealDayIndex, prettyDate, weekdayIndex } from '..
 import { setState, useAppState } from '../store';
 import type { Tab } from '../App';
 import { RemindersCard } from '../components/RemindersCard';
+import { startWorkout } from '../workout/WorkoutMode';
 
 export function Today({ go, highlight = null }: { go: (t: Tab) => void; highlight?: string | null }) {
   const s = useAppState();
@@ -57,8 +58,13 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
             <div style={{ width: `${(done / total) * 100}%` }} />
           </div>
         )}
-        <span className="link">Open session →</span>
+        <span className="link">See all exercises →</span>
       </button>
+      {day.exercises.length > 0 && (
+        <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: weekdayIndex(today) }, today)}>
+          ▶ Start {done > 0 ? 'again' : 'workout'}
+        </button>
+      )}
 
       <div className={`card row between ${mobDone ? 'done' : ''}`}>
         <div>
@@ -66,8 +72,8 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
           <p className="muted small">{s.plan.dailyMobility.length} moves · ~10 min</p>
         </div>
         <div className="row gap">
-          <button type="button" className="btn ghost" onClick={() => go('train')}>
-            View
+          <button type="button" className="btn ghost" onClick={() => startWorkout({ kind: 'mobility' }, today)}>
+            ▶ Start
           </button>
           <button
             type="button"

@@ -1,4 +1,5 @@
 import type { Exercise, Ingredient, Meal, Plan } from './planSchema';
+import { findExercise } from './exercises/match';
 
 type Sec = Exercise['section'];
 type Kind = Exercise['kind'];
@@ -12,7 +13,7 @@ const ex = (
   holdSec: number,
   restSec: number,
   cue: string,
-): Exercise => ({ name, section, kind, sets, reps, holdSec, restSec, cue });
+): Exercise => ({ name, section, kind, sets, reps, holdSec, restSec, cue, media: findExercise({ name })?.id ?? 'none', howTo: [] });
 
 const lift = (name: string, sets: number, reps: string, restSec: number, cue: string) =>
   ex(name, 'main', 'strength', sets, reps, 0, restSec, cue);

@@ -101,6 +101,7 @@ export const BUILD_PLAN_INSTRUCTIONS = `Now write the athlete's complete updated
 Requirements:
 - week: exactly 7 entries Mon..Sun in order. Gym days list warmup (3-5 items incl. mobility), main lifts (4-7 exercises with sets, reps, rest, cue) and cooldown (2-3 stretches). Yoga/mobility days are full flows with holdSec per pose. Rest days can contain an easy walk.
 - Respect the agreed number of training days, session length, equipment, injuries and priorities. Program progression in the cues where useful (e.g. "add 2.5 kg when you hit the top of the rep range").
+- For every exercise, set media to the closest movement in the illustration library (the app shows it as an animation) and write howTo as 3-4 very short steps for a beginner. Use names people recognise (e.g. "Low lunge (hip flexor stretch)").
 - dailyMobility: 6-9 moves, ~10 minutes, targeting the athlete's problem areas.
 - nutrition: calories and macros computed for this athlete's stats and goal; practical guidelines.
 - mealPlan: exactly 4 days, each with breakfast, lunch, dinner and 1-2 snacks; daily totals close to the targets. Reuse ingredients across days to keep the shopping list short and reduce waste. Ingredient quantities are per single serving; use g/ml for weighed foods, pcs for countable items (eggs, tins, fruit, tortillas), tbsp/tsp for small amounts. Use consistent generic ingredient names so they aggregate on the shopping list.

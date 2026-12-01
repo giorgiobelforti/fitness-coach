@@ -2,6 +2,8 @@ import { useState } from 'react';
 import type { Exercise } from '../planSchema';
 import { updateLog, useAppState, type ExerciseLog } from '../store';
 import { Timer, fmtSec } from './Timer';
+import { ExerciseFigure } from '../exercises/ExerciseFigure';
+import { findExercise, howToFor } from '../exercises/match';
 
 function emptyLog(ex: Exercise, date: string, dayTitle: string): ExerciseLog {
   return {
@@ -50,7 +52,26 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
       </div>
       {open && (
         <div className="ex-body">
+          {(() => {
+            const info = findExercise(ex);
+            return info && info.kind !== 'none' ? <ExerciseFigure info={info} size="md" /> : null;
+          })()}
+          {howToFor(ex).length > 0 && (
+            <ol className="steps">
+              {howToFor(ex).map((h, i) => (
+                <li key={i}>{h}</li>
+              ))}
+            </ol>
+          )}
           <p className="cue">💡 {ex.cue}</p>
+          <a
+            className="small link"
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${ex.name} exercise how to`)}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            ▶ Watch a video
+          </a>
           {ex.holdSec > 0 && (
             <div className="row gap">
               <Timer seconds={ex.holdSec} label={ex.kind === 'cardio' ? 'Go' : 'Hold'} />

@@ -5,6 +5,8 @@ import { Eat } from './views/Eat';
 import { Shop } from './views/Shop';
 import { Coach } from './views/Coach';
 import { Settings } from './views/Settings';
+import { Figures } from './views/Figures';
+import { WorkoutMode } from './workout/WorkoutMode';
 import { daysBetween, isoDate } from './dates';
 import { useAppState } from './store';
 import { resumePendingJob } from './views/Coach';
@@ -12,7 +14,7 @@ import { startSync } from './server';
 
 startSync();
 
-export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings';
+export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings' | 'figures';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'today', label: 'Today', icon: '🏠' },
@@ -25,7 +27,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 function parseHash(): { tab: Tab; ack: string | null } {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('ack=')) return { tab: 'today', ack: h.slice(4) };
-  const tab = ([...TABS.map((t) => t.id), 'settings'] as string[]).includes(h) ? (h as Tab) : 'today';
+  const tab = ([...TABS.map((t) => t.id), 'settings', 'figures'] as string[]).includes(h) ? (h as Tab) : 'today';
   return { tab, ack: null };
 }
 
@@ -67,6 +69,8 @@ export default function App() {
     };
   }, []);
 
+  if (s.activeWorkout) return <WorkoutMode />;
+
   return (
     <div className="app">
       <button type="button" className="gear" aria-label="Settings" onClick={() => setTab('settings')}>
@@ -79,6 +83,7 @@ export default function App() {
         {tab === 'shop' && <Shop />}
         {tab === 'coach' && <Coach go={setTab} />}
         {tab === 'settings' && <Settings />}
+        {tab === 'figures' && <Figures />}
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
