@@ -1,7 +1,7 @@
 // Client for the coach server (Cloudflare Worker). Runs coach requests in the
 // background and sends push notifications / reminders.
 import { addDays, isoDate } from './dates';
-import { getState, setState, subscribe } from './store';
+import { getState, setState, subscribe, type NotifPrefs, type Reminder } from './store';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 const VAPID = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? '';
@@ -49,7 +49,22 @@ function settingsPayload() {
     week: s.plan.week.map((d) => ({ type: d.type, title: d.title })),
     nextCheckIn: s.isDefaultPlan ? '9999-12-31' : s.nextCheckIn,
     mobilityDone,
+    remindersUpdatedAt: s.remindersUpdatedAt,
   };
+}
+
+interface SettingsResponse {
+  ok: boolean;
+  reminders?: Reminder[];
+  prefs?: NotifPrefs;
+  remindersUpdatedAt?: number;
+}
+
+/** Adopt the server's reminders/prefs if they are newer (e.g. the coach changed them). */
+export function adoptServerReminders(r: { reminders?: Reminder[] | null; prefs?: NotifPrefs | null; remindersUpdatedAt?: number | null }) {
+  const at = r.remindersUpdatedAt ?? 0;
+  if (!r.reminders || at <= getState().remindersUpdatedAt) return;
+  setState((s) => ({ reminders: r.reminders!, notifPrefs: r.prefs ?? s.notifPrefs, remindersUpdatedAt: at }));
 }
 
 let lastSent = '';
@@ -60,8 +75,9 @@ export async function syncSettings(force = false) {
   const payload = settingsPayload();
   const key = JSON.stringify(payload);
   if (!force && key === lastSent) return;
-  await call('/settings', { method: 'PUT', body: key });
+  const res = await call<SettingsResponse>('/settings', { method: 'PUT', body: key });
   lastSent = key;
+  adoptServerReminders(res);
 }
 
 /** Keep the server in sync whenever relevant state changes. */
@@ -77,9 +93,14 @@ export function startSync() {
 export async function pairServer(code: string) {
   const token = code.trim();
   const s = getState();
-  await call('/settings', { method: 'PUT', body: JSON.stringify({ ...settingsPayload(), apiKey: s.apiKey }) }, token);
+  const res = await call<SettingsResponse>(
+    '/settings',
+    { method: 'PUT', body: JSON.stringify({ ...settingsPayload(), apiKey: s.apiKey }) },
+    token,
+  );
   setState({ serverToken: token });
   lastSent = '';
+  adoptServerReminders(res);
 }
 
 export async function sendApiKeyToServer(apiKey: string) {
@@ -158,6 +179,10 @@ export interface JobStatus {
   text: string;
   stopReason: string | null;
   error: string | null;
+  changes?: string[];
+  reminders?: Reminder[] | null;
+  prefs?: NotifPrefs | null;
+  remindersUpdatedAt?: number | null;
 }
 
 export const submitJob = (id: string, kind: 'reply' | 'build', params: unknown) => post('/jobs', { id, kind, params });

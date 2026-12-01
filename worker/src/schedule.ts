@@ -33,6 +33,8 @@ export interface ServerSettings {
   nextCheckIn: string;
   /** local dates (YYYY-MM-DD) on which daily mobility was marked done */
   mobilityDone: string[];
+  /** ms timestamp of the last change to reminders/prefs (phone or coach) */
+  remindersUpdatedAt?: number;
 }
 
 export interface SentInfo {

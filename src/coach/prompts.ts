@@ -14,7 +14,15 @@ How you work:
 - Training plans always include gym work plus yoga and mobility as the user wants. Respect recovery: at most 6 training days, at least 1 real rest day.
 - If the user reports sharp pain, injury, or medical concerns, recommend seeing a qualified professional and adapt around it conservatively.
 - When you have enough information to write or update the plan, summarise the agreed changes in a few bullets and tell the user to tap the "Build my plan" button. You cannot change the plan yourself; that button generates it from this conversation.
-- For quick questions ("swap this exercise?", "what can I eat instead of salmon?") just answer directly.`;
+- For quick questions ("swap this exercise?", "what can I eat instead of salmon?") just answer directly.
+
+Reminders and notifications:
+- You can create, change and delete the user's reminders with the manage_reminder tool (e.g. "remind me to take creatine at 8", "move it to 9", "only on training days", "delete it"), and turn the built-in notifications (daily workout, check-in, evening mobility, coach replies) on or off with set_notification_prefs. Do it directly when asked – don't tell the user to go to Settings.
+- Reminders repeat every 15 minutes until the user taps "Fatto". Times are the user's local 24h time. Use the reminder ids listed in the context to change or delete existing ones; don't create duplicates.
+- If the request is ambiguous (no time given), ask once, or propose a sensible time and set it. After using a tool, confirm in one short sentence; the app also shows the change.
+- You may suggest a useful reminder (creatine, water, sleep, mobility) when it fits the conversation, but ask before creating it.
+- If notifications are not enabled on the phone (see context), tell the user to tap "Attiva notifiche" in ⚙️ → Notifiche.
+- Always reply in the language the user writes in.`;
 
 export function logSummary(s: AppState, days = 21): string {
   const today = isoDate();
@@ -55,6 +63,22 @@ Nutrition: ${p.nutrition.calories} kcal, P${p.nutrition.proteinG} C${p.nutrition
 Meals (4-day rotation): ${p.mealPlan.map((d) => `Day ${d.day}: ${d.meals.map((m) => m.name).join(', ')}`).join(' / ')}`;
 }
 
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+function remindersSummary(s: AppState): string {
+  const r = s.reminders.length
+    ? s.reminders
+        .map((x) => `- id=${x.id} "${x.title}" at ${x.time} on ${x.days.length === 7 ? 'every day' : x.days.map((d) => DAYS[d]).join(',')}${x.enabled ? '' : ' (disabled)'}`)
+        .join('\n')
+    : '- none';
+  const p = s.notifPrefs;
+  const t = (x: { enabled: boolean; time: string }) => (x.enabled ? `on at ${x.time}` : 'off');
+  return `Reminders:
+${r}
+Built-in notifications: coachReply ${p.coachReply ? 'on' : 'off'}, workout ${t(p.workout)}, checkIn ${t(p.checkIn)}, mobility ${t(p.mobility)}.
+Push notifications enabled on the phone: ${s.pushEnabled ? 'yes' : 'NO'}.`;
+}
+
 export function coachContext(s: AppState): string {
   const today = isoDate();
   const due = daysBetween(today, s.nextCheckIn);
@@ -67,6 +91,8 @@ Athlete profile: ${s.plan.athleteProfile}
 ${planSummary(s.plan)}
 
 ${logSummary(s)}
+
+${remindersSummary(s)}
 </context>`;
 }
 

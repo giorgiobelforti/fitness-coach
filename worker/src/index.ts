@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import Anthropic from '@anthropic-ai/sdk';
+import type { BetaMessageParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { buildPushPayload, type PushSubscription } from '@block65/webcrypto-web-push';
 import {
   defaultSettings,
@@ -12,6 +13,7 @@ import {
   type ScheduleState,
   type ServerSettings,
 } from './schedule';
+import { COACH_TOOLS, applyToolCall, clientWins, type ToolState } from './reminderTools';
 
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
@@ -35,7 +37,15 @@ interface Job {
   createdAt: number;
   finishedAt?: number;
   lastPolled: number;
+  /** set when the coach changed reminders/notification settings during this job */
+  changes?: string[];
+  reminders?: ServerSettings['reminders'];
+  prefs?: ServerSettings['prefs'];
+  remindersUpdatedAt?: number;
 }
+
+const MAX_TOOL_ROUNDS = 5;
+const TOOL_NAMES = new Set<string>(COACH_TOOLS.map((t) => t.name));
 
 const JOB_TTL_MS = 2 * 24 * 3600 * 1000;
 const POLL_FRESH_MS = 10_000;
@@ -57,11 +67,23 @@ export class CoachDO extends DurableObject<Env> {
     const body = req.method === 'GET' ? null : ((await req.json().catch(() => ({}))) as Record<string, unknown>);
 
     if (path === '/settings' && req.method === 'PUT') {
-      const { apiKey, ...rest } = body as Partial<ServerSettings> & { apiKey?: string };
+      const { apiKey, reminders, prefs, remindersUpdatedAt, ...rest } = body as Partial<ServerSettings> & { apiKey?: string };
       if (typeof apiKey === 'string') await this.ctx.storage.put('apiKey', apiKey.trim());
-      const merged = { ...(await this.settings()), ...rest };
+      const current = await this.settings();
+      const merged: ServerSettings = { ...current, ...rest };
+      // Reminders/prefs: the newer edit wins (the coach may have changed them on the server).
+      if ((reminders || prefs) && clientWins(remindersUpdatedAt, current.remindersUpdatedAt)) {
+        if (reminders) merged.reminders = reminders;
+        if (prefs) merged.prefs = { ...current.prefs, ...prefs };
+        merged.remindersUpdatedAt = remindersUpdatedAt ?? current.remindersUpdatedAt;
+      }
       await this.ctx.storage.put('settings', merged);
-      return json({ ok: true });
+      return json({
+        ok: true,
+        reminders: merged.reminders,
+        prefs: merged.prefs,
+        remindersUpdatedAt: merged.remindersUpdatedAt ?? 0,
+      });
     }
 
     if (path === '/status' && req.method === 'GET') {
@@ -143,6 +165,10 @@ export class CoachDO extends DurableObject<Env> {
         text: job.status === 'running' ? (this.partial.get(job.id) ?? '') : job.text,
         stopReason: job.stopReason ?? null,
         error: job.error ?? null,
+        changes: job.changes ?? [],
+        reminders: job.reminders ?? null,
+        prefs: job.prefs ?? null,
+        remindersUpdatedAt: job.remindersUpdatedAt ?? null,
       });
     }
 
@@ -170,20 +196,57 @@ export class CoachDO extends DurableObject<Env> {
     try {
       if (!apiKey) throw new Error('Nessuna API key Anthropic sul server. Aprila in Impostazioni e premi Salva.');
       const client = new Anthropic({ apiKey, baseURL: this.env.ANTHROPIC_BASE_URL || undefined, maxRetries: 3 });
-      // The client builds the full request (model, system, messages, output_config…).
-      const params = job.params as unknown as Parameters<typeof client.beta.messages.stream>[0];
-      const stream = client.beta.messages.stream(params);
-      let partial = '';
-      stream.on('text', (d) => {
-        partial += d;
-        this.partial.set(job.id, partial);
-      });
-      const final = await stream.finalMessage();
-      job.text = final.content
-        .filter((b) => b.type === 'text')
-        .map((b) => (b as { text: string }).text)
-        .join('');
-      job.stopReason = final.stop_reason;
+      // The client builds the full request (model, system, messages, tools, output_config…).
+      type Params = Parameters<typeof client.beta.messages.stream>[0];
+      const params = job.params as unknown as Params;
+      const messages: BetaMessageParam[] = [...(params.messages ?? [])];
+      const texts: string[] = [];
+      const changes: string[] = [];
+      let toolState: ToolState | null = null;
+
+      for (let round = 0; ; round++) {
+        const stream = client.beta.messages.stream({ ...params, messages });
+        let partial = '';
+        stream.on('text', (d) => {
+          partial += d;
+          this.partial.set(job.id, [...texts, partial].filter(Boolean).join('\n\n'));
+        });
+        const final = await stream.finalMessage();
+        const text = final.content
+          .filter((b) => b.type === 'text')
+          .map((b) => (b as { text: string }).text)
+          .join('');
+        if (text) texts.push(text);
+        job.stopReason = final.stop_reason;
+
+        const toolUses = final.content.filter((b) => b.type === 'tool_use') as { id: string; name: string; input: unknown }[];
+        if (final.stop_reason !== 'tool_use' || !toolUses.length || round >= MAX_TOOL_ROUNDS) break;
+
+        // Run the coach's tool calls against the stored reminders/prefs.
+        const s = await this.settings();
+        toolState ??= { reminders: s.reminders, prefs: s.prefs };
+        const results = toolUses.map((tu) => {
+          if (!TOOL_NAMES.has(tu.name)) {
+            return { type: 'tool_result' as const, tool_use_id: tu.id, content: `Error: unknown tool ${tu.name}`, is_error: true };
+          }
+          const o = applyToolCall(toolState!, tu.name, tu.input);
+          toolState = o.state;
+          if (o.summary) changes.push(o.summary);
+          return { type: 'tool_result' as const, tool_use_id: tu.id, content: o.result, is_error: o.isError };
+        });
+        if (changes.length) {
+          const now = Date.now();
+          await this.ctx.storage.put('settings', { ...s, reminders: toolState.reminders, prefs: toolState.prefs, remindersUpdatedAt: now });
+          job.reminders = toolState.reminders;
+          job.prefs = toolState.prefs;
+          job.remindersUpdatedAt = now;
+          job.changes = [...changes];
+        }
+        // Echo the assistant turn back unchanged (thinking blocks included), then the results.
+        messages.push({ role: 'assistant', content: final.content } as unknown as BetaMessageParam);
+        messages.push({ role: 'user', content: results });
+      }
+      job.text = texts.join('\n\n');
       job.status = 'done';
     } catch (e) {
       job.status = 'error';

@@ -181,3 +181,4 @@ label.row input[type='date'] { width: auto; }
 .rem-edit { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .rem-edit .row input[type='time'] { width: auto; }
 .ok { color: var(--accent); }
+.coach .page-head { padding-right: 44px; }

@@ -38,9 +38,10 @@ export function NotificationSettings() {
     }
   };
 
-  const setPrefs = (p: Partial<NotifPrefs>) => setState((st) => ({ notifPrefs: { ...st.notifPrefs, ...p } }));
+  const setPrefs = (p: Partial<NotifPrefs>) =>
+    setState((st) => ({ notifPrefs: { ...st.notifPrefs, ...p }, remindersUpdatedAt: Date.now() }));
   const setRem = (id: string, p: Partial<Reminder>) =>
-    setState((st) => ({ reminders: st.reminders.map((r) => (r.id === id ? { ...r, ...p } : r)) }));
+    setState((st) => ({ reminders: st.reminders.map((r) => (r.id === id ? { ...r, ...p } : r)), remindersUpdatedAt: Date.now() }));
 
   if (!serverConfigured()) {
     return (
@@ -161,13 +162,13 @@ export function NotificationSettings() {
                 <button
                   type="button"
                   className="btn ghost small danger"
-                  onClick={() => confirm(`Eliminare “${r.title}”?`) && setState((st) => ({ reminders: st.reminders.filter((x) => x.id !== r.id) }))}
+                  onClick={() => confirm(`Eliminare “${r.title}”?`) && setState((st) => ({ reminders: st.reminders.filter((x) => x.id !== r.id), remindersUpdatedAt: Date.now() }))}
                 >
                   Elimina
                 </button>
               </div>
             ))}
-            <button type="button" className="btn" onClick={() => setState((st) => ({ reminders: [...st.reminders, newReminder()] }))}>
+            <button type="button" className="btn" onClick={() => setState((st) => ({ reminders: [...st.reminders, newReminder()], remindersUpdatedAt: Date.now() }))}>
               + Aggiungi promemoria
             </button>
           </div>

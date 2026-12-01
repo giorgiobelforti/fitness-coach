@@ -54,6 +54,8 @@ export interface AppState {
   pushEnabled: boolean;
   notifPrefs: NotifPrefs;
   reminders: Reminder[];
+  /** ms timestamp of the last change to reminders/notifPrefs (here or by the coach on the server) */
+  remindersUpdatedAt: number;
   /** key: `${date}|${reminderId}` -> 'done' */
   remindersDone: Record<string, 'done'>;
   /** coach request running on the server (survives lock / reload) */
@@ -82,6 +84,7 @@ export function initialState(): AppState {
     pushEnabled: false,
     notifPrefs: defaultPrefs(),
     reminders: [],
+    remindersUpdatedAt: 0,
     remindersDone: {},
     pendingJob: null,
   };

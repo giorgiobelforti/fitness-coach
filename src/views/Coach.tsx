@@ -9,7 +9,7 @@ import {
   planParams,
   replyFromResult,
 } from '../coach/client';
-import { ServerError, newJobId, serverReady, submitJob, waitForJob } from '../server';
+import { ServerError, adoptServerReminders, newJobId, serverReady, submitJob, waitForJob } from '../server';
 import type { Plan } from '../planSchema';
 import { logSummary } from '../coach/prompts';
 import { daysBetween, isoDate } from '../dates';
@@ -58,6 +58,12 @@ function savePlanEvent(plan: Plan) {
  * Safe to call repeatedly: only one waiter runs at a time, and the result is
  * applied only once.
  */
+function pushChanges(changes: string[] | undefined) {
+  if (!changes?.length) return;
+  const hint = getState().pushEnabled ? '' : '\nAttiva le notifiche in ⚙️ → Notifiche per riceverli su questo iPhone.';
+  push({ role: 'assistant', event: true, at: now(), content: changes.map((c) => `- ${c}`).join('\n') + hint });
+}
+
 let resuming = false;
 export async function resumePendingJob() {
   const job = getState().pendingJob;
@@ -68,11 +74,16 @@ export async function resumePendingJob() {
     const r = await waitForJob(job.id, (t) => (job.kind === 'reply' ? setUI({ streaming: t }) : setUI({ buildChars: t.length })));
     if (getState().pendingJob?.id !== job.id) return; // already applied
     setState({ pendingJob: null });
-    if (r.status === 'error') throw new CoachError(r.error ?? 'Coach error');
+    adoptServerReminders(r); // the coach may have changed reminders on the server
+    if (r.status === 'error') {
+      pushChanges(r.changes);
+      throw new CoachError(r.error ?? 'Coach error');
+    }
     const result = { text: r.text, stopReason: r.stopReason };
     if (job.kind === 'reply') {
       const reply = replyFromResult(result);
       if (reply) push({ role: 'assistant', content: reply, at: now() });
+      pushChanges(r.changes);
     } else {
       savePlanEvent(planFromResult(result));
     }
@@ -108,7 +119,8 @@ async function send(text: string) {
   setUI({ busy: 'reply', streaming: '', error: '' });
   try {
     const reply = await coachReply(getState(), getState().chat, (full) => setUI({ streaming: full }));
-    if (reply) push({ role: 'assistant', content: reply, at: now() });
+    if (reply.text) push({ role: 'assistant', content: reply.text, at: now() });
+    pushChanges(reply.changes);
   } catch (e) {
     setUI({ error: (e as Error).message });
   } finally {

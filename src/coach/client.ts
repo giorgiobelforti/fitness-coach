@@ -1,6 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
-import type { BetaMessageParam, BetaMessage } from '@anthropic-ai/sdk/resources/beta/messages/messages';
+import type { BetaMessageParam, BetaMessage, BetaToolUnion } from '@anthropic-ai/sdk/resources/beta/messages/messages';
+import { COACH_TOOLS, applyToolCall } from '../../worker/src/reminderTools';
+import { getState, setState } from '../store';
 import { PlanSchema, normalizePlan, validatePlan, type Plan } from '../planSchema';
 import type { AppState, ChatMessage } from '../store';
 import { BUILD_PLAN_INSTRUCTIONS, COACH_SYSTEM, coachContext } from './prompts';
@@ -56,6 +58,8 @@ function friendlyError(e: unknown): CoachError {
 export interface CoachResult {
   text: string;
   stopReason: string | null;
+  /** Human-readable lines for reminder/notification changes the coach made */
+  changes?: string[];
 }
 
 /** Request params for a normal coach reply (sent as-is to the API or to the server). */
@@ -67,6 +71,7 @@ export function chatParams(state: AppState, chat: ChatMessage[]) {
     fallbacks: 'default' as const,
     output_config: { effort: 'medium' as const },
     system: system(state),
+    tools: COACH_TOOLS as unknown as BetaToolUnion[],
     messages: toApiMessages(chat),
   };
 }
@@ -91,7 +96,10 @@ export function planParams(state: AppState, chat: ChatMessage[]) {
   };
 }
 
-/** Run a request directly from the phone (used when no server is paired). */
+/**
+ * Run a request directly from the phone (used when no server is paired).
+ * Handles the reminder tools locally, against the store.
+ */
 async function runDirect(
   apiKey: string,
   params: ReturnType<typeof chatParams> | ReturnType<typeof planParams>,
@@ -99,17 +107,37 @@ async function runDirect(
   signal?: AbortSignal,
 ): Promise<CoachResult> {
   if (!apiKey) throw new CoachError('Add your Anthropic API key in Settings to talk to the coach.');
+  const messages: BetaMessageParam[] = [...params.messages];
+  const texts: string[] = [];
+  const changes: string[] = [];
   try {
-    const stream = client(apiKey).beta.messages.stream(params, { signal });
-    let full = '';
-    stream.on('text', (delta) => {
-      full += delta;
-      onText(full);
-    });
-    const final = await stream.finalMessage();
-    return { text: textOf(final) || full, stopReason: final.stop_reason };
+    for (let round = 0; ; round++) {
+      const stream = client(apiKey).beta.messages.stream({ ...params, messages }, { signal });
+      let partial = '';
+      stream.on('text', (delta) => {
+        partial += delta;
+        onText([...texts, partial].filter(Boolean).join('\n\n'));
+      });
+      const final = await stream.finalMessage();
+      const text = textOf(final);
+      if (text) texts.push(text);
+      const toolUses = final.content.filter((b) => b.type === 'tool_use') as { id: string; name: string; input: unknown }[];
+      if (final.stop_reason !== 'tool_use' || !toolUses.length || round >= 5) {
+        return { text: texts.join('\n\n'), stopReason: final.stop_reason, changes };
+      }
+      let st = { reminders: getState().reminders, prefs: getState().notifPrefs };
+      const results = toolUses.map((tu) => {
+        const o = applyToolCall(st, tu.name, tu.input);
+        st = o.state;
+        if (o.summary) changes.push(o.summary);
+        return { type: 'tool_result' as const, tool_use_id: tu.id, content: o.result, is_error: o.isError };
+      });
+      setState({ reminders: st.reminders, notifPrefs: st.prefs, remindersUpdatedAt: Date.now() });
+      messages.push({ role: 'assistant', content: final.content } as unknown as BetaMessageParam);
+      messages.push({ role: 'user', content: results });
+    }
   } catch (e) {
-    if (signal?.aborted) return { text: '', stopReason: 'aborted' };
+    if (signal?.aborted) return { text: '', stopReason: 'aborted', changes };
     throw friendlyError(e);
   }
 }
@@ -136,7 +164,8 @@ export function planFromResult(r: CoachResult): Plan {
 
 /** Direct-mode coach reply. */
 export async function coachReply(state: AppState, chat: ChatMessage[], onText: (full: string) => void, signal?: AbortSignal) {
-  return replyFromResult(await runDirect(state.apiKey, chatParams(state, chat), onText, signal));
+  const r = await runDirect(state.apiKey, chatParams(state, chat), onText, signal);
+  return { text: replyFromResult(r), changes: r.changes ?? [] };
 }
 
 /** Direct-mode plan build. onProgress gets the streamed char count. */
