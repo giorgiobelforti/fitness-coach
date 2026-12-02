@@ -1,0 +1,833 @@
+[
+ {
+  "id": "back-squat",
+  "nome": "Back squat",
+  "tipo": "animated",
+  "alias": [
+   "back squat",
+   "squat",
+   "barbell squat",
+   "squat con bilanciere"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "front-squat",
+  "nome": "Front squat",
+  "tipo": "animated",
+  "alias": [
+   "front squat"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "goblet-squat",
+  "nome": "Goblet squat",
+  "tipo": "animated",
+  "alias": [
+   "goblet squat",
+   "goblet"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "squat-hold",
+  "nome": "Deep squat hold",
+  "tipo": "still",
+  "alias": [
+   "deep squat",
+   "squat hold",
+   "deep squat hold",
+   "goblet squat hold"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "bodyweight-squat",
+  "nome": "Air squat",
+  "tipo": "animated",
+  "alias": [
+   "air squat",
+   "bodyweight squat",
+   "squat a corpo libero"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "leg-press",
+  "nome": "Leg press",
+  "tipo": "animated",
+  "alias": [
+   "leg press",
+   "pressa"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "deadlift",
+  "nome": "Deadlift",
+  "tipo": "animated",
+  "alias": [
+   "deadlift",
+   "stacco",
+   "trap bar",
+   "conventional"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "rdl",
+  "nome": "Romanian deadlift",
+  "tipo": "animated",
+  "alias": [
+   "romanian deadlift",
+   "rdl",
+   "stacco rumeno",
+   "stiff leg"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "kb-swing",
+  "nome": "Kettlebell swing",
+  "tipo": "animated",
+  "alias": [
+   "kettlebell swing",
+   "kb swing",
+   "swing"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "hip-thrust",
+  "nome": "Hip thrust",
+  "tipo": "animated",
+  "alias": [
+   "hip thrust",
+   "glute thrust"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "glute-bridge",
+  "nome": "Glute bridge",
+  "tipo": "animated",
+  "alias": [
+   "glute bridge",
+   "ponte glutei",
+   "bridge"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "lunge",
+  "nome": "Lunge",
+  "tipo": "animated",
+  "alias": [
+   "walking lunge",
+   "lunge",
+   "affondi",
+   "reverse lunge",
+   "forward lunge",
+   "affondo"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "split-squat",
+  "nome": "Bulgarian split squat",
+  "tipo": "animated",
+  "alias": [
+   "bulgarian",
+   "split squat",
+   "rear foot elevated"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "step-up",
+  "nome": "Step-up",
+  "tipo": "animated",
+  "alias": [
+   "step up",
+   "step-up"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "leg-curl",
+  "nome": "Leg curl",
+  "tipo": "animated",
+  "alias": [
+   "leg curl",
+   "hamstring curl",
+   "leg curl sdraiato"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "leg-extension",
+  "nome": "Leg extension",
+  "tipo": "animated",
+  "alias": [
+   "leg extension"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "calf-raise",
+  "nome": "Calf raise",
+  "tipo": "animated",
+  "alias": [
+   "calf raise",
+   "calf",
+   "polpacci"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "bench-press",
+  "nome": "Bench press",
+  "tipo": "animated",
+  "alias": [
+   "bench press",
+   "panca piana",
+   "barbell bench",
+   "panca"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "db-bench",
+  "nome": "Dumbbell bench press",
+  "tipo": "animated",
+  "alias": [
+   "dumbbell bench",
+   "db bench",
+   "dumbbell press",
+   "panca manubri"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "incline-press",
+  "nome": "Incline dumbbell press",
+  "tipo": "animated",
+  "alias": [
+   "incline dumbbell press",
+   "incline press",
+   "incline bench",
+   "panca inclinata"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "ohp",
+  "nome": "Overhead press",
+  "tipo": "animated",
+  "alias": [
+   "overhead press",
+   "overhead barbell press",
+   "military press",
+   "ohp",
+   "lento avanti",
+   "shoulder press barbell"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "seated-db-press",
+  "nome": "Seated dumbbell shoulder press",
+  "tipo": "animated",
+  "alias": [
+   "dumbbell shoulder press",
+   "shoulder press",
+   "lento manubri",
+   "arnold"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "push-up",
+  "nome": "Push-up",
+  "tipo": "animated",
+  "alias": [
+   "push-up",
+   "push up",
+   "pushup",
+   "piegamenti",
+   "flessioni"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "dips",
+  "nome": "Dips",
+  "tipo": "animated",
+  "alias": [
+   "dips",
+   "dip",
+   "parallele"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "chest-fly",
+  "nome": "Chest fly",
+  "tipo": "animated",
+  "alias": [
+   "fly",
+   "flye",
+   "croci",
+   "cable fly",
+   "pec deck"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "pull-up",
+  "nome": "Pull-up",
+  "tipo": "animated",
+  "alias": [
+   "pull-up",
+   "pull up",
+   "pullup",
+   "chin-up",
+   "chin up",
+   "trazioni"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "lat-pulldown",
+  "nome": "Lat pulldown",
+  "tipo": "animated",
+  "alias": [
+   "lat pulldown",
+   "pulldown",
+   "lat machine"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "barbell-row",
+  "nome": "Barbell row",
+  "tipo": "animated",
+  "alias": [
+   "barbell row",
+   "pendlay",
+   "rematore",
+   "bent over row",
+   "row"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "db-row",
+  "nome": "Dumbbell row",
+  "tipo": "animated",
+  "alias": [
+   "dumbbell row",
+   "chest-supported",
+   "one-arm row",
+   "single arm row",
+   "rematore manubrio",
+   "db row"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "cable-row",
+  "nome": "Seated cable row",
+  "tipo": "animated",
+  "alias": [
+   "cable row",
+   "seated row",
+   "pulley"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "face-pull",
+  "nome": "Face pull",
+  "tipo": "animated",
+  "alias": [
+   "face pull",
+   "face-pull"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "band-pull-apart",
+  "nome": "Band pull-apart",
+  "tipo": "animated",
+  "alias": [
+   "pull-apart",
+   "pull apart",
+   "band pull"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "lateral-raise",
+  "nome": "Lateral raise",
+  "tipo": "animated",
+  "alias": [
+   "lateral raise",
+   "alzate laterali",
+   "side raise",
+   "cable lateral"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "front-raise",
+  "nome": "Front raise",
+  "tipo": "animated",
+  "alias": [
+   "front raise",
+   "alzate frontali"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "biceps-curl",
+  "nome": "Biceps curl",
+  "tipo": "animated",
+  "alias": [
+   "curl",
+   "bicipiti",
+   "hammer curl",
+   "incline curl",
+   "incline dumbbell curl"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "triceps-pushdown",
+  "nome": "Triceps pushdown",
+  "tipo": "animated",
+  "alias": [
+   "pushdown",
+   "push down",
+   "tricipiti ai cavi",
+   "rope"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "overhead-extension",
+  "nome": "Overhead triceps extension",
+  "tipo": "animated",
+  "alias": [
+   "overhead triceps",
+   "overhead extension",
+   "french press",
+   "skull"
+  ],
+  "area": "forza"
+ },
+ {
+  "id": "plank",
+  "nome": "Plank",
+  "tipo": "still",
+  "alias": [
+   "plank"
+  ],
+  "area": "core"
+ },
+ {
+  "id": "side-plank",
+  "nome": "Side plank",
+  "tipo": "still",
+  "alias": [
+   "side plank",
+   "plank laterale"
+  ],
+  "area": "core"
+ },
+ {
+  "id": "dead-bug",
+  "nome": "Dead bug",
+  "tipo": "animated",
+  "alias": [
+   "dead bug"
+  ],
+  "area": "core"
+ },
+ {
+  "id": "bird-dog",
+  "nome": "Bird dog",
+  "tipo": "animated",
+  "alias": [
+   "bird dog",
+   "bird-dog"
+  ],
+  "area": "core"
+ },
+ {
+  "id": "hanging-knee-raise",
+  "nome": "Hanging knee raise",
+  "tipo": "animated",
+  "alias": [
+   "knee raise",
+   "leg raise",
+   "hanging"
+  ],
+  "area": "core"
+ },
+ {
+  "id": "crunch",
+  "nome": "Crunch",
+  "tipo": "animated",
+  "alias": [
+   "crunch",
+   "sit-up",
+   "addominali"
+  ],
+  "area": "core"
+ },
+ {
+  "id": "farmer-carry",
+  "nome": "Farmer carry",
+  "tipo": "animated",
+  "alias": [
+   "farmer",
+   "carry"
+  ],
+  "area": "core"
+ },
+ {
+  "id": "cat-cow",
+  "nome": "Cat-cow",
+  "tipo": "animated",
+  "alias": [
+   "cat-cow",
+   "cat cow",
+   "gatto"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "ninety-ninety",
+  "nome": "90/90 hip switches",
+  "tipo": "animated",
+  "alias": [
+   "90/90",
+   "90-90",
+   "hip switches"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "couch-stretch",
+  "nome": "Couch stretch",
+  "tipo": "still",
+  "alias": [
+   "couch stretch",
+   "couch"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "hip-flexor-stretch",
+  "nome": "Kneeling hip flexor stretch",
+  "tipo": "still",
+  "alias": [
+   "hip flexor",
+   "half-kneeling",
+   "half kneeling",
+   "flessori"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "low-lunge",
+  "nome": "Low lunge (Anjaneyasana)",
+  "tipo": "still",
+  "alias": [
+   "low lunge",
+   "anjaneyasana",
+   "affondo basso"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "lizard",
+  "nome": "Lizard pose",
+  "tipo": "still",
+  "alias": [
+   "lizard"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "pigeon",
+  "nome": "Pigeon pose",
+  "tipo": "still",
+  "alias": [
+   "pigeon",
+   "piccione"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "pyramid",
+  "nome": "Pyramid pose",
+  "tipo": "still",
+  "alias": [
+   "pyramid",
+   "parsvottanasana"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "thread-needle",
+  "nome": "Thread the needle",
+  "tipo": "still",
+  "alias": [
+   "thread the needle"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "open-book",
+  "nome": "Thoracic open book",
+  "tipo": "animated",
+  "alias": [
+   "open book",
+   "open books",
+   "thoracic"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "wall-slide",
+  "nome": "Wall slides",
+  "tipo": "animated",
+  "alias": [
+   "wall slide",
+   "wall slides"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "neck-circles",
+  "nome": "Neck circles",
+  "tipo": "animated",
+  "alias": [
+   "neck circle",
+   "neck"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "down-dog",
+  "nome": "Downward dog",
+  "tipo": "still",
+  "alias": [
+   "downward dog",
+   "down dog",
+   "cane a testa in giù",
+   "adho mukha"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "down-dog-pedal",
+  "nome": "Downward dog with pedaling",
+  "tipo": "animated",
+  "alias": [
+   "downward dog with pedaling",
+   "dog with pedal",
+   "pedaling",
+   "pedalling"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "cobra",
+  "nome": "Cobra",
+  "tipo": "still",
+  "alias": [
+   "cobra",
+   "upward dog",
+   "up dog"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "forward-fold",
+  "nome": "Standing forward fold",
+  "tipo": "still",
+  "alias": [
+   "forward fold",
+   "uttanasana",
+   "toe touch"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "hamstring-stretch",
+  "nome": "Hamstring stretch",
+  "tipo": "still",
+  "alias": [
+   "hamstring stretch",
+   "hamstring"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "quad-stretch",
+  "nome": "Standing quad stretch",
+  "tipo": "still",
+  "alias": [
+   "quad stretch",
+   "quadriceps stretch"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "chest-stretch",
+  "nome": "Doorway chest stretch",
+  "tipo": "still",
+  "alias": [
+   "chest stretch",
+   "doorway",
+   "pec stretch"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "bridge-pose",
+  "nome": "Bridge pose",
+  "tipo": "still",
+  "alias": [
+   "bridge pose",
+   "setu bandha"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "supine-twist",
+  "nome": "Supine twist",
+  "tipo": "still",
+  "alias": [
+   "supine twist",
+   "torsione"
+  ],
+  "area": "mobilita"
+ },
+ {
+  "id": "legs-up-wall",
+  "nome": "Legs up the wall",
+  "tipo": "still",
+  "alias": [
+   "legs up the wall",
+   "viparita"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "savasana",
+  "nome": "Savasana",
+  "tipo": "still",
+  "alias": [
+   "savasana",
+   "corpse",
+   "relaxation"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "butterfly",
+  "nome": "Reclined butterfly",
+  "tipo": "still",
+  "alias": [
+   "butterfly",
+   "farfalla",
+   "baddha konasana"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "seated-breath",
+  "nome": "Seated breathing",
+  "tipo": "still",
+  "alias": [
+   "box breathing",
+   "breathing",
+   "respirazione",
+   "breath"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "sun-salutation",
+  "nome": "Sun salutation A",
+  "tipo": "animated",
+  "alias": [
+   "sun salutation",
+   "surya namaskar",
+   "saluto al sole"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "warrior-1",
+  "nome": "Warrior I",
+  "tipo": "still",
+  "alias": [
+   "warrior i",
+   "warrior 1",
+   "virabhadrasana i",
+   "guerriero 1"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "warrior-2",
+  "nome": "Warrior II",
+  "tipo": "still",
+  "alias": [
+   "warrior ii",
+   "warrior 2",
+   "virabhadrasana ii",
+   "guerriero 2"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "triangle",
+  "nome": "Triangle pose",
+  "tipo": "still",
+  "alias": [
+   "triangle",
+   "trikonasana",
+   "triangolo"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "chair-pose",
+  "nome": "Chair pose",
+  "tipo": "still",
+  "alias": [
+   "chair pose",
+   "utkatasana",
+   "sedia"
+  ],
+  "area": "yoga"
+ },
+ {
+  "id": "tree-pose",
+  "nome": "Tree pose",
+  "tipo": "still",
+  "alias": [
+   "tree",
+   "vrksasana",
+   "albero"
+  ],
+  "area": "yoga"
+ }
+]

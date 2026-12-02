@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Ricerca trainer: pacchetto e risultati locali
+tools/ricerca-trainer.zip
+tools/ricerca-trainer/risultati/
+tools/ricerca-trainer/risultati-trainer.zip

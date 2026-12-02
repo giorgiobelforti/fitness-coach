@@ -1,0 +1,96 @@
+{
+  "_nota": "Puoi modificare questo file. 'youtube' = URL del canale (lascia vuoto se non lo conosci: lo script cercherà per nome). 'filtro_canale' = parola che deve comparire nel nome del canale nei risultati di ricerca. 'aree' = forza, core, mobilita, yoga. 'esercizi' (facoltativo) = limita a questi id.",
+  "trainer": [
+    {
+      "id": "jeff-nippard",
+      "nome": "Jeff Nippard",
+      "ruolo": "forza (principale)",
+      "youtube": "https://www.youtube.com/@JeffNippard",
+      "instagram": "jeffnippard",
+      "cerca": "Jeff Nippard",
+      "filtro_canale": "Nippard",
+      "aree": ["forza", "core"]
+    },
+    {
+      "id": "mike-israetel",
+      "nome": "Mike Israetel (Renaissance Periodization)",
+      "ruolo": "forza (secondo)",
+      "youtube": "https://www.youtube.com/@RenaissancePeriodization",
+      "instagram": "drmikeisraetel",
+      "cerca": "Renaissance Periodization",
+      "filtro_canale": "Renaissance",
+      "aree": ["forza", "core"]
+    },
+    {
+      "id": "aaron-horschig",
+      "nome": "Aaron Horschig (Squat University)",
+      "ruolo": "sicurezza gambe e schiena",
+      "youtube": "https://www.youtube.com/@SquatUniversity",
+      "instagram": "squat_university",
+      "cerca": "Squat University",
+      "filtro_canale": "Squat University",
+      "aree": ["forza", "core", "mobilita"]
+    },
+    {
+      "id": "mike-reinold",
+      "nome": "Mike Reinold",
+      "ruolo": "sicurezza spalle e parte superiore",
+      "youtube": "",
+      "instagram": "mikereinold",
+      "cerca": "Mike Reinold",
+      "filtro_canale": "Reinold",
+      "aree": ["forza", "core", "mobilita"]
+    },
+    {
+      "id": "bret-contreras",
+      "nome": "Bret Contreras",
+      "ruolo": "hip thrust e ponte glutei",
+      "youtube": "https://www.youtube.com/@BretContreras1",
+      "instagram": "bretcontreras1",
+      "cerca": "Bret Contreras",
+      "filtro_canale": "Contreras",
+      "aree": ["forza"],
+      "esercizi": ["hip-thrust", "glute-bridge"]
+    },
+    {
+      "id": "doctor-jo",
+      "nome": "Doctor Jo",
+      "ruolo": "mobilita (principale)",
+      "youtube": "https://www.youtube.com/@AskDoctorJo",
+      "instagram": "",
+      "cerca": "Ask Doctor Jo",
+      "filtro_canale": "Doctor Jo",
+      "aree": ["mobilita", "core"]
+    },
+    {
+      "id": "kelly-starrett",
+      "nome": "Kelly Starrett (The Ready State)",
+      "ruolo": "mobilita (secondo)",
+      "youtube": "https://www.youtube.com/@TheReadyState",
+      "instagram": "thereadystate",
+      "cerca": "The Ready State Kelly Starrett",
+      "filtro_canale": "Ready State",
+      "aree": ["mobilita"]
+    },
+    {
+      "id": "ariele-foster",
+      "nome": "Dr. Ariele Foster",
+      "ruolo": "yoga (principale)",
+      "youtube": "",
+      "instagram": "dr.ariele.foster",
+      "cerca": "Ariele Foster",
+      "filtro_canale": "Foster",
+      "aree": ["yoga", "mobilita"]
+    },
+    {
+      "id": "jules-mitchell",
+      "nome": "Jules Mitchell",
+      "ruolo": "yoga (secondo)",
+      "youtube": "",
+      "instagram": "julesyoga",
+      "cerca": "Jules Mitchell yoga",
+      "filtro_canale": "Mitchell",
+      "aree": ["yoga", "mobilita"]
+    }
+  ]
+}
