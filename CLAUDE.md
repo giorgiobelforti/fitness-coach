@@ -15,6 +15,7 @@ L'utente parla italiano: rispondigli in italiano.
 
 ## Regole pratiche
 - **Il repo è pubblico.** Niente segreti, niente dati personali (peso, salute, nomi), niente trascrizioni integrali di contenuti protetti. Le conoscenze estratte dai creator e i dati dell'utente stanno sul server (Cloudflare) o sul telefono, non qui.
-- Commit come `giorgiobelforti <363134694+giorgiobelforti@users.noreply.github.com>`.
+- Commit: autore `giorgiobelforti <363134694+giorgiobelforti@users.noreply.github.com>`, committer `Claude <noreply@anthropic.com>` (richiesto dal controllo dei commit).
+- Deploy del Worker: Cloudflare a volte risponde "code 971" (troppe richieste): aspettare 2-3 minuti e riprovare.
 - Architettura, deploy e segreti: vedi `docs/HANDOFF.md`.
 - Indice della conoscenza: `docs/knowledge/README.md`.
