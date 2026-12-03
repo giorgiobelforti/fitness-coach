@@ -29,3 +29,10 @@ I Termini di YouTube vietano di scaricare contenuti. Usare un clip come solo rif
 
 ## Foto richieste all'utente
 A figura intera, abiti da palestra, laterale e a 45° (anche frontale), sfondo neutro, buona luce, stessa inquadratura dei clip di riferimento.
+
+## Alternativa a costo zero: Nano Banana (chiesta dall'utente, 2026-12-03)
+- **API Gemini: nessun livello gratuito per i modelli Nano Banana** nel 2026 (pagina prezzi "Not available"; Pro 0,134 $/immagine). Fonti di terze parti, non la pagina Google.
+- **Gratis solo dalle app**: app Gemini (limiti che cambiano spesso; ~20 immagini/giorno con Nano Banana 2 secondo una guida 2026) e **Google Flow** (fino a ~400/giorno Nano Banana 2.1 + 2 Lite, 20 Pro, secondo una fonte) [da verificare].
+- Piano: 3–4 fotogrammi chiave per esercizio (partenza, metà, punto più basso…) generati nell'app con **foto dell'utente + screenshot del trainer nel fotogramma giusto** come riferimento di posa; caricati nell'app; l'app li anima in loop (effetto GIF). ~25 esercizi × 4 = ~100 immagini: 1–2 giorni di limiti gratuiti. Lavoro manuale ma costo zero.
+- Limiti: posizioni chiave e non movimento fluido; ogni immagine va controllata (mani, bilanciere, coerenza del viso).
+- Fonti: https://blog.laozhang.ai/en/posts/nano-banana-api-pricing-free-vs-pro · https://felloai.com/is-nano-banana-free/ · https://support.google.com/gemini/answer/16275805
