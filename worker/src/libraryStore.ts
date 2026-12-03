@@ -728,18 +728,26 @@ export class Library {
       const next = await this.pickModel(keys, model);
       if (next) return this.gemini({ ...keys, geminiModel: next }, request, true);
     }
+    if (res.status >= 500 && !retried) {
+      // modello sovraccarico: prova una volta un altro flash (es. la versione lite), senza cambiarlo per sempre
+      const alt = await this.pickModel(keys, model, false);
+      if (alt) {
+        console.log(`library: ${model} occupato (${res.status}), provo ${alt}`);
+        return this.gemini({ ...keys, geminiModel: alt }, request, true);
+      }
+    }
     const e = new Error(`Gemini ${res.status} (${model}): ${msg}`) as Error & { status?: number };
     e.status = res.status;
     throw e;
   }
 
   /** Elenca i modelli disponibili per la chiave e salva il miglior "flash". */
-  private async pickModel(keys: LibraryKeys, current: string): Promise<string | null> {
+  private async pickModel(keys: LibraryKeys, current: string, persist = true): Promise<string | null> {
     const res = await this.fetcher(`${this.envKeys.geminiBase ?? GEMINI}/models?pageSize=1000`, { headers: { 'x-goog-api-key': keys.geminiKey! } });
     if (!res.ok) return null;
     const list = ((await res.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] }).models ?? [];
     const next = chooseFlashModel(list.filter((m) => m.name.replace(/^models\//, '') !== current));
-    if (!next) return null;
+    if (!next || !persist) return next;
     await this.storage.put('lib:model', next);
     // i video falliti per il modello sbagliato tornano in coda
     this.sql.exec(`UPDATE lib_items SET status = 'queued', attempts = 0, error = NULL WHERE status = 'error' AND error LIKE 'Gemini 404%'`);
