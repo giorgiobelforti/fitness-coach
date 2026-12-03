@@ -16,3 +16,4 @@ Leggi questi file **prima** di fare nuove ricerche. Aggiungi qui ogni nuova scop
 ## Lezioni apprese
 - Questo ambiente cloud ha rete limitata: YouTube, Instagram, TikTok, apify.com, supadata.ai, ai.google.dev sono bloccati. Per verificare prezzi o fare prove servono host aggiunti all'ambiente.
 - Waitrose, YouTube e Instagram bloccano gli IP dei datacenter (Cloudflare, GitHub Actions, cloud). Le soluzioni: servizi che scaricano per conto nostro (Gemini per YouTube, Apify per i social) oppure il PC di casa.
+- Log del server: `wrangler tail` dà 403 con il token attuale; funziona invece l'API Workers Logs (`POST /accounts/<id>/workers/observability/telemetry/query`, filtro su `$metadata.message` contiene "library").
