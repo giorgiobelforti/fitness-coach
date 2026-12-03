@@ -556,6 +556,12 @@ export class Library {
         this.sql.exec(`UPDATE lib_items SET status = 'queued', attempts = attempts - 1, error = ? WHERE id = ?`, msg.slice(0, 500), item.id);
         return [`Quota Gemini esaurita, riprovo tra un'ora`];
       }
+      if (err.status && err.status >= 500) {
+        // Gemini sovraccarico (503) o errore temporaneo: pausa di 10 minuti, il tentativo non conta
+        await this.storage.put('lib:nextAt', now + 10 * 60_000);
+        this.sql.exec(`UPDATE lib_items SET status = 'queued', attempts = attempts - 1, error = ? WHERE id = ?`, msg.slice(0, 500), item.id);
+        return [`Gemini occupato (${err.status}), riprovo tra 10 minuti`];
+      }
       const final = item.attempts + 1 >= 3;
       this.sql.exec(`UPDATE lib_items SET status = ?, error = ? WHERE id = ?`, final ? 'error' : 'queued', msg.slice(0, 500), item.id);
       if (!final) this.sql.exec('UPDATE lib_items SET priority = priority - 1 WHERE id = ?', item.id);
