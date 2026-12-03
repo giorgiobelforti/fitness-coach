@@ -14,6 +14,8 @@ import {
   type ServerSettings,
 } from './schedule';
 import { COACH_TOOLS, applyToolCall, clientWins, type PlanEdit, type ToolState } from './reminderTools';
+import { Library } from './libraryStore';
+import { AREAS, SEARCH_LIBRARY_TOOL, formatTipsForCoach, libraryPromptNote, type Area } from './library';
 
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
@@ -24,6 +26,14 @@ export interface Env {
   ALLOWED_ORIGINS: string;
   /** Optional, for local testing against a mock API */
   ANTHROPIC_BASE_URL?: string;
+  /** Optional: library keys can also be set from the app (stored in the Durable Object). */
+  GEMINI_API_KEY?: string;
+  YOUTUBE_API_KEY?: string;
+  APIFY_TOKEN?: string;
+  GEMINI_MODEL?: string;
+  /** Optional, for local testing against mocks */
+  GEMINI_BASE_URL?: string;
+  YOUTUBE_BASE_URL?: string;
 }
 
 interface Job {
@@ -58,6 +68,87 @@ const json = (data: unknown, status = 200) =>
 
 export class CoachDO extends DurableObject<Env> {
   private partial = new Map<string, string>();
+  private _lib?: Library;
+
+  private get lib(): Library {
+    this._lib ??= new Library(this.ctx.storage, {
+      geminiKey: this.env.GEMINI_API_KEY,
+      youtubeKey: this.env.YOUTUBE_API_KEY,
+      apifyToken: this.env.APIFY_TOKEN,
+      geminiModel: this.env.GEMINI_MODEL,
+      geminiBase: this.env.GEMINI_BASE_URL,
+      youtubeBase: this.env.YOUTUBE_BASE_URL,
+    });
+    return this._lib;
+  }
+
+  /** Called every minute by the cron trigger. */
+  async libraryTick(): Promise<string[]> {
+    try {
+      return await this.lib.tick();
+    } catch (e) {
+      console.log('library tick error', String(e));
+      return [`error: ${String(e)}`];
+    }
+  }
+
+  private async libraryRoute(path: string, req: Request, url: URL, body: Record<string, unknown> | null): Promise<Response | null> {
+    const lib = this.lib;
+    if (path === '/library' && req.method === 'GET') {
+      const k = await lib.keys();
+      return json({
+        ok: true,
+        stats: lib.stats(),
+        sources: lib.sources(),
+        items: lib.items(Number(url.searchParams.get('limit') ?? 60), url.searchParams.get('status') ?? undefined),
+        config: await lib.config(),
+        keys: { gemini: !!k.geminiKey, youtube: !!k.youtubeKey, apify: !!k.apifyToken, geminiModel: k.geminiModel },
+      });
+    }
+    if (path === '/library/keys' && req.method === 'PUT') {
+      await lib.setKeys(body ?? {});
+      return json({ ok: true });
+    }
+    if (path === '/library/config' && req.method === 'PUT') {
+      await lib.setConfig(body ?? {});
+      return json({ ok: true, config: await lib.config() });
+    }
+    if (path === '/library/sources' && req.method === 'POST') {
+      try {
+        return json({ ok: true, source: lib.upsertSource(body as never) });
+      } catch (e) {
+        return json({ error: (e as Error).message }, 400);
+      }
+    }
+    if (path === '/library/sources/remove' && req.method === 'POST') {
+      lib.removeSource(String(body?.id ?? ''));
+      return json({ ok: true });
+    }
+    if (path === '/library/ingest' && req.method === 'POST') {
+      const r = lib.ingest(String(body?.url ?? ''), typeof body?.note === 'string' ? body.note : undefined);
+      if (r.ok && r.status === 'queued') this.ctx.waitUntil(this.libraryTick());
+      return json(r, r.ok ? 200 : 400);
+    }
+    if (path === '/library/search' && req.method === 'GET') {
+      const area = url.searchParams.get('area') as Area | null;
+      return json({ ok: true, tips: lib.search(url.searchParams.get('q') ?? '', area && AREAS.includes(area) ? area : undefined, 20) });
+    }
+    if (path === '/library/item' && req.method === 'GET') {
+      return json({ ok: true, tips: lib.itemTips(url.searchParams.get('id') ?? '') });
+    }
+    if (path === '/library/retry' && req.method === 'POST') {
+      lib.retry(String(body?.id ?? ''));
+      return json({ ok: true });
+    }
+    if (path === '/library/delete' && req.method === 'POST') {
+      lib.deleteItem(String(body?.id ?? ''));
+      return json({ ok: true });
+    }
+    if (path === '/library/run' && req.method === 'POST') {
+      return json({ ok: true, log: await this.libraryTick() });
+    }
+    return null;
+  }
 
   private async settings(): Promise<ServerSettings> {
     const s = await this.ctx.storage.get<ServerSettings>('settings');
@@ -68,6 +159,11 @@ export class CoachDO extends DurableObject<Env> {
     const url = new URL(req.url);
     const path = url.pathname;
     const body = req.method === 'GET' ? null : ((await req.json().catch(() => ({}))) as Record<string, unknown>);
+
+    if (path.startsWith('/library')) {
+      const r = await this.libraryRoute(path, req, url, body);
+      if (r) return r;
+    }
 
     if (path === '/settings' && req.method === 'PUT') {
       const { apiKey, reminders, prefs, remindersUpdatedAt, ...rest } = body as Partial<ServerSettings> & { apiKey?: string };
@@ -194,6 +290,20 @@ export class CoachDO extends DurableObject<Env> {
     }
   }
 
+  /** Adds the library search tool and a short note to the coach request, when the library has content. */
+  private withLibrary<P extends { system?: unknown; tools?: unknown[] }>(params: P): P {
+    let stats: { tips: number; creators: string[] };
+    try {
+      stats = this.lib.stats();
+    } catch {
+      return params;
+    }
+    if (!stats.tips || !Array.isArray(params.tools) || params.tools.some((t) => (t as { name?: string }).name === SEARCH_LIBRARY_TOOL.name)) return params;
+    const note = { type: 'text', text: libraryPromptNote(stats) };
+    const system = typeof params.system === 'string' ? [{ type: 'text', text: params.system }, note] : Array.isArray(params.system) ? [...params.system, note] : [note];
+    return { ...params, system, tools: [...params.tools, SEARCH_LIBRARY_TOOL] };
+  }
+
   private async runJob(job: Job) {
     const apiKey = await this.ctx.storage.get<string>('apiKey');
     job.status = 'running';
@@ -203,7 +313,7 @@ export class CoachDO extends DurableObject<Env> {
       const client = new Anthropic({ apiKey, baseURL: this.env.ANTHROPIC_BASE_URL || undefined, maxRetries: 3 });
       // The client builds the full request (model, system, messages, tools, output_config…).
       type Params = Parameters<typeof client.beta.messages.stream>[0];
-      const params = job.params as unknown as Params;
+      const params = this.withLibrary(job.params as unknown as Params);
       const messages: BetaMessageParam[] = [...(params.messages ?? [])];
       const texts: string[] = [];
       const changes: string[] = [];
@@ -231,6 +341,11 @@ export class CoachDO extends DurableObject<Env> {
         const s = await this.settings();
         toolState ??= { reminders: s.reminders, prefs: s.prefs, store: s.shoppingStore ?? 'generic' };
         const results = toolUses.map((tu) => {
+          if (tu.name === SEARCH_LIBRARY_TOOL.name) {
+            const inp = (tu.input ?? {}) as { query?: string; area?: Area };
+            const found = this.lib.search(String(inp.query ?? ''), inp.area && AREAS.includes(inp.area) ? inp.area : undefined);
+            return { type: 'tool_result' as const, tool_use_id: tu.id, content: formatTipsForCoach(found), is_error: false };
+          }
           if (!TOOL_NAMES.has(tu.name)) {
             return { type: 'tool_result' as const, tool_use_id: tu.id, content: `Error: unknown tool ${tu.name}`, is_error: true };
           }
@@ -400,5 +515,6 @@ export default {
   async scheduled(_ev: ScheduledController, env: Env, ctx: ExecutionContext) {
     const stub = env.COACH.get(env.COACH.idFromName('main'));
     ctx.waitUntil(stub.tick());
+    ctx.waitUntil(stub.libraryTick());
   },
 } satisfies ExportedHandler<Env>;

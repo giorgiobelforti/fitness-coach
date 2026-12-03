@@ -239,6 +239,10 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
           <p className="muted">{s.isDefaultPlan ? 'Onboarding' : dueIn <= 0 ? 'Check-in due' : `Next check-in in ${dueIn}d`}</p>
           <h1>Coach</h1>
         </div>
+        <div className="row gap">
+        <button type="button" className="btn ghost small" onClick={() => go('library')}>
+          📚 Biblioteca
+        </button>
         {s.chat.length > 0 && (
           <button
             type="button"
@@ -250,6 +254,7 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
             Clear
           </button>
         )}
+        </div>
       </header>
 
       <div className="chat">

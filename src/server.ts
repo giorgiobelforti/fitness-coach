@@ -19,7 +19,7 @@ export class ServerError extends Error {
   }
 }
 
-async function call<T>(path: string, init: RequestInit = {}, token = getState().serverToken): Promise<T> {
+export async function call<T>(path: string, init: RequestInit = {}, token = getState().serverToken): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${BASE}${path}`, {

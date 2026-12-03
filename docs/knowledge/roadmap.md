@@ -13,3 +13,8 @@ Modello per compito, prompt caching, crediti API inclusi in Max se l'utente ha M
 
 ## Priorità 3: alimentazione e spesa
 CoFID/Open Food Facts per i valori, registrazione pasti con barcode e foto (con grammi confermati), prezzi reali Waitrose (Apify o script sul PC), Apple Health via Comandi Rapidi.
+
+## Stato 2026-12-03 (sera)
+- Fatto (branch `biblioteca`): Biblioteca sul Worker (SQLite nel Durable Object), scoperta dei video (Data API o RSS), analisi con Gemini dall'URL YouTube, consigli in italiano con timestamp, strumento `search_library` per il coach, schermata 📚 Biblioteca nell'app. Provato in locale con Gemini, YouTube e Anthropic simulati.
+- Lezione: sui Workers non salvare `fetch` in una proprietà e chiamarlo come `this.fetcher(...)` (errore "Illegal invocation"); avvolgerlo in una funzione.
+- Da fare: deploy (serve l'ok dell'utente), chiave Gemini dall'app, verificare l'errore "User location is not supported" dai Workers, poi Instagram/TikTok (Apify + Comando Rapido).
