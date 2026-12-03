@@ -62,6 +62,15 @@ CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8
 - **"SUPERMERCATI"** (originally "Waitrose – catalogo prodotti reali"), `session_01DvPE8voGCHiKobEs3LtroJ`. Goal: replace the approximate Waitrose packs with real products, prices and links. waitrose.com blocks cloud/data-centre IPs (even robots.txt), so it needs the user's computer (Remote Control) or a third-party price source. Last seen: looking for third-party Waitrose price sources.
 - **"Animazioni esercizi – persona reale"**, `session_01DvPE8vhqGMhG7f2izzPPB5`. Goal: replace the SVG figures with images or animations of a real person, generated from the user's photos. This needs an external model (e.g. Nano Banana / Gemini image, or a video model). Privacy question: the repo and site are public. It added `tools/ricerca-trainer/` (a Windows script that collects trainer technique transcripts). Last seen: waiting for the user to upload `risultati-trainer.zip`.
 
+## Library (Biblioteca) – trainer content → coach
+- Code: `worker/src/library.ts` (pure logic, tested), `worker/src/libraryStore.ts` (SQLite tables in the Durable Object: `lib_sources`, `lib_items`, `lib_tips`, `lib_technique`, `lib_sheets`, `user_frames`), seeded creators in `worker/src/creators.ts`.
+- The cron calls `libraryTick()` every minute. Each tick checks one creator for new videos (YouTube Data API with the Gemini/YouTube key, else RSS) and analyses one queued video with Gemini from its YouTube URL. When the queue is empty, it merges one exercise sheet instead. Limits: 40 analyses/day and 3 minutes between them, set in `lib:config`.
+- Keys (Gemini, optional YouTube Data API) are pasted in the app (Coach → 📚 Biblioteca → 🔑) and stored in the Durable Object. They can also be Worker secrets `GEMINI_API_KEY` / `YOUTUBE_API_KEY`.
+- The coach gets a `search_library` tool, added server-side in `withLibrary`, which returns the exercise sheet plus matching tips.
+- App: `src/views/Library.tsx`, `src/exercises/ExerciseSheet.tsx` (sheet, demo clip, mistakes box, Nano Banana frames maker and player), `src/exercises/myFrames.ts` (user images: server plus IndexedDB).
+- Local testing: `GEMINI_BASE_URL`, `YOUTUBE_BASE_URL` and `ANTHROPIC_BASE_URL` in `.dev.vars` point to a mock.
+- Knowledge and decisions: `docs/knowledge/`.
+
 ## Known limitations / open items
 - Waitrose pack sizes are approximate (see above). There is no price or basket total yet.
 - The exercise figures are simple and some poses are only indicative; the animations sub-chat is replacing them.
