@@ -29,6 +29,8 @@ export interface ServerSettings {
   prefs: NotifPrefs;
   /** 7 entries Mon..Sun: { type, title } of the planned session */
   week: { type: string; title: string }[];
+  /** one-off session changes by local date (YYYY-MM-DD) */
+  byDate?: Record<string, { type: string; title: string }>;
   /** YYYY-MM-DD */
   nextCheckIn: string;
   /** local dates (YYYY-MM-DD) on which daily mobility was marked done */
@@ -142,7 +144,7 @@ function candidates(s: ServerSettings, date: string, weekday: number): Candidate
     });
   }
   const p = s.prefs;
-  const day = s.week[weekday];
+  const day = s.byDate?.[date] ?? s.week[weekday];
   if (p.workout.enabled && day && day.type !== 'rest') {
     out.push({
       id: 'workout',

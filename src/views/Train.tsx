@@ -3,7 +3,8 @@ import { ExerciseCard } from '../components/ExerciseCard';
 import { Session, TYPE_EMOJI } from '../components/Session';
 import { addDays, isoDate, prettyDate, weekdayIndex } from '../dates';
 import { WEEKDAYS } from '../planSchema';
-import { useAppState } from '../store';
+import { setState, useAppState } from '../store';
+import { dayFor, isOverridden } from '../planEdits';
 import { startWorkout } from '../workout/WorkoutMode';
 import { getDailyMobility } from '../workout/routines';
 
@@ -12,7 +13,11 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
   const today = isoDate();
   const todayIdx = weekdayIndex(today);
   const [sel, setSel] = useState<number | 'mobility'>(initial ?? todayIdx);
-  const monday = addDays(today, -todayIdx);
+  const [weekOffset, setWeekOffset] = useState(0);
+  const monday = addDays(today, -todayIdx + weekOffset * 7);
+  const selDate = typeof sel === 'number' ? addDays(monday, sel) : today;
+  const selDay = typeof sel === 'number' ? dayFor(s, selDate) : null;
+  const changed = typeof sel === 'number' && isOverridden(s, selDate);
 
   return (
     <div className="view">
@@ -21,14 +26,21 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
         <h1>Training</h1>
       </header>
 
+      <div className="row between week-nav">
+        <button type="button" className="btn ghost small" onClick={() => setWeekOffset((w) => w - 1)} aria-label="Previous week">‹</button>
+        <span className="muted small">{weekOffset === 0 ? 'This week' : weekOffset === 1 ? 'Next week' : weekOffset === -1 ? 'Last week' : prettyDate(monday)}</span>
+        <button type="button" className="btn ghost small" onClick={() => setWeekOffset((w) => w + 1)} aria-label="Next week">›</button>
+      </div>
+
       <div className="week-strip">
         {WEEKDAYS.map((d, i) => {
-          const day = s.plan.week[i];
+          const date = addDays(monday, i);
+          const day = dayFor(s, date);
           return (
             <button
               type="button"
               key={d}
-              className={`week-day ${sel === i ? 'sel' : ''} ${i === todayIdx ? 'today' : ''}`}
+              className={`week-day ${sel === i ? 'sel' : ''} ${date === today ? 'today' : ''} ${isOverridden(s, date) ? 'changed' : ''}`}
               onClick={() => setSel(i)}
             >
               <span>{d}</span>
@@ -57,13 +69,31 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
         </div>
       ) : (
         <>
-          <p className="muted small center">{prettyDate(addDays(monday, sel))}{sel === todayIdx ? ' · today' : ''}</p>
-          {s.plan.week[sel].exercises.length > 0 && (
-            <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: sel }, addDays(monday, sel))}>
+          <p className="muted small center">{prettyDate(selDate)}{selDate === today ? ' · today' : ''}</p>
+          {changed && (
+            <div className="card changed-note row between">
+              <span className="small">📅 Changed for this date only (by your coach)</span>
+              <button
+                type="button"
+                className="btn ghost small"
+                onClick={() =>
+                  setState((st) => {
+                    const next = { ...st.sessionOverrides };
+                    delete next[selDate];
+                    return { sessionOverrides: next };
+                  })
+                }
+              >
+                Undo
+              </button>
+            </div>
+          )}
+          {selDay!.exercises.length > 0 && (
+            <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: sel }, selDate)}>
               ▶ Start workout
             </button>
           )}
-          <Session day={s.plan.week[sel]} date={addDays(monday, sel)} />
+          <Session day={selDay!} date={selDate} />
         </>
       )}
 

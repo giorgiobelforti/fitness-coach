@@ -4,11 +4,45 @@ import { parseHM, type NotifPrefs, type Reminder } from './schedule';
 
 export type ShoppingStore = 'waitrose' | 'generic';
 
+/** A training session as the coach writes it (same shape as a plan day, minus the weekday). */
+export interface SessionSpec {
+  title: string;
+  type: 'gym' | 'yoga' | 'mobility' | 'cardio' | 'rest';
+  focus: string;
+  durationMin: number;
+  exercises: {
+    name: string;
+    section: 'warmup' | 'main' | 'cooldown';
+    kind: 'strength' | 'mobility' | 'yoga' | 'cardio';
+    sets: number;
+    reps: string;
+    holdSec: number;
+    restSec: number;
+    cue: string;
+    media?: string;
+    howTo?: string[];
+  }[];
+}
+
+/**
+ * Changes to the training plan requested by the coach. The plan lives on the
+ * phone, so the server only validates and records them; the app applies them.
+ */
+export type PlanEdit =
+  | { kind: 'date'; date: string; session: SessionSpec | null; fromWeekday: Weekday | null } // one-off for a date
+  | { kind: 'weekday'; weekday: Weekday; session: SessionSpec | null; fromWeekday: Weekday | null } // permanent weekly change
+  | { kind: 'reset'; date: string }; // remove a one-off change
+
+export const WEEKDAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+export type Weekday = (typeof WEEKDAY_NAMES)[number];
+
 export interface ToolState {
   reminders: Reminder[];
   prefs: NotifPrefs;
   /** where the user does their food shopping (affects pack sizes on the list) */
   store?: ShoppingStore;
+  /** training-plan edits made in this conversation turn, applied by the app */
+  planEdits?: PlanEdit[];
 }
 
 export interface ToolOutcome {
@@ -63,6 +97,49 @@ export const COACH_TOOLS = [
         enabled: { type: 'boolean' },
         time: { ...nullable('string'), description: '24h local time "HH:MM", or null to keep the current time.' },
       },
+    },
+  },
+  {
+    name: 'schedule_session',
+    description:
+      'Change the training session for ONE specific date only (a one-off), without touching the weekly plan. Use it when the user wants to do a different workout today/tomorrow, swap days this week, skip a session (type "rest") or do an extra one. ' +
+      'Either copy an existing day of the weekly plan with fromWeekday (e.g. move Saturday\'s workout to today), or write the full session. It shows up in the Train and Today tabs for that date and the workout can be started there.',
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['date', 'fromWeekday', 'session'],
+      properties: {
+        date: { type: 'string', description: 'Local date "YYYY-MM-DD" (see "Today" in the context).' },
+        fromWeekday: { anyOf: [{ type: 'string', enum: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] }, { type: 'null' }], description: 'Copy that weekday\'s planned session; null when writing `session`.' },
+        session: { anyOf: [{ type: 'null' }] as unknown[] },
+      },
+      $defs: { session: null as unknown },
+    },
+  },
+  {
+    name: 'edit_weekly_session',
+    description:
+      'Permanently change the session on one weekday of the weekly plan (every week from now on), keeping the rest of the plan. Use only when the user wants a lasting change (e.g. "make Thursdays upper body from now on"). Copy another weekday with fromWeekday or write the full session.',
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['weekday', 'fromWeekday', 'session'],
+      properties: {
+        weekday: { type: 'string', enum: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] },
+        fromWeekday: { anyOf: [{ type: 'string', enum: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] }, { type: 'null' }] },
+        session: { anyOf: [{ type: 'null' }] as unknown[] },
+      },
+      $defs: { session: null as unknown },
+    },
+  },
+  {
+    name: 'reset_session',
+    description: 'Undo a one-off change made with schedule_session, so that date goes back to the weekly plan.',
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['date'],
+      properties: { date: { type: 'string', description: 'Local date "YYYY-MM-DD".' } },
     },
   },
   {
@@ -231,6 +308,10 @@ export function applyToolCall(
     };
   }
 
+  if (name === 'schedule_session' || name === 'edit_weekly_session' || name === 'reset_session') {
+    return applyPlanTool(state, name, input);
+  }
+
   return err(state, `unknown tool ${name}`);
 }
 
@@ -241,3 +322,128 @@ export function applyToolCall(
 export function clientWins(clientUpdatedAt: number | undefined, serverUpdatedAt: number | undefined): boolean {
   return (clientUpdatedAt ?? 0) >= (serverUpdatedAt ?? 0);
 }
+
+
+// ---- training-plan tools ---------------------------------------------------------
+
+const SESSION_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['title', 'type', 'focus', 'durationMin', 'exercises'],
+  properties: {
+    title: { type: 'string', description: 'e.g. "Back & arms"' },
+    type: { type: 'string', enum: ['gym', 'yoga', 'mobility', 'cardio', 'rest'] },
+    focus: { type: 'string', description: 'One-line purpose of the session.' },
+    durationMin: { type: 'integer' },
+    exercises: {
+      type: 'array',
+      description: 'Warm-up, main and cool-down exercises in order (empty for a rest day).',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['name', 'section', 'kind', 'sets', 'reps', 'holdSec', 'restSec', 'cue', 'howTo'],
+        properties: {
+          name: { type: 'string' },
+          section: { type: 'string', enum: ['warmup', 'main', 'cooldown'] },
+          kind: { type: 'string', enum: ['strength', 'mobility', 'yoga', 'cardio'] },
+          sets: { type: 'integer' },
+          reps: { type: 'string', description: '"8-10", "12 each side", or "-" when timed' },
+          holdSec: { type: 'integer', description: 'Seconds per set for timed holds; 0 if rep-based' },
+          restSec: { type: 'integer' },
+          cue: { type: 'string' },
+          howTo: { type: 'array', items: { type: 'string' }, description: '3-4 short beginner steps' },
+        },
+      },
+    },
+  },
+};
+
+/** Inline the shared session schema into each plan tool (written once, no $ref). */
+function fillSessionDefs() {
+  type Schema = { $defs?: unknown; properties: Record<string, { anyOf?: unknown[] }> };
+  for (const t of COACH_TOOLS as unknown as { input_schema: Schema }[]) {
+    const sch = t.input_schema;
+    if (!sch.$defs) continue;
+    delete sch.$defs;
+    sch.properties.session.anyOf = [SESSION_SCHEMA, { type: 'null' }];
+  }
+}
+
+const isDate = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+const isWeekday = (v: unknown): v is Weekday => typeof v === 'string' && (WEEKDAY_NAMES as readonly string[]).includes(v);
+
+const IT_DAYS: Record<Weekday, string> = { Mon: 'lunedì', Tue: 'martedì', Wed: 'mercoledì', Thu: 'giovedì', Fri: 'venerdì', Sat: 'sabato', Sun: 'domenica' };
+
+function checkSession(v: unknown): SessionSpec | string {
+  const s = v as SessionSpec;
+  if (!s || typeof s !== 'object') return 'session must be an object';
+  if (typeof s.title !== 'string' || !s.title.trim()) return 'session.title is required';
+  if (!['gym', 'yoga', 'mobility', 'cardio', 'rest'].includes(s.type)) return 'session.type is invalid';
+  if (!Array.isArray(s.exercises)) return 'session.exercises must be an array';
+  if (s.type !== 'rest' && s.exercises.length === 0) return 'a non-rest session needs exercises';
+  for (const [i, e] of s.exercises.entries()) {
+    if (!e || typeof e.name !== 'string' || !e.name.trim()) return `exercise ${i + 1} needs a name`;
+    if (!['warmup', 'main', 'cooldown'].includes(e.section)) return `exercise ${i + 1}: bad section`;
+    if (!Number.isFinite(e.sets) || !Number.isFinite(e.holdSec) || !Number.isFinite(e.restSec)) return `exercise ${i + 1}: sets/holdSec/restSec must be numbers`;
+  }
+  return {
+    title: s.title.trim(),
+    type: s.type,
+    focus: typeof s.focus === 'string' ? s.focus : '',
+    durationMin: Number.isFinite(s.durationMin) ? Math.round(s.durationMin) : 45,
+    exercises: s.exercises.map((e) => ({
+      name: e.name.trim(),
+      section: e.section,
+      kind: ['strength', 'mobility', 'yoga', 'cardio'].includes(e.kind) ? e.kind : 'strength',
+      sets: Math.max(1, Math.round(e.sets)),
+      reps: typeof e.reps === 'string' && e.reps ? e.reps : '-',
+      holdSec: Math.max(0, Math.round(e.holdSec)),
+      restSec: Math.max(0, Math.round(e.restSec)),
+      cue: typeof e.cue === 'string' ? e.cue : '',
+      howTo: Array.isArray(e.howTo) ? e.howTo.filter((x) => typeof x === 'string') : [],
+    })),
+  };
+}
+
+function applyPlanTool(state: ToolState, name: string, input: Record<string, unknown>): ToolOutcome {
+  const edits = state.planEdits ?? [];
+  const add = (edit: PlanEdit, result: string, summary: string): ToolOutcome => ({
+    state: { ...state, planEdits: [...edits, edit] },
+    result,
+    isError: false,
+    summary,
+  });
+
+  if (name === 'reset_session') {
+    if (!isDate(input.date)) return err(state, 'date must be "YYYY-MM-DD"');
+    return add({ kind: 'reset', date: input.date }, `The session on ${input.date} is back to the weekly plan.`, `↩️ ${input.date}: torna al piano settimanale`);
+  }
+
+  const from = input.fromWeekday == null ? null : input.fromWeekday;
+  if (from !== null && !isWeekday(from)) return err(state, 'fromWeekday must be Mon..Sun or null');
+  let session: SessionSpec | null = null;
+  if (from === null) {
+    const checked = checkSession(input.session);
+    if (typeof checked === 'string') return err(state, checked);
+    session = checked;
+  }
+  const label = session ? `${session.title} (${session.exercises.length} exercises)` : `the ${from} session`;
+
+  if (name === 'schedule_session') {
+    if (!isDate(input.date)) return err(state, 'date must be "YYYY-MM-DD"');
+    return add(
+      { kind: 'date', date: input.date, session, fromWeekday: from },
+      `Saved: on ${input.date} the athlete will see ${label} in the Train and Today tabs (one-off; the weekly plan is unchanged).`,
+      `📅 ${input.date}: ${session ? session.title : `allenamento di ${IT_DAYS[from as Weekday]}`} – aggiunto in Train`,
+    );
+  }
+  // edit_weekly_session
+  if (!isWeekday(input.weekday)) return err(state, 'weekday must be Mon..Sun');
+  return add(
+    { kind: 'weekday', weekday: input.weekday, session, fromWeekday: from },
+    `Saved: every ${input.weekday} is now ${label}.`,
+    `🗓️ Ogni ${IT_DAYS[input.weekday]}: ${session ? session.title : `come ${IT_DAYS[from as Weekday]}`}`,
+  );
+}
+
+fillSessionDefs();

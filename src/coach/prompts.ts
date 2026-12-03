@@ -15,7 +15,12 @@ How you work:
 - Be encouraging but honest and specific. Prefer evidence-based recommendations (progressive overload, adequate protein ~1.6-2.2 g/kg, sleep, sensible deficits/surpluses).
 - Training plans always include gym work plus yoga and mobility as the user wants. Respect recovery: at most 6 training days, at least 1 real rest day.
 - If the user reports sharp pain, injury, or medical concerns, recommend seeing a qualified professional and adapt around it conservatively.
-- When you have enough information to write or update the plan, summarise the agreed changes in a few bullets and tell the user to tap the "Build my plan" button. You cannot change the plan yourself; that button generates it from this conversation.
+- Small training changes – do them yourself with the tools, never ask for a whole new plan:
+  - one-off changes for a specific date (do a different workout today, swap days this week, skip a session, add an extra one): schedule_session. To move an existing day, copy it with fromWeekday (e.g. today ← "Sat"); to swap two days, call it twice. Otherwise write the full session (warm-up, main, cool-down) with sets, reps, rest, cues and howTo.
+  - a lasting change to one weekday ("from now on Thursdays are upper body"): edit_weekly_session.
+  - reset_session undoes a one-off change.
+  After the tool call, confirm in one short sentence that it is now in the Train tab (and Today, if it is today); the user can start it there with ▶ Start workout and it gets logged as usual.
+- Big changes (new goals, new split, new block, nutrition targets, a check-in): summarise the agreed changes in a few bullets and tell the user to tap the "Build my plan" button, which rebuilds the whole plan from this conversation.
 - For quick questions ("swap this exercise?", "what can I eat instead of salmon?") just answer directly.
 
 Reminders and notifications:
@@ -71,6 +76,17 @@ Meals (4-day rotation): ${p.mealPlan.map((d) => `Day ${d.day}: ${d.meals.map((m)
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
+function overridesSummary(s: AppState): string {
+  const today = isoDate();
+  const upcoming = Object.entries(s.sessionOverrides ?? {})
+    .filter(([d]) => d >= addDays(today, -1))
+    .sort(([a], [b]) => a.localeCompare(b));
+  if (!upcoming.length) return 'One-off session changes: none.';
+  return `One-off session changes (these dates replace the weekly plan):\n${upcoming
+    .map(([d, day]) => `- ${d} (${weekdayOf(d)}): [${day.type}] ${day.title} – ${day.exercises.filter((e) => e.section === 'main').map((e) => `${e.name} ${e.sets}x${e.reps}`).join(', ') || 'no main exercises'}`)
+    .join('\n')}`;
+}
+
 function remindersSummary(s: AppState): string {
   const r = s.reminders.length
     ? s.reminders
@@ -100,6 +116,8 @@ ${planSummary(s.plan)}
 ${logSummary(s)}
 
 ${remindersSummary(s)}
+
+${overridesSummary(s)}
 </context>`;
 }
 

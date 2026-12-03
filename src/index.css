@@ -258,3 +258,6 @@ label.row input[type='date'] { width: auto; }
 .shop-amt.pack { color: var(--accent); white-space: nowrap; border-bottom: 1px dashed var(--accent); }
 .leftovers ul { margin: 4px 0 8px; }
 .store-card { gap: 10px; }
+.week-nav { margin-bottom: -4px; }
+.week-day.changed { box-shadow: inset 0 -3px 0 #f59e0b; }
+.changed-note { gap: 8px; padding: 8px 12px; }

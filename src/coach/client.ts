@@ -3,6 +3,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { BetaMessageParam, BetaMessage, BetaToolUnion } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { COACH_TOOLS, applyToolCall, type ToolState } from '../../worker/src/reminderTools';
 import { getState, setState } from '../store';
+import { applyPlanEdits } from '../planEdits';
 import { PlanSchema, normalizePlan, validatePlan, type Plan } from '../planSchema';
 import type { AppState, ChatMessage } from '../store';
 import { COACH_SYSTEM, buildPlanInstructions, coachContext } from './prompts';
@@ -133,6 +134,10 @@ async function runDirect(
         return { type: 'tool_result' as const, tool_use_id: tu.id, content: o.result, is_error: o.isError };
       });
       setState({ reminders: st.reminders, notifPrefs: st.prefs, remindersUpdatedAt: Date.now(), shoppingStore: st.store ?? 'generic' });
+      if (st.planEdits?.length) {
+        setState((cur) => applyPlanEdits(cur, st.planEdits!));
+        st = { ...st, planEdits: [] };
+      }
       messages.push({ role: 'assistant', content: final.content } as unknown as BetaMessageParam);
       messages.push({ role: 'user', content: results });
     }

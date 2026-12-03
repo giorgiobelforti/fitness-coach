@@ -74,6 +74,8 @@ export interface AppState {
   shoppingStore: 'waitrose' | 'generic';
   /** user corrections to store pack sizes, by catalog key */
   packOverrides: Record<string, { sizes: number[]; unit: 'g' | 'ml' | 'pcs' }>;
+  /** one-off session changes by date (YYYY-MM-DD), e.g. "back & arms today instead of rest" */
+  sessionOverrides: Record<string, Plan['week'][number]>;
 }
 
 const KEY = 'fitness-coach:v1';
@@ -105,6 +107,7 @@ export function initialState(): AppState {
     workoutPrefs: { pace: false, tempo: 3 },
     shoppingStore: 'generic',
     packOverrides: {},
+    sessionOverrides: {},
   };
 }
 

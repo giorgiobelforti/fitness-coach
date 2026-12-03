@@ -6,11 +6,12 @@ import type { Tab } from '../App';
 import { RemindersCard } from '../components/RemindersCard';
 import { startWorkout } from '../workout/WorkoutMode';
 import { getDailyMobility } from '../workout/routines';
+import { dayFor } from '../planEdits';
 
 export function Today({ go, highlight = null }: { go: (t: Tab) => void; highlight?: string | null }) {
   const s = useAppState();
   const today = isoDate();
-  const day = s.plan.week[weekdayIndex(today)];
+  const day = dayFor(s, today);
   const { done, total } = sessionProgress(day, today, s.logs);
   const md = s.plan.mealPlan[mealDayIndex(s.planStart, today, s.plan.mealPlan.length)];
   const mobKey = `${today}|mobility`;

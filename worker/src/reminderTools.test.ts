@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyToolCall, clientWins, describeDays, type ToolState } from './reminderTools';
+import { COACH_TOOLS, applyToolCall, clientWins, describeDays, type ToolState } from './reminderTools';
 import { defaultPrefs } from './schedule';
 
 const empty = (): ToolState => ({ reminders: [], prefs: defaultPrefs() });
@@ -88,5 +88,36 @@ describe('set_shopping_store', () => {
     expect(o.state.store).toBe('waitrose');
     expect(o.summary).toContain('Waitrose');
     expect(applyToolCall(empty(), 'set_shopping_store', { store: 'tesco' }).isError).toBe(true);
+  });
+});
+
+describe('training plan tools', () => {
+  const session = {
+    title: 'Back & arms', type: 'gym', focus: 'Pull + arms', durationMin: 55,
+    exercises: [{ name: 'Lat pulldown', section: 'main', kind: 'strength', sets: 3, reps: '10-12', holdSec: 0, restSec: 90, cue: 'Chest up', howTo: ['a', 'b', 'c'] }],
+  };
+  it('schedules a one-off session for a date', () => {
+    const o = applyToolCall(empty(), 'schedule_session', { date: '2026-12-03', fromWeekday: null, session });
+    expect(o.isError).toBe(false);
+    expect(o.state.planEdits).toEqual([{ kind: 'date', date: '2026-12-03', fromWeekday: null, session: expect.objectContaining({ title: 'Back & arms' }) }]);
+    expect(o.summary).toContain('Back & arms');
+  });
+  it('copies another weekday and edits the weekly plan', () => {
+    const a = applyToolCall(empty(), 'schedule_session', { date: '2026-12-03', fromWeekday: 'Sat', session: null });
+    expect(a.state.planEdits?.[0]).toEqual({ kind: 'date', date: '2026-12-03', fromWeekday: 'Sat', session: null });
+    const b = applyToolCall(a.state, 'edit_weekly_session', { weekday: 'Thu', fromWeekday: null, session });
+    expect(b.state.planEdits).toHaveLength(2);
+    expect(b.summary).toContain('giovedì');
+  });
+  it('resets and validates', () => {
+    expect(applyToolCall(empty(), 'reset_session', { date: '2026-12-03' }).state.planEdits?.[0]).toEqual({ kind: 'reset', date: '2026-12-03' });
+    expect(applyToolCall(empty(), 'schedule_session', { date: 'today', fromWeekday: 'Sat', session: null }).isError).toBe(true);
+    expect(applyToolCall(empty(), 'schedule_session', { date: '2026-12-03', fromWeekday: null, session: { ...session, exercises: [] } }).isError).toBe(true);
+    expect(applyToolCall(empty(), 'edit_weekly_session', { weekday: 'Funday', fromWeekday: 'Sat', session: null }).isError).toBe(true);
+  });
+  it('tool schemas are self-contained', () => {
+    const t = COACH_TOOLS.find((x) => x.name === 'schedule_session')!;
+    expect(JSON.stringify(t)).not.toContain('$ref');
+    expect(JSON.stringify(t)).toContain('Lat pulldown'.slice(0, 0) + 'exercises');
   });
 });

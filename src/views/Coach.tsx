@@ -11,6 +11,7 @@ import {
 } from '../coach/client';
 import { ServerError, adoptServerReminders, newJobId, serverReady, submitJob, waitForJob } from '../server';
 import type { Plan } from '../planSchema';
+import { applyPlanEdits } from '../planEdits';
 import { logSummary } from '../coach/prompts';
 import { daysBetween, isoDate } from '../dates';
 import { getState, savePlan, setState, useAppState, type ChatMessage } from '../store';
@@ -76,6 +77,7 @@ export async function resumePendingJob() {
     setState({ pendingJob: null });
     adoptServerReminders(r); // the coach may have changed reminders on the server
     if (r.store) setState({ shoppingStore: r.store });
+    if (r.planEdits?.length) setState((cur) => applyPlanEdits(cur, r.planEdits!));
     if (r.status === 'error') {
       pushChanges(r.changes);
       throw new CoachError(r.error ?? 'Coach error');

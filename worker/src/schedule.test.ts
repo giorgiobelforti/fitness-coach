@@ -116,6 +116,11 @@ describe('built-in notifications', () => {
     expect(dueNotifications(s(), st, at('08:00'))).toEqual([]);
   });
 
+  it('uses a one-off session change for that date', () => {
+    const due = dueNotifications({ ...s(), byDate: { '2026-12-06': { type: 'gym', title: 'Back & arms' } } }, {}, at('07:30', '2026-12-06'));
+    expect(due.map((d) => d.body)).toEqual(['Back & arms']);
+  });
+
   it('skips the workout on rest days', () => {
     expect(dueNotifications(s(), {}, at('07:30', '2026-12-06')).map((d) => d.id)).toEqual([]);
   });

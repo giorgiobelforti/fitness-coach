@@ -2,6 +2,8 @@
 // background and sends push notifications / reminders.
 import { addDays, isoDate } from './dates';
 import { getState, setState, subscribe, type NotifPrefs, type Reminder } from './store';
+import type { PlanEdit } from '../worker/src/reminderTools';
+import { dayFor } from './planEdits';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 const VAPID = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? '';
@@ -47,6 +49,12 @@ function settingsPayload() {
     reminders: s.reminders,
     prefs: s.notifPrefs,
     week: s.plan.week.map((d) => ({ type: d.type, title: d.title })),
+    // one-off session changes for the next two weeks (for the morning workout notification)
+    byDate: Object.fromEntries(
+      Array.from({ length: 14 }, (_, i) => addDays(today, i))
+        .filter((d) => s.sessionOverrides?.[d])
+        .map((d) => [d, { type: dayFor(s, d).type, title: dayFor(s, d).title }]),
+    ),
     nextCheckIn: s.isDefaultPlan ? '9999-12-31' : s.nextCheckIn,
     mobilityDone,
     remindersUpdatedAt: s.remindersUpdatedAt,
@@ -185,6 +193,7 @@ export interface JobStatus {
   prefs?: NotifPrefs | null;
   remindersUpdatedAt?: number | null;
   store?: 'waitrose' | 'generic' | null;
+  planEdits?: PlanEdit[];
 }
 
 export const submitJob = (id: string, kind: 'reply' | 'build', params: unknown) => post('/jobs', { id, kind, params });

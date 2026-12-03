@@ -13,7 +13,7 @@ import {
   type ScheduleState,
   type ServerSettings,
 } from './schedule';
-import { COACH_TOOLS, applyToolCall, clientWins, type ToolState } from './reminderTools';
+import { COACH_TOOLS, applyToolCall, clientWins, type PlanEdit, type ToolState } from './reminderTools';
 
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
@@ -43,6 +43,8 @@ interface Job {
   prefs?: ServerSettings['prefs'];
   remindersUpdatedAt?: number;
   store?: 'waitrose' | 'generic';
+  /** training-plan edits for the app to apply */
+  planEdits?: PlanEdit[];
 }
 
 const MAX_TOOL_ROUNDS = 5;
@@ -171,6 +173,7 @@ export class CoachDO extends DurableObject<Env> {
         prefs: job.prefs ?? null,
         remindersUpdatedAt: job.remindersUpdatedAt ?? null,
         store: job.store ?? null,
+        planEdits: job.planEdits ?? [],
       });
     }
 
@@ -246,6 +249,7 @@ export class CoachDO extends DurableObject<Env> {
             shoppingStore: toolState.store,
           });
           job.store = toolState.store;
+          if (toolState.planEdits?.length) job.planEdits = toolState.planEdits;
           job.reminders = toolState.reminders;
           job.prefs = toolState.prefs;
           job.remindersUpdatedAt = now;

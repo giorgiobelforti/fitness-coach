@@ -7,6 +7,7 @@ import { getState, setState, updateLog, useAppState, type ActiveWorkout, type Ex
 import { buildSteps, type Step, type WorkStep } from './steps';
 import type { Exercise } from '../planSchema';
 import { getDailyMobility } from './routines';
+import { dayFor } from '../planEdits';
 
 const LEAD_IN = 3;
 
@@ -16,9 +17,9 @@ export function startWorkout(source: ActiveWorkout['source'], date: string) {
 }
 
 function exercisesFor(aw: ActiveWorkout): { title: string; exercises: Exercise[] } {
-  const plan = getState().plan;
-  if (aw.source.kind === 'mobility') return { title: 'Daily mobility', exercises: getDailyMobility(plan) };
-  const day = plan.week[aw.source.weekday];
+  const s = getState();
+  if (aw.source.kind === 'mobility') return { title: 'Daily mobility', exercises: getDailyMobility(s.plan) };
+  const day = dayFor(s, aw.date);
   return { title: day?.title ?? 'Workout', exercises: day?.exercises ?? [] };
 }
 
@@ -116,7 +117,7 @@ export function WorkoutMode() {
   const s = useAppState();
   const aw = s.activeWorkout;
   useWakeLock();
-  const { title, exercises } = useMemo(() => (aw ? exercisesFor(aw) : { title: '', exercises: [] }), [aw?.source, s.plan]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { title, exercises } = useMemo(() => (aw ? exercisesFor(aw) : { title: '', exercises: [] }), [aw?.source, aw?.date, s.plan, s.sessionOverrides]); // eslint-disable-line react-hooks/exhaustive-deps
   const steps = useMemo(() => buildSteps(exercises), [exercises]);
   const i = Math.min(aw?.stepIdx ?? 0, steps.length);
   const step: Step | undefined = steps[i];
