@@ -2,6 +2,8 @@
 import {
   ANALYSIS_PROMPT,
   SHEET_PROMPT,
+  channelIdFromHtml,
+  chooseFlashModel,
   pickDemo,
   exerciseKey,
   formatSheetForCoach,
@@ -139,7 +141,7 @@ export class Library {
       geminiKey: stored.geminiKey || this.envKeys.geminiKey,
       youtubeKey: stored.youtubeKey || this.envKeys.youtubeKey,
       apifyToken: stored.apifyToken || this.envKeys.apifyToken,
-      geminiModel: stored.geminiModel || this.envKeys.geminiModel || DEFAULT_GEMINI_MODEL,
+      geminiModel: stored.geminiModel || (await this.storage.get<string>('lib:model')) || this.envKeys.geminiModel || DEFAULT_GEMINI_MODEL,
     };
   }
 
@@ -398,7 +400,8 @@ export class Library {
     // primo giro = nessun video ancora preso da questo creator
     const first = this.sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM lib_items WHERE source_id = ?', due.id).one().n === 0;
     try {
-      const ytKey = keys.youtubeKey || keys.geminiKey;
+      // Solo una chiave YouTube vera: le chiavi Gemini di AI Studio non valgono per la Data API (401).
+      const ytKey = keys.youtubeKey;
       let videos: VideoInfo[] = [];
       let usedApi = false;
       if (ytKey) {
@@ -410,7 +413,18 @@ export class Library {
         }
       }
       if (!usedApi) {
-        if (!src.youtubeChannelId) throw new Error('Serve il channel ID (UC…) o una chiave YouTube Data API');
+        if (!src.youtubeChannelId && src.youtubeHandle) {
+          // ricava l'ID dalla pagina del canale
+          const page = await this.fetcher(`${this.envKeys.youtubeBase ? `${this.envKeys.youtubeBase}/page` : 'https://www.youtube.com'}/${src.youtubeHandle}`, {
+            headers: { 'accept-language': 'en', cookie: 'CONSENT=YES+1' },
+          });
+          const id = page.ok ? channelIdFromHtml(await page.text()) : null;
+          if (id) {
+            src.youtubeChannelId = id;
+            this.upsertSource(src);
+          }
+        }
+        if (!src.youtubeChannelId) throw new Error('Canale non trovato: serve il channel ID (UC…) o una chiave YouTube Data API');
         const res = await this.fetcher(`${this.envKeys.youtubeBase ? `${this.envKeys.youtubeBase}/rss` : 'https://www.youtube.com/feeds'}/videos.xml?channel_id=${src.youtubeChannelId}`);
         if (!res.ok) throw new Error(`Feed YouTube: ${res.status}`);
         videos = parseYoutubeRss(await res.text());
@@ -593,15 +607,12 @@ export class Library {
     if (entries.length === 1) {
       sheet = sheetFromSingle(row.ex_key, entries[0], sources, now, demo);
     } else {
-      const res = await this.fetcher(`${this.envKeys.geminiBase ?? GEMINI}/models/${keys.geminiModel || DEFAULT_GEMINI_MODEL}:generateContent`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-goog-api-key': keys.geminiKey! },
-        body: JSON.stringify(textRequest(SHEET_PROMPT(name, entries.map(({ creator, t }) => ({ creator, t }))))),
-      });
-      const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-      if (!res.ok) {
-        if (res.status === 429) await this.storage.put('lib:nextAt', now + 60 * 60_000);
-        return [`Scheda ${name}: errore Gemini ${res.status} ${body.error?.message ?? ''}`];
+      let body: unknown;
+      try {
+        body = await this.gemini(keys, textRequest(SHEET_PROMPT(name, entries.map(({ creator, t }) => ({ creator, t })))));
+      } catch (e) {
+        if ((e as { status?: number }).status === 429) await this.storage.put('lib:nextAt', now + 60 * 60_000);
+        return [`Scheda ${name}: ${(e as Error).message}`];
       }
       try {
         sheet = parseSheet(geminiText(body), row.ex_key, name, sources, now, demo);
@@ -694,19 +705,44 @@ export class Library {
     return [sheet ? formatSheetForCoach(sheet) : '', formatTipsForCoach(tips)].filter(Boolean).join('\n\n');
   }
 
-  async analyzeYoutube(url: string, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string }, lowRes = false) {
+  /** Chiamata a Gemini; se il modello non esiste più ne sceglie un altro e riprova una volta. */
+  private async gemini(keys: LibraryKeys, request: unknown, retried = false): Promise<unknown> {
     const model = keys.geminiModel || DEFAULT_GEMINI_MODEL;
-    const res = await this.fetcher(`${this.envKeys.geminiBase ?? GEMINI}/models/${model}:generateContent`, {
+    const base = this.envKeys.geminiBase ?? GEMINI;
+    const res = await this.fetcher(`${base}/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': keys.geminiKey! },
-      body: JSON.stringify(geminiRequest(url, ANALYSIS_PROMPT(ctx), { lowRes })),
+      body: JSON.stringify(request),
     });
     const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-    if (!res.ok) {
-      const e = new Error(`Gemini ${res.status}: ${body.error?.message ?? 'errore'}`) as Error & { status?: number };
-      e.status = res.status;
-      throw e;
+    if (res.ok) return body;
+    const msg = body.error?.message ?? 'errore';
+    const modelGone = res.status === 404 || (res.status === 400 && /model/i.test(msg) && /not (found|supported|available)|no longer/i.test(msg));
+    if (modelGone && !retried) {
+      const next = await this.pickModel(keys, model);
+      if (next) return this.gemini({ ...keys, geminiModel: next }, request, true);
     }
+    const e = new Error(`Gemini ${res.status} (${model}): ${msg}`) as Error & { status?: number };
+    e.status = res.status;
+    throw e;
+  }
+
+  /** Elenca i modelli disponibili per la chiave e salva il miglior "flash". */
+  private async pickModel(keys: LibraryKeys, current: string): Promise<string | null> {
+    const res = await this.fetcher(`${this.envKeys.geminiBase ?? GEMINI}/models?pageSize=1000`, { headers: { 'x-goog-api-key': keys.geminiKey! } });
+    if (!res.ok) return null;
+    const list = ((await res.json()) as { models?: { name: string; supportedGenerationMethods?: string[] }[] }).models ?? [];
+    const next = chooseFlashModel(list.filter((m) => m.name.replace(/^models\//, '') !== current));
+    if (!next) return null;
+    await this.storage.put('lib:model', next);
+    // i video falliti per il modello sbagliato tornano in coda
+    this.sql.exec(`UPDATE lib_items SET status = 'queued', attempts = 0, error = NULL WHERE status = 'error' AND error LIKE 'Gemini 404%'`);
+    console.log(`library: modello Gemini ${current} non disponibile, passo a ${next}`);
+    return next;
+  }
+
+  async analyzeYoutube(url: string, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string }, lowRes = false) {
+    const body = await this.gemini(keys, geminiRequest(url, ANALYSIS_PROMPT(ctx), { lowRes }));
     const text = geminiText(body);
     if (!text) throw new Error('Gemini: risposta vuota (video privato, troppo lungo o bloccato?)');
     return parseAnalysis(text);

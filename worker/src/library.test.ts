@@ -158,3 +158,28 @@ describe('exercise sheets', () => {
     expect(txt.split('\n').length).toBeGreaterThan(3);
   });
 });
+
+describe('gemini model & channel helpers', () => {
+  it('picks the newest non-lite flash model', async () => {
+    const { chooseFlashModel } = await import('./library');
+    const g = ['generateContent'];
+    expect(
+      chooseFlashModel([
+        { name: 'models/gemini-2.5-flash', supportedGenerationMethods: g },
+        { name: 'models/gemini-3.5-flash-lite', supportedGenerationMethods: g },
+        { name: 'models/gemini-3.5-flash', supportedGenerationMethods: g },
+        { name: 'models/gemini-3.5-pro', supportedGenerationMethods: g },
+        { name: 'models/gemini-4-flash-preview-tts', supportedGenerationMethods: ['tts'] },
+      ]),
+    ).toBe('gemini-3.5-flash');
+    expect(chooseFlashModel([{ name: 'models/gemini-3.5-flash-lite' }])).toBe('gemini-3.5-flash-lite');
+    expect(chooseFlashModel([{ name: 'models/text-embedding-004' }])).toBeNull();
+  });
+  it('finds the channel id in a page', async () => {
+    const { channelIdFromHtml } = await import('./library');
+    const id = 'UC' + 'a'.repeat(22);
+    expect(channelIdFromHtml(`<link rel="canonical" href="https://www.youtube.com/channel/${id}">`)).toBe(id);
+    expect(channelIdFromHtml(`{"externalId":"${id}"}`)).toBe(id);
+    expect(channelIdFromHtml('nothing')).toBeNull();
+  });
+});

@@ -17,3 +17,8 @@ Leggi questi file **prima** di fare nuove ricerche. Aggiungi qui ogni nuova scop
 - Questo ambiente cloud ha rete limitata: YouTube, Instagram, TikTok, apify.com, supadata.ai, ai.google.dev sono bloccati. Per verificare prezzi o fare prove servono host aggiunti all'ambiente.
 - Waitrose, YouTube e Instagram bloccano gli IP dei datacenter (Cloudflare, GitHub Actions, cloud). Le soluzioni: servizi che scaricano per conto nostro (Gemini per YouTube, Apify per i social) oppure il PC di casa.
 - Log del server: `wrangler tail` dà 403 con il token attuale; funziona invece l'API Workers Logs (`POST /accounts/<id>/workers/observability/telemetry/query`, filtro su `$metadata.message` contiene "library").
+
+### Lezioni dal primo avvio della Biblioteca (dic 2026)
+- `gemini-2.5-flash` non è più disponibile per le chiavi nuove (404 "no longer available to new users"). Il Worker ora, su 404, elenca i modelli (`GET /v1beta/models`) e sceglie da solo il miglior `gemini-X-flash` (non-lite > lite, stabile > preview), lo salva in `lib:model` e rimette in coda i video falliti.
+- La chiave Gemini di AI Studio **non** funziona con la YouTube Data API (401 "API keys are not supported"). Senza una chiave YouTube vera si usa solo il feed RSS, che funziona dal Worker.
+- Per i canali con solo l'handle (@nome) il Worker ricava l'ID `UC…` dalla pagina del canale (link canonical / `externalId`).
