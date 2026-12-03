@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { beep, unlockAudio } from '../audio';
 import { ExerciseFigure } from '../exercises/ExerciseFigure';
 import { findExercise, howToFor } from '../exercises/match';
-import { MistakesBox, SheetBody, useSheet } from '../exercises/ExerciseSheet';
+import { FramePlayer, MistakesBox, SheetBody, useSheet } from '../exercises/ExerciseSheet';
+import { useFrames } from '../exercises/myFrames';
 import { fmtSec } from '../components/Timer';
 import { getState, setState, updateLog, useAppState, type ActiveWorkout, type ExerciseLog } from '../store';
 import { buildSteps, type Step, type WorkStep } from './steps';
@@ -331,7 +333,7 @@ export function WorkoutMode() {
 
             {info && info.kind !== 'none' ? (
               <div className="wo-figure">
-                <ExerciseFigure info={info} size="lg" playing={phase.k !== 'paused'} />
+                <WorkFigure ex={work.ex} fallback={<ExerciseFigure info={info} size="lg" playing={phase.k !== 'paused'} />} />
               </div>
             ) : (
               <div className="wo-cardio">{work.ex.kind === 'cardio' ? '🚴' : '🧘'}</div>
@@ -451,4 +453,12 @@ function WorkSheet({ ex, showHow }: { ex: Exercise; showHow: boolean }) {
       {howToFor(ex).map((h, k) => <li key={k}>{h}</li>)}
     </ol>
   );
+}
+
+/** Le immagini dell'utente, se le ha create; altrimenti la figura. */
+function WorkFigure({ ex, fallback }: { ex: Exercise; fallback: ReactNode }) {
+  const info = findExercise(ex);
+  const sheet = useSheet([ex.name, info?.name ?? '', ...(info?.aliases ?? []).slice(0, 3)]);
+  const frames = useFrames(sheet?.key ?? null);
+  return frames.length >= 2 ? <FramePlayer frames={frames} /> : <>{fallback}</>;
 }

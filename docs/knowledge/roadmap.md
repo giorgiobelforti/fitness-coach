@@ -23,3 +23,8 @@ CoFID/Open Food Facts per i valori, registrazione pasti con barcode e foto (con 
 Per ogni esercizio: (i) scegliere gli esercizi giusti per la scheda; (ii) **video dell'utente** che esegue il movimento in modo perfetto; sotto, box **errori comuni / attenzione** e **consigli dei trainer**.
 - Fatto: Gemini estrae da ogni video tecniche strutturate (setup, passi, punti chiave, ampiezza, errori→correzione, sicurezza, clip dimostrativo con angolo) e classifiche degli esercizi. Le tecniche di più trainer si uniscono in una **scheda unica per esercizio** (Gemini, gratis). L'app mostra la scheda nella card dell'esercizio e nella modalità allenamento; il video è per ora il clip del trainer (embed YouTube al minuto giusto).
 - Prossimo: collegare la scelta degli esercizi alla costruzione del piano; foto dell'utente → video con Wan-Animate (vedi video-esercizi.md).
+
+## Immagini con Nano Banana (fatto 2026-12-03)
+- Per ogni dimostrazione Gemini indica 2–4 **pose chiave** (etichetta, secondo nel video, descrizione precisa della posizione). La scheda sceglie la dimostrazione migliore (con pose chiave, poi vista laterale).
+- Nell'app, card esercizio → "📸 Le tue immagini": link al secondo giusto per lo screenshot, "Copia prompt" (inglese, con posa e punti chiave), caricamento. Le immagini sono ridimensionate a 768 px JPEG, salvate sul server (tabella `user_frames` nel Durable Object) e in IndexedDB sul telefono; con 2+ immagini l'app le anima avanti e indietro (anche in modalità allenamento).
+- Costo zero: la generazione la fa l'utente nell'app Gemini (l'API Nano Banana non ha piano gratuito).

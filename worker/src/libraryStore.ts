@@ -2,6 +2,7 @@
 import {
   ANALYSIS_PROMPT,
   SHEET_PROMPT,
+  pickDemo,
   exerciseKey,
   formatSheetForCoach,
   formatTipsForCoach,
@@ -106,6 +107,9 @@ export class Library {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_technique (
       id INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT NOT NULL, ex_key TEXT NOT NULL, data TEXT NOT NULL)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS lib_technique_key ON lib_technique(ex_key)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS user_frames (
+      ex_key TEXT NOT NULL, idx INTEGER NOT NULL, label TEXT NOT NULL DEFAULT '', data TEXT NOT NULL, updated_at INTEGER NOT NULL,
+      PRIMARY KEY (ex_key, idx))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_sheets (
       ex_key TEXT PRIMARY KEY, data TEXT, names TEXT NOT NULL DEFAULT '', stale INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL DEFAULT 0)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS lib_items_status ON lib_items(status, priority)`);
@@ -573,9 +577,10 @@ export class Library {
     }
     const name = mostCommon(entries.map((e) => e.t.name));
     const sources = entries.map((e) => e.src);
+    const demo = pickDemo(entries);
     let sheet: ExerciseSheet;
     if (entries.length === 1) {
-      sheet = sheetFromSingle(row.ex_key, entries[0], sources, now);
+      sheet = sheetFromSingle(row.ex_key, entries[0], sources, now, demo);
     } else {
       const res = await this.fetcher(`${this.envKeys.geminiBase ?? GEMINI}/models/${keys.geminiModel || DEFAULT_GEMINI_MODEL}:generateContent`, {
         method: 'POST',
@@ -588,9 +593,9 @@ export class Library {
         return [`Scheda ${name}: errore Gemini ${res.status} ${body.error?.message ?? ''}`];
       }
       try {
-        sheet = parseSheet(geminiText(body), row.ex_key, name, sources, now);
+        sheet = parseSheet(geminiText(body), row.ex_key, name, sources, now, demo);
       } catch {
-        sheet = sheetFromSingle(row.ex_key, entries[0], sources, now);
+        sheet = sheetFromSingle(row.ex_key, entries[0], sources, now, demo);
       }
     }
     const names = [sheet.name, sheet.nameIt, ...sheet.aliases, ...entries.flatMap((e) => [e.t.name, e.t.nameIt ?? '', ...e.t.aliases])]
@@ -634,6 +639,41 @@ export class Library {
       .toArray()
       .map((r) => JSON.parse(r.data) as ExerciseSheet)
       .map((s) => ({ key: s.key, name: s.name, nameIt: s.nameIt, trainers: new Set(s.sources.map((x) => x.creator)).size }));
+  }
+
+  // ---- immagini dell'utente (Nano Banana) ---------------------------------------------
+
+  frames(key: string): { idx: number; label: string; data: string; updatedAt: number }[] {
+    return this.sql
+      .exec<{ idx: number; label: string; data: string; updated_at: number }>('SELECT idx, label, data, updated_at FROM user_frames WHERE ex_key = ? ORDER BY idx', key)
+      .toArray()
+      .map((r) => ({ idx: r.idx, label: r.label, data: r.data, updatedAt: r.updated_at }));
+  }
+
+  /** Salva (o con data vuota cancella) un fotogramma. Solo immagini JPEG/PNG/WebP in data URL, max ~1,5 MB. */
+  setFrame(key: string, idx: number, label: string, data: string) {
+    if (!key || !Number.isInteger(idx) || idx < 0 || idx > 7) throw new Error('Fotogramma non valido');
+    if (!data) {
+      this.sql.exec('DELETE FROM user_frames WHERE ex_key = ? AND idx = ?', key, idx);
+      return;
+    }
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > 1_500_000) throw new Error('Immagine non valida o troppo grande');
+    this.sql.exec(
+      `INSERT INTO user_frames (ex_key, idx, label, data, updated_at) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(ex_key, idx) DO UPDATE SET label = excluded.label, data = excluded.data, updated_at = excluded.updated_at`,
+      key,
+      idx,
+      label.slice(0, 80),
+      data,
+      Date.now(),
+    );
+  }
+
+  /** Esercizi per cui l'utente ha caricato immagini: chiave → numero di fotogrammi. */
+  frameCounts(): Record<string, number> {
+    return Object.fromEntries(
+      this.sql.exec<{ ex_key: string; n: number }>('SELECT ex_key, COUNT(*) AS n FROM user_frames GROUP BY ex_key').toArray().map((r) => [r.ex_key, r.n]),
+    );
   }
 
   /** Risposta allo strumento search_library del coach: scheda dell'esercizio (se c'è) + consigli. */

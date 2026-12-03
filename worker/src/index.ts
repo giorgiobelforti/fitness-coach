@@ -138,7 +138,18 @@ export class CoachDO extends DurableObject<Env> {
       return json({ ok: true, sheet: lib.sheet(names) });
     }
     if (path === '/library/sheets' && req.method === 'GET') {
-      return json({ ok: true, sheets: lib.sheetList() });
+      return json({ ok: true, sheets: lib.sheetList(), frames: lib.frameCounts() });
+    }
+    if (path === '/library/frames' && req.method === 'GET') {
+      return json({ ok: true, frames: lib.frames(url.searchParams.get('key') ?? '') });
+    }
+    if (path === '/library/frames' && req.method === 'PUT') {
+      try {
+        lib.setFrame(String(body?.key ?? ''), Number(body?.idx), String(body?.label ?? ''), String(body?.data ?? ''));
+        return json({ ok: true });
+      } catch (e) {
+        return json({ error: (e as Error).message }, 400);
+      }
     }
     if (path === '/library/item' && req.method === 'GET') {
       return json({ ok: true, tips: lib.itemTips(url.searchParams.get('id') ?? '') });

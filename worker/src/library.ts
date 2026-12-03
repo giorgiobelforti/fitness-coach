@@ -44,6 +44,13 @@ export interface Technique {
   safety: string[];
   tempo: string | null;
   demo: { start: string; end: string | null; view: string } | null;
+  keyframes: Keyframe[];
+}
+
+export interface Keyframe {
+  label: string;
+  at: string | null;
+  pose: string;
 }
 
 export interface Ranking {
@@ -216,7 +223,10 @@ Return ONLY JSON with this shape:
       "mistakes": [{ "mistake": "common error, in Italian", "fix": "how to correct it, in Italian" }],
       "safety": ["warnings, contraindications, when to stop, in Italian"],
       "tempo": "rep tempo/breathing if given, in Italian, else null",
-      "demo": { "start": "m:ss", "end": "m:ss", "view": "side|front|back|45|mixed" }   // the clearest clip of a CORRECT repetition (not a mistake demo), or null
+      "demo": { "start": "m:ss", "end": "m:ss", "view": "side|front|back|45|mixed" },   // the clearest clip of a CORRECT repetition (not a mistake demo), or null
+      "keyframes": [                // 2-4 key positions of that ONE correct repetition, in order (e.g. start, midway, bottom); empty if no demo
+        { "label": "short Italian label, e.g. 'Posizione di partenza', 'Punto più basso'", "at": "m:ss", "pose": "precise English description of the body position at that instant: stance, joint angles (knees, hips, elbows), torso angle, head, where the weight is, hands and equipment position" }
+      ]
     }
   ],
   "rankings": [                   // only if the video ranks or recommends exercises for a muscle/goal
@@ -310,6 +320,10 @@ export function parseTechnique(t: Record<string, unknown>): Technique | null {
     safety: strs(t.safety),
     tempo: str(t.tempo),
     demo: start && tsSeconds(start) != null ? { start, end: end && tsSeconds(end) != null ? end : null, view: str(d?.view) ?? 'mixed' } : null,
+    keyframes: (Array.isArray(t.keyframes) ? t.keyframes : [])
+      .map((k: Record<string, unknown>) => ({ label: str(k?.label) ?? '', at: str(k?.at) && tsSeconds(str(k?.at)) != null ? str(k?.at) : null, pose: str(k?.pose) ?? '' }))
+      .filter((k) => k.label && k.pose)
+      .slice(0, 4),
   };
 }
 
@@ -345,14 +359,29 @@ export interface ExerciseSheet {
   safety: string[];
   notes: { text: string; source: string }[];
   sources: SheetSource[];
+  /** La dimostrazione scelta (vista laterale se possibile) e le sue pose chiave, per le immagini dell'utente. */
+  demo: (SheetSource & { keyframes: Keyframe[] }) | null;
   updatedAt: number;
+}
+
+const VIEW_ORDER = ['side', '45', 'front', 'back', 'mixed'];
+
+/** Sceglie la dimostrazione migliore: con pose chiave, poi vista laterale. */
+export function pickDemo(entries: { t: Technique; src: SheetSource }[]): ExerciseSheet['demo'] {
+  const c = entries.filter((e) => e.t.demo && e.src.url.includes('youtube.com/watch'));
+  c.sort(
+    (a, b) =>
+      Number(b.t.keyframes.length >= 2) - Number(a.t.keyframes.length >= 2) ||
+      VIEW_ORDER.indexOf(a.t.demo!.view) - VIEW_ORDER.indexOf(b.t.demo!.view),
+  );
+  return c[0] ? { ...c[0].src, keyframes: c[0].t.keyframes } : null;
 }
 
 export const SHEET_PROMPT = (name: string, entries: { creator: string; t: Technique }[]) => `You are a top strength & conditioning coach and physiotherapist. Merge what these trainers teach about "${name}" into ONE exercise sheet for a recreational lifter, in Italian.
 Keep everything they agree on; when they disagree, choose the safest evidence-based option and mention the alternative in notes. Be precise about body positions. Do not add claims none of them make, except obvious safety basics.
 
 Trainers' notes (JSON):
-${JSON.stringify(entries.map((e) => ({ creator: e.creator, ...e.t, demo: undefined })), null, 1)}
+${JSON.stringify(entries.map((e) => ({ creator: e.creator, ...e.t, demo: undefined, keyframes: undefined })), null, 1)}
 
 Return ONLY JSON:
 {
@@ -368,7 +397,7 @@ Return ONLY JSON:
   "notes": [{ "text": "a useful nuance or tip", "source": "creator name" }]   // 2-6, credit the trainer
 }`;
 
-export function parseSheet(text: string, key: string, fallbackName: string, sources: SheetSource[], now: number): ExerciseSheet {
+export function parseSheet(text: string, key: string, fallbackName: string, sources: SheetSource[], now: number, demo: ExerciseSheet['demo'] = null): ExerciseSheet {
   const raw = JSON.parse(stripFences(text)) as Record<string, unknown>;
   return {
     key,
@@ -390,12 +419,13 @@ export function parseSheet(text: string, key: string, fallbackName: string, sour
       .filter((n) => n.text)
       .slice(0, 8),
     sources,
+    demo,
     updatedAt: now,
   };
 }
 
 /** Scheda costruita da un solo trainer, senza chiamare il modello. */
-export function sheetFromSingle(key: string, e: { creator: string; t: Technique }, sources: SheetSource[], now: number): ExerciseSheet {
+export function sheetFromSingle(key: string, e: { creator: string; t: Technique }, sources: SheetSource[], now: number, demo: ExerciseSheet['demo'] = null): ExerciseSheet {
   const t = e.t;
   return {
     key,
@@ -411,6 +441,7 @@ export function sheetFromSingle(key: string, e: { creator: string; t: Technique 
     safety: t.safety,
     notes: t.tempo ? [{ text: t.tempo, source: e.creator }] : [],
     sources,
+    demo,
     updatedAt: now,
   };
 }
