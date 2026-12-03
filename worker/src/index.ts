@@ -85,7 +85,9 @@ export class CoachDO extends DurableObject<Env> {
   /** Called every minute by the cron trigger. */
   async libraryTick(): Promise<string[]> {
     try {
-      return await this.lib.tick();
+      const log = await this.lib.tick();
+      if (log.length && !(log.length === 1 && log[0] === 'busy')) console.log('library:', log.join(' | '));
+      return log;
     } catch (e) {
       console.log('library tick error', String(e));
       return [`error: ${String(e)}`];
