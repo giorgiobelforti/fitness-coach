@@ -21,7 +21,8 @@ export interface Source {
 export type Platform = 'youtube' | 'instagram' | 'tiktok' | 'web';
 
 export interface Tip {
-  kind: 'tip' | 'technique';
+  /** selection = quale esercizio scegliere (classifiche dei trainer) */
+  kind: 'tip' | 'technique' | 'selection';
   area: Area;
   text: string;
   exercise: string | null;
@@ -30,9 +31,33 @@ export interface Tip {
   evidence: 'strong' | 'moderate' | 'opinion' | null;
 }
 
+export interface Technique {
+  name: string;
+  nameIt: string | null;
+  aliases: string[];
+  muscles: string[];
+  setup: string[];
+  steps: string[];
+  cues: string[];
+  rangeOfMotion: string | null;
+  mistakes: { mistake: string; fix: string }[];
+  safety: string[];
+  tempo: string | null;
+  demo: { start: string; end: string | null; view: string } | null;
+}
+
+export interface Ranking {
+  target: string;
+  best: string[];
+  avoid: string[];
+  why: string;
+}
+
 export interface Analysis {
   relevant: boolean;
   title: string;
+  exercises: Technique[];
+  rankings: Ranking[];
   topic: Area;
   summary: string;
   tips: Tip[];
@@ -170,7 +195,7 @@ export function pickVideos(videos: VideoInfo[], seen: Set<string>, n: number, ma
 // ---- Gemini ------------------------------------------------------------------------
 
 export const ANALYSIS_PROMPT = (ctx: { creator?: string; title?: string; note?: string }) => `You are building a knowledge base for a personal AI coach (strength training, mobility, yoga, nutrition).
-Watch this video${ctx.creator ? ` by ${ctx.creator}` : ''}${ctx.title ? ` titled "${ctx.title}"` : ''} and extract its practical, actionable knowledge.${ctx.note ? `\nThe user saved it with this note: "${ctx.note}".` : ''}
+Watch this video${ctx.creator ? ` by ${ctx.creator}` : ''}${ctx.title ? ` titled "${ctx.title}"` : ''} and extract its practical, actionable knowledge, as a top coach would teach it.${ctx.note ? `\nThe user saved it with this note: "${ctx.note}".` : ''}
 
 Return ONLY JSON with this shape:
 {
@@ -178,19 +203,37 @@ Return ONLY JSON with this shape:
   "topic": "strength|mobility|yoga|rehab|nutrition|cardio|recovery|other",
   "title": "the video's title (or a short descriptive title)",
   "summary": "2-3 sentences in Italian: what the video teaches",
-  "tips": [
+  "exercises": [                  // one entry for EACH exercise/pose/stretch whose technique the video teaches or demonstrates
     {
-      "kind": "tip" | "technique",   // technique = how to perform a specific exercise/pose/stretch
+      "name": "common English name, e.g. 'Romanian deadlift'",
+      "nameIt": "Italian name, e.g. 'Stacco rumeno'",
+      "aliases": ["other names in English/Italian, e.g. 'RDL'"],
+      "muscles": ["main muscles worked, in Italian"],
+      "setup": ["starting position, in Italian: feet, grip, stance width, bar/dumbbell position, posture"],
+      "steps": ["the movement, step by step, in Italian, as SEEN in the video"],
+      "cues": ["the key points to focus on, in Italian, short (e.g. 'ginocchia in linea con le punte dei piedi')"],
+      "rangeOfMotion": "how far/deep to go, in Italian, with the video's numbers if any (e.g. 'scendi finché le anche sono sotto le ginocchia, se la schiena resta neutra')",
+      "mistakes": [{ "mistake": "common error, in Italian", "fix": "how to correct it, in Italian" }],
+      "safety": ["warnings, contraindications, when to stop, in Italian"],
+      "tempo": "rep tempo/breathing if given, in Italian, else null",
+      "demo": { "start": "m:ss", "end": "m:ss", "view": "side|front|back|45|mixed" }   // the clearest clip of a CORRECT repetition (not a mistake demo), or null
+    }
+  ],
+  "rankings": [                   // only if the video ranks or recommends exercises for a muscle/goal
+    { "target": "muscle or goal, in Italian", "best": ["exercise names"], "avoid": ["exercise names"], "why": "short reason, in Italian" }
+  ],
+  "tips": [                       // other advice not tied to one exercise's technique (programming, nutrition, recovery, mobility principles)
+    {
       "area": "strength|mobility|yoga|rehab|nutrition|cardio|recovery|other",
-      "text": "the advice in Italian, concrete and self-contained (1-3 sentences). For technique: setup, execution cues and common mistakes, as SEEN in the video (describe body positions precisely).",
-      "exercise": "common English name of the exercise/pose/food if specific, else null",
+      "text": "the advice in Italian, concrete and self-contained (1-3 sentences)",
+      "exercise": "common English name if specific, else null",
       "keywords": ["5-10 search keywords in BOTH English and Italian"],
-      "timestamp": "m:ss where this is shown, or null",
+      "timestamp": "m:ss where this is said, or null",
       "evidence": "strong" | "moderate" | "opinion"   // how well-supported by research the claim is, in your judgement
     }
   ]
 }
-Rules: at most 12 tips, most useful first; no fluff, no sponsor reads, no generic motivation; numbers (sets, reps, grams, degrees, seconds) when the video gives them. Do not invent anything that is not in the video.`;
+Rules: describe body positions precisely (angles, widths, where weight sits on the foot, spine position); include numbers (sets, reps, grams, degrees, seconds) when the video gives them; at most 10 tips; no fluff, sponsor reads or generic motivation. Do not invent anything that is not in the video; leave arrays empty when the video doesn't cover them.`;
 
 export function geminiRequest(fileUri: string, prompt: string, opts: { lowRes?: boolean } = {}) {
   return {
@@ -218,7 +261,7 @@ export function parseAnalysis(text: string): Analysis {
   const area = (x: unknown): Area => (AREAS.includes(x as Area) ? (x as Area) : 'other');
   const tips: Tip[] = (Array.isArray(raw.tips) ? raw.tips : [])
     .map((t: Record<string, unknown>) => ({
-      kind: t.kind === 'technique' ? ('technique' as const) : ('tip' as const),
+      kind: t.kind === 'technique' ? ('technique' as const) : t.kind === 'selection' ? ('selection' as const) : ('tip' as const),
       area: area(t.area ?? raw.topic),
       text: String(t.text ?? '').trim(),
       exercise: typeof t.exercise === 'string' && t.exercise.trim() && t.exercise !== 'null' ? t.exercise.trim() : null,
@@ -231,10 +274,167 @@ export function parseAnalysis(text: string): Analysis {
   return {
     relevant: raw.relevant !== false,
     title: String(raw.title ?? '').trim().slice(0, 200),
+    exercises: (Array.isArray(raw.exercises) ? raw.exercises : []).map(parseTechnique).filter((x): x is Technique => !!x).slice(0, 12),
+    rankings: (Array.isArray(raw.rankings) ? raw.rankings : [])
+      .map((r: Record<string, unknown>) => ({ target: str(r.target) ?? '', best: strs(r.best), avoid: strs(r.avoid), why: str(r.why) ?? '' }))
+      .filter((r) => r.target && (r.best.length || r.avoid.length))
+      .slice(0, 12),
     topic: area(raw.topic),
     summary: String(raw.summary ?? '').trim(),
     tips,
   };
+}
+
+const str = (x: unknown): string | null => (typeof x === 'string' && x.trim() && x.trim() !== 'null' ? x.trim() : null);
+const strs = (x: unknown, max = 12): string[] => (Array.isArray(x) ? x.map(str).filter((v): v is string => !!v).slice(0, max) : []);
+
+export function parseTechnique(t: Record<string, unknown>): Technique | null {
+  const name = str(t?.name);
+  if (!name) return null;
+  const d = t.demo as Record<string, unknown> | null | undefined;
+  const start = str(d?.start);
+  const end = str(d?.end);
+  return {
+    name: name.slice(0, 80),
+    nameIt: str(t.nameIt),
+    aliases: strs(t.aliases, 8),
+    muscles: strs(t.muscles, 8),
+    setup: strs(t.setup),
+    steps: strs(t.steps),
+    cues: strs(t.cues),
+    rangeOfMotion: str(t.rangeOfMotion),
+    mistakes: (Array.isArray(t.mistakes) ? t.mistakes : [])
+      .map((m: Record<string, unknown>) => ({ mistake: str(m?.mistake) ?? '', fix: str(m?.fix) ?? '' }))
+      .filter((m) => m.mistake)
+      .slice(0, 10),
+    safety: strs(t.safety),
+    tempo: str(t.tempo),
+    demo: start && tsSeconds(start) != null ? { start, end: end && tsSeconds(end) != null ? end : null, view: str(d?.view) ?? 'mixed' } : null,
+  };
+}
+
+/** Chiave stabile per un esercizio: "Romanian Deadlifts" e "romanian deadlift" coincidono. */
+export function exerciseKey(name: string): string {
+  return normalize(name)
+    .split(' ')
+    .map((w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w))
+    .join(' ');
+}
+
+// ---- schede esercizio (unione dei trainer) ----------------------------------------
+
+export interface SheetSource {
+  itemId: string;
+  creator: string;
+  title: string;
+  url: string;
+  demo: Technique['demo'];
+}
+
+export interface ExerciseSheet {
+  key: string;
+  name: string;
+  nameIt: string;
+  aliases: string[];
+  muscles: string[];
+  setup: string[];
+  steps: string[];
+  cues: string[];
+  rangeOfMotion: string;
+  mistakes: { mistake: string; fix: string }[];
+  safety: string[];
+  notes: { text: string; source: string }[];
+  sources: SheetSource[];
+  updatedAt: number;
+}
+
+export const SHEET_PROMPT = (name: string, entries: { creator: string; t: Technique }[]) => `You are a top strength & conditioning coach and physiotherapist. Merge what these trainers teach about "${name}" into ONE exercise sheet for a recreational lifter, in Italian.
+Keep everything they agree on; when they disagree, choose the safest evidence-based option and mention the alternative in notes. Be precise about body positions. Do not add claims none of them make, except obvious safety basics.
+
+Trainers' notes (JSON):
+${JSON.stringify(entries.map((e) => ({ creator: e.creator, ...e.t, demo: undefined })), null, 1)}
+
+Return ONLY JSON:
+{
+  "nameIt": "Italian name",
+  "aliases": ["other names"],
+  "muscles": ["..."],
+  "setup": ["3-6 short bullet points: starting position"],
+  "steps": ["3-6 short bullet points: the movement"],
+  "cues": ["3-6 key points to focus on"],
+  "rangeOfMotion": "how deep/far to go, 1-2 sentences",
+  "mistakes": [{ "mistake": "...", "fix": "..." }],   // 3-8 most important common errors
+  "safety": ["warnings / when to stop"],
+  "notes": [{ "text": "a useful nuance or tip", "source": "creator name" }]   // 2-6, credit the trainer
+}`;
+
+export function parseSheet(text: string, key: string, fallbackName: string, sources: SheetSource[], now: number): ExerciseSheet {
+  const raw = JSON.parse(stripFences(text)) as Record<string, unknown>;
+  return {
+    key,
+    name: fallbackName,
+    nameIt: str(raw.nameIt) ?? fallbackName,
+    aliases: strs(raw.aliases, 10),
+    muscles: strs(raw.muscles, 8),
+    setup: strs(raw.setup, 8),
+    steps: strs(raw.steps, 8),
+    cues: strs(raw.cues, 8),
+    rangeOfMotion: str(raw.rangeOfMotion) ?? '',
+    mistakes: (Array.isArray(raw.mistakes) ? raw.mistakes : [])
+      .map((m: Record<string, unknown>) => ({ mistake: str(m?.mistake) ?? '', fix: str(m?.fix) ?? '' }))
+      .filter((m) => m.mistake)
+      .slice(0, 10),
+    safety: strs(raw.safety, 8),
+    notes: (Array.isArray(raw.notes) ? raw.notes : [])
+      .map((n: Record<string, unknown>) => ({ text: str(n?.text) ?? '', source: str(n?.source) ?? '' }))
+      .filter((n) => n.text)
+      .slice(0, 8),
+    sources,
+    updatedAt: now,
+  };
+}
+
+/** Scheda costruita da un solo trainer, senza chiamare il modello. */
+export function sheetFromSingle(key: string, e: { creator: string; t: Technique }, sources: SheetSource[], now: number): ExerciseSheet {
+  const t = e.t;
+  return {
+    key,
+    name: t.name,
+    nameIt: t.nameIt ?? t.name,
+    aliases: t.aliases,
+    muscles: t.muscles,
+    setup: t.setup,
+    steps: t.steps,
+    cues: t.cues,
+    rangeOfMotion: t.rangeOfMotion ?? '',
+    mistakes: t.mistakes,
+    safety: t.safety,
+    notes: t.tempo ? [{ text: t.tempo, source: e.creator }] : [],
+    sources,
+    updatedAt: now,
+  };
+}
+
+export function textRequest(prompt: string) {
+  return {
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
+  };
+}
+
+/** Testo compatto della scheda per il coach. */
+export function formatSheetForCoach(s: ExerciseSheet): string {
+  const l = (xs: string[]) => xs.map((x) => `  - ${x}`).join('\n');
+  return [
+    `Exercise sheet: ${s.nameIt} (${s.name}) – from ${s.sources.map((x) => x.creator).filter((v, i, a) => a.indexOf(v) === i).join(', ')}`,
+    s.setup.length ? `Setup:\n${l(s.setup)}` : '',
+    s.cues.length ? `Key points:\n${l(s.cues)}` : '',
+    s.rangeOfMotion ? `Range of motion: ${s.rangeOfMotion}` : '',
+    s.mistakes.length ? `Common mistakes:\n${l(s.mistakes.map((m) => `${m.mistake} → ${m.fix}`))}` : '',
+    s.safety.length ? `Safety:\n${l(s.safety)}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 function stripFences(s: string) {

@@ -9,3 +9,6 @@
 | YouTube Data API (proposto) | nuovi video dei canali | 0 |
 | Apify Free (proposto) | reel Instagram, TikTok | 0 (5 $/mese di credito) |
 | Workers AI Whisper (proposto) | trascrizione audio | 0 fino a ~214 min/giorno |
+| fal.ai Wan-Animate (proposto) | video esercizi con l'utente | 0,04–0,08 $/s; ~75–150 $ una tantum per ~80 esercizi |
+| Kling 3.0 Motion Control (riserva) | video con attrezzi difficili | 0,126 $/s |
+| Cloudflare R2 (proposto) | video privati | 0 fino a 10 GB |

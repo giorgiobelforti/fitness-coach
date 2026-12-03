@@ -271,3 +271,12 @@ label.row input[type='date'] { width: auto; }
 .lib-tip { border-left: 3px solid var(--accent-soft); padding-left: 10px; display: flex; flex-direction: column; gap: 2px; }
 .lib-tip .link { margin-top: 0; }
 button.link { background: none; border: none; padding: 0; }
+
+/* Scheda esercizio */
+.sheet { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.sheet h4, .sheet-box h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin: 0 0 4px; }
+.sheet ul, .sheet-box ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 3px; }
+.sheet-box { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+.sheet-box.warn { background: rgba(245, 158, 11, 0.14); border-left: 3px solid #f59e0b; }
+.sheet-box.warn h4 { color: #b45309; }
+.sheet-video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; }

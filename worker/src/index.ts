@@ -15,7 +15,7 @@ import {
 } from './schedule';
 import { COACH_TOOLS, applyToolCall, clientWins, type PlanEdit, type ToolState } from './reminderTools';
 import { Library } from './libraryStore';
-import { AREAS, SEARCH_LIBRARY_TOOL, formatTipsForCoach, libraryPromptNote, type Area } from './library';
+import { AREAS, SEARCH_LIBRARY_TOOL, libraryPromptNote, type Area } from './library';
 
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
@@ -132,6 +132,13 @@ export class CoachDO extends DurableObject<Env> {
     if (path === '/library/search' && req.method === 'GET') {
       const area = url.searchParams.get('area') as Area | null;
       return json({ ok: true, tips: lib.search(url.searchParams.get('q') ?? '', area && AREAS.includes(area) ? area : undefined, 20) });
+    }
+    if (path === '/library/sheet' && req.method === 'GET') {
+      const names = url.searchParams.getAll('name').filter(Boolean).slice(0, 10);
+      return json({ ok: true, sheet: lib.sheet(names) });
+    }
+    if (path === '/library/sheets' && req.method === 'GET') {
+      return json({ ok: true, sheets: lib.sheetList() });
     }
     if (path === '/library/item' && req.method === 'GET') {
       return json({ ok: true, tips: lib.itemTips(url.searchParams.get('id') ?? '') });
@@ -343,8 +350,8 @@ export class CoachDO extends DurableObject<Env> {
         const results = toolUses.map((tu) => {
           if (tu.name === SEARCH_LIBRARY_TOOL.name) {
             const inp = (tu.input ?? {}) as { query?: string; area?: Area };
-            const found = this.lib.search(String(inp.query ?? ''), inp.area && AREAS.includes(inp.area) ? inp.area : undefined);
-            return { type: 'tool_result' as const, tool_use_id: tu.id, content: formatTipsForCoach(found), is_error: false };
+            const content = this.lib.searchForCoach(String(inp.query ?? ''), inp.area && AREAS.includes(inp.area) ? inp.area : undefined);
+            return { type: 'tool_result' as const, tool_use_id: tu.id, content, is_error: false };
           }
           if (!TOOL_NAMES.has(tu.name)) {
             return { type: 'tool_result' as const, tool_use_id: tu.id, content: `Error: unknown tool ${tu.name}`, is_error: true };

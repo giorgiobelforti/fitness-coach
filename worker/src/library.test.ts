@@ -114,3 +114,47 @@ describe('searchTips', () => {
     expect(searchTips(tips, 'come il della')).toEqual([]);
   });
 });
+
+describe('exercise sheets', () => {
+  it('parses techniques with demo clip and rankings', async () => {
+    const { parseAnalysis, exerciseKey } = await import('./library');
+    const a = parseAnalysis(
+      JSON.stringify({
+        relevant: true,
+        topic: 'strength',
+        summary: 's',
+        exercises: [
+          {
+            name: 'Romanian Deadlifts',
+            nameIt: 'Stacco rumeno',
+            aliases: ['RDL'],
+            setup: ['Piedi alla larghezza delle anche'],
+            steps: ['Spingi indietro il bacino'],
+            cues: ['Schiena neutra'],
+            rangeOfMotion: 'Fino a metà tibia',
+            mistakes: [{ mistake: 'Piegare troppo le ginocchia', fix: 'Ginocchia morbide ma ferme' }, { fix: 'orfano' }],
+            safety: [],
+            demo: { start: '1:05', end: '1:12', view: 'side' },
+          },
+          { name: '' },
+        ],
+        rankings: [{ target: 'femorali', best: ['RDL', 'Seated leg curl'], avoid: [], why: 'allungamento' }],
+      }),
+    );
+    expect(a.exercises).toHaveLength(1);
+    expect(a.exercises[0].mistakes).toHaveLength(1);
+    expect(a.exercises[0].demo).toEqual({ start: '1:05', end: '1:12', view: 'side' });
+    expect(a.rankings[0].best).toContain('RDL');
+    expect(exerciseKey('Romanian Deadlifts')).toBe(exerciseKey('romanian deadlift'));
+    expect(exerciseKey('Glass')).toBe('glass');
+  });
+  it('builds a sheet from one trainer and formats it for the coach', async () => {
+    const { sheetFromSingle, formatSheetForCoach, parseTechnique } = await import('./library');
+    const t = parseTechnique({ name: 'Back squat', nameIt: 'Squat', cues: ['Ginocchia sulle punte'], mistakes: [{ mistake: 'Talloni su', fix: 'Peso sul mesopiede' }] })!;
+    const s = sheetFromSingle('back squat', { creator: 'Squat University', t }, [], 1);
+    const txt = formatSheetForCoach({ ...s, sources: [{ itemId: 'yt:x', creator: 'Squat University', title: 't', url: 'u', demo: null }] });
+    expect(txt).toContain('Squat University');
+    expect(txt).toContain('Talloni su → Peso sul mesopiede');
+    expect(txt.split('\n').length).toBeGreaterThan(3);
+  });
+});

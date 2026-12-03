@@ -1,0 +1,31 @@
+# Video degli esercizi con l'utente – ricerca del 2026-12-03
+
+Obiettivo (deciso con l'utente): per ogni esercizio una scheda con **video dell'utente stesso** che esegue il movimento in modo perfetto, sotto **errori comuni / attenzione a** e **consigli dei trainer**. La persona nei video è l'utente. I video restano privati (Cloudflare R2), mai nel repo pubblico.
+
+## Perché il trasferimento di movimento
+Il testo→video sbaglia spesso la biomeccanica. Si prende il **movimento** da un clip reale di un trainer che lo esegue bene e l'**aspetto** dalle foto dell'utente. I clip di riferimento vengono dalla Biblioteca: Gemini annota per ogni esercizio `demo {start, end, view}`, cioè il punto in cui il trainer mostra una ripetizione corretta.
+
+## Strumenti (prezzi da snippet, fal.ai non raggiungibile da qui: ricontrollare)
+1. **Wan-Animate su fal.ai** (open source), la scelta consigliata.
+   - `fal-ai/wan/v2.2-14b/animate/move`: anima la foto col movimento.
+   - `.../animate/replace`: tiene scena e attrezzo e sostituisce la persona; ideale col bilanciere.
+   - `fal-ai/wan-motion`: retarget dello scheletro, 720p.
+   - Prezzi: 0,08 $/s a 720p, 0,06 a 580p, 0,04 a 480p (normalizzato a 16 fps). Self-host su RunPod ~0,1–0,3 $/clip [non verificato].
+2. **Kling 3.0 Motion Control**: `fal-ai/kling-video/v3/standard/motion-control` 0,126 $/s (720p), pro 0,168 $/s; Replicate `kwaivgi/kling-v3-motion-control`. Video di riferimento 3–30 s. Migliore con mani e attrezzi; evitare pose a terra o capovolte.
+3. Runway Act-Two 0,05 $/s: pensato per la recitazione, non per gesti atletici.
+4. Viggle ~0,01 $/s [non verificato], qualità bassa. Luma Ray Modify (prezzo poco chiaro). Veo 3.1 non accetta un video come guida del movimento. **API Sora 2 chiusa il 24/09/2026.**
+5. Alternativa 3D: avatar da foto (Meshcapade/Avaturn) + mocap (pacchetti Fab, GVHMR/WHAM da video) in three.js. Gratis da renderizzare ma aspetto da videogioco; ripiego per yoga e esercizi a terra.
+
+## Costo stimato
+80 esercizi × 2 angoli × 6 s = 960 s; con i rifacimenti: Wan 720p ~150 $, a 480p ~75 $; Kling Standard ~240 $. Per risparmiare: un angolo solo (laterale) per gli esercizi semplici, partire dagli esercizi del piano attuale (~20–25).
+
+## Controllo qualità
+1. MediaPipe Pose su riferimento e risultato, confronto degli angoli (ginocchio, anca, schiena) con DTW; rifare se lo scarto supera 10–15°. Gratis e oggettivo.
+2. Gemini con la checklist degli errori della scheda (sì/no). Da solo non basta: lo studio FormCoach mostra feedback a volte inventati.
+3. Approvazione dell'utente.
+
+## Nota legale
+I Termini di YouTube vietano di scaricare contenuti. Usare un clip come solo riferimento di movimento, in privato, è a basso rischio pratico ma resta contro i ToS. Alternative pulite: un amico o un trainer filma il movimento, oppure animazioni 3D come video guida.
+
+## Foto richieste all'utente
+A figura intera, abiti da palestra, laterale e a 45° (anche frontale), sfondo neutro, buona luce, stessa inquadratura dei clip di riferimento.

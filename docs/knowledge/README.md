@@ -9,6 +9,7 @@ Leggi questi file **prima** di fare nuove ricerche. Aggiungi qui ogni nuova scop
 | [nutrizione-spesa.md](nutrizione-spesa.md) | Banche dati nutrizionali, prezzi supermercati, Waitrose, barcode, Apple Health |
 | [claude-costi-ecosistema.md](claude-costi-ecosistema.md) | Prezzi Claude, abbonamento vs API, MCP utili, memoria tra sessioni |
 | [creator.md](creator.md) | Creator scelti, riserve, da evitare |
+| [video-esercizi.md](video-esercizi.md) | Video degli esercizi con l'utente (trasferimento di movimento, costi, controllo qualità) |
 | [costi.md](costi.md) | Costo mensile di ogni servizio usato |
 | [roadmap.md](roadmap.md) | Piano di lavoro e decisioni prese |
 

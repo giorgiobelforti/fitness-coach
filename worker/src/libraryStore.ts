@@ -1,6 +1,17 @@
 // Biblioteca: archivio SQLite nel Durable Object + elaborazione (YouTube via Gemini).
 import {
   ANALYSIS_PROMPT,
+  SHEET_PROMPT,
+  exerciseKey,
+  formatSheetForCoach,
+  formatTipsForCoach,
+  parseSheet,
+  sheetFromSingle,
+  textRequest,
+  type Analysis,
+  type ExerciseSheet,
+  type SheetSource,
+  type Technique,
   geminiRequest,
   geminiText,
   isoDurationSec,
@@ -92,6 +103,11 @@ export class Library {
       id INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT NOT NULL, kind TEXT NOT NULL, area TEXT NOT NULL,
       text TEXT NOT NULL, exercise TEXT, keywords TEXT NOT NULL, ts TEXT, evidence TEXT)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS lib_tips_item ON lib_tips(item_id)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_technique (
+      id INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT NOT NULL, ex_key TEXT NOT NULL, data TEXT NOT NULL)`);
+    this.sql.exec(`CREATE INDEX IF NOT EXISTS lib_technique_key ON lib_technique(ex_key)`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_sheets (
+      ex_key TEXT PRIMARY KEY, data TEXT, names TEXT NOT NULL DEFAULT '', stale INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL DEFAULT 0)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS lib_items_status ON lib_items(status, priority)`);
     // Semina i creator scelti; quelli aggiunti in futuro a DEFAULT_SOURCES arrivano da soli,
     // quelli rimossi dall'utente non tornano.
@@ -267,6 +283,8 @@ export class Library {
 
   deleteItem(id: string) {
     this.sql.exec('DELETE FROM lib_tips WHERE item_id = ?', id);
+    for (const o of this.sql.exec<{ ex_key: string }>('SELECT ex_key FROM lib_technique WHERE item_id = ?', id).toArray()) this.markSheet(o.ex_key, '');
+    this.sql.exec('DELETE FROM lib_technique WHERE item_id = ?', id);
     this.sql.exec('DELETE FROM lib_items WHERE id = ?', id);
   }
 
@@ -284,7 +302,8 @@ export class Library {
       )
       .toArray()
       .map((r) => (JSON.parse(r.data) as Source).name);
-    return { byStatus, tips, creators };
+    const sheets = this.sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM lib_sheets WHERE data IS NOT NULL').one().n;
+    return { byStatus, tips, creators, sheets };
   }
 
   private allTips(itemId?: string): StoredTip[] {
@@ -479,7 +498,7 @@ export class Library {
         `SELECT * FROM lib_items WHERE status = 'queued' AND platform = 'youtube' ORDER BY priority DESC, added_at LIMIT 1`,
       )
       .toArray()[0];
-    if (!item) return [];
+    if (!item) return this.buildNextSheet(keys, now);
 
     this.sql.exec(`UPDATE lib_items SET status = 'running', attempts = attempts + 1 WHERE id = ?`, item.id);
     used.n++;
@@ -490,8 +509,15 @@ export class Library {
     try {
       const lowRes = (item.duration_sec ?? 0) > 20 * 60;
       const analysis = await this.analyzeYoutube(item.url, keys, { creator: src?.name, title: item.title || undefined, note: item.note ?? undefined }, lowRes);
-      this.saveAnalysis(item.id, analysis.relevant ? analysis : { ...analysis, tips: [] }, analysis.relevant ? 'done' : 'skipped', now);
-      return [`${item.title || item.url}: ${analysis.relevant ? `${analysis.tips.length} consigli` : 'non pertinente'}`];
+      this.saveAnalysis(
+        item.id,
+        analysis.relevant ? analysis : { ...analysis, tips: [], exercises: [], rankings: [] },
+        analysis.relevant ? 'done' : 'skipped',
+        now,
+      );
+      return [
+        `${item.title || item.url}: ${analysis.relevant ? `${analysis.tips.length} consigli, ${analysis.exercises.length} esercizi` : 'non pertinente'}`,
+      ];
     } catch (e) {
       const err = e as Error & { status?: number };
       const msg = err.message ?? String(e);
@@ -506,6 +532,115 @@ export class Library {
       if (!final) this.sql.exec('UPDATE lib_items SET priority = priority - 1 WHERE id = ?', item.id);
       return [`Errore su ${item.title || item.url}: ${msg}`];
     }
+  }
+
+  // ---- schede esercizio ------------------------------------------------------------
+
+  private markSheet(key: string, names: string) {
+    this.sql.exec(
+      `INSERT INTO lib_sheets (ex_key, names, stale) VALUES (?, ?, 1)
+       ON CONFLICT(ex_key) DO UPDATE SET stale = 1, names = CASE WHEN ? = '' THEN names ELSE names || '|' || ? END`,
+      key,
+      names,
+      names,
+      names,
+    );
+  }
+
+  private techniques(key: string): { creator: string; t: Technique; src: SheetSource }[] {
+    return this.sql
+      .exec<{ data: string; item_id: string; url: string; title: string; sdata: string | null }>(
+        `SELECT t.data, t.item_id, i.url, i.title, s.data AS sdata FROM lib_technique t
+         JOIN lib_items i ON i.id = t.item_id LEFT JOIN lib_sources s ON s.id = i.source_id WHERE t.ex_key = ?`,
+        key,
+      )
+      .toArray()
+      .map((r) => {
+        const t = JSON.parse(r.data) as Technique;
+        const creator = r.sdata ? (JSON.parse(r.sdata) as Source).name : 'link condiviso';
+        return { creator, t, src: { itemId: r.item_id, creator, title: r.title, url: r.url, demo: t.demo } };
+      });
+  }
+
+  /** Ricostruisce una scheda "vecchia" (nuovi dati da un trainer). Con un solo trainer non serve il modello. */
+  private async buildNextSheet(keys: LibraryKeys, now: number): Promise<string[]> {
+    const row = this.sql.exec<{ ex_key: string }>('SELECT ex_key FROM lib_sheets WHERE stale = 1 LIMIT 1').toArray()[0];
+    if (!row) return [];
+    const entries = this.techniques(row.ex_key);
+    if (!entries.length) {
+      this.sql.exec('DELETE FROM lib_sheets WHERE ex_key = ?', row.ex_key);
+      return [];
+    }
+    const name = mostCommon(entries.map((e) => e.t.name));
+    const sources = entries.map((e) => e.src);
+    let sheet: ExerciseSheet;
+    if (entries.length === 1) {
+      sheet = sheetFromSingle(row.ex_key, entries[0], sources, now);
+    } else {
+      const res = await this.fetcher(`${this.envKeys.geminiBase ?? GEMINI}/models/${keys.geminiModel || DEFAULT_GEMINI_MODEL}:generateContent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': keys.geminiKey! },
+        body: JSON.stringify(textRequest(SHEET_PROMPT(name, entries.map(({ creator, t }) => ({ creator, t }))))),
+      });
+      const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+      if (!res.ok) {
+        if (res.status === 429) await this.storage.put('lib:nextAt', now + 60 * 60_000);
+        return [`Scheda ${name}: errore Gemini ${res.status} ${body.error?.message ?? ''}`];
+      }
+      try {
+        sheet = parseSheet(geminiText(body), row.ex_key, name, sources, now);
+      } catch {
+        sheet = sheetFromSingle(row.ex_key, entries[0], sources, now);
+      }
+    }
+    const names = [sheet.name, sheet.nameIt, ...sheet.aliases, ...entries.flatMap((e) => [e.t.name, e.t.nameIt ?? '', ...e.t.aliases])]
+      .map(exerciseKey)
+      .filter(Boolean);
+    this.sql.exec(
+      'UPDATE lib_sheets SET data = ?, names = ?, stale = 0, updated_at = ? WHERE ex_key = ?',
+      JSON.stringify(sheet),
+      [...new Set(names)].join('|'),
+      now,
+      row.ex_key,
+    );
+    return [`Scheda ${sheet.nameIt}: ${entries.length} trainer`];
+  }
+
+  /** Scheda per uno dei nomi dati (nome del piano, alias…). */
+  sheet(names: string[]): ExerciseSheet | null {
+    const keys = names.map(exerciseKey).filter(Boolean);
+    if (!keys.length) return null;
+    const rows = this.sql
+      .exec<{ ex_key: string; data: string | null; names: string }>('SELECT ex_key, data, names FROM lib_sheets WHERE data IS NOT NULL')
+      .toArray();
+    // 1) chiave esatta o alias esatto; 2) il nome del piano contiene il nome della scheda ("Barbell back squat" ⊃ "back squat")
+    for (const k of keys) {
+      const r = rows.find((r) => r.ex_key === k || r.names.split('|').includes(k));
+      if (r) return JSON.parse(r.data!) as ExerciseSheet;
+    }
+    let best: { r: (typeof rows)[number]; len: number } | null = null;
+    for (const r of rows) {
+      for (const n of [r.ex_key, ...r.names.split('|')]) {
+        if (n.length < 4) continue;
+        if (keys.some((k) => ` ${k} `.includes(` ${n} `)) && (!best || n.length > best.len)) best = { r, len: n.length };
+      }
+    }
+    return best ? (JSON.parse(best.r.data!) as ExerciseSheet) : null;
+  }
+
+  sheetList(): { key: string; name: string; nameIt: string; trainers: number }[] {
+    return this.sql
+      .exec<{ data: string }>('SELECT data FROM lib_sheets WHERE data IS NOT NULL ORDER BY ex_key')
+      .toArray()
+      .map((r) => JSON.parse(r.data) as ExerciseSheet)
+      .map((s) => ({ key: s.key, name: s.name, nameIt: s.nameIt, trainers: new Set(s.sources.map((x) => x.creator)).size }));
+  }
+
+  /** Risposta allo strumento search_library del coach: scheda dell'esercizio (se c'è) + consigli. */
+  searchForCoach(query: string, area?: Area): string {
+    const sheet = this.sheet([query]);
+    const tips = this.search(query, area);
+    return [sheet ? formatSheetForCoach(sheet) : '', formatTipsForCoach(tips)].filter(Boolean).join('\n\n');
   }
 
   async analyzeYoutube(url: string, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string }, lowRes = false) {
@@ -526,10 +661,32 @@ export class Library {
     return parseAnalysis(text);
   }
 
-  private saveAnalysis(itemId: string, a: { summary: string; tips: Tip[]; title?: string }, status: ItemStatus, now: number) {
+  private saveAnalysis(itemId: string, a: Analysis, status: ItemStatus, now: number) {
     if (a.title) this.sql.exec(`UPDATE lib_items SET title = ? WHERE id = ? AND title = ''`, a.title, itemId);
     this.sql.exec('DELETE FROM lib_tips WHERE item_id = ?', itemId);
-    for (const t of a.tips) {
+    const old = this.sql.exec<{ ex_key: string }>('SELECT ex_key FROM lib_technique WHERE item_id = ?', itemId).toArray();
+    this.sql.exec('DELETE FROM lib_technique WHERE item_id = ?', itemId);
+    for (const o of old) this.markSheet(o.ex_key, '');
+    for (const t of a.exercises) {
+      const key = exerciseKey(t.name);
+      if (!key) continue;
+      this.sql.exec('INSERT INTO lib_technique (item_id, ex_key, data) VALUES (?, ?, ?)', itemId, key, JSON.stringify(t));
+      this.markSheet(key, [t.name, t.nameIt ?? '', ...t.aliases].join('|'));
+    }
+    // classifiche degli esercizi → consigli "selection", per scegliere gli esercizi del piano
+    const tips: Tip[] = [
+      ...a.tips.map((t) => ({ ...t, kind: 'tip' as const })),
+      ...a.rankings.map((r) => ({
+        kind: 'selection' as const,
+        area: 'strength' as const,
+        text: `${r.target}: migliori ${r.best.join(', ') || '–'}${r.avoid.length ? `; da evitare ${r.avoid.join(', ')}` : ''}. ${r.why}`.trim(),
+        exercise: null,
+        keywords: [r.target, ...r.best, ...r.avoid, 'best exercises', 'migliori esercizi'],
+        timestamp: null,
+        evidence: null,
+      })),
+    ];
+    for (const t of tips) {
       this.sql.exec(
         'INSERT INTO lib_tips (item_id, kind, area, text, exercise, keywords, ts, evidence) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
         itemId,
@@ -544,4 +701,10 @@ export class Library {
     }
     this.sql.exec(`UPDATE lib_items SET status = ?, summary = ?, error = NULL, processed_at = ? WHERE id = ?`, status, a.summary.slice(0, 1000), now, itemId);
   }
+}
+
+function mostCommon(xs: string[]): string {
+  const c = new Map<string, number>();
+  for (const x of xs) c.set(x, (c.get(x) ?? 0) + 1);
+  return [...c.entries()].sort((a, b) => b[1] - a[1])[0][0];
 }

@@ -4,6 +4,7 @@ import { updateLog, useAppState, type ExerciseLog } from '../store';
 import { Timer, fmtSec } from './Timer';
 import { ExerciseFigure } from '../exercises/ExerciseFigure';
 import { findExercise, howToFor } from '../exercises/match';
+import { DemoVideo, SheetBody, useSheet } from '../exercises/ExerciseSheet';
 
 function emptyLog(ex: Exercise, date: string, dayTitle: string): ExerciseLog {
   return {
@@ -21,6 +22,8 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
   const [open, setOpen] = useState(false);
   const isStrength = ex.kind === 'strength' && ex.holdSec === 0;
   const done = log?.done ?? false;
+  const info = findExercise(ex);
+  const sheet = useSheet(open ? [ex.name, info?.name ?? '', ...(info?.aliases ?? []).slice(0, 3)] : []);
 
   const setLog = (fn: (l: ExerciseLog) => ExerciseLog) =>
     updateLog(logKey, (prev) => fn(prev ?? emptyLog(ex, date, dayTitle)));
@@ -52,26 +55,30 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
       </div>
       {open && (
         <div className="ex-body">
-          {(() => {
-            const info = findExercise(ex);
-            return info && info.kind !== 'none' ? <ExerciseFigure info={info} size="md" /> : null;
-          })()}
-          {howToFor(ex).length > 0 && (
-            <ol className="steps">
-              {howToFor(ex).map((h, i) => (
-                <li key={i}>{h}</li>
-              ))}
-            </ol>
-          )}
+          {sheet && <DemoVideo sheet={sheet} />}
+          {info && info.kind !== 'none' && !(sheet && sheet.sources.some((x) => x.demo)) && <ExerciseFigure info={info} size="md" />}
           <p className="cue">💡 {ex.cue}</p>
-          <a
-            className="small link"
-            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${ex.name} exercise how to`)}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            ▶ Watch a video
-          </a>
+          {sheet ? (
+            <SheetBody sheet={sheet} />
+          ) : (
+            <>
+              {howToFor(ex).length > 0 && (
+                <ol className="steps">
+                  {howToFor(ex).map((h, i) => (
+                    <li key={i}>{h}</li>
+                  ))}
+                </ol>
+              )}
+              <a
+                className="small link"
+                href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${ex.name} exercise how to`)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                ▶ Watch a video
+              </a>
+            </>
+          )}
           {ex.holdSec > 0 && (
             <div className="row gap">
               <Timer seconds={ex.holdSec} label={ex.kind === 'cardio' ? 'Go' : 'Hold'} />

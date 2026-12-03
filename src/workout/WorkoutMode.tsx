@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { beep, unlockAudio } from '../audio';
 import { ExerciseFigure } from '../exercises/ExerciseFigure';
 import { findExercise, howToFor } from '../exercises/match';
+import { MistakesBox, SheetBody, useSheet } from '../exercises/ExerciseSheet';
 import { fmtSec } from '../components/Timer';
 import { getState, setState, updateLog, useAppState, type ActiveWorkout, type ExerciseLog } from '../store';
 import { buildSteps, type Step, type WorkStep } from './steps';
@@ -418,11 +419,7 @@ export function WorkoutMode() {
               <button type="button" className="link small" onClick={() => setShowHow(!showHow)}>
                 {showHow ? 'Hide how-to ▴' : 'How to do it ▾'}
               </button>
-              {showHow && (
-                <ol className="steps">
-                  {howToFor(work.ex).map((h, k) => <li key={k}>{h}</li>)}
-                </ol>
-              )}
+              <WorkSheet ex={work.ex} showHow={showHow} />
               {nextStep && (
                 <p className="muted small">
                   Next: {nextStep.ex.name === work.ex.name ? `set ${nextStep.set}${nextStep.side ? ` (${nextStep.side})` : ''}` : nextStep.ex.name}
@@ -439,5 +436,19 @@ export function WorkoutMode() {
         <button type="button" className="btn ghost" onClick={() => goTo(i + 1)}>Next ▶</button>
       </footer>
     </div>
+  );
+}
+
+/** Errori comuni sempre visibili; scheda completa quando si apre "How to". */
+function WorkSheet({ ex, showHow }: { ex: Exercise; showHow: boolean }) {
+  const info = findExercise(ex);
+  const sheet = useSheet([ex.name, info?.name ?? '', ...(info?.aliases ?? []).slice(0, 3)]);
+  if (!showHow) return sheet ? <MistakesBox sheet={sheet} compact /> : null;
+  return sheet ? (
+    <SheetBody sheet={sheet} />
+  ) : (
+    <ol className="steps">
+      {howToFor(ex).map((h, k) => <li key={k}>{h}</li>)}
+    </ol>
   );
 }
