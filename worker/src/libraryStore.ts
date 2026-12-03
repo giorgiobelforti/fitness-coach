@@ -95,6 +95,13 @@ export class Library {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_sources (
       id TEXT PRIMARY KEY, data TEXT NOT NULL, enabled INTEGER NOT NULL DEFAULT 1,
       added_at INTEGER NOT NULL, last_checked INTEGER NOT NULL DEFAULT 0, check_error TEXT)`);
+    // v2: next_check separato da last_checked (gli errori si ritentano presto senza perdere il primo giro)
+    try {
+      this.sql.exec('ALTER TABLE lib_sources ADD COLUMN next_check INTEGER NOT NULL DEFAULT 0');
+      this.sql.exec(`UPDATE lib_sources SET next_check = CASE WHEN check_error IS NULL AND last_checked > 0 THEN last_checked + ${DEFAULT_CONFIG.checkEveryH} * 3600000 ELSE 0 END`);
+    } catch {
+      /* colonna già presente */
+    }
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_items (
       id TEXT PRIMARY KEY, platform TEXT NOT NULL, url TEXT NOT NULL, source_id TEXT,
       title TEXT NOT NULL DEFAULT '', published TEXT NOT NULL DEFAULT '', status TEXT NOT NULL,
@@ -144,6 +151,8 @@ export class Library {
       if (typeof v === 'string') next[name] = v.trim() || undefined;
     }
     await this.storage.put('lib:keys', next);
+    // nuova chiave: i creator in errore si ritentano subito
+    this.sql.exec('UPDATE lib_sources SET next_check = 0 WHERE check_error IS NOT NULL');
   }
 
   async config(): Promise<LibraryConfig> {
@@ -376,17 +385,18 @@ export class Library {
   private async discover(cfg: LibraryConfig, keys: LibraryKeys, now: number): Promise<string[]> {
     const due = this.sql
       .exec<{ id: string; data: string; last_checked: number }>(
-        `SELECT id, data, last_checked FROM lib_sources WHERE enabled = 1 AND last_checked < ? ORDER BY last_checked LIMIT 1`,
-        now - cfg.checkEveryH * 3600_000,
+        `SELECT id, data, last_checked FROM lib_sources WHERE enabled = 1 AND next_check <= ? ORDER BY next_check LIMIT 1`,
+        now,
       )
       .toArray()[0];
     if (!due) return [];
     const src = JSON.parse(due.data) as Source;
     if (!src.youtubeChannelId && !src.youtubeHandle) {
-      this.sql.exec('UPDATE lib_sources SET last_checked = ?, check_error = NULL WHERE id = ?', now, due.id);
+      this.sql.exec('UPDATE lib_sources SET last_checked = ?, next_check = ?, check_error = NULL WHERE id = ?', now, now + cfg.checkEveryH * 3600_000, due.id);
       return [];
     }
-    const first = due.last_checked === 0;
+    // primo giro = nessun video ancora preso da questo creator
+    const first = this.sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM lib_items WHERE source_id = ?', due.id).one().n === 0;
     try {
       const ytKey = keys.youtubeKey || keys.geminiKey;
       let videos: VideoInfo[] = [];
@@ -432,12 +442,13 @@ export class Library {
           durationSec: v.durationSec,
         });
       }
-      this.sql.exec('UPDATE lib_sources SET last_checked = ?, check_error = NULL WHERE id = ?', now, due.id);
+      this.sql.exec('UPDATE lib_sources SET last_checked = ?, next_check = ?, check_error = NULL WHERE id = ?', now, now + cfg.checkEveryH * 3600_000, due.id);
       return [`${src.name}: ${videos.length} video trovati, ${picked.length} in coda${usedApi ? ' (Data API)' : ' (RSS)'}`];
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      // riprova tra un'ora, non tra 12
-      this.sql.exec('UPDATE lib_sources SET last_checked = ?, check_error = ? WHERE id = ?', now - cfg.checkEveryH * 3600_000 + 3600_000, msg.slice(0, 300), due.id);
+      // riprova presto: 10 minuti se c'è una chiave (Data API), altrimenti un'ora
+      const retry = keys.youtubeKey || keys.geminiKey ? 10 * 60_000 : 3600_000;
+      this.sql.exec('UPDATE lib_sources SET next_check = ?, check_error = ? WHERE id = ?', now + retry, msg.slice(0, 300), due.id);
       return [`${src.name}: errore ${msg}`];
     }
   }
