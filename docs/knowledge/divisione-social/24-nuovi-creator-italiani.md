@@ -122,3 +122,62 @@ Data: 2026-12-04. Budget usato: 16 WebSearch su 18, poi 1 WebFetch. Il WebFetch 
 - https://www.unibo.it/sitoweb/guido.belli/cv
 - https://www.projectinvictus.it/wp-content/uploads/2020/06/Slide-Acropoli-reset-metabolico-Andrea-Biasci.pdf
 - https://sanita-digitale.com/tendenze/la-scienza-in-palestra-formazione-per-il-mondo-fitness
+
+## Podcast italiani (ondata 10)
+
+Data: 2026-12-04. Budget: 15 WebSearch (tutte usate), poi 4 WebFetch falliti. Host non risolti in questa sessione: `itunes.apple.com` (2 tentativi), `www.spreaker.com`, `rephonic.com`. Per questo nessun feed RSS è stato letto. Per sbloccare serve consentire questi host nella rete della sessione. Nessun WebFetch su Instagram o TikTok.
+
+### Sintesi
+- Trovati 8 podcast italiani con conduttori o ospiti del settore. Nessuno è però un podcast di fisioterapia basato sulle prove con feed verificato.
+- Nessun feed RSS confermato. Lo studio dei feed resta da fare dopo aver consentito gli host.
+- Il più solido come contenuto: **Scienze Motorie** (Giacomo Catalani), con ospiti docenti e ricercatori [V]. Ma l'ultimo episodio visto è del maggio 2025 [V], quindi va verificato se è ancora attivo.
+- Conflitti d'interesse frequenti: vendita di integratori, corsi, abbonamenti o sponsor farmaceutici.
+- Nessuna qualifica è stata verificata con albo professionale (Biologi, Dietisti, FNOFI).
+
+### Tabella podcast
+
+| Podcast | Conduttore / qualifiche | feedUrl | Frequenza | Ultimo episodio visto | Accesso | Qualità 1-5 | Conflitti | [V]/[NV] |
+|---|---|---|---|---|---|---|---|---|
+| Scienze Motorie (talk show) | Giacomo Catalani. Qualifiche non dichiarate [NV]. Ospiti: docenti e ricercatori (Univ. Chieti, Univ. Bologna) e un medico dello sport [V] | non trovato [NV] | mensile [V Rephonic snippet] | #237, 21 mag 2025 [V Audible] | Gratis (Spotify/Apple/Spreaker) | 4 | Catalani gestisce anche ATS Talk (postura) [V]. Nessun conflitto dichiarato [NV] | [V] esistenza e ospiti. [NV] stato attuale |
+| Nexthill Coaching Podcast | Nicola Giovanelli, ricercatore in fisiologia dell'esercizio, coach endurance [V Podcast Republic] | non trovato [NV] | 23 episodi totali [V] | trailer, 14 ott 2025 [V] | Gratis | 4 | Coach di endurance: possibile vendita di coaching [NV] | [V] ruolo. [NV] feed |
+| IDEE in GHISA | Andrea Giottoli, Roberto Iezzi, Matteo Ferrari. Preparatori fisici italiani come ospiti [V] | non trovato [NV] | due volte al mese [V Rephonic] | ep. 102, maggio 2026 [V snippet] | Gratis | 3 (ospiti vari, qualità variabile) | Non verificati [NV] | [V] esistenza ed episodi |
+| Move & Recover con Gabriele Piacenti | Gabriele Piacenti, terapista e chinesiologo [V Audible]. Radio Wellness Network | non trovato [NV] | 2 episodi visti, 2026 [V] | 3 apr 2026 (lesioni nel calcio) [V] | Gratis (Audible) | 3 (episodi brevi, circa 9 min) | Nessuno visto [NV] | [V] esistenza. Pochi episodi |
+| Nutriviva - La voce dei nutrizionisti | Autori: NutriViva, "nutrizionisti certificati". Articoli di Chiara Fenati, dietista [V snippet] | Ipotesi: `https://www.spreaker.com/show/5171142/episodes/feed` (id ricavato dallo slug) [NV] | mensile. 54 episodi per Rephonic, ma la pagina Spreaker arriva al n. 51 (apr 2025) [V, conflitto] | apr 2025 [V snippet] | Gratis | 3 | Ogni episodio rimanda allo shop di integratori [V snippet]. Forte conflitto | [V] esistenza. [NV] qualifiche |
+| Smartfood Podcast - La voce della nutrizione | Programma IEO (Istituto Europeo di Oncologia, Milano). Sponsor: Fondazione IEO-Monzino e Daiichi Sankyo [V] | non trovato [NV] | 24 episodi nell'edizione Pink Positive [V] | non verificato [NV] | Gratis (iHeart, Pink Positive) | 4 (istituto oncologico, dati scientifici) | Sponsor farmaceutico [V] | [V] esistenza e sponsor |
+| NutriCast Italia - Nutrizione come Scienza comanda | Giulia e Giovanni, due farmacisti [V snippet] | non trovato [NV] | settimanale dichiarata [V] | ep. 65, 13 apr 2026 [V snippet] | Gratis | 3 | Non sono dietisti. Usa report di Greenpeace e Legambiente per temi di allevamento: taglio di opinione [V snippet] | [V] esistenza. [NV] qualifiche |
+| Physiotutors (sezione italiana) | Piattaforma di formazione per fisioterapisti. 91 episodi in italiano, voto 4,9 su 663 recensioni [V] | non trovato [NV] | [NV] | [NV] | Episodi gratis. Trascrizioni e quiz CPD con abbonamento [V] | 4 | Piattaforma commerciale con abbonamenti [V] | [V] esistenza. [NV] frequenza |
+
+### Candidati da scartare o tenere in riserva
+- **Alimentazione intuitiva e consapevole** (Maria Chiara Spinelli, dietista a Firenze, 2 articoli su Nutrients 2024 [V MioDottore]). Podcast su Audible, ultimo episodio ago 2024 [V]. Approccio non prescrittivo: non è chiaro se sia basato sulle prove sul peso [NV]. Vende un percorso di gruppo [V]. Riserva, qualità 3.
+- **L'Alfabeto Nutrizionale** (Giuseppe Scopelliti, nutrizionista). Solo titoli di episodi visti [NV]. Riserva.
+- **A tavola con Iader** (Iader Fabbri, biologo nutrizionista, divulgatore) [V snippet]. Nessun dato su frequenza o feed [NV]. Da verificare su albo Biologi.
+- **Passa dal BSMT**: talk generale su storie e sport, non di scienza dell'allenamento. Qualità 2. Escluso.
+- **Maxima Performa** (già in ondata 6): vende corsi, qualità 3. Escluso come fonte primaria.
+- **Low Carb Italia**: opinionato, critica pubblicamente altri esperti [V snippet]. Escluso.
+- **Sane Abitudini Alimentari** (Sara Bortolozzo, nutrizionista) su Spreaker [V snippet]. Non letto. Da verificare.
+
+### Cosa consiglio
+1. **Consentire** `itunes.apple.com`, `www.spreaker.com`, `rephonic.com` nella rete della sessione. Poi trovare i feed RSS (iTunes Search API) e leggere almeno l'ultimo episodio di ogni podcast.
+2. **Priorità di test**: Scienze Motorie (verificare se è ancora attivo dopo maggio 2025), IDEE in GHISA, Smartfood (con nota sullo sponsor).
+3. **Verificare le qualifiche** di Catalani, Giovanelli, Scopelliti e Fabbri sull'albo (Biologi, Dietisti, FNOFI) prima di usare i loro contenuti.
+4. **Fisioterapia italiana**: ancora nessun podcast con feed verificato. Chiedere ad AIFI o FNOFI se hanno podcast o canali ufficiali.
+5. Nessun account social è necessario per i podcast. Sono feed RSS pubblici.
+
+### Fonti (ondata 10)
+- https://radioandpodcast.com/podcast/scienze-motorie/episode/218-luigi-catino-scienze-motorie-ricerca-e-biomeccanica-5378363 (elenco episodi Scienze Motorie)
+- https://www.audible.in/podcast/Scienze-Motorie/episodes/B0CJP8MM5H (#237, maggio 2025)
+- https://rephonic.com/podcasts/scienze-motorie (244 episodi, mensile, snippet)
+- https://www.spreaker.com/episode/star-talk-giacomo-catalani-con-riccardo-borgacci--14456026 (Star Talk, serie 2018)
+- https://podcastrepublic.net/podcast/1849092724 (Nexthill Coaching Podcast)
+- https://podcastrepublic.net/podcast/1523974236 (IDEE in GHISA, snippet)
+- https://rephonic.com/podcasts/idee-in-ghisa (frequenza, snippet)
+- https://www.audible.fr/podcast/Move-Recover-con-Gabriele-Piacenti/B0GVYYP7D6 (Move & Recover)
+- https://www.spreaker.com/podcast/nutriviva-la-voce-dei-nutrizionisti--5171142 (Nutriviva, snippet)
+- https://rephonic.com/podcasts/nutriviva-consigli-di-nutrizionisti (54 episodi, snippet)
+- https://www.iheart.com/podcast/53-la-voce-della-nutrizione-pi-97203309 (Smartfood, snippet)
+- https://smartfood.ieo.it/media/hc3dmio5/web_low_smart-food-calendario-2025.pdf (programma IEO, snippet)
+- https://apx-security-br.audible.com.br/podcast/NutriCast-Italia-Nutrizione-come-Scienza-comanda/episodes/B0DSC8M1W9 (NutriCast ep. 65)
+- https://www.physiotutors.com/it/podcasts/ (sezione italiana Physiotutors)
+- https://www.audible.com.au/podcast/Alimentazione-intuitiva-e-consapevole/B0CMV4YMH4 (Spinelli)
+- https://www.miodottore.it/profilo/maria-chiara-spinelli-2 (Spinelli, profilo)
+- https://www.spreaker.com/podcast/maxima-performa--2769027 (già in ondata 6)
