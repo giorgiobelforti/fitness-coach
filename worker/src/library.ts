@@ -609,8 +609,8 @@ export function parseJsonLoose(text: string): unknown {
   } catch (e) {
     const fixed = text
       .replace(/^\uFEFF/, '')
-      .replace(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*/g, (m, str) => str ?? '')
-      .replace(/("(?:[^"\\]|\\.)*")|,(\s*[}\]])/g, (m, str, end) => str ?? end);
+      .replace(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*/g, (_m, str) => str ?? '')
+      .replace(/("(?:[^"\\]|\\.)*")|,(\s*[}\]])/g, (_m, str, end) => str ?? end);
     try {
       return JSON.parse(fixed);
     } catch {

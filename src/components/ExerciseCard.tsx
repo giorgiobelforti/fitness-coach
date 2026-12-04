@@ -2,9 +2,8 @@ import { useState } from 'react';
 import type { Exercise } from '../planSchema';
 import { updateLog, useAppState, type ExerciseLog } from '../store';
 import { Timer, fmtSec } from './Timer';
-import { ExerciseFigure } from '../exercises/ExerciseFigure';
 import { findExercise, howToFor } from '../exercises/match';
-import { SheetBody, SheetMedia, useSheet } from '../exercises/ExerciseSheet';
+import { ExerciseMedia, SheetBody, useSheet } from '../exercises/ExerciseSheet';
 
 function emptyLog(ex: Exercise, date: string, dayTitle: string): ExerciseLog {
   return {
@@ -55,8 +54,7 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
       </div>
       {open && (
         <div className="ex-body">
-          {sheet && <SheetMedia sheet={sheet} />}
-          {info && info.kind !== 'none' && !(sheet && sheet.sources.some((x) => x.demo)) && <ExerciseFigure info={info} size="md" />}
+          <ExerciseMedia info={info ?? null} sheet={sheet} />
           <p className="cue">💡 {ex.cue}</p>
           {sheet ? (
             <SheetBody sheet={sheet} />
@@ -69,14 +67,6 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
                   ))}
                 </ol>
               )}
-              <a
-                className="small link"
-                href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${ex.name} exercise how to`)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                ▶ Watch a video
-              </a>
             </>
           )}
           {ex.holdSec > 0 && (

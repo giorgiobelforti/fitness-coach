@@ -183,6 +183,11 @@ export function Library({ go }: { go: (t: Tab) => void }) {
 
       {err && <p className="error">{err}</p>}
 
+      <button type="button" className="card studio-link" onClick={() => go('studio')}>
+        <strong>📸 Studio immagini</strong>
+        <span className="small muted">I prompt per Nano Banana e il caricamento dei tuoi video degli esercizi →</span>
+      </button>
+
       {data && (
         <div className="card">
           <div className="targets">

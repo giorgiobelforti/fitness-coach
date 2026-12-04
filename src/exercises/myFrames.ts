@@ -103,3 +103,55 @@ export async function saveFrame(key: string, idx: number, label: string, data: s
   await idbSet(key, local);
   for (const l of listeners) l(key);
 }
+
+// ---- immagini Nano Banana per esercizio del catalogo ---------------------------------
+
+/** Chiave delle immagini di un esercizio del catalogo. */
+export const exFramesKey = (id: string) => `ex:${id}`;
+
+async function loadImage(file: Blob): Promise<HTMLImageElement> {
+  const url = URL.createObjectURL(file);
+  try {
+    return await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = () => rej(new Error('Immagine non leggibile'));
+      i.src = url;
+    });
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
+/** Ritaglia un'area dell'immagine (in frazioni 0-1) e la comprime in JPEG. */
+function crop(img: HTMLImageElement, x: number, y: number, w: number, h: number, max = 768): string {
+  const sw = img.naturalWidth * w;
+  const sh = img.naturalHeight * h;
+  const scale = Math.min(1, max / Math.max(sw, sh));
+  const c = document.createElement('canvas');
+  c.width = Math.round(sw * scale);
+  c.height = Math.round(sh * scale);
+  c.getContext('2d')!.drawImage(img, img.naturalWidth * x, img.naturalHeight * y, sw, sh, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
+}
+
+/**
+ * Divide la griglia 2×2 di Nano Banana nei 4 fotogrammi (sinistra→destra, alto→basso),
+ * togliendo un piccolo margine per eliminare le linee bianche di separazione.
+ */
+export async function splitGrid(file: Blob, panels: number): Promise<string[]> {
+  const img = await loadImage(file);
+  if (panels <= 1) return [crop(img, 0, 0, 1, 1)];
+  const m = 0.012; // margine interno di ogni pannello
+  const out: string[] = [];
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) out.push(crop(img, c / 2 + m, r / 2 + m, 0.5 - 2 * m, 0.5 - 2 * m));
+  return out;
+}
+
+/** Salva l'immagine Nano Banana di un esercizio (griglia o foto singola) come fotogrammi. */
+export async function saveExerciseImage(id: string, file: Blob, labels: string[]) {
+  const frames = await splitGrid(file, labels.length);
+  for (let i = 0; i < frames.length; i++) await saveFrame(exFramesKey(id), i, labels[i] ?? '', frames[i]);
+  // toglie eventuali fotogrammi in più di una versione precedente
+  for (let i = frames.length; i < 4; i++) await saveFrame(exFramesKey(id), i, '', '').catch(() => undefined);
+}

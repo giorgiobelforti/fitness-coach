@@ -7,6 +7,7 @@ import { Coach } from './views/Coach';
 import { Settings } from './views/Settings';
 import { Figures } from './views/Figures';
 import { Library } from './views/Library';
+import { Studio } from './views/Studio';
 import { WorkoutMode } from './workout/WorkoutMode';
 import { daysBetween, isoDate } from './dates';
 import { useAppState } from './store';
@@ -15,7 +16,7 @@ import { startSync } from './server';
 
 startSync();
 
-export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings' | 'figures' | 'train-mobility' | 'library';
+export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings' | 'figures' | 'train-mobility' | 'library' | 'studio';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'today', label: 'Today', icon: '🏠' },
@@ -28,7 +29,8 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
 function parseHash(): { tab: Tab; ack: string | null } {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h.startsWith('ack=')) return { tab: 'today', ack: h.slice(4) };
-  const tab = ([...TABS.map((t) => t.id), 'settings', 'figures', 'train-mobility', 'library'] as string[]).includes(h) ? (h as Tab) : 'today';
+  const main = h.split('/')[0];
+  const tab = ([...TABS.map((t) => t.id), 'settings', 'figures', 'train-mobility', 'library', 'studio'] as string[]).includes(main) ? (main as Tab) : 'today';
   return { tab, ack: null };
 }
 
@@ -87,10 +89,11 @@ export default function App() {
         {tab === 'settings' && <Settings />}
         {tab === 'figures' && <Figures />}
         {tab === 'library' && <Library go={setTab} />}
+        {tab === 'studio' && <Studio go={setTab} />}
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
-          <button type="button" key={t.id} className={tab === t.id || (t.id === 'train' && tab === 'train-mobility') || (t.id === 'coach' && tab === 'library') ? 'active' : ''} onClick={() => setTab(t.id)}>
+          <button type="button" key={t.id} className={tab === t.id || (t.id === 'train' && tab === 'train-mobility') || (t.id === 'coach' && (tab === 'library' || tab === 'studio')) ? 'active' : ''} onClick={() => setTab(t.id)}>
             <span className="tab-icon">
               {t.icon}
               {t.id === 'coach' && checkInDue && <span className="dot" />}

@@ -1,7 +1,9 @@
 // Scheda esercizio dalla Biblioteca: video dimostrativo, come si fa, errori comuni, consigli dei trainer.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { call, serverReady } from '../server';
-import { fileToDataUrl, saveFrame, useFrames, type Frame } from './myFrames';
+import { exFramesKey, useFrames, type Frame } from './myFrames';
+import { ExerciseFigure } from './ExerciseFigure';
+import type { ExerciseInfo } from './library';
 import type { ExerciseSheet as Sheet } from '../../worker/src/library';
 
 const CACHE_KEY = 'fitness-coach:sheets';
@@ -201,9 +203,10 @@ export function SheetBody({ sheet }: { sheet: Sheet }) {
 // ---- le tue immagini (Nano Banana) ----------------------------------------------------
 
 /** Anima i fotogrammi avanti e indietro, come una GIF (1→2→3→2→1…). */
-export function FramePlayer({ frames, ms = 750 }: { frames: Frame[]; ms?: number }) {
+export function FramePlayer({ frames, ms = 750, loop }: { frames: Frame[]; ms?: number; loop?: boolean }) {
   const [i, setI] = useState(0);
-  const seq = frames.length > 2 ? [...frames.keys(), ...[...frames.keys()].slice(1, -1).reverse()] : [...frames.keys()];
+  // loop: 1→2→3→4→1 (le 4 fasi di una ripetizione); altrimenti avanti e indietro
+  const seq = frames.length > 2 && !loop ? [...frames.keys(), ...[...frames.keys()].slice(1, -1).reverse()] : [...frames.keys()];
   useEffect(() => {
     if (frames.length < 2) return;
     const t = setInterval(() => setI((x) => (x + 1) % seq.length), ms);
@@ -220,141 +223,38 @@ export function FramePlayer({ frames, ms = 750 }: { frames: Frame[]; ms?: number
   );
 }
 
-function promptFor(sheet: Sheet, k: number): string {
-  const kf = sheet.demo!.keyframes[k];
-  const view = sheet.demo?.demo?.view;
-  const viewText = view === 'side' ? 'side' : view === '45' ? '45-degree' : view === 'front' ? 'front' : view === 'back' ? 'back' : 'side';
-  return [
-    `Image 1 is me. Image 2 is a screenshot of a trainer doing the ${sheet.name} (${kf.label}).${k > 0 ? ' Image 3 is my previous picture for this exercise.' : ''}`,
-    `Create a photorealistic full-body photo of ME (same face, hair, body shape and gym clothes as in image 1) in EXACTLY the same body position as the trainer in image 2.`,
-    `Position: ${kf.pose}`,
-    sheet.cues.length ? `The technique must be correct: ${sheet.cues.slice(0, 4).join('; ')}.` : '',
-    `Same equipment as in image 2, held the same way. Camera: ${viewText} view, whole body and equipment in frame, camera at hip height, same framing as the trainer.`,
-    k > 0
-      ? 'Keep the same outfit, background, lighting and framing as image 3, so the pictures can be played as an animation.'
-      : 'Background: plain light-grey wall and gym floor, soft even light.',
-    'No text, no logos, no watermark. Vertical 3:4 image.',
-  ]
-    .filter(Boolean)
-    .join('\n');
-}
-
-function tsLink(url: string, at: string | null) {
-  const s = sec(at);
-  return s == null ? url : `${url}&t=${s}s`;
-}
-
-/** Guida passo passo per creare le proprie immagini con Nano Banana (app Gemini, gratis). */
-export function MyFramesMaker({ sheet, frames }: { sheet: Sheet; frames: Frame[] }) {
-  const [msg, setMsg] = useState('');
-  const [busy, setBusy] = useState<number | null>(null);
-  const fileRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const kfs = sheet.demo?.keyframes ?? [];
-  if (!sheet.demo || kfs.length < 2) return null;
-  const byIdx = new Map(frames.map((f) => [f.idx, f]));
-
-  const copy = async (k: number) => {
-    try {
-      await navigator.clipboard.writeText(promptFor(sheet, k));
-      setMsg(`Prompt ${k + 1} copiato ✓`);
-    } catch {
-      setMsg('Non riesco a copiare: tieni premuto sul testo per copiarlo.');
-    }
-  };
-
-  const upload = async (k: number, file: File | undefined) => {
-    if (!file) return;
-    setBusy(k);
-    setMsg('');
-    try {
-      await saveFrame(sheet.key, k, kfs[k].label, await fileToDataUrl(file));
-      setMsg('Immagine salvata ✓');
-    } catch (e) {
-      setMsg(`⚠️ ${(e as Error).message}`);
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  return (
-    <details className="sheet-box frames-maker">
-      <summary>
-        <strong>📸 Le tue immagini</strong> <span className="small muted">({frames.length}/{kfs.length}) · Nano Banana, gratis</span>
-      </summary>
-      <ol className="small frames-howto">
-        <li>Per ogni posizione apri il video del trainer al secondo indicato e fai uno screenshot.</li>
-        <li>
-          Apri{' '}
-          <a className="link" href="https://gemini.google.com/app" target="_blank" rel="noreferrer">
-            Gemini
-          </a>
-          , allega una tua foto a figura intera (e, dalla seconda posizione, la tua immagine precedente), poi lo screenshot, e incolla il prompt.
-        </li>
-        <li>Salva l'immagine e caricala qui. Se mani, attrezzo o postura sono sbagliati, rigenerala.</li>
-      </ol>
-      {kfs.map((kf, k) => {
-        const f = byIdx.get(k);
-        return (
-          <div key={k} className="frame-row">
-            {f ? <img src={f.data} alt={kf.label} className="frame-thumb" /> : <div className="frame-thumb empty">{k + 1}</div>}
-            <div className="frame-info">
-              <strong className="small">
-                {k + 1}. {kf.label}
-              </strong>
-              <div className="row gap wrap">
-                {kf.at && (
-                  <a className="btn small ghost" href={tsLink(sheet.demo!.url, kf.at)} target="_blank" rel="noreferrer">
-                    ▶ {kf.at}
-                  </a>
-                )}
-                <button type="button" className="btn small ghost" onClick={() => void copy(k)}>
-                  Copia prompt
-                </button>
-                <button type="button" className="btn small primary" disabled={busy === k} onClick={() => fileRefs.current[k]?.click()}>
-                  {busy === k ? '…' : f ? 'Sostituisci' : 'Carica'}
-                </button>
-                {f && (
-                  <button type="button" className="btn small ghost" onClick={() => void saveFrame(sheet.key, k, kf.label, '')}>
-                    ✕
-                  </button>
-                )}
-              </div>
-              <input
-                ref={(el) => {
-                  fileRefs.current[k] = el;
-                }}
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={(e) => {
-                  void upload(k, e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-            </div>
-          </div>
-        );
-      })}
-      {msg && <p className="small">{msg}</p>}
-    </details>
-  );
-}
-
-/** In cima alla scheda: le tue immagini animate se ci sono, altrimenti il video del trainer. */
-export function SheetMedia({ sheet }: { sheet: Sheet }) {
-  const frames = useFrames(sheet.key);
+/**
+ * In cima all'esercizio, dentro l'app:
+ * 1) il tuo video (immagini Nano Banana animate), 2) la dimostrazione del trainer al secondo giusto,
+ * 3) la figura animata. Mai una ricerca su YouTube.
+ */
+export function ExerciseMedia({ info, sheet, size = 'md', playing = true }: { info: ExerciseInfo | null; sheet: Sheet | null; size?: 'sm' | 'md' | 'lg'; playing?: boolean }) {
+  const frames = useFrames(info && info.kind !== 'none' ? exFramesKey(info.id) : null);
   const [showTrainer, setShowTrainer] = useState(false);
-  const mine = frames.length >= 2;
+  const demo = sheet ? bestDemo(sheet) : null;
+  const mine = frames.length > 0;
   return (
-    <>
-      {mine ? <FramePlayer frames={frames} /> : <DemoVideo sheet={sheet} />}
-      {mine && bestDemo(sheet) && (
-        <button type="button" className="link small" onClick={() => setShowTrainer((v) => !v)}>
-          {showTrainer ? 'Nascondi il trainer ▴' : 'Guarda il trainer ▾'}
-        </button>
-      )}
-      {mine && showTrainer && <DemoVideo sheet={sheet} />}
-      <MyFramesMaker sheet={sheet} frames={frames} />
-    </>
+    <div className="ex-media">
+      {mine ? (
+        <FramePlayer frames={frames} loop ms={650} />
+      ) : demo && sheet ? (
+        <DemoVideo sheet={sheet} />
+      ) : info && info.kind !== 'none' ? (
+        <ExerciseFigure info={info} size={size} playing={playing} />
+      ) : null}
+      <div className="row gap wrap">
+        {mine && demo && (
+          <button type="button" className="link small" onClick={() => setShowTrainer((v) => !v)}>
+            {showTrainer ? 'Nascondi il trainer ▴' : '▶ Guarda il trainer'}
+          </button>
+        )}
+        {info && info.kind !== 'none' && !mine && (
+          <a className="link small" href={`#studio/${info.id}`}>
+            📸 Crea il tuo video
+          </a>
+        )}
+      </div>
+      {mine && showTrainer && sheet && <DemoVideo sheet={sheet} />}
+    </div>
   );
 }

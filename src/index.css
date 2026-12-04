@@ -282,8 +282,8 @@ button.link { background: none; border: none; padding: 0; }
 .sheet-video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: #000; }
 
 /* Le tue immagini */
-.frame-player { position: relative; width: 100%; max-width: 360px; aspect-ratio: 3 / 4; margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--line); }
-.frame-player img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.25s ease; }
+.frame-player { position: relative; width: 100%; max-width: 360px; aspect-ratio: 1 / 1; margin: 0 auto; border-radius: 12px; overflow: hidden; background: var(--line); }
+.frame-player img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity 0.25s ease; }
 .frame-player img.on { opacity: 1; }
 .frame-label { position: absolute; left: 8px; bottom: 8px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 12px; padding: 3px 8px; border-radius: 99px; }
 .frames-maker summary { cursor: pointer; list-style: none; }
@@ -292,3 +292,16 @@ button.link { background: none; border: none; padding: 0; }
 .frame-thumb { width: 54px; height: 72px; flex: 0 0 54px; border-radius: 8px; object-fit: cover; background: var(--card); }
 .frame-thumb.empty { display: grid; place-items: center; color: var(--muted); font-weight: 700; border: 1px dashed var(--line); }
 .frame-info { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+/* Studio immagini (Nano Banana) */
+.studio-link { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; width: 100%; cursor: pointer; }
+.studio-howto { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; }
+.studio-row { border-bottom: 1px solid var(--line); }
+.studio-row:last-child { border-bottom: none; }
+.studio-head { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; text-align: left; background: none; border: none; color: inherit; font: inherit; }
+.studio-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.studio-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; border: 1px solid var(--line); color: var(--muted); flex: none; }
+.studio-dot.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.studio-body { display: flex; flex-direction: column; gap: 8px; padding-bottom: 12px; }
+.studio-prompt { white-space: pre-wrap; font-size: 12px; background: var(--card2, rgba(127,127,127,.08)); padding: 10px; border-radius: 8px; user-select: text; -webkit-user-select: text; max-height: 260px; overflow: auto; }
+.ex-media { display: flex; flex-direction: column; gap: 6px; }
