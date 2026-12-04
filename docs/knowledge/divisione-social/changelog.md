@@ -2,6 +2,26 @@
 
 Voci più recenti in alto. Il controllo settimanale automatico (lunedì 03:17, ora italiana) aggiunge qui le novità.
 
+## 2026-12-04 (sera) – Brief v2, ondate 2-bis e 3-bis
+- **12 nuovi incarichi Haiku:** crosspost YouTube, creator solo-IG, nuovi creator internazionali e italiani, [NV] su prezzi, Meta, Gemini/Cloudflare, open source/TikTok, legale, Mac/iPhone/Actions, RSSHub/viewer.
+- **Prova pratica su Workers AI** [V]:
+  - Whisper large-v3-turbo costa 46,6 neuroni/min (0,000513 $/min);
+  - **accetta l'mp4 diretto**;
+  - restituisce un VTT parola per parola in circa 4 s.
+- **Workers AI:** il TTS `melotts` è deprecato dal 2026-11-20.
+- **Meta:**
+  - i termini oEmbed vietano usi diversi dalla visualizzazione front-end, analitiche comprese, quindi **niente oEmbed nella pipeline**;
+  - TikTok oEmbed dei video non dà `title`/`author`;
+  - Business Discovery su account di terzi richiede Advanced Access, App Review e Business Verification.
+- **Apify Free:** 5 $/mese, a credito esaurito l'account si blocca, quindi non ci sono addebiti a sorpresa. ScrapeCreators: crediti una tantum che non scadono.
+- **yt-dlp #17604:** `chrome-150` bloccato su TikTok, `chrome-146:macos-26` funziona.
+- **RSSHub:** `/tiktok/user` senza cookie; `/instagram/user` richiede `INSTAGRAM_COOKIE`.
+- **Cloudflare:** Browser Run Free dà 10 min/giorno, 3 browser, 1 richiesta REST ogni 10 s. Containers solo su Workers Paid.
+- **Creator:** 13 su 15 hanno già YouTube nell'app. Aggiungere il canale di Rehab Science. Candidati: Reinold, Ginader, Contreras, Willsey.
+- **Crosspost reel↔Shorts:** non misurabile da qui (YouTube fuori rete). Proposta: lo misura il Worker.
+- **Legale:** clausola TikTok sull'estrazione automatica (copia terza 2026). AI Act art. 53 riguarda i fornitori GPAI.
+- **Permessi negati e host bloccati:** documentati in `09-permessi-e-limiti.md`.
+
 ## 2026-12-04 (pomeriggio) – Ondate 2 e 3
 - **Ondata 2**: verificati i dossier 01–08 (sezione "Verifica ondata 2" in fondo a ciascuno) e fatta una verifica incrociata indipendente (`10`).
 - **Ondata 3**: 10 nuovi dossier (`11`–`20`) sull'accesso gratuito.

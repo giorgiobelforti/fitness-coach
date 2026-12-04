@@ -80,3 +80,18 @@ Scopo: secondo controllo fatto da zero, senza leggere i dossier 01-08. Ogni affe
 - https://github.blog/changelog/2026-10-28-github-actions-adds-multi-cloud-compute-to-improve-reliability
 - https://github.com/yt-dlp/yt-dlp/releases
 - https://newreleases.io/project/github/bashonly/yt-dlp/release/2026.04.07.2
+
+## Verifica ondata 2-bis (2026-12-04)
+
+Esiti sulle righe 1, 4 e 6 della tabella e sulle discrepanze 1, 3 e 4. Dettagli in `03-api-commerciali.md` e `19-crediti-gratuiti.md`, sezioni "Verifica ondata 2-bis".
+
+| Voce | Esito | Dato trovato | Perché resta NV |
+|---|---|---|---|
+| 1. Apify Free: 5 $/mese, senza carta, fine credito | **Risolta** (due fonti concordi) | Ricorrente mensile, senza carta, non si riporta. A credito esaurito blocco fino al ciclo successivo | Limiti di concorrenza in conflitto (5 o 25). Pagina ufficiale non raggiungibile |
+| Prezzo apify/instagram-reel-scraper | **Parziale** | 2,30 $/1000 confermato da una listing. Una pagina dice "da 1,00 $/1000" | Il "da" non è spiegato |
+| Prezzo apify/instagram-scraper e instagram-hashtag-scraper | **Ancora NV** | Fonti terze e pagine prezzi in conflitto (hashtag: "da 1,90" sulla pagina, 2,30 sullo store) | Pagine ufficiali non raggiungibili |
+| clockworks/tiktok-scraper: eventi, shouldDownloadVideos, sottotitoli | **Ancora NV** | Pay per event confermato. Nessuna tabella eventi. Un attore sorella ha "Video download" a 0,037 $ (non trasferibile) | Pagina prezzi non raggiungibile |
+| 4. ScrapeCreators: 100 crediti una tantum o mensili | **Risolta: una tantum** [terze] | Nessun piano mensile, crediti che non scadono. Il "5.000/mese" si considera smentito | Fonti terze |
+| 4. ScrapeCreators: costo per endpoint | **Parziale** | Trascrizione TikTok 1 credito, +10 con fallback AI (video sotto 2 minuti). IG post: NV | Docs ufficiali non raggiungibili |
+| 6. TranscriptFetch: 50 o 100 crediti/mese | **Ancora NV, prevale 100** | 100 crediti/mese per aisotools (terza), senza riporto. Stork.ai dice 50 in una sezione | Sito ufficiale non raggiungibile |
+| EnsembleData: 50 unità/giorno permanente | **Ancora NV** | "$0 forever" per una fonte, ma voce "Free Trial" | Nome in conflitto, sito ufficiale non raggiungibile |

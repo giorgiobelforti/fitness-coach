@@ -1,190 +1,217 @@
-# Brief del capo divisione – AI × Instagram/TikTok
+# Brief del capo divisione – AI × Instagram/TikTok (v2)
 
-Aggiornato il **2026-12-04** (ondate 1, 2 e 3: 27 ricercatori Haiku in totale, più una verifica incrociata indipendente).
-Fonti di dettaglio: dossier `01`–`20` di questa cartella. [V] = verificato con fonte primaria o due fonti indipendenti; [NV] = non verificato.
+Aggiornato il **2026-12-04**, v2. Lavoro svolto:
+- ondate 1, 2, 2-bis, 3 e 3-bis: 39 incarichi a ricercatori Haiku;
+- una verifica incrociata indipendente;
+- prove pratiche su Cloudflare Workers AI.
 
-> **Limiti di questa edizione.** La rete dell'ambiente di ricerca non raggiunge instagram.com, tiktok.com, apify.com, developers.facebook.com, ai.google.dev, reddit.com e altri siti. A metà lavoro si è esaurito anche il budget di ricerche web (200 per turno, condiviso tra gli agenti). Le **prove pratiche dal vivo** (oEmbed, pagine embed, tikwm, un Worker di prova su Cloudflare) sono state **bloccate dai permessi della sessione** e sono preparate come lista di test (sezione 8). Molti numeri restano [NV]: sono indicati.
+Dettagli nei dossier `01`–`24` di questa cartella. [V] = verificato con fonte primaria o due fonti indipendenti; [NV] = non verificato. Cosa è stato negato e cosa serve per sbloccarlo: `09-permessi-e-limiti.md`.
+
+> **Limiti.** La rete dell'ambiente di ricerca non raggiunge Instagram, TikTok, YouTube, Apify, i siti per sviluppatori di Meta e Google, EUR-Lex e Reddit. I permessi della sessione hanno negato le prove dal vivo su Instagram e TikTok, compreso il Worker di prova. Per questo alcuni numeri restano [NV]: sono indicati. Le prove pratiche fatte (Workers AI) sono in sezione 8.
 
 ---
 
-## 1. Stato dell'arte (dicembre 2026), in 10 punti
+## 1. Stato dell'arte (dicembre 2026)
 
-1. **Nessuna API ufficiale dà video o trascrizioni di reel e TikTok di terzi a un privato.** Meta dà metadati, TikTok quasi niente: la Research API è solo per accademici, la Display API solo per i propri video. [V]
-2. **Instagram oEmbed è senza token dal 15 giugno 2026** (blog Meta; il changelog dice 15 maggio). Il limite è 1.000 richieste/ora. Dal 3 novembre 2025, però, **non restituisce più `author_name` né `thumbnail_url`**: resta solo l'`html` dell'embed. Che contenga la didascalia è da testare. I termini Meta limitano i metadati oEmbed alla visualizzazione front-end. [V date e campi rimossi; NV didascalia]
-3. **Business Discovery** (Graph API, gratis, profilo professionale dedicato + Pagina FB + app Meta):
-   - restituisce elenco dei reel, didascalie, data, permalink e conteggi dei creator Business/Creator;
-   - il limite Discovery è passato a 1.000 query/utente/ora (giugno 2026); il token dura 60 giorni ed è rinnovabile;
-   - **dal 2026 `media_url` viene omesso per i video di terzi** (copyright/download disattivati): non serve a scaricare i reel;
-   - interrogare creator di terzi senza App Review in modalità sviluppo è **probabilmente non possibile** [NV].
-4. **Apify resta il canale video più solido ed economico.**
-   - Instagram Reel Scraper **2,30 $/1000** [V]; TikTok Clockworks **pay-per-event** [V] (≈0,003 $/risultato + ≈0,001 $/download [NV]).
-   - Il piano Free dà **5 $/mese ricorrenti, senza carta** [V snippet ufficiale].
-   - Il rischio principale è il cambio di prezzo degli attori (segnalati aumenti forti su Clockworks).
-5. **Instagram blocca gli IP dei datacenter**: Cloudflare, GitHub Actions, VPS. Lo dice anche la documentazione di instaloader: cloud, VPN e proxy hanno limiti anonimi "molto più stretti" [V]. Gli strumenti open source (yt-dlp, instaloader) funzionano anonimi **da IP domestico**.
-   - yt-dlp usa `/api/graphql` con un `doc_id` anonimo e richiede `--impersonate` (curl_cffi) [V codice].
-   - `?__a=1` è morto [V].
-6. **TikTok ha una sfida JavaScript dal 2026.** Il cookie di sfida dura circa 2 secondi (yt-dlp #16199, risolta a marzo; #17604 aperta da settembre). La pagina video contiene `__UNIVERSAL_DATA_FOR_REHYDRATION__` con `playAddr` e **`subtitleInfos` (sottotitoli WebVTT)** [V codice]. yt-dlp legge già i sottotitoli TikTok (`cla_info`, `subtitleInfos`) [V].
-7. **Trascrizione: gratis su Cloudflare.**
-   - Workers AI Whisper large-v3-turbo costa 46,63 neuroni/min; con 10.000 neuroni/giorno gratis fanno **≈214 minuti/giorno** [V, doc Cloudflare su GitHub].
-   - Gemini legge direttamente l'mp4. Il limite inline sembra salito a **100 MB** (gennaio 2026) [NV]: i 14 MB del codice sono prudenti e vanno bene.
-8. **Strade morte o sconsigliate:**
-   - RSSHub per Instagram (richiede login);
-   - Bibliogram (chiuso dal 2022);
-   - viewer anonimi tipo Picuki, Imginn, Dumpor (instabili e pieni di pubblicità);
-   - instagrapi e qualsiasi login (challenge e ban);
-   - snscrape, tiktok-scraper drawrowfly (abbandonati);
-   - Cloudflare **Browser Run** (ex Browser Rendering): **firma ogni richiesta con Web Bot Auth**, header non rimovibili, quindi Instagram/TikTok lo riconoscono come bot [V doc].
-9. **MCP:**
-   - Apify ha l'MCP ufficiale nel registro MCP (`com.apify/apify-mcp-server`, v0.23.3 del 2026-12-03) [V];
-   - TranscriptFetch è attivo (v0.3.0, ottobre 2026; 50 crediti/mese gratis secondo il README) [V];
-   - il proxy di Smithery è **chiuso dal 31 ottobre 2026** [V].
-   - Gli MCP servono a noi sviluppatori, non alla pipeline automatica.
-10. **Scoperta chiave per l'accesso gratuito: molta della stessa conoscenza è già su YouTube.** Dei 15 creator dell'app, **11 hanno un canale YouTube già configurato** in `worker/src/creators.ts`. Nippard, RP e Squat University pubblicano anche Shorts, spesso gli stessi reel [V esistenza, NV quota]. YouTube Data API + Gemini con URL YouTube costa 0 € e non tocca Instagram né TikTok. I creator **solo-Instagram** sono 4: Ariele Foster, Adam Meakins, Rehab Science, Eric Helms.
+1. **Nessuna API ufficiale dà a un privato i video o le trascrizioni di reel e TikTok di altri.** [V]
+2. **Instagram oEmbed è senza token dal 2026** (blog Meta 15/06; changelog 15/05), con un limite di 1.000 richieste/ora. Però:
+   - dal 3/11/2025 non restituisce più `author_name` né `thumbnail_url`; l'esempio ufficiale v25.0 ha solo `html` e nessun `title`;
+   - la documentazione Meta **vieta l'uso dei metadati oEmbed fuori dalla visualizzazione front-end, analitiche comprese** [V doc oEmbed].
+
+   **Per noi oEmbed è inutile e fuori dai termini: non usarlo nella pipeline.**
+3. **TikTok oEmbed**: per i singoli video non restituisce `title` e `author_*` (sono solo nell'esempio del profilo) [V 2-bis]. Valore minimo.
+4. **Business Discovery** (Graph API):
+   - dà gratis elenco, didascalie, data e conteggi, ma **`media_url` è omesso per i video di terzi** (dal 30/07/2026) [V];
+   - per interrogare account non posseduti servono **Advanced Access, App Review e Business Verification** [V regola Meta; NV caso specifico];
+   - il limite Discovery è 1.000 query/utente/ora [V].
+
+   **Per un privato è una strada lunga (settimane) con un guadagno piccolo.**
+5. **Apify è il canale video più solido.**
+   - Piano Free: **5 $/mese ricorrenti, senza carta, non si accumulano**. A credito esaurito l'account si blocca fino al mese dopo, quindi **non arrivano addebiti a sorpresa** [V, due fonti].
+   - Instagram Reel Scraper ≈2,30 $/1000 (una pagina dice "da 1 $") [V parziale]. TikTok Clockworks è pay-per-event [V]; il costo del download è [NV].
+6. **Instagram blocca gli IP dei datacenter**; la documentazione di instaloader lo conferma per cloud, VPN e proxy [V]. Gli strumenti open source funzionano anonimi **da IP domestico**:
+   - yt-dlp usa `/api/graphql` con un `doc_id` anonimo (ultimo cambio a luglio 2026) e richiede `--impersonate` [V codice];
+   - `?__a=1` è morto [V];
+   - cobalt su Instagram dà segnali negativi (#1587) [V issue].
+7. **TikTok ha una sfida JavaScript.** La pagina video contiene `__UNIVERSAL_DATA_FOR_REHYDRATION__` con `playAddr` e **`subtitleInfos` (sottotitoli WebVTT)** [V codice].
+   - yt-dlp: il target `chrome-150` viene bloccato (#17604, aperta), **`chrome-146:macos-26` funziona** [V issue].
+   - La lista dei video di un profilo (embed → secUid → item_list) funziona a tratti (circa 1 volta su 3 fallisce) [V issue].
+   - **RSSHub `/tiktok/user`** non richiede cookie né Puppeteer [V codice], ma va ospitato su Node.
+8. **Trascrizione: verificata dal vivo su Cloudflare** (sezione 8).
+   - Whisper large-v3-turbo costa **46,6 neuroni/minuto (0,000513 $/min)**; i 10.000 neuroni gratis al giorno fanno ≈214 min/giorno.
+   - **Accetta direttamente l'mp4 di un reel**: niente ffmpeg nel Worker.
+   - Restituisce testo, segmenti e VTT parola per parola in circa 4 secondi [V test].
+9. **Strade escluse (verificate):**
+   - RSSHub Instagram: richiede il cookie di un account [V codice];
+   - Bibliogram: chiuso;
+   - viewer e mirror: instabili, con redirect e pubblicità, senza test dal vivo possibile;
+   - instagrapi e qualsiasi login;
+   - Cloudflare **Browser Run**: firma le richieste come bot (Web Bot Auth); il piano gratuito dà 10 min/giorno e 3 browser [V];
+   - **Cloudflare Containers**: solo su Workers Paid (5 $/mese) [V];
+   - **GitHub Actions**: IP di datacenter, e un runner self-hosted su un repo pubblico è pericoloso [V].
+10. **YouTube copre quasi tutti i nostri creator.**
+    - Dei 15 creator in `worker/src/creators.ts`, **13 hanno già un canale YouTube** nell'app.
+    - Mancano solo **Adam Meakins**, senza canale YouTube verificato, e **Rehab Science**, che ha un canale grande da aggiungere.
+    - Quanti reel siano identici agli Shorts **non è stato misurabile da qui** (YouTube e Instagram irraggiungibili) [NV]: lo misurerà il Worker (sezione 4).
 
 ---
 
 ## 2. Classifica delle strade per il nostro caso
 
-Caso: ~15 creator fissi, ~300 video/mese, Cloudflare Worker su piano gratuito, mai l'account principale dell'utente.
-
-| # | Strada | Costo | Affidabilità | Rischio ban/blocco | Volume sostenibile | Note |
+| # | Strada | Costo | Affidabilità | Rischio ban/blocco | Volume sostenibile | Fragilità |
 |---|---|---|---|---|---|---|
-| 1 | **YouTube Data API + Gemini (URL)** per i creator che pubblicano anche lì | 0 € | Alta | Nessuno | Centinaia/mese (limite: quota Gemini) | Già nell'app; va data priorità e deduplicazione |
-| 2 | **Apify Free (5 $/mese)**: IG reel + TikTok con video | 0 € fino a ~5 $ | Media-alta (gli attori cambiano) | Nessuno per noi (IP e account di Apify) | ~300–1.500 risultati/mese | Già nel codice, manca solo il token |
-| 3 | **Comando Rapido iOS → Worker** (link condivisi a mano) + oEmbed | 0 € | Alta | Nessuno | Quanto l'utente condivide | Il canale "curato"; oEmbed solo per il controllo del link |
-| 4 | **Workers AI Whisper** + sottotitoli nativi TikTok | 0 € (≈214 min/giorno) | Alta | Nessuno | Ben oltre il nostro uso | Archivio testuale e riserva quando Gemini è esaurito |
-| 5 | **Mac di casa con yt-dlp `--impersonate`** (launchd) → POST al Worker | 0 € | Media (il Mac dorme, gli estrattori si rompono) | Basso anonimo, a basso volume; IP domestico condiviso con l'uso normale | 10–30 video/giorno con pause | Piano B se Apify si rompe o esaurisce il credito |
-| 6 | **Business Discovery** con profilo dedicato | 0 € | Media (`media_url` omesso per i video; App Review probabile) | Basso (API ufficiale) | 1.000 query/ora | Solo elenco e didascalie: utile per decidere *cosa* scaricare |
-| 7 | **Crediti gratuiti di riserva**: ScrapeCreators 100 una tantum, Supadata 100/mese, TranscriptFetch 50/mese | 0 € | Media | Nessuno per noi | ~250 operazioni in totale | Piano C, senza carta [NV per alcuni] |
-| 8 | ScrapeCreators a pagamento (47 $ = 25.000 crediti che non scadono) | ~47 € una tantum | Media-alta | Nessuno per noi | Anni, al nostro ritmo | Unica spesa sensata se tutto il gratuito cade |
-| 9 | tikwm.com (API TikTok gratuita di terzi) | 0 € | Bassa-incerta | Servizio terzo, termini da leggere | ? (si parla di 5.000/giorno per IP [NV]) | Solo come riserva TikTok |
-| — | Da **escludere**: login/instagrapi, viewer e mirror, RSSHub IG, Browser Run, GitHub Actions per scaricare (IP Azure, repo pubblico con log pubblici), pagine embed come fonte primaria, account multipli per moltiplicare i crediti (viola i termini) | | | | | |
+| 1 | **YouTube Data API + Gemini (URL)** per 13 creator su 15 | 0 € | Alta | Nessuno | Centinaia/mese (limite: quota Gemini) | Bassa |
+| 2 | **Apify Free**: reel IG e TikTok con video | 0 € (si blocca a 5 $) | Media-alta | Nessuno per noi | ~1.000–2.000 risultati/mese | Media: gli attori cambiano campi e prezzi |
+| 3 | **Comando Rapido iOS → Worker** (solo il link) + Apify `run-sync` sul singolo post | 0 € (≈0,003 $/post) | Alta | Nessuno | Quanto l'utente condivide | Bassa |
+| 4 | **Whisper su Workers AI** con l'mp4 diretto + sottotitoli nativi TikTok | 0 € (≈214 min/giorno) | Alta [V test] | Nessuno | Molto oltre il nostro uso | Bassa (attenzione alle deprecazioni dei modelli: un TTS è stato ritirato il 20/11/2026) |
+| 5 | **Mac di casa**: yt-dlp `--impersonate chrome-146:macos-26` + launchd → `POST /ingest-file` | 0 € | Media | Basso, se anonimo e a basso volume | 10–30 video/giorno con pause | Media-alta (target di impersonation, Mac che dorme) |
+| 6 | **Crediti di riserva**: ScrapeCreators 100 una tantum, Supadata 100/mese, TranscriptFetch 50–100/mese | 0 € | Media | Nessuno per noi | ~250 operazioni | Media |
+| 7 | **ScrapeCreators a pagamento** (crediti senza scadenza) | ~47 $ una tantum [NV pacchetti] | Media-alta | Nessuno per noi | Anni al nostro ritmo | Media |
+| 8 | RSSHub `/tiktok/user` self-hosted (Node, sul Mac o su un hosting) | 0 € sul Mac | Incerta [NV test] | Basso da casa | Pochi profili | Alta |
+| 9 | Business Discovery | 0 € ma settimane di App Review e Business Verification | Media | Basso | 1.000 query/ora | Media; niente video |
+| 10 | tikwm.com | 0 € | Incerta [NV] | Servizio terzo | ? | Alta |
+| — | **Escluse**: oEmbed nella pipeline (termini), login/instagrapi, viewer e mirror, RSSHub IG, Browser Run, Containers (a pagamento), GitHub Actions, account multipli per moltiplicare i crediti | | | | | |
 
 ---
 
 ## 3. Strategia consigliata per l'accesso GRATUITO
 
-**Principio: "YouTube prima, Apify solo per ciò che esiste solo su Instagram/TikTok, l'utente come curatore, tutto sotto i free tier".**
+**"YouTube prima; Apify Free solo per ciò che non è su YouTube; l'utente come curatore; trascrizione gratis su Cloudflare; Mac di casa come rete di sicurezza."**
 
-### Piano A (raccomandato, 0 €/mese)
-1. **YouTube come fonte primaria** per gli 11 creator con canale. Lo fa già l'app. Aggiungere:
-   - **deduplica** tra reel e Short: stesso creator, durata simile ±2 s, didascalia/titolo simili; se è già su YouTube non si scarica da Instagram;
-   - **priorità agli Shorts** con il punteggio "tutorial" esistente.
-2. **Apify Free** solo per:
-   - i 4 creator solo-Instagram, più gli eventuali nuovi;
-   - TikTok di Squat University e Prehab Guys **solo se** il contenuto non è già su YouTube;
-   - i link condivisi a mano dall'utente.
-
-   Stima del costo:
-
-   | Voce | Calcolo | Costo |
-   |---|---|---|
-   | Instagram | 4 creator × 4 reel × 8,7 run/mese ≈ 140 risultati × 2,30 $/1000 | ≈ 0,32 $ |
-   | TikTok | ≈ 70 risultati + download | ≈ 0,30 $ |
-   | **Totale** | | **≈ 0,6–1 $/mese su 5 $ gratuiti**: margine ×5 contro gli aumenti di prezzo |
-3. **Comando Rapido "Condividi → Coach"** per i reel che l'utente vede e trova utili. È la fonte di maggior valore, già prevista. Il Worker fa:
-   - oEmbed (senza token) per validare il link;
-   - Apify `run-sync` sul singolo post (≈0,003 $).
-4. **Analisi:** Gemini sul video, inline fino a 14 MB e Files API oltre. In aggiunta, **trascrizione Whisper su Workers AI** salvata come testo: per la ricerca, come riserva quando Gemini risponde 429 e per i confronti. Su TikTok usare i **sottotitoli nativi** quando l'attore li restituisce.
-5. **Guardie di costo e qualità:**
+### Piano A (0 €/mese)
+1. **YouTube come fonte primaria** (già nell'app) per 13 creator su 15. Da aggiungere:
+   - `youtubeHandle: '@rehabscience'` per Rehab Science [NV handle: controllarlo];
+   - priorità agli Shorts con il punteggio "tutorial".
+2. **Apify Free mirato** a:
+   - Adam Meakins e i contenuti esclusivi di Instagram e TikTok;
+   - i **link condivisi** dall'utente;
+   - i nuovi creator presenti soprattutto su IG/TikTok.
+3. **Il Worker misura da sé la sovrapposizione** reel↔Short. Per 4 settimane continua a prendere i reel di tutti, ma marca come "duplicato" quelli che hanno uno Short con durata ±2 s e testo simile, e scrive la percentuale per creator nei log o nell'app. Sopra il 70% si smette di prendere i reel di quel creator.
+4. **Analisi:** Gemini sul video. **Whisper su Workers AI con l'mp4 diretto** salva il testo con VTT: serve per la ricerca, come riserva quando Gemini risponde 429 e per i confronti. Su TikTok si usano i sottotitoli nativi quando l'attore li restituisce.
+5. **Guardie:**
    - `maxTotalChargeUsd` per run (c'è già);
-   - **budget mensile** letto da `usageTotalUsd` delle run;
-   - **0 risultati = allarme, non successo**.
+   - contatore mensile da `usageTotalUsd`, fermo a 4 $;
+   - **0 risultati = allarme**.
 
-### Piano B (se Apify si rompe, cambia prezzo o il credito finisce; 0 €)
-- **Mac di casa** con `yt-dlp[default,curl-cffi]` aggiornato (nightly/master), `--impersonate chrome`, anonimo, senza cookie.
-  - `launchd` lo esegue 2 volte a settimana, con pause tra un video e l'altro, solo sui creator senza YouTube.
-  - Scarica mp4 e sottotitoli e li manda al Worker con `POST /ingest-file` (header segreto).
-- Attenzione: la issue yt-dlp #17604 (TikTok rotto dal 1° settembre 2026, ancora aperta) indica che il target di impersonation `chrome-150` viene bloccato. Prima di attivare il Piano B, provare i target disponibili (`--list-impersonate-targets`) su 3 video.
-- Per Instagram, in alternativa, instaloader anonimo, sempre e solo da casa.
-- Se il Mac dorme spesso: Raspberry Pi o vecchio Android con Termux (costo una tantum).
+**Costo stimato (crosspost non ancora misurato):**
 
-### Piano C (se anche il Piano B si rompe)
-- Crediti gratuiti di riserva, un account per servizio:
-  - ScrapeCreators 100 crediti (TikTok con URL senza filigrana);
-  - Supadata 100 trascrizioni/mese;
-  - TranscriptFetch 50 crediti/mese.
-- Se servono volumi: **ScrapeCreators 47 $ una tantum = 25.000 crediti** senza scadenza, cioè anni al nostro ritmo. È l'unica spesa che consiglierei.
-- In ogni caso: Business Discovery (se attivato) continua a dare elenco e didascalie, che per molti trainer contengono già il protocollo scritto.
+| Fase | Calcolo | Costo |
+|---|---|---|
+| Prime 4 settimane, misura su tutti | ~420 reel IG × 2,30 $/1000 ≈ 1 $ + TikTok ≈ 0,3–0,5 $ | ≈1,5 $/mese |
+| Dopo la misura | | probabilmente < 1 $/mese |
+
+Sempre dentro i 5 $ gratuiti, e Apify si blocca da solo se si esauriscono.
+
+### Piano B (se Apify si rompe, cambia prezzo o esaurisce il credito; 0 €)
+- **Mac di casa**:
+  - `yt-dlp[default,curl-cffi]` aggiornato con `--impersonate chrome-146:macos-26` (o il target che funziona in quel momento: `--list-impersonate-targets`) e `--write-subs`;
+  - anonimo, senza cookie;
+  - `launchd` due volte a settimana, con pause, solo per i creator senza YouTube e per i link condivisi in coda;
+  - invio al Worker con `POST /ingest-file`.
+- Per Instagram, in alternativa, instaloader anonimo.
+- Per i profili TikTok: RSSHub `/tiktok/user` sul Mac (Docker), da provare prima.
+- Il **Mac deve restare sveglio** (`pmset`/`caffeinate`); in alternativa un Raspberry Pi.
+- **Non** usare GitHub Actions con runner self-hosted sul repo pubblico. **Non** scaricare dal Comando Rapido: è fragile [V 3-bis].
+
+### Piano C
+- Crediti gratuiti, un account per servizio:
+  - ScrapeCreators 100 (una tantum, non scadono);
+  - Supadata 100/mese;
+  - TranscriptFetch 50–100/mese.
+- Se serve volume: ScrapeCreators a pagamento con crediti senza scadenza, l'unica spesa che consiglierei.
+- Restano utili YouTube, i blog (RP, Menno, Stronger by Science) e i podcast con RSS.
 
 ---
 
 ## 4. Cosa cambiare nell'app (proposte; il codice di produzione NON è stato toccato)
-1. **Deduplica YouTube ↔ Instagram/TikTok** in `libraryStore.ts`: prima di accodare un reel di un creator che ha `youtubeChannelId`, cercare uno Short con durata ±2 s e titolo simile negli ultimi 14 giorni. Se c'è, saltare il reel. Risparmio stimato: 50–70% delle chiamate Apify [NV].
-2. **Run Apify ristrette** ai creator senza YouTube o con contenuti esclusivi: un campo `socialOnly` o `socialPriority` in `creators.ts`.
-3. **Budget mensile Apify**: sommare `usageTotalUsd` delle run in un contatore mensile e fermarsi a 4 $.
-4. **Allarme sul vuoto**: run SUCCEEDED con 0 elementi, oppure elementi senza `videoUrl`/`mediaUrls`, diventano un avviso nell'app e la run non viene segnata come completata.
-5. **Sottotitoli TikTok**: se l'output Clockworks contiene i link ai sottotitoli, usarli come testo prima di Gemini [NV nome del campo: guardarlo alla prima run].
-6. **Whisper su Workers AI** (`@cf/openai/whisper-large-v3-turbo`) come passo testuale gratuito e riserva di Gemini (binding AI nel `wrangler.toml`).
-7. **Endpoint `POST /ingest-file`** per il Piano B (mp4 + metadati dal Mac), protetto da header segreto.
-8. **oEmbed** per i link condivisi: solo per validare il link ed estrarre lo shortcode. Non usarlo come fonte di autore o miniatura: quei campi sono stati rimossi.
-9. Facoltativo, dopo il test: **Business Discovery** per elenco e didascalie dei creator IG, così Apify viene chiamato solo sui reel scelti.
+1. **Marcatura dei duplicati reel↔Short e misura della sovrapposizione** per creator (durata ±2 s, testo simile, finestra di 14 giorni). Dopo 4 settimane si escludono i creator duplicati.
+2. **`socialOnly`/`socialPriority`** in `creators.ts`; aggiungere il canale YouTube di Rehab Science.
+3. **Budget mensile Apify** da `usageTotalUsd` (stop a 4 $) e **allarme sul vuoto**.
+4. **Whisper su Workers AI**: binding `AI` nel `wrangler.toml` e `env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: <base64 mp4> })`. Formato provato con l'API REST, che accetta l'mp4 sia in base64 sia in binario; nel binding del Worker resta da provare. Si salvano `text` e `vtt`. Dimensione massima non documentata: provare con un reel da 10–15 MB.
+5. **Sottotitoli TikTok** dall'output Clockworks, quando presenti (nome del campo da leggere alla prima run).
+6. **`POST /ingest-file`** (mp4 + metadati, header segreto) per il Piano B.
+7. **Togliere oEmbed** dalla pipeline: lo shortcode e l'ID si leggono dall'URL, che `parseContentUrl` già gestisce.
+8. Nuovi creator da valutare (dossier `23`):
+   - Mike Reinold, Dan Ginader (anche TikTok), Bret Contreras, Teddy Willsey;
+   - dopo controllo: Gretchen Hawley, Stacy Sims.
+
+   Italiani: nessun profilo verificato. Si parte dallo studio Scaioli et al. 2025 (Università di Torino) (dossier `24`).
 
 ## 5. Cosa serve dall'utente
-1. **Token Apify** (priorità 1): account gratuito su apify.com, nessuna carta. Il token va nelle impostazioni del coach, mai nel repo.
-2. **Permesso per le prove dal vivo**, a scelta:
-   - consentire a Claude di pubblicare un **Worker di prova temporaneo** sull'account Cloudflare, poi cancellato, per misurare cosa vede un Worker su oEmbed, pagine embed e tikwm;
-   - oppure aggiungere alla rete dell'ambiente gli host `www.instagram.com`, `graph.facebook.com`, `www.tiktok.com`, `www.tikwm.com`, `apify.com`, `api.apify.com`, `developers.facebook.com`, `ai.google.dev`.
-3. **Budget di ricerca più alto** per la prossima sessione (variabile `CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION`): questa ondata l'ha esaurito.
-4. **Facoltativo: profilo Instagram dedicato** per Business Discovery: profilo Creator nuovo, Pagina Facebook, app Meta in modalità sviluppo. Mai l'account principale. Tempo stimato 1–2 ore; se serve App Review, 2–5 settimane.
-5. **Facoltativo: il Mac acceso** per il Piano B, e il consenso a usare l'IP di casa (basso volume, anonimo).
-6. **Decisione consapevole sul rischio legale** (sezione 6).
+1. **Token Apify** (priorità 1): account gratuito, nessuna carta. Senza token il canale IG/TikTok è spento.
+2. **Prove dal vivo** (dettagli in `09-permessi-e-limiti.md`), in uno di tre modi:
+   - permesso per un **Worker di prova temporaneo** su Cloudflare, poi cancellato: è l'opzione migliore;
+   - aggiungere alla rete dell'ambiente: `www.instagram.com`, `www.tiktok.com`, `www.tikwm.com`, `www.youtube.com`, `api.apify.com`, `apify.com`, `graph.facebook.com`, `developers.facebook.com`, `ai.google.dev`, `eur-lex.europa.eu`;
+   - fare i test dal Mac.
+3. **Il Mac** acceso per il Piano B, e il consenso a usare l'IP di casa (anonimo, basso volume).
+4. **Profilo Instagram dedicato**: **non serve ora**. Business Discovery richiede App Review e Business Verification e non dà i video. Lo chiederò solo se si sceglie quella strada.
+5. **Decisione sul rischio legale** (sezione 6) e su quali nuovi creator aggiungere.
 
 ## 6. Rischi e aspetti legali (non è un parere legale)
-- **Termini d'uso:** Instagram vieta la raccolta automatizzata senza permesso [V, testo 2019, due fonti]. Usare Apify sposta il rischio tecnico su Apify, ma non rende l'uso conforme ai termini. Il rischio per noi è contrattuale, non penale.
+- **Termini d'uso:**
+  - Instagram vieta la raccolta automatizzata senza permesso espresso [V testo 2019; NV 2026];
+  - TikTok vieta l'estrazione automatica senza approvazione scritta [V da copia terza 2026];
+  - Meta limita i metadati oEmbed alla visualizzazione front-end [V].
+
+  Il rischio per noi è contrattuale, non penale. Apify sposta su di sé il rischio tecnico, non quello di conformità.
 - **USA:**
-  - Meta v. Bright Data (23/01/2024): lo scraping di dati pubblici senza login non è coperto dai termini; Meta ha poi ritirato la causa [V].
-  - hiQ v. LinkedIn (2022): era un'ingiunzione preliminare, non una sentenza di merito [V].
+  - Meta v. Bright Data (23/01/2024): lo scraping senza login di dati pubblici non è coperto dai termini; Meta ha ritirato la causa [V];
+  - hiQ (2022): solo un'ingiunzione preliminare [V].
 - **UE/Italia:**
-  - art. 70-ter L. 633/1941: TDM per ricerca, senza opt-out; non ci riguarda come privati;
-  - **art. 70-quater**: TDM per tutti su contenuti accessibili lecitamente, **salvo opt-out** del titolare;
-  - art. 70-septies (L. 132/2025): stesse regole per l'IA [V].
-
-  Un creator o la piattaforma possono esprimere l'opt-out: va rispettato se presente.
+  - art. 70-ter L. 633/1941 (ricerca): senza opt-out;
+  - **art. 70-quater** (TDM per tutti, su contenuti accessibili lecitamente): **salvo opt-out** del titolare in forma leggibile dalle macchine;
+  - art. 70-septies (L. 132/2025): stesse regole per l'IA [V];
+  - un opt-out TDM dichiarato da Meta o TikTok non è stato trovato [NV]; Meta indica il robots.txt come canale;
+  - AI Act art. 53: gli obblighi sono dei fornitori di modelli GPAI, non dell'utente privato [lettura, NV testo].
 - **Pratica prudente (già in uso):**
-  - salvare solo consigli distillati con fonte e link;
-  - cancellare l'mp4 dopo l'analisi;
-  - niente trascrizioni integrali nel repo pubblico;
-  - rimuovere un creator che lo chiede;
-  - uso personale, non commerciale. Se l'app diventasse pubblica serve un legale.
+  - consigli distillati con fonte e link;
+  - mp4 cancellato dopo l'analisi;
+  - nessuna trascrizione integrale nel repo pubblico;
+  - rimozione su richiesta del creator;
+  - uso personale. Se l'app diventasse pubblica serve un legale.
 - **Rischi tecnici:**
-  - cambio di prezzo degli attori: la mitigazione è il tetto e il budget;
-  - rotture silenziose (doc_id IG, X-Bogus TikTok): la mitigazione è l'allarme sul vuoto;
-  - link firmati che scadono in circa un giorno: la mitigazione è il download immediato;
-  - blocco dell'IP di casa nel Piano B: la mitigazione è il basso volume e nessun login.
+  - cambio di prezzo degli attori: tetto, budget e blocco automatico del piano Free;
+  - rotture silenziose: allarme sul vuoto;
+  - link firmati che scadono: download immediato;
+  - deprecazione dei modelli Workers AI: watchlist;
+  - target di impersonation bloccati: provare i target.
 
-## 7. Domande aperte
-1. Instagram oEmbed senza token: l'`html` contiene la didascalia? (test)
-2. Business Discovery funziona su creator di terzi in modalità sviluppo, senza App Review? (test con profilo dedicato)
-3. Quanta parte dei reel dei nostri creator è identica agli Shorts? (confronto su 2 settimane)
-4. Clockworks: costo reale del download video e nome del campo sottotitoli (prima run).
-5. Gemini: limite inline reale (20 o 100 MB) e richieste/giorno del free tier per il modello in uso.
-6. Un Cloudflare Worker riceve risposte da Instagram oEmbed, pagine embed e TikTok, o viene bloccato? (Worker di prova)
-7. tikwm: termini e limiti reali.
-8. Stato di Picuki e ProxiTok (solo per curiosità: non entrano nella pipeline).
+## 7. Domande aperte (con il motivo se irrisolvibili da qui)
+1. **Percentuale di reel identici agli Shorts.** Irrisolvibile da qui: YouTube e Instagram sono fuori rete. La misura il Worker (sezione 4.1).
+2. Costo Clockworks del download video e nome del campo sottotitoli. Pagine Apify irraggiungibili: si legge alla prima run.
+3. Limite inline di Gemini (20 o 100 MB), RPD del free tier, data di dismissione dei 2.5, accettazione degli URL `/shorts/`. Fonti in conflitto e ai.google.dev irraggiungibile: test nel Worker.
+4. Dimensione massima dell'mp4 per Whisper su Workers AI. Non documentata: test con 10–15 MB.
+5. Un Cloudflare Worker riceve risposte da Instagram e TikTok o viene bloccato? Serve il Worker di prova.
+6. tikwm: termini e limiti (host fuori rete).
+7. Business Discovery su terzi in modalità sviluppo: probabilmente no; si chiarisce solo provando con un profilo dedicato.
+8. Testo 2026 dei termini di Instagram e TikTok, e della Direttiva art. 4. Siti irraggiungibili.
+9. Creator italiani verificati: serve leggere lo studio Scaioli 2025 e i profili.
 
-## 8. Prove pratiche preparate (non eseguite: permessi negati in questa sessione)
-Da eseguire **senza credenziali** su 2–3 reel pubblici di un trainer (es. Squat University), sia da un Worker di prova sia da casa:
+## 8. Prove pratiche
+### Eseguite (2026-12-04, via `api.cloudflare.com`, nessuna credenziale esposta)
+| Prova | Esito |
+|---|---|
+| Catalogo modelli Workers AI (task ASR) | `whisper-large-v3-turbo` 0,000513 $/min; `deepgram/nova-3` 0,0052 $/min; `whisper` (base) presente |
+| Whisper turbo su audio MP3 di 7,5 s (generato con TTS Aura) | Trascrizione perfetta in ≈4 s; `usage.neurons` = 5,85, cioè **46,6 neuroni/min** [V]; restituisce `text`, `segments`, `vtt` parola per parola, `transcription_info` (lingua, durata) |
+| Whisper turbo su **mp4 H.264 + AAC** (simile a un reel, 720×1280) in base64 | **Funziona**, stessi neuroni: l'mp4 si manda così com'è |
+| Whisper base su mp4 in binario | Funziona |
+| TTS `melotts` | Deprecato il 20/11/2026: i modelli Workers AI possono sparire, quindi vanno messi in watchlist |
+| Browser Rendering via REST | Il token del progetto non ha il permesso (errore 10000) |
+
+### Preparate, non eseguite (permessi negati)
+Da fare senza credenziali su 2–3 reel pubblici (es. Squat University), dal Worker di prova e da casa:
 
 | # | Richiesta | Cosa guardare |
 |---|---|---|
-| 1 | `GET https://graph.facebook.com/v25.0/instagram_oembed?url=https://www.instagram.com/reel/<code>/` | 200? campi? didascalia dentro `html`? |
-| 2 | `GET https://www.instagram.com/reel/<code>/embed/captioned/` | didascalia, `video_url` nel JSON della pagina, redirect al login? |
-| 3 | `GET https://www.tiktok.com/oembed?url=https://www.tiktok.com/@squatuniversity/video/<id>` | `title`, `author_name`, `embed_product_id` |
-| 4 | `GET https://www.tiktok.com/@squatuniversity/video/<id>` (UA browser) | pagina vera (~400 KB) o sfida (~500 byte)? `subtitleInfos`? |
-| 5 | `GET https://www.tiktok.com/embed/v2/<id>` | JSON con `playAddr`? |
-| 6 | `GET https://www.tikwm.com/api/?url=<url TikTok>` | `play`, `duration`, limiti |
-| 7 | Da casa: `yt-dlp --impersonate chrome --write-subs -J <url>` su IG e TikTok | esito, campi, sottotitoli |
+| 1 | `GET https://www.instagram.com/reel/<code>/embed/captioned/` | didascalia, `video_url`, redirect al login |
+| 2 | `GET https://www.tiktok.com/@squatuniversity/video/<id>` con UA browser | pagina vera (~400 KB) o sfida (~537 byte); `subtitleInfos` |
+| 3 | `GET https://www.tiktok.com/embed/v2/<id>` | JSON con `playAddr` |
+| 4 | `GET https://www.tikwm.com/api/?url=<url TikTok>` | `play`, `duration`, limiti |
+| 5 | Da casa: `yt-dlp --impersonate chrome-146:macos-26 --write-subs -J <url>` su IG e TikTok | esito, campi, sottotitoli |
+| 6 | Da casa: RSSHub Docker `/tiktok/user/squatuniversity` | elementi, link video nella description |
+| 7 | Nel Worker: Gemini con URL `youtube.com/shorts/<id>` | accettato o no |
 
-Dettagli e header in `12-oembed-embed.md`, `13-endpoint-web-instagram.md`, `14-endpoint-web-tiktok.md`. Annotare gli esiti in quei dossier e in `changelog.md`.
+Dettagli e header in `12`, `13`, `14`, `15`, `18`.
 
-## 9. Novità del periodo (dettagli in `changelog.md`)
-- Sono stati scritti 11 nuovi dossier (`10`–`20`). Le verifiche dell'ondata 2 sono in fondo ai dossier `01`–`08`.
-- Correzioni importanti:
-  - il "200 chiamate/ora" di Business Discovery era sbagliato (è 1.000/ora);
-  - oEmbed non dà più autore e miniatura;
-  - `view_count` di Business Discovery è stato ampliato, non ristretto;
-  - l'art. 70-ter non ha opt-out (il 70-quater sì);
-  - TikTok-Api è attivo (v7.3.6, 28/11/2026);
-  - instaloader è alla 4.16.1;
-  - il reel scraper costa 2,30 $/1000 (non 1 $).
+## 9. Novità del periodo
+Vedi `changelog.md`, voci del 2026-12-04.

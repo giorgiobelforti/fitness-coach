@@ -21,8 +21,8 @@ Data: 2026-12-04. Ricercatore-social, tema 19 (ondata 3). Dossier nuovo.
 |---|---|---|---|---|---|---|---|---|
 | **Apify** (Free) | 5 $/mese di credito d'uso | Ricorrente, mensile; non si riporta, scade a fine ciclo; a credito esaurito l'account si blocca fino al ciclo dopo | No (dichiarato) | IG reel (`videoUrl`), TikTok profilo e video con mp4 (Clockworks). Trascrizione: no | IG ~1–2,30 $/1000 [NV]; Clockworks da 1,70 $/1000 [NV] | ~300 video IG+TikTok (stima dossier 03: 0,81–1,89 $ per 300) [NV] | apify.com/pricing (snippet), use-apify.com free plan | V (5 $, no carta) / NV (costi unità) |
 | **Supadata** | 100 crediti/mese | Ricorrente, mensile; non riportati | No | Solo trascrizione: TikTok, IG Reels. Non dà URL video | Trascrizione nativa 1 credito; generata 2 crediti/min; traduzione 30 crediti/min | 100 trascrizioni/mese (solo nativa) | supadata.ai/pricing (snippet), costbench, aisotools | V (100/mese) / NV (1 vs 2 crediti) |
-| **ScrapeCreators** | 100 crediti all'iscrizione (pagina ufficiale). Altre fonti: 5.000/mese condivisi (blog del vendor citato da terzi) o 20 | Incerto: una tantum o mensile | No (dichiarato) | TikTok profilo, lista video, video senza filigrana; IG profilo e post/reel | 1 credito per chiamata; cache = 0 crediti | 100 (conservativo). Fino a 300 solo se 5.000/mese è vero | scrapecreators.com (snippet), blog ScrapeCreators, credits-never-expire | V (100) / NV (5.000) |
-| **TranscriptFetch** | 50 crediti/mese (una fonte dice 100) | Ricorrente, mensile [NV] | No (dichiarato, terze) | Risultati legati a YouTube. IG/TikTok: NV | 1 credito per caption riuscita (0,01 $ a pagamento) | 0 verificato per IG/TikTok | publicapis.io, stork.ai (terze) | NV |
+| **ScrapeCreators** | 100 crediti all'iscrizione (pagina ufficiale). Altre fonti: 5.000/mese condivisi (blog del vendor citato da terzi) o 20 | Una tantum (ondata 2-bis: non è un piano mensile, crediti che non scadono) [V, terze] | No (dichiarato) | TikTok profilo, lista video, video senza filigrana; IG profilo e post/reel | 1 credito per chiamata; cache = 0 crediti | 100 (conservativo). Fino a 300 solo se 5.000/mese è vero | scrapecreators.com (snippet), blog ScrapeCreators, credits-never-expire | V (100) / NV (5.000) |
+| **TranscriptFetch** | 100 crediti/mese (aisotools, terza; una fonte dice 50) [NV] | Ricorrente, mensile, nessun riporto (terza) [NV] | No (dichiarato, terze) | Risultati legati a YouTube. IG/TikTok: NV | 1 credito per caption riuscita (0,01 $ a pagamento) | 0 verificato per IG/TikTok | publicapis.io, stork.ai (terze) | NV |
 | **SociaVault** | 50 crediti all'iscrizione | Una tantum: "i crediti non scadono" | No (dichiarato) | IG e TikTok (profilo/post). URL video: NV | 1 credito per richiesta | 50 in totale (una tantum) | sociavault.com/pricing (snippet), sociavault.com/free/tiktok-api | V (50) / NV (copertura video). Prezzo pacchetto: 29 $ = 4.000 o 6.000 crediti, in conflitto |
 | **EnsembleData** | 50 unità/giorno ("trial") | Giornaliero; durata incerta: trial a tempo oppure permanente | No (dichiarato, terze) | TikTok e IG profili/post. Download reel IG: non documentato | 1–10 unità per endpoint (dossier 03) | Se permanente: fino a ~1.500 unità/mese, quindi 150–1.500 chiamate. Video URL: NV | aisotools.com, socialcrawl (terze) | NV |
 | **HikerAPI** | 100 richieste di prova | Una tantum | Incerto (una fonte: verifica via Telegram) | Instagram: profili, post, reel, storie, follower, hashtag. TikTok: no | ~0,001 $/richiesta a consumo [NV] | 100 in totale | subzeroid.github.io (affiliato), dev.to | NV |
@@ -103,3 +103,22 @@ EnsembleData (fino a 1.500 unità/mese se permanente) e le prove a 100 richieste
 - Decodo: https://decodo.com/lp/scrapingapi ; https://decodo.com/faq/billing/do-you-offer-a-free-trial ; https://help.decodo.com/docs/trials
 - IG benchmark: https://proxyway.com/best/instagram-scrapers ; TikTok: https://dev.to/agenthustler/best-tiktok-scrapers-in-2026-which-apify-actor-actually-works-3h01
 - Dossier collegato: `03-api-commerciali.md` (prezzi per unità, Clockworks, Supadata 206).
+
+## Verifica ondata 2-bis (2026-12-04)
+
+Sito ufficiale non raggiungibile da questa sessione (DNS): apify.com, api.apify.com, scrapecreators.com, transcriptfetch.com. aisotools.com è usato solo come fonte di ricerca. web.archive.org bloccato.
+
+| Domanda | Esito | Dato trovato | Perché resta NV |
+|---|---|---|---|
+| 1. Apify Free: 5 $/mese senza carta; fine credito | **Risolta** (due fonti concordi) | Ricorrente mensile, senza carta. Non si riporta. A credito esaurito l'account si blocca fino al ciclo successivo | Limiti di concorrenza in conflitto (5 o 25): NV |
+| 2. Prezzo apify/instagram-reel-scraper | **Parziale** | 2,30 $/1000 (listing). Una pagina dice "da 1,00 $" | "da" non spiegato |
+| 2. Prezzo apify/instagram-scraper | **Ancora NV** | Terza fonte: 1,30-1,50 $/1000 post | Pagina ufficiale non raggiungibile |
+| 2. clockworks/tiktok-scraper: eventi e prezzi | **Ancora NV** | Pay per event, confermato. Nessuna tabella eventi | Pagina non raggiungibile |
+| 2. shouldDownloadVideos e sottotitoli | **Ancora NV** | Solo un attore sorella con evento "Video download" (0,037 $ free), non trasferibile | Dato non confermato per l'attore principale |
+| 2. apify/instagram-hashtag-scraper | **Ancora NV** | "da 1,90 $/1000" sulla pagina prezzi, 2,30 $/1000 sullo store | Conflitto interno ad Apify |
+| 3. ScrapeCreators: una tantum o mensile | **Risolta: una tantum** [terze] | Nessun piano mensile. I crediti non scadono | Fonti terze |
+| 3. ScrapeCreators: costo per endpoint | **Parziale** | Trascrizione TikTok: 1 credito; +10 con fallback AI (video sotto 2 minuti). 0 crediti se nessuna trascrizione (una terza fonte) | IG post e prezzi pacchetti in conflitto |
+| 4. TranscriptFetch: 50 o 100 crediti/mese | **Ancora NV, prevale 100** | aisotools: 100 crediti al mese, senza carta, nessun riporto. A pagamento (terza): Basic 5 $/500, Pro 15 $/5.000, Mega 45 $/50.000, top-up 10 $/1.000 | Sito ufficiale non raggiungibile. Stork.ai dice 50 in una sezione e 100 in un'altra |
+| 5. EnsembleData: 50 unità/giorno permanente | **Ancora NV** | aisotools: "$0 forever" a 50 unità/giorno, ma la voce si chiama "Free Trial". Capterra: free trial, senza dettagli | Nome in conflitto, sito ufficiale non raggiungibile |
+
+Rimangono NV: prezzi evento Clockworks e Instagram Apify, TranscriptFetch, EnsembleData. Per chiuderle: abilitare apify.com, api.apify.com, scrapecreators.com e transcriptfetch.com nella rete della sessione, poi rifare la verifica.

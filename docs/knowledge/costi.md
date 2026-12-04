@@ -23,3 +23,4 @@
   - Supadata: 100 crediti/mese gratis.
 
   Con la deduplica YouTube l'uso di Apify stimato scende a ≈0,6–1 $/mese, dentro i 5 $ gratuiti. Dettagli in `divisione-social/00-brief-capo-divisione.md`.
+- **Workers AI Whisper** (verificato dal vivo il 2026-12-04): 0,000513 $/min = 46,6 neuroni/min; ≈214 min/giorno gratis. Accetta l'mp4 diretto. Cloudflare Browser Run Free: 10 min/giorno. Containers: solo Workers Paid (5 $/mese), non previsto.

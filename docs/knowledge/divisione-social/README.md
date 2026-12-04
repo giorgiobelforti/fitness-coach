@@ -19,6 +19,7 @@ Sotto-divisione del progetto dedicata **solo** a come far interagire l'AI con In
 | `06-tutorial-casi.md` | Tutorial, video YouTube, blog, flussi n8n/Make, agenti con browser |
 | `07-community-rischi.md` | Cosa dicono Reddit/HN/X: cosa si rompe, anti-bot, ban, legale |
 | `08-scoperta-watchlist.md` | Trovare creator/contenuti migliori + fonti da monitorare |
+| `09-permessi-e-limiti.md` | Cosa è stato negato (permessi, host, budget) e cosa serve per le prove dal vivo |
 | `10-verifica-incrociata.md` | Secondo controllo indipendente delle affermazioni chiave (prezzi, free tier, limiti) |
 | `11-business-discovery.md` | Business Discovery con profilo dedicato: requisiti, campi, limiti, procedura |
 | `12-oembed-embed.md` | oEmbed e pagine embed di Instagram e TikTok |
@@ -30,6 +31,10 @@ Sotto-divisione del progetto dedicata **solo** a come far interagire l'AI con In
 | `18-ip-residenziale-iphone-mac.md` | iPhone/Mac dell'utente come IP residenziale (Comandi Rapidi, a-Shell, launchd) |
 | `19-crediti-gratuiti.md` | Crediti gratuiti dei fornitori a confronto |
 | `20-strategie-ibride.md` | Combinazioni a costo 0 €, crosspost su YouTube |
+| `21a-crosspost-youtube.md`, `21b-crosspost-youtube.md` | Reel ripubblicati come Shorts: metodo (misura bloccata dalla rete) |
+| `22-creator-solo-instagram.md` | Creator dell'app senza YouTube: contenuto unico che si perderebbe |
+| `23-nuovi-creator-internazionali.md` | Nuovi creator evidence-based forti su IG/TikTok |
+| `24-nuovi-creator-italiani.md` | Creator italiani candidati (da verificare) |
 | `watchlist.md` | Fonti da controllare a ogni aggiornamento |
 | `changelog.md` | Novità, settimana per settimana |
 

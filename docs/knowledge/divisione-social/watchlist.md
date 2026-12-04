@@ -68,6 +68,15 @@ Aggiornata il 2026-12-04 (correzioni dell'ondata 2). Controllo settimanale: per 
 | instaloader PR e issue sui doc_id | https://github.com/instaloader/instaloader/pulls | Cambi di doc_id e `web_profile_info` |
 | Crosspost YouTube dei creator | canali in `worker/src/creators.ts` | Quali creator pubblicano gli stessi reel come Shorts |
 
+## Aggiunte del brief v2
+| Fonte | URL | Cosa controllare |
+|---|---|---|
+| Catalogo Workers AI (API) | `GET api.cloudflare.com/client/v4/accounts/<id>/ai/models/search?task=Automatic%20Speech%20Recognition` (token del progetto) | Prezzo e deprecazione di whisper-large-v3-turbo |
+| yt-dlp target di impersonation TikTok | https://github.com/yt-dlp/yt-dlp/issues/17604 | Quale target funziona (oggi chrome-146:macos-26) |
+| RSSHub route TikTok | https://github.com/DIYgod/RSSHub/tree/master/lib/routes/tiktok | Cambi alla route `/tiktok/user` |
+| cobalt Instagram | https://github.com/imputnet/cobalt/issues/1587 | Se Instagram torna a funzionare |
+| Meta oEmbed, termini d'uso | pagina oEmbed su developers.facebook.com | Restrizione "solo front-end" |
+
 ## Procedura settimanale
 1. Aprire ogni URL della tabella "changelog" e le release dei repo; annotare solo le novità dall'ultimo controllo.
 2. Per i registri MCP: cercare "instagram", "tiktok", "apify".

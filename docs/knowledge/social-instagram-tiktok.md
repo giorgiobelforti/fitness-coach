@@ -17,7 +17,7 @@ Prezzi presi da snippet di ricerca; quelli marcati [non verificato] vanno ricont
 
 ## API ufficiali
 - Instagram Business Discovery: legge media pubblici di account Business/Creator (didascalia, view_count), niente trascrizioni. Serve un proprio account professionale + pagina Facebook + app Meta.
-- **oEmbed Instagram senza token** (da metà 2026) → didascalia. **oEmbed TikTok** pubblico → titolo/didascalia, autore, miniatura. Metadati gratis.
+- **oEmbed Instagram senza token** (da metà 2026): **aggiornamento 2026-12-04**: non dà autore né miniatura, e i termini vietano usi diversi dalla visualizzazione. Non usarlo nella pipeline (vedi `divisione-social/00-brief-capo-divisione.md`). **oEmbed TikTok** pubblico → titolo/didascalia, autore, miniatura. Metadati gratis.
 - TikTok Display API: solo i propri video. Research API: solo ricercatori.
 
 ## Raccolta link dall'iPhone
