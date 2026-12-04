@@ -1,4 +1,4 @@
-# Brief del capo divisione – AI × Instagram/TikTok (v4)
+# Brief del capo divisione – AI × Instagram/TikTok (v5)
 
 Aggiornato il **2026-12-04**, v2. Lavoro svolto:
 - ondate 1, 2, 2-bis, 3 e 3-bis: 39 incarichi a ricercatori Haiku;
@@ -37,14 +37,14 @@ Le decisioni che cambiano:
    - Cloudflare **Media Transformations**: `mode=frame` / `spritesheet` / `audio`, 5.000 operazioni gratis al mese, **ma richiede una zona, cioè un dominio**: l'account oggi non ne ha;
    - le miniature fornite da Apify;
    - il PC Windows.
-3. **Didascalie gratis e lecite, senza la nostra App Review**: **Make Free**, modulo Instagram "Watch public user posts", oppure **Windsor.ai Free**. Entrambi usano Business Discovery con la propria app approvata da Meta. Servono un **profilo Instagram Creator dedicato** e una Pagina Facebook. Guida in `55`.
+3. **Didascalie gratis tramite API ufficiale, senza la nostra App Review** (resta il tema dei termini Meta sull'uso dei dati): **Make Free**, modulo Instagram "Watch public user posts", oppure **Windsor.ai Free**. Entrambi usano Business Discovery con la propria app approvata da Meta. Servono un **profilo Instagram Creator dedicato** e una Pagina Facebook. Guida in `55`. **Make è preferibile a Windsor**: ha un webhook verso il Worker, mentre l'accesso API di Windsor sul piano Free non è verificato [NV].
    - Make Free: 1.000 crediti/mese, controllo ogni 15 minuti, webhook verso il Worker.
    - Windsor Free: 1 solo profilo di terzi.
    - Nessuno dei due dà i video.
 4. **Apify Free: niente attori di terze parti a pagamento.** Sul piano gratuito gli attori "rental" o a pagamento della community girano solo in demo o prova. Attenzione: anche Clockworks è un autore di terze parti. La limitazione "solo demo" riguarda però soprattutto gli attori **in affitto (rental)**; quelli **pay-per-event**, come `clockworks/tiktok-scraper`, consumano il credito [NV: verificarlo alla prima run]. Il campo dei sottotitoli TikTok di Clockworks risulta essere `videoMeta.subtitleLinks[].downloadLink` [NV: da confermare alla prima run].
 5. **YouTube: vincoli dei termini API.** I dati ottenuti dalla Data API (titoli, descrizioni) vanno **aggiornati o cancellati entro 30 giorni**. Da applicare all'archivio dell'app. I consigli distillati dal coach non sono dati dell'API, ma conviene non conservare titoli e descrizioni grezzi oltre 30 giorni.
 6. **Skool: nessuna via automatica lecita.** Non c'è un'API pubblica, la policy vieta scraping e automazione, e i corsi sono contenuti a pagamento. Ci sono una quindicina di community gratuite con professionisti, da usare **solo come lettura personale** con un account dedicato (`32`, `33`). Nessuno dei grandi coach seguiti ha una community Skool.
-7. **Fonti testuali gratuite e lecite (RSS)**: blog e Substack dei creator, newsletter, podcast con RSS (`34`, `35`, `54`, `56`). Il Worker in produzione le raggiunge anche se dalla sandbox di ricerca sono bloccate. Il tag `<podcast:transcript>` è supportato da Apple dal 2024. **Prima di ogni recupero va controllato l'opt-out TDM**: `robots.txt`, header `TDM-Reservation`, `/.well-known/tdmrep.json`.
+7. **Fonti testuali gratuite via RSS**, lecite **se il sito non esprime un opt-out TDM**: blog e Substack dei creator, newsletter, podcast con RSS (`34`, `35`, `54`, `56`). Il Worker in produzione le raggiunge anche se dalla sandbox di ricerca sono bloccate. Il tag `<podcast:transcript>` è supportato da Apple dal 2024. **Prima di ogni recupero va controllato l'opt-out TDM**: `robots.txt`, header `tdm-reservation` [NV: il nome esatto dell'header non è confermato], `/.well-known/tdmrep.json`. Feed confermati solo da snippet. Stronger by Science e il blog RP **non** hanno un feed pubblico trovato.
 8. **Il Piano B è per il PC Windows** (`28`, `46`):
    - architettura **pull**: il PC chiede la coda al Worker ogni 5–15 minuti, senza porte aperte né dominio;
    - `yt-dlp.exe` x64 include curl_cffi [V README];
@@ -58,7 +58,7 @@ Le decisioni che cambiano:
    - archivi pubblici (Common Crawl, Wayback): copertura non verificata, poco utili per contenuti recenti;
    - Bing Search API: chiusa.
 10. **Nuove fonti di creator** (`23`, `29`, `43`):
-    - ID YouTube verificati di Stacy Sims, Jeremy Ethier e Will Harlow;
+    - ID YouTube con fonte (da riverificare con la Data API prima di attivarli) di Stacy Sims, Jeremy Ethier e Will Harlow;
     - candidati Reinold, Ginader, Contreras, Willsey, Olenick, Barbell Medicine, Abbey Sharp, Layne Norton (già in lista, disattivato).
     - Italiani: nessun divulgatore forte verificato. Le fonti migliori sono il podcast "Scienze Motorie", i documenti ISS/CREA e Project inVictus (che però vende programmi).
 
@@ -81,6 +81,13 @@ Le decisioni che cambiano:
   - via del consenso con modelli di email (`62`);
   - termini e limiti di Workers AI (`57`): niente addestramento sui dati, richieste fino a 100 MB, 10.000 neuroni con reset alle 00:00 UTC;
   - guida a Gemini a pagamento (`58`): prepagamento di 5–10 $, cap di progetto, ≈3,3 $/mese per 300 reel + 100 video YouTube.
+
+## 0-ter. Correzioni della v5 (dalla seconda revisione, dossier `63`)
+- **Attori Apify della community** (lurkapi, mu0i, zaver citati in `45`): sul piano Free probabilmente non sono utilizzabili (demo/rental). Restano gli ufficiali `apify/*`; Clockworks è pay-per-event, da verificare alla prima run.
+- **Account principale:** evitare estensioni Chrome o browser agentici sulla sessione Instagram principale dell'utente (`37`, `38`). L'amministratore della Pagina Facebook (`55`) è una decisione esplicita dell'utente.
+- **Workers AI:** non addestra sui dati (`57`), ma **dove avviene l'elaborazione in UE non è dichiarato**. Va bene per contenuti pubblici dei creator; **non mandare dati di salute personali**. Modelli ritirati da evitare: gemma-3-12b (ritirato il 30/05/2026), melotts. Inkling-2 è a pagamento.
+- **Gemini dal Worker:** errore 400 "User location is not supported" segnalato (`31`, `../youtube.md`). Riserve: chiamata dal PC Windows o Workers AI.
+- **Costi:** tutte le voci adottate o proposte sono annotate in `../costi.md` (aggiornamento 2026-12-04 sera).
 
 ## 1. Stato dell'arte (dicembre 2026)
 
@@ -133,7 +140,7 @@ Le decisioni che cambiano:
 |---|---|---|---|---|---|---|
 | 1 | **YouTube Data API + Gemini (URL)** per 11 creator attivi su 13 | 0 € solo se il free tier è consentito, altrimenti ≈2–3 $/mese (vedi 0.1); in alternativa Workers AI | Alta | Nessuno | Centinaia/mese (limite: quota Gemini) | Bassa |
 | 2 | **Apify Free**: reel IG e TikTok con video | 0 € (si blocca a 5 $) | Media-alta | Nessuno per noi | ~2.000 reel IG/mese al massimo teorico (5 $ ÷ 2,30 $/1000); con il tetto a 4 $ ≈1.700 | Media: gli attori cambiano campi e prezzi |
-| 3 | **Comando Rapido iOS → Worker** (solo il link) + Apify `run-sync` sul singolo post | 0 € (≈0,003 $/post) | Alta | Nessuno | Quanto l'utente condivide | Bassa |
+| 3 | **Comando Rapido iOS → Worker** (solo il link) + Apify `run-sync` sul singolo post | 0 € (stima ≈0,002–0,003 $/post a 2,30 $/1000 [stima]) | Alta | Nessuno | Quanto l'utente condivide | Bassa |
 | 3b | **Make Free / Windsor Free** (didascalie via Business Discovery con la loro app) + profilo Creator dedicato | 0 € | Media [NV campi reali] | Basso (API ufficiale) | Make: 1.000 crediti/mese; Windsor: 1 profilo | Bassa; niente video |
 | 4 | **Whisper su Workers AI** con l'mp4 diretto + sottotitoli nativi TikTok | 0 € (≈214 min/giorno) | Alta [V test] | Nessuno | Molto oltre il nostro uso | Bassa (attenzione alle deprecazioni dei modelli: un TTS è stato ritirato il 20/11/2026) |
 | 5 | **PC Windows di casa**: yt-dlp `--impersonate` + Utilità di pianificazione → `POST /ingest-file` | 0 € | Media | Basso, se anonimo e a basso volume | ≤5 video per esecuzione, 2 esecuzioni a settimana (dossier `28`) | Media-alta (target di impersonation, PC spento) |
@@ -160,7 +167,7 @@ Le decisioni che cambiano:
    - i **link condivisi** dall'utente;
    - i nuovi creator presenti soprattutto su IG/TikTok.
 3. **Il Worker misura da sé la sovrapposizione** reel↔Short. Per 4 settimane continua a prendere i reel di tutti, ma marca come "duplicato" quelli che hanno uno Short con durata ±2 s e testo simile, e scrive la percentuale per creator nei log o nell'app. Sopra il 70% si smette di prendere i reel di quel creator.
-4. **Analisi** (vedi il punto 0.1 su Gemini e UE): **filtro** prima con `clef-flash` sulla didascalia e `clef-omni` sul video, poi Gemini a pagamento (Flash-Lite, ≈2 $/mese) oppure Workers AI (Whisper + Gemma 4 su fotogrammi). **Whisper su Workers AI con l'mp4 diretto** salva il testo con VTT: serve per la ricerca, come riserva quando Gemini risponde 429 e per i confronti. Su TikTok si usano i sottotitoli nativi quando l'attore li restituisce.
+4. **Analisi** (vedi il punto 0.1 su Gemini e UE): **filtro** prima con `clef-flash` sulla didascalia e `clef-omni` sul video, poi Gemini a pagamento (Flash-Lite, ≈1,6–3,3 $/mese secondo `58`; **attenzione**: dal Worker Gemini può rispondere 400 "location not supported", che si aggira chiamandolo dal PC o con Workers AI) oppure Workers AI (Whisper + Gemma 4 su fotogrammi). **Whisper su Workers AI con l'mp4 diretto** salva il testo con VTT: serve per la ricerca, come riserva quando Gemini risponde 429 e per i confronti. Su TikTok si usano i sottotitoli nativi quando l'attore li restituisce.
 5. **Guardie:**
    - `maxTotalChargeUsd` per run (c'è già);
    - contatore mensile da `usageTotalUsd`, fermo a 4 $;

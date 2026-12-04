@@ -2,6 +2,23 @@
 
 Voci più recenti in alto. Il controllo settimanale automatico (lunedì 03:17, ora italiana) aggiunge qui le novità.
 
+## 2026-12-04 (fine giornata, ondate 10–12) – Brief v5
+- **Ondata 10:**
+  - Workers AI: termini e limiti (niente addestramento sui dati, 100 MB per richiesta, reset alle 00:00 UTC);
+  - guida a Gemini a pagamento (≈3,3 $/mese per 300 reel + 100 video YouTube);
+  - griglia di qualità dei consigli;
+  - podcast italiani;
+  - watchlist estesa (`60`).
+- **Ondata 11:**
+  - revisione indipendente del brief v3 (`61`);
+  - via del consenso (`62`);
+  - terzo passaggio su prezzi e termini (`10`, `07`): Make Free 1.000 crediti e 15 min [alta]; ScrapeCreators 100 una tantum; TranscriptFetch 100/mese; clausola Gemini SEE "solo Paid Services" nella versione del 17/10/2025.
+- **Ondata 12:** seconda revisione (`63`); note v4 nei dossier superati; indice completo.
+- **Prove dal vivo:**
+  - Whisper su mp4 da 12 MB e 31 MB (60 s): OK, 46,7 neuroni/min;
+  - MeloTTS deprecato dal 2026-11-20 (errore 5028).
+- **Brief v4 e v5:** correzioni dalle due revisioni (costi TikTok, Gemini UE, Pagina Facebook, attori della community, Workers AI in UE).
+
 ## 2026-12-04 (sera, ondate 4–9) – Brief v3
 - **Nuovi dossier `25`–`56`:**
   - Windsor e alternative, Make "Watch public user posts";
