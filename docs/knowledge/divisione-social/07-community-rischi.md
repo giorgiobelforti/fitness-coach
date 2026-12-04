@@ -194,3 +194,60 @@ Ondata 2-bis (fonti aggiunte):
 - https://github.com/leshicodes/SousVid
 - https://github.com/kylelol/clawdbites
 - https://clawhub.ai/kylelol/clawdbites (snippet della scansione)
+
+## Ondata 5: fonti nuove (YouTube, Gemini, Skool, podcast) – 2026-12-04
+
+Non sono un avvocato: sotto ci sono le fonti e le letture. Da far verificare da un professionista prima di qualunque uso diverso da quello personale.
+
+**Limite di questa ondata.** Le pagine ufficiali (developers.google.com, www.youtube.com, www.skool.com, substack.com, ai.google.dev) non si risolvono dalla rete della sessione (errore DNS). Quindi il testo primario di YouTube, Gemini, Skool e Substack non è stato letto: qui ci sono snippet di ricerca e fonti secondarie. Per chiudere i [NV] serve abilitare questi domini nella rete della sessione. archive.org non è stato provato. Ricerche web usate: 12 su 18.
+
+| Affermazione | Esito | Fonte | Nota |
+|---|---|---|---|
+| YouTube API: dati come titoli, nomi creator, descrizioni e testo dei commenti devono seguire la regola di refresh e cancellazione ogni 30 giorni (Sez. III(4)) | Confermata da snippet [V], testo primario NV | Pagina "derived metrics policy" (developers.google.com) | Il limite è sul dato grezzo dell'API, non sull'analisi |
+| YouTube API: metriche statistiche (views, like, iscritti, commenti) e metriche derivate (es. sentiment) conservabili fino a 36 mesi, solo con l'accettazione dell'emendamento | Confermata da snippet [V], condizioni NV | Developer Policies e pagina derived metrics | Richiede di accettare l'emendamento; vale per il client accettato |
+| YouTube API: divieto di creare metriche che sostituiscono o modificano i dati restituiti dall'API | Confermata da snippet [V] | Developer Policies | Se combiniamo dati YouTube con altri dati, va detto chiaramente all'utente |
+| YouTube API: divieto di addestrare modelli AI con i dati API | NON TROVATO [NV] | Nessun clausola trovata nelle ricerche | Non concludere che è permesso: il silenzio non è un via libera |
+| YouTube API: download per uso offline fuori da YouTube Premium vietato; niente modifica audio/separazione | Snippet [V], testo primario NV | Developer Policies (snippet) | Vale per le app che usano l'API |
+| YouTube ToS (consumo): vietato accesso con mezzi automatici (robot, scraper) salvo eccezioni (motori di ricerca che rispettano robots.txt, permesso scritto) | Confermata da snippet [V] (versione UK) | youtube.com/static/terms (snippet) | Versione attuale USA/IT NV |
+| YouTube ToS: download solo se YouTube mostra un link "download" | Versione 2017 archiviata [V], versione attuale NV | Wayback Machine (snippet) | Testo vecchio: non usarlo come regola attuale |
+| YouTube: trascrizioni e caption, regole specifiche | NON TROVATO [NV] | - | Lacuna aperta |
+| Gemini API: accetta URL YouTube come input video; nessuna sezione YouTube specifica nei termini aggiuntivi | Dal forum sviluppatori [NV]; pagina docs non aperta | discuss.ai.google.dev (2 thread) | Lo staff ha rimandato a un parere scritto, non ha dato una risposta |
+| Gemini API, termini aggiuntivi (archivio 10/2025): l'utente è responsabile dei contenuti generati e del loro uso | Confermata da snippet [V] | ai.google.dev/gemini-api/terms-archive (versione 07/10/2025) | Versione attuale NV |
+| Gemini API, uso dei dati: nel piano gratuito Google usa input e output per migliorare i prodotti; nel piano a pagamento no | Confermata da snippet [V] (archivio 2025) | Stessa fonte | Decisivo: vedi "Cosa consiglio" |
+| Gemini API: chi passa un URL YouTube deve avere i diritti sul video | Irrisolto [NV] | Forum, senza risposta definitiva | Lacuna aperta |
+| Skool: la Platform Policy vieta scraping ed eccessiva automazione | Confermata da snippet [V] | help.skool.com/article/179-platform-policy | Termini completi NV; "download in blocco" vietato: solo affermazione di un vendor [NV] |
+| Skool: i creator mantengono la proprietà dei loro contenuti | Secondaria [NV] | Blog di un vendor (CopyrightShark) | Non verificata sulla pagina Skool |
+| Skool: diversi attori Apify vendono "downloader" di contenuti Skool | Dato di mercato [V] | Pagine Apify | Non è un parere legale: sono prodotti di terzi |
+| Substack ToS: vietato "crawl", "scrape", "spider" di pagine e dati con mezzi manuali o automatici | Confermata da tracker secondario [NV] | ConductAtlas (copia) | Testo Substack NV |
+| Substack: il creator può disattivare l'uso dei suoi contenuti per addestrare modelli AI; vale solo per gli strumenti AI che rispettano l'impostazione | Confermata da supporto Substack (snippet) [V] | support.substack.com/hc/en-us/articles/20382615953556 | Un vendor dice che aggiunge una regola robots.txt: NV |
+| Alcune newsletter vietano l'uso per addestrare AI o strumenti AI senza permesso scritto | Clausole di singoli creator [V] (snippet) | Pagine tos di newsletter | Vale per quella newsletter, non per tutta la piattaforma |
+| Art. 70-quater L. 633/1941: estrazione di testo e dati da reti o banche dati a cui si ha accesso legittimo, salvo art. 70-ter | Confermata [V] (snippet Brocardi) | brocardi.it (art. 70-quater) | Il testo della riserva espressa (opt-out) non è stato letto |
+| Art. 70-septies (L. 132/2025): l'estrazione con sistemi di IA segue gli artt. 70-ter e 70-quater | Confermata [V] (snippet) | brocardi.it (art. 70-septies) | Già nel dossier precedente |
+| Art. 70 L. 633/1941, uso personale (trascrivere e riassumere per sé) | NON TROVATO [NV] | - | Non concludere: serve il testo vigente su Normattiva |
+| TDMRep: opt-out con header `tdm-reservation: 1`; file `/.well-known/tdmrep.json`; `tdm-policy` può puntare a una policy | Confermata [V] (pagina W3C Community Group, rapporto finale 2024) | w3.org/community/reports/tdmrep | Che il file JSON abbia la priorità sull'header è NV (fonte secondaria dice il contrario per la forza) |
+| TDMRep: nessun crawler maggiore ha pubblicamente promesso di rispettarlo come robots.txt | Secondaria [NV] | Guida di un vendor | Non verificato |
+| Meta-tag `noai`: proposto ma non standard | Confermata dal gruppo TDMRep [V] | W3C TDMRep | Non è uno standard |
+| Google-Extended (token robots.txt): `User-agent: Google-Extended` + `Disallow: /` blocca l'uso per addestrare Gemini e per il grounding; non incide sulla ricerca Google | Confermata da snippet [V]; pagina Google non aperta [NV] | developers.google.com/crawling/docs/google-extended (snippet) | Non retroattivo |
+| IETF AIPREF (robots.txt e header per preferenze AI): bozze in corso, nessuno standard | Confermata [V] (bozze) | ietf.org (bozze 2025-2026) | Non ancora uno standard |
+| Come un crawler rileva l'opt-out TDM (in pratica) | Parziale [NV] | Nessuna fonte affidabile sul rilevamento dei crawler | Pratica sotto (controllo esplicito) |
+
+**Rispetto dell'opt-out TDM in pratica (cosa controllare, in ordine).** Metodo di verifica, non parere legale:
+1. `robots.txt` del dominio: cercare il token `Google-Extended` e altri token AI (`GPTBot`, `CCBot`, ecc.) con `Disallow`. Cercare anche regole generali `Disallow` sui percorsi che ci interessano.
+2. `/.well-known/tdmrep.json`: se presente, leggere le regole (`tdm-reservation: 1` = riserva).
+3. Header HTTP della pagina: `tdm-reservation: 1` e `tdm-policy` (una richiesta HEAD o GET).
+4. Meta tag nella pagina: `<meta name="tdm-reservation" content="1">`, `<meta name="robots" content="noai">`. Il `noai` non è standard, ma va letto come segnale.
+5. Termini del sito o della newsletter: cercare "AI", "training", "scrap", "crawl".
+Se uno qualsiasi dei segnali riserva il diritto, non recuperare il testo per l'app. Se il sito non dichiara nulla, resta il rischio residuo (vedi sopra). Nessuna di queste fonti dice che i crawler obbediscono sempre: il controllo è un atto di correttezza, non una garanzia.
+
+**Cosa consiglio (regole pratiche per l'app, uso personale)**
+1. **Gemini: usare il piano a pagamento** (o un account di fatturazione) per ogni chiamata che contiene contenuti di terzi, come da termini archiviati 2025 [V]. Nel piano gratuito Google può usare input e output per migliorare i prodotti. Confermare sul testo attuale prima di attivarlo. Non mandare dati personali nostri nelle chiamate.
+2. **YouTube API: tenere solo i metadati minimi** (ID, titolo, canale, data, durata) e cancellarli entro 30 giorni (refresh). I numeri aggregati (view, like) possono restare fino a 36 mesi solo se accettiamo l'emendamento; per l'app non serve.
+3. **Niente download offline e niente modifica audio** attraverso l'API. Per le trascrizioni: non trovato un permesso esplicito [NV]. Trattare le trascrizioni come contenuto altrui: salvare solo consigli distillati con autore, link e data.
+4. **Skool: nessuno scraping e nessun download in blocco.** Si usano solo contenuti visibili a un utente autorizzato, e solo con un account dedicato (mai il principale). Un downloader Apify su Skool non è un via libera: è un prodotto di terzi. Da evitare fino a parere.
+5. **Substack e blog: rispettare subito la riserva.** Controllare robots.txt, tdmrep.json, header e meta prima di ogni recupero. Se c'è riserva, non recuperare. Se la newsletter vieta l'AI nei termini, non usarla.
+6. **Podcast: trascrizione e riassunto solo per uso personale**, senza ripubblicare il testo. La base giuridica dell'uso personale (art. 70 e art. 68) non è verificata [NV]: da leggere su Normattiva prima di ampliare l'uso.
+7. **Prova di conformità.** Per ogni fonte salvare nel database la data del controllo e l'esito dei segnali (robots, tdmrep, header, termini). Così si può dimostrare cosa si è verificato e quando.
+8. **Rimozione su richiesta** del creator: cancellare i consigli e i metadati collegati.
+9. **Decisione dell'utente.** Le fonti nuove aumentano il rischio contrattuale (ToS di YouTube, Gemini, Skool, Substack) più che quello penale. Va comunicato come scelta consapevole. Da rivedere prima di qualunque uso pubblico.
+
+**Domande aperte.** Abilitare developers.google.com, youtube.com, skool.com, substack.com, ai.google.dev. Leggere Normattiva (art. 70 e art. 68 L. 633/1941). Verificare la riserva opt-out dell'art. 70-quater nel testo di legge. Sapere se la trascrizione di un video altrui è un "uso" coperto dai termini YouTube.

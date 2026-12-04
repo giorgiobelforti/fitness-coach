@@ -82,3 +82,55 @@ Qualità 1-5 è una mia valutazione per il nostro scopo (trainer e nutrizionisti
 - https://github.com/Podcastindex-org/podcast-namespace/blob/main/docs/1.0.md (tag podcast:transcript) [V, snippet]
 - https://api.podcastindex.org (registrazione, chiave gratuita) [V, snippet]
 - Documentazione interna: `docs/knowledge/costi.md`, `docs/knowledge/divisione-social/20-strategie-ibride.md`
+
+## Feed verificati (ondata 5)
+
+Data: 2026-12-04. Budget: 12 WebSearch usate (su 18). 8 WebFetch hanno ricevuto `ENOTFOUND` (host non risolto): strongerbyscience.com, mennohenselmans.com, rpstrength.com, sigmanutrition.com, feeds.megaphone.fm, rppodcast.libsyn.com, rehabscience.substack.com, feed.pod.space. Per regola della sessione, non ho insistito.
+
+**Risultato onesto: 0 feed letti dal vivo [V letto].** Gli stati sotto sono:
+- **[V fonte]**: l'URL è comparso nei risultati di ricerca come XML o come elenco di una directory. Non ho letto il contenuto.
+- **[NV]**: URL ipotizzato o trovato in snippet senza conferma. Da testare dopo aver consentito gli host.
+- Obiettivo di 25 feed con URL: **non raggiunto**. Ne ho 22 con URL. Le righe senza URL sono in fondo.
+
+| # | Tipo | Titolo | feedUrl | Ultimo elemento | Transcript / testo | Stato | Note |
+|---|---|---|---|---|---|---|---|
+| 1 | Blog | Stronger by Science | `https://www.strongerbyscience.com/feed/` | non letto | non verificato | [NV] | Sito elencato da feeder.co [V fonte]. Host non risolto |
+| 2 | Blog | Menno Henselmans | `https://mennohenselmans.com/feed/` | non letto | non verificato | [NV] | Pattern WordPress. Host non risolto |
+| 3 | Blog | RP Strength articoli | `https://rpstrength.com/blogs/articles.atom` | non letto | non verificato | [NV] | Atom, pattern Shopify. Host non risolto |
+| 4 | Substack | Rehab Science (Tom Walters) | `https://rehabscience.substack.com/feed` | non letto | non verificato | [NV] | Dal dossier 34. Host non risolto |
+| 5 | Substack | To The Point Nutrition | `https://tothepointnutrition.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack. Newsletter nutrizione, RD/PhD |
+| 6 | Substack | The Science of Nutrition (Seth Yoder) | `https://thescienceofnutrition.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack |
+| 7 | Substack | Calories in Context (Dylan Klein) | `https://dylanklein.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack |
+| 8 | Substack | Kylie's Substack (nutrizione) | `https://nutritionbykylie.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack |
+| 9 | Substack | Build Up Dietitians Newsletter | `https://buildupdietitians.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack. Notizie per dietisti |
+| 10 | Substack | The Nutrition Tea | `https://thenutritiontea.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack |
+| 11 | Substack | The Evidence-Based Bite (Tom) | `https://priceytom.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack |
+| 12 | Substack | Drguess (RD, PhD) | `https://drguess.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack |
+| 13 | Substack | The Nutrition D-List | `https://vitamindina.substack.com/feed` | non letto | non verificato | [NV] | Pattern Substack |
+| 14 | Feed | Stronger Weekly (pod.space) | `https://feed.pod.space/strongerweekly` | non letto | non verificato | [V fonte] | XML visto in ricerca. Tema: salute per genitori. Rilevanza bassa |
+| 15 | Blog | Breaking Muscle, tag science | `https://breakingmuscle.com/tag/science/feed/` | non letto | non verificato | [V fonte] | RSS 2.0 visto in ricerca. Mix di autori |
+| 16 | Articoli | Harvard Health, autore Nolan Edwards DPT CSCS | `https://www.health.harvard.edu/authors/nolan-edwards-dpt-cscs/feed/atom` | non letto | non verificato | [V fonte] | Atom visto in ricerca. Fisioterapia e forza |
+| 17 | Blog | MySportScience | `https://www.mysportscience.com/blog-feed.xml` | non letto | non verificato | [V fonte] | XML visto in ricerca. Scienza dello sport |
+| 18 | Podcast | Sigma Nutrition Radio | `https://sigmanutrition.com/feed/podcast` | non letto | non verificato | [NV] | Pagina "Get RSS" esiste. Non confermato che sia il feed grezzo. Hosting Libsyn [V fonte] |
+| 19 | Podcast | Huberman Lab | `https://feeds.megaphone.fm/hubermanlab` | non letto | no transcript | [V fonte] | Elencato come feed su directory Podbean, circa 398 episodi. Relevanza parziale |
+| 20 | Podcast | RP Strength Podcast | `https://rppodcast.libsyn.com/rss` | non letto | non verificato | [V fonte] | Directory Libsyn con id `rppodcast` [V fonte]. Verificare il feed |
+| 21 | Podcast | Absolute Strength (ep. con Nick Shaw) | `https://absolutestrength.libsyn.com/rss` | non letto | non verificato | [NV] | Pattern Libsyn. Proprietario del show non verificato |
+| 22 | Podcast | Rocket Podcast (Italiano, Rocket Performance) | `https://www.spreaker.com/show/rocket-podcast` (pagina show; feed da verificare) | non letto | non verificato | [NV] | Spreaker. Allenamento, nutrizione, mindset. Italiano |
+
+**Alternativa non contata:** Huberman Lab via Omny (dal dossier 35): `https://www.omnycontent.com/d/playlist/3e8197bc-43df-4bcf-835b-add3005e7857/5885e792-b114-48a3-b293-afd9008d9249/ba217d62-ad63-4c36-acef-afd9008d926f/podcast.rss` [NV].
+
+**Scartati:**
+- `https://feeds.simplecast.com/x0Y0_z_f`: è il Q&A per abbonati di Stronger by Science, non il podcast principale [V fonte].
+- `https://media.rss.com/evidence-strong/feed.xml`: è un altro show (Weightlifting Science).
+- `https://feeds.megaphone.fm/NPTNI6430941370`: è "Andrew Huberman - Biography Flash", un altro show.
+
+**Senza URL feed (non contati nelle 22):**
+- Barbell Medicine (RedCircle): URL non trovato. Podnews dice che usa Podcasting 2.0 e include trascrizioni [V fonte]. Priorità alta da cercare.
+- The Peter Attia Drive (Libsyn): host confermato da Podnews [V fonte]. URL non trovato.
+- The Jeff Nippard Podcast (Libsyn per un aggregatore): URL non trovato. Ultimo episodio visto 2026-02-01 per un aggregatore [V fonte, da verificare].
+- The Stronger by Science Podcast (Simplecast): show fermo, 165 episodi tra 2019 e 2024 [V fonte, Apple]. URL principale non trovato.
+- Stronger by Science, solo articoli: usare il feed del sito quando l'host sarà consentito.
+- Revive Stronger, Mind Pump, Nerd Training Podcast, Metodo Sostenibile (Italiano): pagina trovata, URL feed non trovato.
+- Luke Smith Nutrition Podcast: pagina `https://rss.com/it/podcasts/lukesmithnutrition/` [V fonte]. Feed da verificare.
+
+**Prossimo passo:** consentire nella rete della sessione `www.strongerbyscience.com`, `mennohenselmans.com`, `rpstrength.com`, `sigmanutrition.com`, `feeds.megaphone.fm`, `rppodcast.libsyn.com`, `rehabscience.substack.com`, `feed.pod.space`, e i domini `*.substack.com` per i feed. Poi rileggere i feed uno per uno e aggiornare le colonne "Ultimo elemento" e "Transcript".
