@@ -36,6 +36,37 @@ Sotto-divisione del progetto dedicata **solo** a come far interagire l'AI con In
 | `23-nuovi-creator-internazionali.md` | Nuovi creator evidence-based forti su IG/TikTok |
 | `24-nuovi-creator-italiani.md` | Creator italiani candidati (da verificare) |
 | `25-windsor-ai-e-mcp-trascrizioni.md` | Windsor.ai (Instagram Public via Business Discovery già approvata) e MCP di trascrizione |
+| `26-alternative-windsor.md` | Servizi simili a Windsor (Supermetrics, Coupler, Dataslayer, Make…) |
+| `27-censimento-connettori-mcp.md` | Censimento connettori Claude e server MCP (IG, TikTok, YouTube, Skool, podcast) |
+| `28-windows-piano-b.md` | Piano B sul PC Windows: yt-dlp, Utilità di pianificazione, PowerShell |
+| `29-coach-youtube-internazionali.md` | Coach YouTube internazionali + ID canali verificati |
+| `30-coach-youtube-italiani.md` | Coach YouTube italiani |
+| `31-youtube-accesso-gratuito.md` | Vie gratuite per estrarre conoscenza da YouTube |
+| `32-skool.md` | Skool: piattaforma, accesso, termini |
+| `33-skool-community-fitness.md` | Community Skool di fitness, fisioterapia, nutrizione |
+| `34-altre-piattaforme-coach.md` | Substack, Patreon, Circle, Kajabi, Discord, Telegram… |
+| `35-podcast-coach.md` | Podcast dei coach, feed RSS, trascrizioni |
+| `36-export-dati-personali.md` | Export GDPR di Instagram/TikTok/YouTube (salvati, preferiti) |
+| `37-caccia-lacune.md` | Strumenti e app non ancora coperti (estensioni, bot, app iOS) |
+| `38-browser-agentici.md` | Claude in Chrome, Comet, Atlas, Browser Use su IG/TikTok |
+| `39-ai-native-piattaforme.md` | Meta AI, AI di TikTok, YouTube Ask, Gemini app |
+| `40-nocode-moduli-pubblici.md` | Make "Watch public user posts", Zapier, n8n, Pipedream |
+| `41-sottotitoli-nativi.md` | Sottotitoli automatici di TikTok e Instagram: campi e accesso |
+| `42-flussi-lato-utente.md` | Flussi in cui l'utente passa i contenuti al coach |
+| `43-fonti-nutrizione-ricette.md` | Fonti di nutrizione e ricette (EN, IT) |
+| `44-facebook-threads.md` | Facebook Reels e Threads: accesso pubblico |
+| `45-apify-attori-confronto.md` | Confronto attori Apify (prezzi, campi) |
+| `46-pc-proxy-on-demand.md` | Il PC Windows come esecutore su richiesta (pull vs tunnel) |
+| `47-alternative-gemini-video.md` | Alternative a Gemini; prove dal vivo di Gemma 4 vision e clef-flash |
+| `48-cloudflare-media-transformations.md` | Fotogrammi e audio da URL con Cloudflare |
+| `49-workers-ai-video.md` | Modelli Workers AI con input video; prova dal vivo di clef-omni |
+| `50-fonti-pubbliche-marketer.md` | TikTok Creative Center, Meta Ad Library, Google Trends |
+| `51-archivi-pubblici.md` | Common Crawl, Wayback, API di ricerca |
+| `52-altre-piattaforme-video.md` | Rumble, Snapchat, Pinterest, Dailymotion, Lemon8… |
+| `53-rumble-dailymotion.md` | Rumble e Dailymotion a fondo |
+| `54-siti-ufficiali-creator.md` | Siti, blog e feed ufficiali dei creator seguiti |
+| `55-profilo-dedicato-guida.md` | Guida al profilo Instagram dedicato (Make/Windsor) |
+| `56-newsletter-coach.md` | Newsletter dei coach e lettura via email |
 | `watchlist.md` | Fonti da controllare a ogni aggiornamento |
 | `changelog.md` | Novità, settimana per settimana |
 
