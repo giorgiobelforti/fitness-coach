@@ -1,7 +1,6 @@
 # Changelog della Divisione Social
 
-## 2026-12-04
-- Divisione creata. Prima ricognizione completa con 8 ricercatori Haiku.
+Voci più recenti in alto. Il controllo settimanale automatico (lunedì 03:17, ora italiana) aggiunge qui le novità.
 
 ## 2026-12-04 (pomeriggio) – Ondate 2 e 3
 - **Ondata 2**: verificati i dossier 01–08 (sezione "Verifica ondata 2" in fondo a ciascuno) e fatta una verifica incrociata indipendente (`10`).
@@ -20,3 +19,6 @@
   - Legale: l'art. 70-ter non ha opt-out, il 70-quater sì; art. 70-septies (L. 132/2025) per l'IA.
   - RSSHub Instagram richiede login; Bibliogram è chiuso; i viewer anonimi sono instabili.
 - **Limiti della sessione:** budget di ricerche web esaurito; prove dal vivo e Worker di prova negati dai permessi. Restano da fare i test della sezione 8 del brief.
+
+## 2026-12-04
+- Divisione creata. Prima ricognizione completa con 8 ricercatori Haiku.
