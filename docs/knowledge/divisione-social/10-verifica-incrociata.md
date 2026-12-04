@@ -124,3 +124,36 @@ Verifica da zero, senza leggere i dossier 25-37. Ricerche web usate: 15 su 18. P
 - 8. Tag Apple: podcast:transcript (Castos) contro podcast:transcripts (Podnews). Vale la spec del Podcasting 2.0, da confermare.
 - 9. PowerShell 5.1: -Form non documentato nei risultati, ma la prova è inconclusiva perché le pagine Microsoft non sono raggiungibili.
 - 10. yt-dlp: verificato sul README master, non sulla singola release exe. Versione di curl_cffi nel bundle: NV.
+
+## Ondata 7 – attori Apify (verifica indipendente)
+
+Verifica da zero (2026-12-04). Ricerche web usate: 10 su 15. Pagine Apify lette direttamente: 0. Tutti i tentativi di aprire apify.com e docs.apify.com (9 WebFetch) sono falliti: il dominio non si risolve da questa sessione. Quindi ogni dato qui viene solo dagli snippet dei risultati di ricerca (listing di terzi, issue page, pagine di competitor). Nessun dato "ultimo agg." è stato trovato per nessun attore. Campi di output: verificati solo dove un titolo o uno snippet lo dice. Per tutto il resto resta NV.
+
+| Attore | Esiste | Prezzo (dagli snippet) | Ultimo agg. | Campi (URL video / sottotitoli) | Fonte | Fiducia |
+|---|---|---|---|---|---|---|
+| apify/instagram-reel-scraper | Sì (ufficiale Apify) | Conflitto: 2,30 $/1000 reel (una listing) contro "da 1,00 $/1000" (altra pagina). Il "da" non è spiegato | NV | URL video: NV. Sottotitoli: NV | Snippet ricerca su apify.com (pagina non aperta) | Bassa-media |
+| apify/instagram-scraper | Sì (ufficiale Apify) | "da 1,50 $/1000 results" (pagina prezzi, snippet). Issue page: 2,30 $/1000. Competitor: 2,30 $/1000 commenti | NV | NV | Snippet ricerca (pagina non aperta) | Media-bassa |
+| apidojo/instagram-scraper | Sì (nome store: "Instagram Scraper (Pay Per Result)") | Conflitto: 0,50 $/1000 post contro 0,47 $/1000 post. Un solo evento fatturato: "post". Input: 11 campi, startUrls o keywords, senza login | NV | URL video: NV. Sottotitoli: NV | Snippet ricerca (listing + pagina API) | Media (prezzo in conflitto) |
+| zaver.api/instagram-reel-scraper | Sì (community) | "da 0,99 $/1000 reel" (snippet). Senza account, cookie o chiave API | NV | Titolo pagina: "Reels, Plays, Likes & Video URLs". Un campo video URL è un indizio, non verificato. Sottotitoli: NV | Snippet ricerca | Bassa-media |
+| clockworks/tiktok-scraper | Sì (ufficiale Clockworks) | Pay per event, senza costo di piattaforma. Evento "Actor start" 0,005 $ (issue page, snapshot vecchio). Tabella completa eventi: NV. Utenti: lamentano aumenti di costo (fino a 40x, stima personale) | NV | URL video: NV. Sottotitoli: NV | Snippet ricerca (pagina prezzi e issue) | Bassa sul prezzo |
+| clockworks/free-tiktok-scraper | Sì, nome store "TikTok Data Extractor" | 4,00 $/1000 risultati (due snapshot concordi). Scopo: video per hashtag, profili. Non fa trascrizioni | NV | URL video: NV. Sottotitoli: no (dallo scopo dichiarato) | Snippet ricerca (pagina API e listing) | Media |
+| lurkapi/tiktok-video-downloader | Sì | "da 1,00 $/1000 download". Input: lista videoUrls. Scopo: link di download senza filigrana | NV | Sì, link di download video (da listing). Sottotitoli: no | Snippet ricerca (listing, pagina API) | Media (solo listing) |
+| mu0i/tiktok-transcripts | Sì (community) | "da 1,80 $/1000 trascrizioni" nel piano free (snippet) | NV | Sottotitoli: sì, dalla traccia caption TikTok, in testo, VTT o SRT. Input: URL o handle | Snippet ricerca (listing) | Bassa (2 utenti totali, 0 valutazioni) |
+| clockworks/tiktok-transcript-extractor | Sì (Clockworks, mantenuto da Apify secondo lo snippet) | "da 1,70 $/1000 video" (snippet). Free: 5 $/mese di crediti | NV | Input: URL video. Modalità DOWNLOAD_SUBTITLES: sottotitoli nativi TikTok. Modalità AI: trascrizione. Campi output: NV | Snippet ricerca (listing, openapi) | Media |
+
+### Piano Free di Apify e attori di terzi (rental e a pagamento)
+
+- Piano Free: 5 $ di crediti al mese, ricorrenti, senza carta. A crediti esauriti la piattaforma si blocca fino al ciclo successivo. Max 25 run contemporanee. [fonte: snippet di ricerca, data NV]
+- Attori a pagamento "rental" di terzi: su Free si può avviare solo la prova gratuita del rental. Dopo la prova, il Free non può usarli senza piano a pagamento. [snippet di ricerca, docs.apify.com non aperto]
+- Rental in dismissione: secondo i docs, dal 1 aprile non si pubblicano più né si cambiano prezzi di nuovi rental, e dal 1 ottobre sono ritirati del tutto. Anno NV. [snippet]
+- Demo mode: l'unica fonte trovata è la pagina di apidojo/instagram-scraper, che dice Demo Mode sul Free: 5 run al mese, 10 item per run. Per gli altri attori non è stato trovato nulla.
+- Conclusione: con il Free non si può far girare in pieno un attore a pagamento di terzi. Al massimo si ha una prova limitata (demo o rental trial), e poi serve un piano pagato. Da confermare sulla pagina ufficiale Apify.
+
+### Discrepanze
+
+- apify/instagram-reel-scraper: 2,30 contro 1,00 $/1000.
+- apify/instagram-scraper: 1,50 contro 2,30 $/1000 (risultati o commenti).
+- apidojo/instagram-scraper: 0,50 contro 0,47 $/1000 post.
+- clockworks/free-tiktok-scraper: uno snapshot indica utenti mensili diversi dall'altro (854 contro circa 1,5K). Il prezzo è invece concorde a 4,00 $.
+- clockworks/tiktok-scraper: il prezzo di 0,005 $ per evento viene da un issue page vecchio. La tabella attuale non è stata trovata.
+- Nessun "ultimo agg." trovato per nessun attore. Tutti i dati sono da snippet, nessuno da pagina aperta.
