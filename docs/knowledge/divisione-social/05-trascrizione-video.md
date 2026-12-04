@@ -1,0 +1,123 @@
+# 05 – Dal video del reel o del TikTok alla conoscenza
+
+Ricerca del 2026-12-04 (ricercatore-social, tema: trascrizione e comprensione video).
+
+Prezzi da snippet di ricerca e pagine di terze parti: quelli marcati [NV] (non verificato) vanno ricontrollati sulle pagine ufficiali. Le pagine ufficiali di ai.google.dev, developers.cloudflare.com, apify.com e docs.supadata.ai non erano raggiungibili dalla rete di questo ambiente (DNS bloccato): i numeri ufficiali sono quindi da confermare.
+
+## Sintesi
+1. Il video mp4 va già bene a Gemini: un'unica chiamata legge audio, fotogrammi e testo a schermo. Per il nostro caso non serve un OCR separato né un servizio video dedicato.
+2. Trascrivere 300 video da 60 s (5 ore di audio) costa tra 0 e circa 1,3 $/mese con i servizi ASR: Whisper su Workers AI resta nei 10.000 neuroni gratuiti al giorno.
+3. Il costo di Gemini per 300 video è circa 1 $/mese a pagamento; il free tier regge se restiamo sotto circa 40 video al giorno (osservato dal Worker nel progetto, vedi `../social-instagram-tiktok.md`).
+4. Rischio concreto da controllare: il limite inline di Gemini è 20 MB sulla richiesta totale secondo la documentazione (100 MB secondo un post di blog Google). Il codice manda inline fino a 18 MB di file, che in base64 diventano circa 24 MB. Va abbassata la soglia o usata sempre la Files API.
+5. Raccomandazione: tenere Gemini come motore principale, aggiungere una trascrizione Whisper su Workers AI (gratuita, stessa piattaforma) come archivio testuale e come riserva quando la quota Gemini è esaurita. Escludere Twelve Labs (circa 13 $/mese) e OCR a frame (da 4 a 25 $/mese).
+
+## Strumenti e fonti
+
+| Strumento | Cosa fa | Costo per 300 video da 60 s (5 h) | Stato | Rilevanza per noi |
+|---|---|---|---|---|
+| **Gemini Flash** (video + audio, una chiamata per video) | Trascrizione, consigli, testo a schermo, timestamp | Circa 0,9–1,2 $/mese a pagamento (1,8–2,3 M token; 0,50 $/M input da terza parte [NV]). Free tier: 0 $ ma quota limitata | Funziona (già in uso) | **Motore principale** |
+| **Whisper large-v3-turbo su Cloudflare Workers AI** | Solo audio → testo (con timestamp) | **0 $**: 300 min × 46,63 neuroni = circa 14.000 neuroni/mese, circa 470/giorno contro 10.000 gratuiti/giorno. Oltre: circa 0,0005 $/min | Funziona (pagina modello, snippet) | **Consigliato** come archivio testuale e riserva |
+| Groq whisper-large-v3-turbo | Stessa famiglia, API veloce | circa 0,20 $/mese (0,04 $/h [NV]) | Free tier con limiti non chiari [NV] | Riserva secondaria |
+| OpenAI gpt-4o-mini-transcribe | Trascrizione | circa 0,90 $/mese (0,003 $/min [NV, stima]). whisper-1: circa 1,80 $ | Alcune fonti dicono che è dismesso il 2027-02-26 [NV] | Non prioritario |
+| AssemblyAI Universal-2 / Universal-3.5 Pro | Trascrizione con diarizzazione (+0,02 $/h) | 0,75 $ / 1,05 $ [NV] | Funziona | Solo se servono più parlanti |
+| ElevenLabs Scribe (batch) | Trascrizione | circa 1,00 $ (0,20 $/h, changelog nov. 2026 [NV]) | Funziona | Alternativa a pagamento |
+| Deepgram Nova-3 (batch) | Trascrizione | circa 1,30 $ (0,26 $/h [NV]) | Funziona | Non prioritario |
+| **Supadata** (API unica per TikTok, Instagram, YouTube) | Sottotitoli nativi se presenti, altrimenti AI | Video nativi: 1 credito. Generati: 2 crediti/min = 600 crediti/mese. Piano Basic (circa 5 $, 300 crediti) non basta; Pro (circa 17 $, 3.000 crediti) sì [piani NV] | Free 100 crediti/mese per TikTok [NV] | Buono per TikTok con sottotitoli nativi; costoso se si genera |
+| Apify, attori di trascrizione TikTok/Instagram | Testo, SRT/VTT, a volte con trascrizione AI | 1–2 $/1000 risultati: circa 0,30–0,60 $/mese, scraping escluso [NV] | Varia per attore | Già usiamo Apify per scaricare il video |
+| Twelve Labs (indicizzazione + Pegasus) | Ricerca e analisi video | Indicizzazione 0,042 $/min = 12,60 $ + infrastruttura 0,45 $ per 300 min, circa 13 $/mese [terza parte] | Free tier: 600 minuti [NV] | **Scartato**: più caro di Gemini e non dà più informazione utile |
+| OCR Google Cloud Vision | Testo sovrimpresso da immagini | 1 frame ogni 5 s = 3.600 unità/mese → circa 3,90 $ (1.000 gratis, poi 1,50 $/1000 [NV]). 1 fps → 18.000 unità → circa 25,50 $ | Funziona | **Non serve**: Gemini legge il testo a schermo |
+| Tesseract / PaddleOCR (self-hosted) | OCR open source (Apache 2.0) | 0 $ di licenza; serve un server (un container Cloudflare o il PC di casa) | Funziona | Solo se il testo a schermo diventa critico e Gemini non basta |
+| Claude con fotogrammi estratti (ffmpeg) | Frame + trascrizione inviati come immagini | Un frame 512×384 costerebbe circa 260 token [formula ⌈w/28⌉×⌈h/28⌉, da terza parte]: 60 frame ≈ 16.000 token per video, più del doppio di Gemini, senza audio nativo | Funziona (nessun input video nativo nell'API) | Solo come riserva o per ragionare sul testo |
+
+Fonti per la tabella: ricerca su Supadata (docs e pagine di prodotto), Apify Store (Instagram Reel Transcriber, TikTok Transcript actors), Cloudflare Workers AI (pagina modello whisper-large-v3-turbo tramite snippet), Groq pricing (snippet da più siti), Deepgram, AssemblyAI, ElevenLabs e OpenAI pricing (snippet da siti di terze parti, da confermare).
+
+## Dettagli
+
+### 1. Sottotitoli e trascrizioni native
+- **Instagram**: non esiste un file di sottotitoli scaricabile da API ufficiali. Il Graph API non ha endpoint per le trascrizioni. Ogni trascrizione Instagram è generata dall'audio (Supadata, Apify). Le didascalie automatiche che l'app mostra non si esportano in modo ufficiale [NV].
+- **TikTok**: in alcuni casi esistono sottotitoli nativi (generati o caricati dall'autore). Supadata li usa se presenti e genera l'audio solo come riserva. yt-dlp li scarica con `--write-auto-subs`, ma l'estrattore TikTok riempie la lista dei sottotitoli solo se si chiede di scriverli o elencarli (segnalazione community, non ancora nel ramo principale [NV]). Il comando utile è `yt-dlp --list-subs` su un URL di prova.
+- **YouTube**: non nel tema, ma stessa logica (sottotitoli reali contro automatici, vedi `../youtube.md`).
+
+### 2. Trascrizione dell'audio
+- Whisper large-v3-turbo è il modello più economico e rapido tra quelli provati. A 60 s per clip il minimo di fatturazione di Groq (10 s per richiesta) non pesa.
+- Su Workers AI l'audio va inviato in base64 nel campo `audio`. Il base64 aggiunge circa il 33% alla dimensione. Il limite preciso di dimensione non è confermato (una segnalazione parla di 25 MB [NV]).
+- Workers AI gira dentro Cloudflare, quindi evita il blocco "User location is not supported" che colpisce Gemini dai Worker (vedi `../youtube.md`).
+
+### 3. Comprensione video multimodale
+- **Gemini** accetta mp4 inline o via Files API. Token per secondo (fonti discordanti, da verificare sulla pagina ufficiale):
+  - Gemini 3, risoluzione low: 70 token per fotogramma (circa 70 token/s a 1 fps). Audio circa 25–32 token/s.
+  - Modelli precedenti: 66 token per fotogramma a low, 258 a default. Le pagine Google più recenti citano circa 100 token/s a low.
+  - Totale per 60 s: circa 6.000–7.800 token. Con `mediaResolution: LOW` il video resta sotto i 10.000 token.
+- **Limiti Files API**: 2 GB per file, 48 ore di conservazione, 20 GB per progetto (documentazione Google citata da più fonti). Un post di terze parti parla di 5 GB per file [NV].
+- **Limiti inline**: la documentazione video di Google parla di 20 MB sulla richiesta totale. Un post di blog Google di circa un anno fa parla di 100 MB in base64 [contraddittorio]. Un'altra fonte consiglia la Files API oltre circa 70 MB.
+- **Free tier**: una fonte parla di circa 20 richieste al giorno per Flash e 500 per Flash-Lite [NV]. Il progetto ha osservato circa 40 video in 24 ore prima dei 429. Il dato del progetto vale più delle fonti esterne.
+- **Twelve Labs**: indicizza il video e poi interroga con ricerca semantica. Per il nostro scopo (estrarre consigli da ogni video una volta) è un doppione costoso.
+
+### 4. Tecniche di estrazione (come lo fanno altri)
+- **Vid2Coach** (arXiv 2506.00717): trascrizione Whisper → LLM raggruppa le frasi in passi → fotogrammi campionati attorno ai timestamp di ogni passo → VLM. Nota utile: nei video di coaching la narrazione contiene molti consigli di marketing e pubblicità, da filtrare.
+- **DenseStep2M** (arXiv 2604.26565): segmentazione in inquadrature, filtro dei segmenti non pertinenti, poi frame + trascrizione locale + titolo dati a un LLM multimodale.
+- **Verifica di affermazioni sanitarie** (report universitario, YouTube): estrazione di affermazioni atomiche verificabili, separazione tra professionisti e influencer. Utile per la nostra regola di qualità delle prove.
+- **Agentic_Fitness_Coach** (GitHub): schema di classificazione per pagina (esercizio, cardio, glossario, consiglio, pubblicità). Schema prima, estrazione dopo.
+- Pattern comune: trascrizione e frame allineati per timestamp → filtro (pubblicità, vlog, ranking di integratori) → estrazione con schema JSON in cui ogni consiglio cita il segmento sorgente (timestamp).
+- Nessuna fonte riporta numeri di valutazione per l'estrazione di consigli fitness [NV].
+
+### 5. Costo per 300 video da 60 s al mese (riepilogo)
+
+| Scenario | Costo stimato |
+|---|---|
+| Solo Gemini a pagamento | circa 1 $ |
+| Gemini sul free tier (fino a circa 40 video/giorno) | 0 $ (con 429 nei giorni di picco) |
+| Gemini + Whisper su Workers AI | circa 1 $ (Whisper 0 $) |
+| Supadata senza sottotitoli nativi | circa 17 $ (piano Pro) |
+| Twelve Labs | circa 13 $ |
+| OCR Google Vision a 1 fps | circa 25 $ |
+
+## Novità e tendenze
+- Le API ufficiali di Meta e TikTok non danno trascrizioni: il mercato è di scraper e servizi terzi, con prezzi in calo (es. ElevenLabs, batch da 0,40 a 0,22 $/h secondo una fonte [NV]).
+- Gemini Flash-Lite sta diventando la scelta economica per testo lungo. Gemini 3 riduce i token per fotogramma (70 contro 258).
+- Gli attori Apify cambiano spesso: tenere un secondo fornitore come riserva (già previsto nella nostra pipeline).
+- OpenAI sembra voler sostituire gpt-4o-mini-transcribe con un modello più economico entro il 2027 [NV].
+
+## Cosa consiglio
+1. **Tenere Gemini sul video** (già in produzione). Una chiamata copre audio, fotogrammi e testo a schermo. Non aggiungere OCR né Twelve Labs.
+2. **Verificare la soglia inline**: il codice invia inline fino a 18 MB di file, che in base64 diventano circa 24 MB. Se il limite di 20 MB sulla richiesta è ancora in vigore, la chiamata fallisce con 413. Abbassare la soglia a circa 14 MB di file, oppure usare sempre la Files API. Da verificare alla prima run reale, guardando i log.
+3. **Aggiungere la trascrizione Whisper su Workers AI** come passo separato e gratuito: salvare il testo con timestamp in D1. Serve a tre cose: ricerca nel testo senza ripagare il video, riserva quando Gemini risponde 429/503 (un'estrazione testuale con Gemini Flash-Lite costa centesimi), confronto di qualità.
+4. **Provare i sottotitoli nativi di TikTok prima di trascrivere** (`yt-dlp --list-subs`, o il campo testo dell'attore Apify). Quando ci sono, sono gratuiti e più precisi. [NV]
+5. **Prompt di estrazione**: filtrare prima la pertinenza (vlog, pubblicità, ranking di integratori), poi estrarre consigli con schema JSON che richiede timestamp e citazione del segmento. Separare i consigli dai messaggi commerciali del creator.
+6. **Budget**: lasciare la spesa di Gemini sotto 3 $/mese e Apify sotto i 5 $ gratuiti. Registrare le voci in `docs/knowledge/costi.md` quando si decide di adottarle (Whisper su Workers AI, eventuale Gemini a pagamento).
+7. **Non adottare**: Twelve Labs (13 $/mese per una funzione che già abbiamo), OCR a frame (25 $/mese a 1 fps), Claude con fotogrammi (circa il doppio dei token di Gemini e senza audio nativo).
+
+## Domande aperte
+- Qual è il limite inline reale oggi (20 o 100 MB)? Serve un test con un file di 16–20 MB.
+- Il free tier Gemini per file caricati è davvero circa 20 richieste/giorno per Flash? Il progetto osserva circa 40 video al giorno: da chiarire con AI Studio.
+- Su quali creator i sottotitoli nativi di TikTok esistono davvero? Va misurato su un campione.
+- Il limite di dimensione di Whisper su Workers AI non è confermato.
+- Prezzi ufficiali di Gemini, Cloudflare e Apify: da confermare quando le pagine saranno raggiungibili (vanno aggiunti gli host all'ambiente).
+
+## Fonti (URL)
+- Supadata, Instagram transcript: https://supadata.ai/instagram-transcript
+- Supadata, TikTok transcript API: https://supadata.ai/tiktok-transcript-api
+- Supadata, docs get transcript (pagina non raggiungibile, citata dai risultati): https://docs.supadata.ai/get-transcript
+- Apify, Instagram Reel Transcriber: https://apify.com/kennyvws/reel-transcriber
+- Apify, TikTok Transcript actors: https://apify.com/tracefetch/tiktok-transcript , https://apify.com/kaitoeasyapi/tiktok-video-transcript-subtitles-scraper
+- Apify, Instagram Reel Scraper: https://apify.com/apify/instagram-reel-scraper
+- Cloudflare Workers AI, whisper-large-v3-turbo: https://developers.cloudflare.com/workers-ai/models/whisper-large-v3-turbo/
+- Cloudflare community, limiti richieste Speech Recognition: https://community.cloudflare.com/t/workers-ai-speech-recognition-request-limits/662925
+- Gemini API, video understanding (pagina non raggiungibile, citata dai risultati): https://ai.google.dev/gemini-api/docs/video-understanding
+- Gemini 3, media resolution: https://ai.google.dev/gemini-api/docs/generate-content/media-resolution
+- Gemini, Files API e limiti: https://ai.google.dev/gemini-api/docs/interactions/file-input-methods
+- Blog Google, limiti dei file Gemini: https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-new-file-limits/
+- Firebase AI Logic, limiti di richiesta: https://firebase.google.com/docs/ai-logic/input-file-requirements
+- Groq, Whisper pricing (riassunto di terze parti): https://www.eesel.ai/blog/groq-pricing
+- OpenAI Whisper pricing (riassunto di terze parti): https://www.wireflow.ai/blog/openai-whisper-api-pricing
+- Deepgram Nova-3 pricing (riassunto di terze parti): https://convertaudiototext.com/blog/deepgram-nova-3-explained
+- AssemblyAI pricing (riassunto di terze parti): https://www.cartesia.ai/learn/assemblyai-pricing
+- ElevenLabs Scribe pricing (riassunto di terze parti): https://www.datastudios.org/post/elevenlabs-scribe-v3-live-speech-to-text-27-percent-fewer-errors-0-20-per-hour
+- Twelve Labs pricing (riassunto di terze parti): https://toolradar.com/tools/twelve-labs
+- Google Cloud Vision pricing (riassunto di terze parti): https://altounlockpdf.com/blog/ocr-api-comparison/
+- yt-dlp, impersonate e sottotitoli TikTok: https://github.com/yt-dlp/yt-dlp , https://github.com/bradautomates/claude-video/issues/268
+- Claude con frame video (esempi della community): https://github.com/dreamers-laboratory/video-input-to-modern-llm
+- Vid2Coach: https://arxiv.org/pdf/2506.00717
+- DenseStep2M: https://arxiv.org/pdf/2604.26565
+- Agentic_Fitness_Coach: https://github.com/abdelrahmanmsamir41/Agentic_Fitness_Coach
+- Verifica di affermazioni in trascrizioni YouTube (report universitario): https://cis.temple.edu/~pwang/5603-AI/Project/2025F/Nilizadeh/AI_project_report-1.pdf

@@ -1,0 +1,64 @@
+# Watchlist – Divisione Social
+
+Aggiornata il 2026-12-04. Controllo settimanale: per ogni voce guardare solo le novità dall'ultimo controllo e annotarle in `changelog.md`. Gli URL marcati [NV] non sono stati aperti: verificarli la prima volta.
+
+## Changelog ufficiali (priorità alta)
+| Fonte | URL | Cosa controllare |
+|---|---|---|
+| Meta, Instagram Platform | https://developers.facebook.com/docs/instagram-platform/changelog | Business Discovery, Hashtag Search, `media_url`, limiti di accesso |
+| Meta, Graph API | https://developers.facebook.com/docs/graph-api/changelog | Nuove versioni (v26.0 uscita 2026-07-29); deprecazioni |
+| Meta, Hashtag `top_media` | https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-hashtag/top-media | Cambio algoritmo previsto dal 2027-02-16 (include Reel) |
+| TikTok for Developers, changelog | https://developers.tiktok.com/docs/en/changelog | Research Tools, Display API; le versioni EN/ZH hanno date diverse |
+| Apify, changelog attori Instagram ufficiali | https://apify.com/apify/instagram-scraper/changelog | Fix e cambi di input/output (campi usati dal Worker) |
+| Apify, changelog hashtag | https://apify.com/apify/instagram-hashtag-scraper/changelog | `resultsLimit`, prezzo |
+| Apify, changelog TikTok (ufficiale) | https://apify.com/clockworks/tiktok-scraper/changelog [NV] | Input `profiles`, `shouldDownloadVideos`, output |
+| Apify, prezzo hashtag IG | https://apify.com/apify/instagram-hashtag-scraper/pricing | Prezzo per 1000 (2,30 o 1,90 $ discordanti) |
+| Apify, changelog piattaforma | https://apify.com/change-log | Novità della piattaforma, crediti gratuiti |
+
+## Repo GitHub (controllare release e ultimo commit)
+| Repo | Feed release (Atom) | Cosa controllare |
+|---|---|---|
+| instaloader/instaloader | https://github.com/instaloader/instaloader/releases.atom [NV] | Versione (4.15.3 a luglio 2026) e rotture Instagram |
+| davidteather/TikTok-Api | https://github.com/davidteather/TikTok-Api/releases.atom [NV] | Ultimo push (2026-04-01 da fonte terza); se fermo, non usarlo |
+| AlbertoQuian/instagram-tiktok-scraper | https://github.com/AlbertoQuian/instagram-tiktok-scraper/releases.atom [NV] | Release v2.x (v1.0.0 2026-03-16, v2.0.1 2026-05-01) |
+| yt-dlp/yt-dlp | https://github.com/yt-dlp/yt-dlp/releases.atom | Estrattori TikTok/Instagram (`--impersonate`) |
+| topic GitHub | https://github.com/topics/instagram-scraper , https://github.com/topics/tiktok-scraper [NV] | Nuovi repo con stelle e data ultimo push |
+
+## Registri MCP
+| Fonte | URL | Cosa controllare |
+|---|---|---|
+| Registro MCP ufficiale | https://registry.modelcontextprotocol.io [NV] | Nuovi server per Instagram, TikTok, Apify |
+| Glama | https://glama.ai/mcp/servers [NV] | Server nuovi nella categoria social; stato iscrizioni |
+| mcp.so | https://mcp.so [NV] | Nuovi server social |
+| Smithery | https://smithery.ai [NV] | Stato dopo la chiusura del proxy (prevista 2026-10-31) |
+| PulseMCP | https://www.pulsemcp.com [NV] | Distinzione ufficiale/comunità |
+
+## Newsletter
+| Fonte | URL | Cosa controllare |
+|---|---|---|
+| TLDR AI | https://tldr.tech/ai | Notizie su API social, MCP, agenti (cadenza feriale) |
+| Ben's Bites | https://bensbites.com | Proprietà e frequenza (verificare: dubbi nel 2026) |
+
+## Community e segnalazioni
+| Fonte | URL | Cosa controllare |
+|---|---|---|
+| Hacker News (RSS) | https://news.ycombinator.com/rss | Cercare parole chiave: instagram, tiktok, scraper, mcp |
+| Reddit r/SocialMediaMarketing | https://www.reddit.com/r/SocialMediaMarketing [NV] | Strumenti e cambi di policy |
+| Reddit r/TikTokMarketing | https://www.reddit.com/r/TikTokMarketing [NV] | Scraper rotti, nuovi strumenti |
+| Reddit r/InstagramMarketing | https://www.reddit.com/r/InstagramMarketing [NV] | Blocchi e restrizioni IG |
+| Product Hunt | https://www.producthunt.com/topics/social-media [NV] | Lanci di analisi creator (nessun RSS ufficiale) |
+| X | ricerca: "instagram api", "tiktok research api", "apify instagram" [NV] | Annunci di Meta/TikTok e sviluppatori |
+
+## Fonti per scoperta dei creator
+| Fonte | URL | Cosa controllare |
+|---|---|---|
+| TikTok Creative Center (Trends) | https://ads.tiktok.com/help/article/how-to-use-trends | Hashtag in crescita nella categoria Salute/Fitness [NV categoria] |
+| Social Blade | https://socialblade.com/tiktok/ | Crescita dei creator della lista (solo pagine pubbliche) |
+| CreatorDB, checker | https://creatordb.app/free-tools/free-fake-follower-checker/ | Controllo manuale di un candidato |
+
+## Procedura settimanale
+1. Aprire ogni URL della tabella "changelog" e le release dei repo; annotare solo le novità dall'ultimo controllo.
+2. Per i registri MCP: cercare "instagram", "tiktok", "apify".
+3. Aggiornare `changelog.md` con data e una riga per novità, con fonte.
+4. Se una novità cambia un prezzo o un limite, aggiornare `docs/knowledge/costi.md` e `social-instagram-tiktok.md` nel repo principale.
+5. Se un attore o una libreria è rotta, annotarlo come [rotto] nel dossier di pertinenza.

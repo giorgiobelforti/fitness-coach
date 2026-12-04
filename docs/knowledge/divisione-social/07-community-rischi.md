@@ -1,0 +1,114 @@
+# Community, rischi e legale: Instagram e TikTok con l'AI – ricerca del 2026-12-04
+
+## Sintesi
+1. Le rotture più citate riguardano il **cambio dei doc_id GraphQL** di Instagram (documentato in una PR di Instaloader) e la **firma X-Bogus** di TikTok, che a volte degrada a un valore placeholder e fa rispondere il server con HTTP 200 e corpo vuoto. Un fallimento silenzioso è il rischio più concreto.
+2. Gli IP di datacenter vengono bloccati subito; gli scraper che funzionano usano browser impersonation o servizi terzi. Le cifre sui limiti (per IP, per ora) arrivano quasi solo da fornitori di proxy e non sono verificate.
+3. Gli URL dei video (CDN firmate) scadono in ore o al massimo in un giorno, e spesso richiedono gli stessi cookie o header della sessione che li ha risolti: il file va scaricato subito, non memorizzato come link.
+4. Legale: il rischio principale è contrattuale (ToS), non penale. Meta contro Bright Data (2024) e hiQ v. LinkedIn indicano che leggere contenuti pubblici senza login è stato tutelato nei casi USA, ma sono sentenze specifiche. In UE contano GDPR e diritto d'autore (art. 70 e seguenti della legge 633/1941): non ho trovato fonti sufficienti sul caso dell'uso personale.
+5. Per un uso personale a basso volume, con un fornitore terzo e senza account propri, il rischio pratico è basso ma non zero. Consiglio: mai account personali o dedicati in automazione, pochi post a settimana, salvare solo i consigli distillati con fonte, cancellare i file video dopo l'analisi.
+
+## Strumenti e fonti
+| Fonte / tema | Cosa dice | Data | Stato | Rilevanza per noi |
+|---|---|---|---|---|
+| Instaloader PR #2706 (GitHub) | Instagram ha reso deprecato il doc_id `8845758582119845` (xdt_shortcode_media); il fix usa `27128499623469141` (PolarisPostRootQuery) | 2026 (data PR non verificata) | Verificato come PR, data [NV] | Alta: spiega perché gli scraper restituiscono `null`. Con Apify non tocca a noi |
+| Instagram `web_profile_info` | Su un sottoinsieme di profili pubblici risponde HTTP 400 "make sure you are logged in", anche senza sessione | 2026 | Vendor, [NV] | Media: il profilo va letto via attore, non direttamente |
+| Login wall Instagram | Il HTML pubblico in alcuni casi mostra solo il muro di login | 2026 | Vendor, [NV] | Media |
+| TikTok X-Bogus (issue #1526 su h4ckf0r0day/obscura) | X-Bogus diventa `1` (placeholder) mentre X-Gnarly/msToken restano validi; l'API risponde 200 con corpo vuoto | circa 3 settimane prima della ricerca, [NV] | Segnalazione di comunità | Alta: un 200 vuoto va trattato come errore |
+| TikTok msToken / X-Gnarly (go-tiktok, carcabot, JWally) | Dipendono da un runtime JavaScript vero; senza msToken valido la richiesta firmata riceve 200 vuoto | 2026 | Comunità, [NV] | Alta per chi scrive scraper proprie; per noi è un problema del fornitore |
+| bovi/tiktok-scraper (Apify) | La firma viene riofuscata ogni 2–4 settimane; in quel caso alcune modalità (ricerca, hashtag, commenti) danno errore di "signed probe" | 2026 | Documentazione del fornitore, [NV] | Alta: conferma la necessità di un secondo fornitore |
+| clockworks/tiktok-scraper (issue) | Su circa metà dei profili indicati l'attore si ferma | 2026 | Issue Apify, [NV] | Media: controllare le run di prova |
+| Apify issue `apify/instagram-reel-scraper` "videoUrl expire time" | Staff Apify ha chiesto chiarimenti; nessuna risposta ufficiale sulla durata | 2026 | Aperta | Alta: il Worker deve scaricare il file subito |
+| Apify issue `instagram-tagged-scraper` "videourl expiring" | Stesso problema su un altro attore | 2026 | Aperta | Media |
+| Test di comunità sugli URL Instagram | Un link scaduto dopo circa 31 ore, poi 403 | 2026 | Un test, [NV] | Alta: conferma la nostra strategia di download immediato |
+| Download TikTok senza cookie | La CDN richiede Referer, Origin e Cookie coerenti; senza, 403. Le fonti discordano sulla durata (da ore a 48 ore) | 2026 | Vendor, [NV] | Alta |
+| Proxy residenziali per Instagram/TikTok | Consigliati da quasi tutti i vendor per ridurre i ban | 2026 | Interessati alla vendita, nessun dato misurato | Bassa per noi: non servono con un attore terzo |
+| Limiti TikTok (pubblici) | Limiti più stretti nel 2026; "Rate Limit Exceeded" dopo poche richieste senza login | 2026 | Vendor, [NV] | Media |
+| Ban da scraping su Instagram | Instagram dichiara team dedicati a rilevare e bloccare pattern di scraping; i ban riguardano l'account o l'IP | Help Center Instagram | Ufficiale (testo esatto [NV]) | Alta per chi usa account propri |
+| Meta contro Bright Data (2024) | Vedi sezione Legale | Gen–feb 2024 | Verificato da più fonti | Alta |
+| hiQ v. LinkedIn (9° Circuito, 2022) | Vedi sezione Legale | 2022 | Verificato da più fonti | Media |
+| Linee guida EDPB sullo scraping | Vedi sezione Legale | 2026 (versione finale [NV]) | Fonte secondaria | Alta per i dati personali dei creator |
+| Termini Meta sulla raccolta automatizzata | Facebook ToS 3.2.3 vieta raccogliere dati con mezzi automatici senza permesso, loggati o no | ToS, data [NV] | Citazione secondaria | Alta |
+| Legge 633/1941, art. 70-ter/70-quater/70-septies | Eccezioni TDM: estrazione ammessa salvo riserva (opt-out) dei titolari; riguarda anche l'IA | 2025 (L. 132/2025) | Verificato sulla definizione, testo art. 70 [NV] | Media |
+
+## Dettagli
+
+### Cosa si rompe e perché
+- **Instagram**: i doc_id delle query GraphQL cambiano senza preavviso. Gli scraper fai-da-te si rompono in genere ogni poche settimane (stima dei vendor, [NV]). Il sintomo tipico è `null` o una risposta vuota con 200, non un errore: va monitorato il conteggio dei risultati.
+- **TikTok**: la firma (X-Bogus, X-Gnarly, msToken, a_bogus) cambia spesso. Il sintomo è un 200 con corpo vuoto. Non esiste un annuncio ufficiale di TikTok su questi cambi.
+- **Difese comuni**: impronta TLS e del browser (fingerprinting), controllo dell'IP (datacenter sospetti), JavaScript challenge, CAPTCHA su attività anomale da un singolo IP.
+- **Fix citati dalla comunità**: impersonare Chrome (curl_cffi, yt-dlp `--impersonate chrome`), proxy residenziali, aggiornare la libreria. Sono interventi continui: per noi conviene delegarli al fornitore dell'attore e tenerne un secondo come riserva.
+
+### Profili dedicati e rischio di ban
+- Le fonti concordano su pochi punti: l'automazione con un account loggato si fa bannare in fretta; IP condivisi o che cambiano spesso fanno scattare il sistema; la creazione di account in modo automatico è vietata dai ToS.
+- Il riscaldamento (warm-up) e i ritmi "5–20 secondi tra richieste" sono consigli di vendor senza dati misurati [NV].
+- **Per il nostro caso non serve un profilo dedicato**: leggere pagine pubbliche tramite attore non richiede login. Un profilo dedicato andrebbe creato a mano e usato per nulla in automazione. Se un giorno servisse un login, sarebbe un passo da valutare a parte.
+- Non ho trovato dati su ban di profili usati solo per lettura tramite terzi. Mancano anche fonti dirette da r/webscraping, r/ClaudeAI e Hacker News (vedi Lacune).
+
+### Durata degli URL video
+- Instagram: link CDN firmati, scadenza tra qualche ora e circa 1 giorno. Dopo, 403.
+- TikTok: link legati alla sessione che li ha risolti; senza gli stessi header o cookie, 403. Durata incerta (ore o 48 ore).
+- Conseguenza: scaricare l'mp4 nello stesso ciclo in cui si riceve il link (già previsto nel nostro piano); se scade, rilanciare l'attore sul singolo post. Non salvare il link come riferimento.
+
+### Aspetti legali
+**Termini di servizio.** Instagram e TikTok vietano la raccolta automatica non autorizzata. Il testo di Instagram citato da fonti secondarie vieta "creare account o accedere/raccogliere informazioni in modo automatico senza permesso espresso" (testo di un documento del 2019, [NV] per la versione attuale). I ToS sono un contratto: la conseguenza è il blocco dell'account o, in casi estremi, una causa civile, non una sanzione penale. Fonte: Help Center Instagram.
+
+**Meta contro Bright Data (2024).** Il giudice Chen (N.D. Cal.) ha concesso a Bright Data il giudizio sommario nel gennaio 2024: i termini di Meta regolano "l'uso" dei prodotti da parte di chi è iscritto, quindi lo scraping senza login di dati pubblici non è coperto dal divieto. Anche la clausola di sopravvivenza per Facebook è stata giudicata non applicabile ai dati pubblici; per Instagram non c'era. A febbraio 2024 Meta ha ritirato la domanda residua (senza pregiudizio) e ha rinunciato all'appello. La sentenza è specifica: non stabilisce che ogni scraping di dati pubblici sia lecito. Bright Data la presenta come una vittoria ampia; il testo della decisione è più stretto.
+
+**hiQ v. LinkedIn.** Il 9° Circuito (2022) ha stabilito che il CFAA non si applica allo scraping di pagine pubbliche senza login. Il caso però si è chiuso a favore di LinkedIn su un punto contrattuale (violazione dello User Agreement). Una fonte meno autorevole parla di un accordo da 500.000 dollari e della chiusura di hiQ [NV].
+
+**Meta, termini sulla raccolta automatizzata.** Il divieto (Facebook ToS 3.2.3) copre la raccolta con mezzi automatici senza permesso, loggati o no. Una fonte del 2026 indica una data di efficacia del 7 ottobre 2024 [NV]. Nel 2026 Meta ha aggiornato i termini commerciali per i siti aziendali (efficaci dal 30 ottobre 2026, fonti secondarie [NV]): riguarda Meta che scansiona, non chi scansiona Meta.
+
+**Diritto d'autore (Italia e UE).**
+- Un reel è un'opera audiovisiva protetta. Scaricare l'mp4 è una riproduzione. Analizzarlo a fini di studio personale senza diffonderlo è un uso a basso impatto, ma non ho trovato fonti che dicano esplicitamente che rientri nelle eccezioni.
+- Gli articoli 70-ter e 70-quater (estrazione di testo e dati) ammettono l'estrazione salvo riserva dei titolari. Il 70-septies (introdotto dalla L. 132/2025) applica le stesse regole all'IA. Il testo dell'art. 70 sull'uso personale non l'ho trovato [NV]: va letto su Normattiva.
+- Regola prudente: conservare i consigli distillati con autore, link e data; non conservare trascrizioni integrali; cancellare i file video dopo l'analisi; non ridistribuire il materiale.
+
+**GDPR.**
+- Il nome utente, la didascalia e il volto di un creator sono dati personali. Lo scraping di contenuti pubblici non li rende fuori dal GDPR.
+- Le linee guida EDPB sullo scraping (2026, fonte secondaria, versione finale [NV]) indicano: base giuridica di interesse legittimo (art. 6(1)(f)) con test caso per caso; il blocco tecnico (robots.txt, login) pesa nel test; l'esenzione dall'informativa individuale (art. 14(5)(b)) non va usata in modo sistematico.
+- L'esenzione per uso domestico (art. 2(2)(c)) non è stata verificata per lo scraping; per un servizio che raccoglie dati di terzi a fini di un'app personale è un punto da chiarire [NV].
+- Pratica: nel database tenere il minimo (handle, titolo, URL, data, consiglio estratto); non raccogliere commenti, follower o dati dei commentatori; cancellare su richiesta del creator.
+
+## Novità e tendenze
+- Gli scraper di terze parti (Apify, ScrapeCreators, SociaVault, EnsembleData) si spostano dall'HTML al GraphQL e alla firma riprodotta in browser. Le rotture sono frequenti e il fornitore le corregge: serve un secondo fornitore.
+- Diverse fonti (vendor) segnalano limiti più stretti di TikTok sugli endpoint pubblici nel 2026 [NV].
+- Meta ha rivisto i termini nel 2026 (vedi Legale) [NV].
+- Più che ban su larga scala, le fonti parlano di blocchi di account e IP quando un account loggato è in automazione.
+
+## Cosa consiglio (uso personale, basso volume)
+1. **Nessun account personale e nessun account dedicato in automazione.** Il login non serve per la lettura pubblica tramite attore. Non automatizzare la creazione di account.
+2. **Solo fornitori terzi per il recupero dei post.** Niente scraping diretto dal Worker o da datacenter. Tenere un secondo fornitore come riserva (il piano già prevede questo).
+3. **Basso volume:** poche decine di post a settimana; tetto di spesa per run (già `maxTotalChargeUsd=0.5`); 2 run a settimana come nel piano attuale.
+4. **Trattare il vuoto come errore.** Se un attore restituisce 0 elementi o un video senza `videoUrl`, registrare un allarme e non segnare la coda come completata. Controllare con cadenza il conteggio "N post trovati".
+5. **Download immediato.** Scaricare l'mp4 nello stesso ciclo; se 403, rilanciare il singolo post; non memorizzare il link.
+6. **Dati minimi.** Salvare solo consigli distillati con autore, link, data e tag. Cancellare l'mp4 dopo l'analisi, o non conservarlo. Nessuna trascrizione integrale nel repository (già previsto nelle regole del progetto).
+7. **Rimozione su richiesta.** Un creator che chiede di essere tolto va rimosso dal database e dalla watchlist.
+8. **Decisione dell'utente.** Il rischio residuo (ToS, copyright, GDPR) è basso ma non nullo. Va comunicato all'utente come scelta consapevole, non come un punto già risolto. Non ho trovato un parere legale: se l'app diventasse pubblica o usata da altri, andrebbe rivisto.
+
+## Lacune (cosa non ho potuto verificare)
+- **Reddit (r/webscraping, r/ClaudeAI, r/n8n, r/automation, r/SaaS) e Hacker News: non raggiungibili** da questo ambiente (il dominio reddit.com è bloccato dal web search). Le fonti sono blog di vendor, documentazione e issue GitHub/Apify. Da rifare appena il dominio è accessibile.
+- **X/Twitter e forum Apify**: non cercati direttamente per questa sessione; le issue Apify citate vengono dalle ricerche generiche.
+- **developers.facebook.com non risolto** dalla rete di questo ambiente: il testo esatto dei termini Meta sulla raccolta automatizzata non è verificato.
+- **Testo dell'art. 70 L. 633/1941** non trovato.
+- **Durata esatta URL TikTok**: fonti contraddittorie.
+
+## Fonti (URL)
+- Instaloader PR #2706 (doc_id): https://github.com/instaloader/instaloader/pull/2706
+- Issue TikTok X-Bogus (obscura #1526): https://github.com/h4ckf0r0day/obscura/issues/1526
+- go-tiktok (msToken/X-Gnarly): https://github.com/go-tiktok/tiktok
+- JWally/dfp-redteam-tiktok-web (nota su X-Bogus): https://github.com/JWally/dfp-redteam-tiktok-web
+- Issue Apify videoUrl expire (instagram-reel-scraper): https://apify.com/apify/instagram-reel-scraper/issues/videourl-expire-time-1Y3jrSQQiDdSPij5k
+- Issue Apify videoUrl expiring (instagram-tagged-scraper): https://apify.com/apify/instagram-tagged-scraper/issues/videourl-expiring-af-ZFpbKX4Nh2hMHNP0S
+- Issue Apify clockworks/tiktok-scraper (stop su metà profili): https://apify.com/clockworks/tiktok-scraper/issues/i-want-to-scrape-cer-fLSo5opFhTvFQLnXS
+- Attore bovi/tiktok-scraper (nota su firma ogni 2–4 settimane): https://apify.com/bovi/tiktok-scraper
+- Help Center Instagram (scraping): https://help.instagram.com/740480200552298
+- Meta v. Bright Data, sintesi: https://www.quinnemanuel.com/the-firm/news-events/client-alert-meta-v-bright-data-significant-decision-for-web-scraping-industry/
+- Meta v. Bright Data, fine del caso: https://techcrunch.com/2024/02/26/meta-drops-lawsuit-against-web-scraping-firm-bright-data-that-sold-millions-of-instagram-records
+- hiQ v. LinkedIn (9° Circuito, 2022): https://www.ropesdataphiles.com/2022/04/ninth-circuit-affirms-preliminary-injunction-in-hiq-labs-inc-v-linkedin-corporation-reasoning-that-cfaa-is-unlikely-to-bar-access-to-public-linkedin-data/
+- EDPB, linee guida sullo scraping (sintesi di studio legale): https://www.reedsmith.com/our-insights/blogs/technology-law-dispatch/102nbqu/edpb-web-scraping-guidelines-for-ai-making-the-impossible-possible/
+- EDPB, documento (2026-07): https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_2020603_webscraping_v1_en_0.pdf
+- Brocardi, legge 633/1941 art. 70-ter: https://brocardi.it/legge-diritto-autore/titolo-i/capo-v/sezione-i/art70ter.html
+- Brocardi, art. 70-quater: https://www.brocardi.it/legge-diritto-autore/titolo-i/capo-v/sezione-i/art70quater.html
+- Brocardi, art. 70-septies: https://brocardi.it/legge-diritto-autore/titolo-i/capo-v/sezione-i/art70septies.html
+- Termini Meta, raccolta automatizzata (citazione secondaria): https://conductatlas.com/platform/meta/meta-terms-of-service/provision/CA-P-017687/no-automated-data-collection-without-permission/
+- Vendor (non affidabili da soli, usati solo per indicare tendenze): https://scrapfly.io/blog/posts/how-to-scrape-instagram ; https://dev.to/olams/scraping-instagram-without-getting-banned-what-actually-works-in-2026-3jfh ; https://dev.to/agenthustler/best-tiktok-scrapers-in-2026-which-apify-actor-actually-works-3h01
