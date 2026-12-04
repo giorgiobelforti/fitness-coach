@@ -87,7 +87,56 @@ Regola pratica: passare il creator al coach solo se 1 e 5 sono ok e almeno 2 deg
 - Esiste un feed RSS per i changelog Meta e TikTok? Per Instagram Platform non confermato. Per il changelog Messenger di Meta esiste un feed (snippet). TikTok non raggiungibile: [NV].
 - Il checker CreatorDB è affidabile? Non trovato alcun test indipendente.
 
+## Verifica ondata 2 (2026-12-04)
+
+Limiti di questa sessione: molti host non si risolvono da qui (apify.com, docs.apify.com, developers.facebook.com, developers.tiktok.com, ads.tiktok.com, glama.ai, mcp.so, smithery.ai, bensbites.com, news.ycombinator.com). Il limite di ricerche web per questo turno è stato raggiunto dopo 3 ricerche riuscite; le altre sono state fatte solo con lettura diretta di URL (GitHub, registro MCP). Quindi molte voci restano [NV] e vanno riprese con un nuovo giro.
+
+| Affermazione | Esito | Fonte | Nota |
+|---|---|---|---|
+| Prezzo di `apify/instagram-hashtag-scraper`: 2,30 $/1000 oppure da 1,90 $/1000 | Ancora NV (discordante) | Snippet di ricerca: store e doc API dicono 2,30 $/1000; la pagina prezzi dice "da 1,90 $/1000". Pagina non aperta | Non risolto. Altri attori per hashtag (snippet): 0,50 $, 1,25 $, 4,99 $ per 1000, terze parti |
+| Apify ha un server nel registro MCP ufficiale | **Confermata [V]** (2 fonti) | Registro: `registry.modelcontextprotocol.io/v0/servers?search=apify` (lista include `com.apify/apify-mcp-server`). GitHub: `raw.githubusercontent.com/apify/apify-mcp-server/master/server.json` (name `com.apify/apify-mcp-server`, endpoint `https://mcp.apify.com/`, Streamable HTTP) | Correzione: il dossier diceva "nessuna fonte". Nel registro c'è anche `ai.xomia/xomiadata-apify-actors`, che NON è di Apify |
+| Versione del server Apify MCP | Confermata [V] | `github.com/apify/apify-mcp-server/releases.atom`: release 0.23.3 del 2026-12-03, 0.23.2 e 0.23.1 (2026-12-02). `server.json` su main: 0.23.4 (non ancora in release) | Il server cambia spesso: 5 release in 2 settimane. Nell'ultima release è stato tolto lo strumento di documentazione (0.23.2) e poi ripristinato con limiti (0.23.3) |
+| Il pacchetto npm `@apify/actors-mcp-server` esiste | Confermata [V] | README su GitHub (raw) | Avvio locale con `npx`, richiede Node 22+ |
+| Feed RSS/Atom changelog Meta Instagram Platform | Ancora NV (non confermato) | Ricerca: la pagina changelog ha un'opzione "Get notified"; nessun URL di feed Instagram trovato. La pagina non si apre da qui | Esiste un feed RSS per il changelog Messenger di Meta: `developers.facebook.com/documentation/business-messaging/messenger-platform/changelog/rss/` (solo snippet). Le date della changelog Instagram nelle fonti sono discordanti (22 giugno e 5 ottobre 2026) |
+| Feed RSS/Atom changelog TikTok | Ancora NV | `developers.tiktok.com` non raggiungibile | — |
+| Feed Apify changelog (`apify.com/change-log`) | Ancora NV | Host non raggiungibile | Per il server MCP Apify c'è il feed GitHub sopra [V] |
+| `yt-dlp/yt-dlp` releases feed | Confermata [V] | `github.com/yt-dlp/yt-dlp/releases.atom` | Ultima release 2026.11.23 (23 nov 2026) |
+| `instaloader/instaloader` releases feed | Confermata [V], dato da correggere | `github.com/instaloader/instaloader/releases.atom` | Ultima release 4.16.1 (29 nov 2026). La watchlist dice 4.15.3 (luglio): dato superato |
+| `davidteather/TikTok-Api` ultimo push 2026-04-01, "se fermo non usarlo" | **Smentita** (per le release) | `github.com/davidteather/TikTok-Api/releases.atom` | Ultima release v7.3.6 del 2026-11-28, prima v7.3.5 (14 nov). Il progetto è attivo. Che funzioni ancora con TikTok è [NV] |
+| `AlbertoQuian/instagram-tiktok-scraper`, v2.0.1 (2026-05-01) | Confermata [V] | `github.com/AlbertoQuian/instagram-tiktok-scraper/releases.atom` | Ultima release v2.0.1 del 2026-05-01; v1.0.0 del 2026-03-16 |
+| `github.com/topics/instagram-scraper` e `.../topics/tiktok-scraper` | **Smentita** (URL non valido da qui) | Lettura diretta: HTTP 404 | Da sostituire o togliere dalla watchlist |
+| Registro MCP: "Nuovi server per Instagram, TikTok" | Ancora NV | La pagina `registry.modelcontextprotocol.io` si carica vuota (lista caricata via JS). L'API `v0/servers` funziona | Usare l'API con `?search=` nella procedura settimanale |
+| Glama, mcp.so | Ancora NV | Host non raggiungibili | Conteggi del dossier non verificati |
+| Smithery: proxy chiuso il 2026-10-31 dopo acquisizione da Arcade.dev | Ancora NV | Host non raggiungibile | Se la data è vera, è già passata (oggi è 2026-12-04): verificare subito |
+| Ben's Bites: proprietà e frequenza | Ancora NV | Host non raggiungibile | — |
+| TikTok Creative Center: categoria Salute/Fitness e dati gratuiti | Ancora NV | `ads.tiktok.com` non raggiungibile | — |
+| GummySearch chiude a dicembre 2026 | Ancora NV | Ricerca non eseguita (limite) | — |
+| Meta `top_media` cambia dal 2027-02-16 e include i Reel; Graph API v26.0 del 2026-07-29 | Ancora NV | Docs Meta non raggiungibili | — |
+| Apify hashtag: correzione changelog del 2026-11-25 | Ancora NV | Changelog Apify non raggiungibile | — |
+| Creator di fitness/nutrizione con prove scientifiche (liste, classifiche 2025-2026), e chi pubblica anche su YouTube | Ancora NV (non fatto) | Ricerca non eseguita: il limite di ricerche è stato raggiunto e le liste sono su host non raggiungibili | Da riprendere in un nuovo giro, con query su liste curate e su canali YouTube dei singoli creator |
+| Prezzi Modash, HypeAuditor, CreatorDB, Social Blade, Instastatistics, benchmark Social Insider/Dash Social | Ancora NV | Pagine non aperte | — |
+
+### Correzioni proposte per watchlist.md
+1. Riga "Registro MCP ufficiale": aggiungere la verifica con `https://registry.modelcontextprotocol.io/v0/servers?search=apify` (namespace `com.apify/apify-mcp-server`). Aggiungere la riga "Repo GitHub": `apify/apify-mcp-server`, feed `https://github.com/apify/apify-mcp-server/releases.atom`.
+2. Repo `instaloader/instaloader`: aggiornare la versione da 4.15.3 a 4.16.1 (29 nov 2026).
+3. Repo `davidteather/TikTok-Api`: rimuovere "ultimo push 2026-04-01 da fonte terza; se fermo non usarlo". Scrivere: "attivo: v7.3.6 del 2026-11-28; verificare che lo scraping funzioni".
+4. Topic GitHub (`instagram-scraper`, `tiktok-scraper`): URL risultati 404. Sostituire o togliere.
+5. "Registri MCP": per Smithery, verificare subito la data di chiusura del proxy (2026-10-31, già passata se vera).
+6. "Community": il feed Messenger (`/messenger-platform/changelog/rss/`) è l'unico feed Meta trovato: non è il changelog Instagram. Non usarlo come sostituto senza verifica.
+7. Aggiungere in "Repo GitHub" la riga per `yt-dlp`: ok, nessuna correzione.
+
 ## Fonti (URL)
+- Registro MCP, API server (ricerca apify): https://registry.modelcontextprotocol.io/v0/servers?search=apify
+- Apify MCP, server.json: https://raw.githubusercontent.com/apify/apify-mcp-server/master/server.json
+- Apify MCP, README: https://raw.githubusercontent.com/apify/apify-mcp-server/master/README.md
+- Apify MCP, release feed: https://github.com/apify/apify-mcp-server/releases.atom
+- yt-dlp release feed: https://github.com/yt-dlp/yt-dlp/releases.atom
+- instaloader release feed: https://github.com/instaloader/instaloader/releases.atom
+- TikTok-Api release feed: https://github.com/davidteather/TikTok-Api/releases.atom
+- AlbertoQuian release feed: https://github.com/AlbertoQuian/instagram-tiktok-scraper/releases.atom
+- Meta changelog Messenger RSS (solo snippet): https://developers.facebook.com/documentation/business-messaging/messenger-platform/changelog/rss/
+- Ricerca prezzo hashtag scraper (snippet, store e doc API): https://apify.com/apify/instagram-hashtag-scraper/pricing (non aperta)
+
 - Apify hashtag scraper, prezzi: https://apify.com/apify/instagram-hashtag-scraper/pricing (snippet; pagina non aperta)
 - Apify hashtag analytics, changelog: https://apify.com/apify/instagram-hashtag-analytics-scraper/changelog
 - Apify Instagram changelog (attori ufficiali): https://apify.com/apify/instagram-scraper/changelog

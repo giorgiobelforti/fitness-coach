@@ -103,17 +103,17 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
 | 1 giu 2026 | Instagram Audio API per app con Facebook Login | Changelog Instagram [NV] |
 | feb 2026 | TikTok: Query User Info con `author_profile_URL` | Changelog TikTok |
 | 4 ago 2026 | Pagina "About" dei Research Tools TikTok aggiornata (solo accademici non profit) | Pagina TikTok |
-| 12 ago 2026 | Documentazione Business Discovery aggiornata; limite di frequenza per l'API Discovery a 1.000 query per utente/ora [NV] | Changelog e snippet |
-| 19 ago 2026 | Aggiornamento della documentazione TikTok Research (Query Videos) | Changelog TikTok |
+| 22 giu 2026 | Limite di frequenza Discovery API da 240 a 1.000 query per utente/ora; `business_discovery{media}` soggetto a controlli di download e copyright | Changelog Instagram (snippet) [V] |
+| 19 ago 2026 | Changelog TikTok aggiornato; la voce del 19 ago riguarda la Data Portability API (Login Kit), non Research Query Videos [corretto] | Changelog TikTok (snippet) |
 | 22 giu 2026 | Accetta/rifiuta inviti di collaborazione nell'API IG (Facebook Login) | Changelog Instagram [NV] |
 | 30 lug 2026 | `media_url` omesso in più casi (audio protetto, segnalazioni copyright) | Changelog Instagram |
-| 28 set 2026 | Business Discovery: media con protezioni di download e copyright; `CAPTION_NOT_ATTACHED` | Changelog Instagram |
+| 28 set 2026 | Non trovato; la restrizione download/copyright risulta dal 22 giu 2026 | [NV] |
 | – | Threads: ricerca per parola chiave con App Review; limite di 250 post API/24 ore | Documentazione Threads [NV su dettagli] |
 
 **Tendenza:** Meta apre di più i metadati (oEmbed senza token) e chiude di più i media (`media_url` condizionato, copyright, download). TikTok restringe ai ricercatori. Nessuna delle due apre una lettura di video per privati.
 
 ## Cosa consiglio
-1. **Ora, gratis, lecito: Business Discovery con account dedicato.** Fornisce la lista dei reel recenti, le didascalie (spesso con esercizi e protocolli in forma scritta), i conteggi e, dove c'è, l'URL video. Procedura sopra. Primo test: un profilo di prova e una chiamata con Graph API Explorer.
+1. **Gratis e lecito, ma con un dubbio: Business Discovery con account dedicato.** Su account di terzi probabilmente serve App Review (vedi verifica): il primo test in modalità sviluppo lo conferma. Fornisce la lista dei reel recenti, le didascalie (spesso con esercizi e protocolli in forma scritta), i conteggi e, dove c'è, l'URL video. Procedura sopra. Primo test: un profilo di prova e una chiamata con Graph API Explorer.
 2. **Usare oEmbed per i link che arrivano a mano** (condivisione da iPhone): metadati gratis, nessun token. Verificare su una risposta vera se contiene `title` o didascalia.
 3. **Non scaricare il video con questo percorso senza un'analisi legale.** Per l'analisi del video (trascrizione o Gemini) restare sul fornitore a pagamento già previsto (Apify), con il rischio ToS segnalato, oppure usare sottotitoli o didascalie come fonte primaria, che evitano il download.
 4. **TikTok: nessuna API ufficiale utile.** Usare oEmbed per i singoli link e il fornitore esterno per il resto. Non chiedere la Research API: i requisiti non si applicano a un privato.
@@ -131,6 +131,39 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
 - Il rischio ban di un account dedicato usato solo per leggere è basso? Non è verificato.
 - Quanti profili si possono interrogare con il limite Business Use Case? [NV]
 - Il termine "scaricare" nei termini Instagram vieta anche il download del `media_url` a scopo di analisi privata? [NV]
+
+## Verifica ondata 2 (2026-12-04)
+
+**Metodo e limiti.** Ricerche web riuscite: 11 (il budget di ricerca della sessione si è esaurito; altre 3 query non sono state eseguite). Pagine ufficiali Meta e TikTok non raggiungibili con WebFetch (DNS bloccato per developers.facebook.com e developers.tiktok.com). Esiti basati su snippet di motori di ricerca, come nell'ondata 1. Anche wpmayor.com e ppc.land non si risolvono.
+
+| Affermazione | Esito | Fonte | Nota |
+|---|---|---|---|
+| oEmbed Instagram funziona senza token | confermata | Blog Meta 15 giu 2026 (snippet); articoli secondari che lo citano | Endpoint `graph.facebook.com/v25.0/instagram_oembed?url=`; stessi dati della versione con token; possibili limiti di frequenza più bassi |
+| Data dell'oEmbed senza token | ancora NV | Changelog Instagram (15 mag 2026) vs blog Meta (15 giu 2026) | Date discordanti, non risolte |
+| oEmbed senza App Review per contenuti pubblici | confermata | Blog Meta 15 giu 2026 | Solo contenuti pubblici; le approvazioni esistenti restano valide |
+| oEmbed Instagram restituisce `title` o didascalia | smentita (probabile) | Blog Meta 8 apr 2025 (snippet, citato da più fonti) | Tolti `thumbnail_url`, `thumbnail_width`, `thumbnail_height`, `author_name`. Nessuna fonte cita `title`. Test su risposta reale |
+| Business Discovery: `media_url` può mancare (audio protetto, copyright, download disattivato) | confermata | Riferimento Business Discovery e changelog 22 giu e 30 lug 2026 (snippet) | Risposta 200; trattare `media_url` come opzionale. Restano `caption`, `permalink`, `id`, `timestamp` |
+| `media_url` limitato dal 28 set 2026 | smentita (data) | Changelog 22 giu 2026 (snippet) | Il controllo download/copyright risulta dal 22 giu. Il 28 set e `CAPTION_NOT_ATTACHED` non trovati |
+| `view_count` ristretto nel 2026 | smentita | Blog Meta aprile 2026 (snippet) | `view_count` è stato ampliato: somma IG+Facebook per video incrociati. Include contenuti a pagamento e organici; solo Reels |
+| Business Discovery in modalità sviluppo su account di terzi senza App Review | ancora NV (probabile smentita) | Guida App Review Meta (snippet) | Standard Access vale solo per account propri o con ruolo. Dati di account non posseduti richiedono App Review e Business Verification. Nell'URL di Meta, Business Discovery sta sotto "instagram-api-with-facebook-login" |
+| Limite di 200 chiamate/ora per Business Discovery | smentita | Nessuna fonte Meta; l'unico "200/ora" è di un connettore AWS Glue per Instagram Ads | Non usare questo numero |
+| Limite di 1.000 query/utente/ora | confermata | Changelog Instagram 22 giu 2026 (snippet) | Prima era 240. Il regime BUC o Platform resta discordante |
+| Regime di rate limit di Business Discovery | ancora NV | Overview Instagram (snippet) vs guida rate limit | L'overview dice Platform rate limit per Business Discovery e Hashtag Search; altre fonti dicono BUC |
+| Durata del token: 60 giorni | confermata | Docs Meta `refresh_access_token` (snippet) | Rinnovo possibile dopo 24 h; ogni rinnovo dà altri 60 giorni; un token scaduto non si rinnova. Il token per account pubblici dura 90 giorni [NV] |
+| TikTok oEmbed restituisce `title`, `author_name`, `author_url` | ancora NV (probabile) | Docs TikTok: segue la specifica oembed.com (snippet); client Go di terze parti | Campi standard oEmbed. Esempio ufficiale non letto |
+| TikTok changelog 19 ago 2026 = aggiornamento Query Videos | smentita | Changelog TikTok (snippet) | La voce riguarda la Data Portability API |
+| TikTok Research Query Videos: `favorites_count` dal 21 mag 2026 | confermata (una fonte) | Changelog TikTok (snippet) | Nello stesso periodo sono stati aggiunti anche i nomi visualizzati |
+| TikTok: pagina About Research Tools aggiornata 4 ago 2026 | ancora NV | Non trovata | – |
+| Instagram Basic Display API spenta 4 dic 2024 | ancora NV | Non cercata in questa ondata | – |
+| TikTok feb 2026: `author_profile_URL` in Query User Info | ancora NV | Non cercata in questa ondata | – |
+
+**Risposte alle domande aperte:**
+- Business Discovery in sviluppo su account di terzi: probabilmente no, serve App Review (NV).
+- oEmbed Instagram restituisce `title`? Probabilmente no; `author_name` probabilmente tolto nel 2025 (NV).
+- Limite di query: 1.000 per utente all'ora (V, changelog 22 giu 2026).
+- Il "download" nei termini Instagram: non verificato.
+
+**Novità aggiuntive trovate:** changelog Instagram 22 giu 2026 con `media_audio_type` (MUSIC o ORIGINAL_SOUND per i Reels); blog Meta 22 apr 2026 su partnership, metriche e collaborazioni; changelog TikTok con assessment pre-lancio (mag 2026).
 
 ## Fonti
 - Instagram Platform – IG Media: https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media (riferimento, da snippet)

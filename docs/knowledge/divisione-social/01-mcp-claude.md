@@ -11,9 +11,9 @@
 
 | Strumento | Tipo | Stelle (GitHub) | Ultimo commit | Costo | Backend | IG | TikTok | Gira da Worker / Actions? | Stato |
 |---|---|---|---|---|---|---|---|---|---|
-| **TranscriptFetch** `TranscriptFetch/youtube-tiktok-instagram-transcript-mcp` | MCP (npx/Node 18+) | 7 (2 fork) | [NV] (non visibile) | Chiave API; 50 crediti/mese gratis; 1 credito per sottotitoli esistenti, +1 ogni 5 min di trascrizione AI; fallimenti non addebitati | API ospitata TranscriptFetch | sì (`get_transcript`) | sì | Il server MCP è locale (stdio); l'API è remota → probabile sì, se l'API HTTP è documentata [NV] | Attivo sulla pagina; 7 tool |
-| **Seym0n/tiktok-mcp** | MCP (Node, TypeScript) | 210 sulla pagina (81–198 nelle directory) | [NV] | **A pagamento**: account TikNeuron + chiave MCP; prezzo non dichiarato | TikNeuron | no | sì (sottotitoli, dettagli post, ricerca) | Probabile sì, chiamando direttamente TikNeuron [NV] | Funziona come ricerca/sottotitoli; dipende da un fornitore terzo |
-| **Apify MCP** (`apify/actors-mcp-server`, remoto `mcp.apify.com`) | MCP ufficiale | [NV] | [NV] | Piano Free con 5 $/mese di credito; consumo per attore | Apify | sì (`apify/instagram-scraper` o attori community) | sì (`clockworks/tiktok-scraper`) | Il MCP è per Claude; il Worker chiama già Apify via API (vedi sotto) → sì | Ufficiale; configurazione: connettore remoto o `npx` con `APIFY_TOKEN` |
+| **TranscriptFetch** `TranscriptFetch/youtube-tiktok-instagram-transcript-mcp` | MCP (npx/Node 18+) | 7 (2 fork) | 2026-10-28 [V] (commit "0.3.0", vedi verifica) | Chiave API; 50 crediti/mese gratis; 1 credito per sottotitoli esistenti, +1 ogni 5 min di trascrizione AI; fallimenti non addebitati | API ospitata TranscriptFetch | sì (`get_transcript`) | sì | Il server MCP è locale (stdio); l'API è remota → probabile sì, se l'API HTTP è documentata [NV] | Attivo sulla pagina; 7 tool |
+| **Seym0n/tiktok-mcp** | MCP (Node, TypeScript) | 210 sulla pagina (81–198 nelle directory) | [NV] (una lettura riporta 2026-08-19, incerta) | **A pagamento o freemium**: account TikNeuron + chiave MCP; prezzo non confermato (una directory: da 7,49 $/mese, [NV]) | TikNeuron | no | sì (sottotitoli, dettagli post, ricerca) | Probabile sì, chiamando direttamente TikNeuron [NV] | Funziona come ricerca/sottotitoli; dipende da un fornitore terzo |
+| **Apify MCP** (repo ora `apify/apify-mcp-server`, remoto `mcp.apify.com`) | MCP ufficiale | [NV] | release 2026-12-03 (v0.23.3) o 2026-08-19 (v0.15.0): fonti in conflitto | Piano Free con 5 $/mese di credito; consumo per attore | Apify | sì (`apify/instagram-scraper` o attori community) | sì (`clockworks/tiktok-scraper`) | Il MCP è per Claude; il Worker chiama già Apify via API (vedi sotto) → sì | Ufficiale; configurazione: connettore remoto o `npx` con `APIFY_TOKEN` |
 | **Apify TikTok MCP** (`apify.com/mcp/tiktok-mcp-server`) | MCP wrapper su attore | — | — | "5 $/mese + consumo" secondo una scheda [NV] | Apify | no | sì (hashtag, profili, video, musica) | sì | Pagina Apify non raggiungibile da questo ambiente |
 | **Transcript Magic** (`mcp.transcriptmagic.com`) | MCP hosted, login OAuth | — | — | 1 credito per chiamata; prezzi non verificati | Servizio proprietario | sì (`transcribe_instagram`, solo post pubblici) | sì (per la scheda) | sì (servizio remoto) | Host non raggiungibile da qui; non verificato |
 | **Bulk Transcript** (`bulktranscript.app`) | MCP hosted | — | — | [NV] | Servizio proprietario | sì (fino a 20 link per richiesta) | sì | sì | Solo scheda vendor |
@@ -24,7 +24,7 @@
 | **drashrafsaiyed-cyber/instagram-mcp** | MCP ufficiale Graph API (Instagram Login) | 2 (6 fork) | [NV] | Gratis; serve account Business/Creator e app Meta | Graph API v21 | solo il proprio account | no | sì (API ufficiale) | Utile per pubblicare o leggere i propri post, **non** per i reel altrui |
 | **sskghub/instagram-analytics-mcp** | MCP analytics | 0 | [NV] | Gratis; account professionale | Graph API + ffprobe | solo il proprio account | no | sì | Non rilevante per noi |
 | **instamcp** (PyPI), **luminarylane/instagram-mcp-server** (npm), **Smithery maxbeech/instagram-mcp** | MCP vari | [NV] | [NV] | Gratis (Graph API) o incerto | Graph API | solo account propri | no | sì | Pubblicazione/analisi, non lettura di reel altrui |
-| **social-vision** (plugin Claude Code, repo `ccplugins/awesome-claude-code-plugins`) | Plugin/skill | ~1k (repo intero) | [NV] | Gratis (nessun servizio dichiarato) | non dichiarato; trascrive audio e legge testo a schermo | sì (link) | sì (link) | Plugin per Claude Code, non un servizio → no | Da provare in locale; backend da verificare |
+| **social-vision** (plugin Claude Code; marketplace `ccplugins/awesome-claude-code-plugins`, sorgente di installazione `Shivang0/social-vision`) | Plugin/skill | ~1k (repo intero) [NV] | [NV] | Gratis, nessuna chiave o account dichiarati [V] | Locale: usa il motore di trascrizione del PC (motore non nominato); serve ffmpeg [V] | sì (link) | sì (link) | Plugin per Claude Code, non un servizio → no | Locale e senza account; da provare su un reel |
 | **supadata** skill (`vm0-ai/vm0-skills`) | Skill Claude Code | ~52 (listing) | [NV] | Supadata: 1 credito per trascrizione esistente, 2 al minuto se generata (dalla ricerca del 2026-12-03) | Supadata API | sì | sì | sì (API) | Valida alternativa al nostro Apify |
 | **Dwarves reel-transcript skill** (`dwarvesf`) | Skill Claude Code | [NV] | [NV] | Supadata + Whisper locale | Supadata; Whisper | sì (yt-dlp dà 403 da datacenter) | sì | Solo con il Supadata | Documenta il blocco 403 di IG |
 | **OpenClaw instagram-reels** / **antoinedc Instagram Reels** (ClawHub) | Skill | [NV] | [NV] | yt-dlp + Whisper locale; Groq per la trascrizione | Groq (free con limiti) | sì | no | no (yt-dlp da datacenter) | Il revisore segnala che l'audio esce dal PC e che si possono usare cookie IG |
@@ -45,8 +45,8 @@
 - Gli MCP basati su **instagrapi** (API privata) usano un login reale: per il principio del progetto (mai l'account principale; un secondo account solo se l'utente lo accetta) sono esclusi.
 
 ### API e servizi pubblici
-- **Meta oEmbed senza token** (dal 2026): il blog Meta del 2026-06-15 lo annuncia; il changelog Instagram riporta il 2026-05-15 (date discordanti). Copre solo post pubblici singoli. Riconferma quanto già scritto in `social-instagram-tiktok.md`.
-- **Smithery**: un banner sulla pagina dice che il proxy MCP e l'identità gestita sono stati chiusi il 31 ottobre [NV]. Gli MCP Smithery vanno verificati prima dell'uso.
+- **Meta oEmbed senza token** (dal 2026): il blog Meta è datato 2026-06-15 (dall'URL del post, confermato da più siti); la data 2026-05-15 del changelog è da scartare. Copre solo post pubblici singoli. Riconferma quanto già scritto in `social-instagram-tiktok.md`.
+- **Smithery**: il proxy MCP e l'identità gestita sono stati chiusi il 31 ottobre 2026 [V]. Gli MCP che passavano da URL Smithery (run.tools, server.smithery.ai) non si connettono più: si usa solo l'URL ufficiale del fornitore, quando esiste. Il registro pubblico su smithery.ai resta online.
 
 ### Claude Code e GitHub Actions
 - L'azione ufficiale di Claude Code esegue l'agente su un repository, reagisce a `@claude` e può girare su cron. Il cron lavora in UTC.
@@ -63,7 +63,7 @@
 | TranscriptFetch | 0 fino a 50 crediti/mese; poi a consumo | crediti per trascrizione AI, 1 ogni 5 min |
 | Seym0n/tiktok-mcp | sconosciuto | TikNeuron, prezzo non dichiarato |
 | Apify MCP | 0 entro 5 $/mese di credito; poi a consumo | come da `social-instagram-tiktok.md` |
-| Transcript Magic | 1 credito per chiamata [NV] | non verificato |
+| Transcript Magic | 1 credito per chiamata riuscita [V, 2 fonti]; fallimenti non addebitati | piani a pagamento [NV] |
 | Supadata (skill) | 1–2 crediti per trascrizione | come da `social-instagram-tiktok.md` |
 
 ## Novità e tendenze
@@ -74,14 +74,14 @@
 
 ## Cosa consiglio
 1. **Non adottare nessun MCP come componente del sistema.** Il Worker fa il lavoro in automatico e non dipende da una sessione Claude. Continuare con Apify + Gemini (come da `social-instagram-tiktok.md`).
-2. **Tenere TranscriptFetch come riserva** per trascrizioni quando l'attore non restituisce sottotitoli: 50 crediti gratis al mese. Verificare prima la data dell'ultimo commit e l'API HTTP documentata, per poterla chiamare dal Worker.
-3. **Usare l'MCP ufficiale di Apify in Claude Code** solo per sviluppo: per provare gli attori (`clockworks/tiktok-scraper`, `apify/instagram-scraper`) e i campi di output che il Worker deve leggere.
+2. **Tenere TranscriptFetch come riserva** per trascrizioni quando l'attore non restituisce sottotitoli: 50 crediti gratis al mese [V]. L'ultimo commit è del 2026-10-28 [V]: il progetto è vivo. Resta da verificare l'API HTTP: la documentazione su transcriptfetch.com non era raggiungibile, quindi chiamarla dal Worker è ancora [NV].
+3. **Usare l'MCP ufficiale di Apify in Claude Code** solo per sviluppo: per provare gli attori (`clockworks/tiktok-scraper`, `apify/instagram-scraper`) e i campi di output che il Worker deve leggere. Correzione: il server ospitato si configura con il parametro `tools=` (es. `https://mcp.apify.com?tools=apify/instagram-scraper`), non `actors=` (quello è solo di alcuni wrapper di terzi). Con gli attori serve comunque un token Apify.
 4. **Evitare** gli MCP basati su instagrapi o cookie, e gli MCP self-hosted (media-mcp, yt-dlp-mcp) nel Worker o nelle Actions: IG blocca gli IP dei datacenter.
-5. **Provare in locale** `social-vision` su un solo reel per capire quale backend usa e se la trascrizione è migliore di Gemini su contenuti italiani. [NV]
+5. **Provare in locale** `social-vision` su un solo reel e confrontare la trascrizione con quella di Gemini su contenuti italiani. Il motore non è dichiarato nella pagina del plugin: va letto il codice in `scripts/` del repo `Shivang0/social-vision`. [NV]
 6. **Chiarire con l'utente** se accetta il costo di TikNeuron (Seym0n) o Transcript Magic. Per ora non li propongo.
 
 ## Rete di questo ambiente (limiti della ricerca)
-Non raggiungibili da questo ambiente: `apify.com`, `smithery.ai`, `www.pulsemcp.com`, `mcp.transcriptmagic.com`. Per verificare le loro pagine serve aggiungerli alla rete della sessione. Non ho ritentato. Le ricerche sono state fatte con WebSearch e le pagine GitHub con WebFetch.
+Non raggiungibili nell'ondata 2 (2026-12-04): `transcriptfetch.com`, `docs.apify.com`, `mcp.apify.com`, `apify.com`, `enterprisedna.co`, `docs.supadata.ai`. Già irraggiungibili nell'ondata 1: `smithery.ai`, `www.pulsemcp.com`. Per verificarli direttamente serve aggiungerli alla rete della sessione. Dove sono citati, i dati vengono da snippet di ricerca o da directory di terzi. Le ricerche sono state fatte con WebSearch e le pagine GitHub con WebFetch.
 
 Le stelle sono quelle lette dalle pagine GitHub al 2026-12-04, salvo dove indicato come "listing" o "directory" (più basse o diverse). Gli ultimi commit non sono visibili sulle pagine lette e sono marcati [NV].
 

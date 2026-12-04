@@ -10,10 +10,10 @@
 ## Strumenti e fonti
 | Fonte / tema | Cosa dice | Data | Stato | Rilevanza per noi |
 |---|---|---|---|---|
-| Instaloader PR #2706 (GitHub) | Instagram ha reso deprecato il doc_id `8845758582119845` (xdt_shortcode_media); il fix usa `27128499623469141` (PolarisPostRootQuery) | 2026 (data PR non verificata) | Verificato come PR, data [NV] | Alta: spiega perché gli scraper restituiscono `null`. Con Apify non tocca a noi |
+| Instaloader PR #2706 (GitHub) | Instagram ha reso deprecato il doc_id `8845758582119845` (xdt_shortcode_media); il fix usa `27128499623469141` (PolarisPostRootQuery) | aperta 29/06/2026, unita 26/07/2026 | Verificata [V] (pagina GitHub della PR) | Alta: spiega perché gli scraper restituiscono `null`. Con Apify non tocca a noi |
 | Instagram `web_profile_info` | Su un sottoinsieme di profili pubblici risponde HTTP 400 "make sure you are logged in", anche senza sessione | 2026 | Vendor, [NV] | Media: il profilo va letto via attore, non direttamente |
 | Login wall Instagram | Il HTML pubblico in alcuni casi mostra solo il muro di login | 2026 | Vendor, [NV] | Media |
-| TikTok X-Bogus (issue #1526 su h4ckf0r0day/obscura) | X-Bogus diventa `1` (placeholder) mentre X-Gnarly/msToken restano validi; l'API risponde 200 con corpo vuoto | circa 3 settimane prima della ricerca, [NV] | Segnalazione di comunità | Alta: un 200 vuoto va trattato come errore |
+| TikTok X-Bogus (issue #1526 su h4ckf0r0day/obscura) | X-Bogus diventa `1` (placeholder) mentre X-Gnarly/msToken restano validi; l'API risponde 200 con corpo vuoto | aperta 11/11/2026; commento del 28/11/2026 [V] | Segnalazione singola su repo di terzi (Obscura) [V], non confermata da altri | Alta: un 200 vuoto va trattato come errore |
 | TikTok msToken / X-Gnarly (go-tiktok, carcabot, JWally) | Dipendono da un runtime JavaScript vero; senza msToken valido la richiesta firmata riceve 200 vuoto | 2026 | Comunità, [NV] | Alta per chi scrive scraper proprie; per noi è un problema del fornitore |
 | bovi/tiktok-scraper (Apify) | La firma viene riofuscata ogni 2–4 settimane; in quel caso alcune modalità (ricerca, hashtag, commenti) danno errore di "signed probe" | 2026 | Documentazione del fornitore, [NV] | Alta: conferma la necessità di un secondo fornitore |
 | clockworks/tiktok-scraper (issue) | Su circa metà dei profili indicati l'attore si ferma | 2026 | Issue Apify, [NV] | Media: controllare le run di prova |
@@ -23,12 +23,12 @@
 | Download TikTok senza cookie | La CDN richiede Referer, Origin e Cookie coerenti; senza, 403. Le fonti discordano sulla durata (da ore a 48 ore) | 2026 | Vendor, [NV] | Alta |
 | Proxy residenziali per Instagram/TikTok | Consigliati da quasi tutti i vendor per ridurre i ban | 2026 | Interessati alla vendita, nessun dato misurato | Bassa per noi: non servono con un attore terzo |
 | Limiti TikTok (pubblici) | Limiti più stretti nel 2026; "Rate Limit Exceeded" dopo poche richieste senza login | 2026 | Vendor, [NV] | Media |
-| Ban da scraping su Instagram | Instagram dichiara team dedicati a rilevare e bloccare pattern di scraping; i ban riguardano l'account o l'IP | Help Center Instagram | Ufficiale (testo esatto [NV]) | Alta per chi usa account propri |
+| Ban da scraping su Instagram | Instagram dichiara team dedicati a rilevare e bloccare pattern di scraping; i ban riguardano l'account o l'IP | Help Center Instagram | Divieto di raccolta automatica confermato [V] su due fonti (copia dei termini 2019 in atti giudiziari e snippet dell'help center); "team dedicati" [NV] | Alta per chi usa account propri |
 | Meta contro Bright Data (2024) | Vedi sezione Legale | Gen–feb 2024 | Verificato da più fonti | Alta |
-| hiQ v. LinkedIn (9° Circuito, 2022) | Vedi sezione Legale | 2022 | Verificato da più fonti | Media |
+| hiQ v. LinkedIn (9° Circuito, 2022) | Vedi sezione Legale | aprile 2022 | Verificato: ingiunzione preliminare, non sentenza di merito [V] | Media |
 | Linee guida EDPB sullo scraping | Vedi sezione Legale | 2026 (versione finale [NV]) | Fonte secondaria | Alta per i dati personali dei creator |
 | Termini Meta sulla raccolta automatizzata | Facebook ToS 3.2.3 vieta raccogliere dati con mezzi automatici senza permesso, loggati o no | ToS, data [NV] | Citazione secondaria | Alta |
-| Legge 633/1941, art. 70-ter/70-quater/70-septies | Eccezioni TDM: estrazione ammessa salvo riserva (opt-out) dei titolari; riguarda anche l'IA | 2025 (L. 132/2025) | Verificato sulla definizione, testo art. 70 [NV] | Media |
+| Legge 633/1941, art. 70-ter/70-quater/70-septies | 70-ter: ricerca, senza opt-out. 70-quater: generale, con opt-out. 70-septies: stesse regole per l'IA | L. 132/2025, art. 25 | Confermata [V] da due fonti secondarie (il dossier sul 70-ter era errato); testo di legge non letto | Media |
 
 ## Dettagli
 
@@ -52,15 +52,15 @@
 ### Aspetti legali
 **Termini di servizio.** Instagram e TikTok vietano la raccolta automatica non autorizzata. Il testo di Instagram citato da fonti secondarie vieta "creare account o accedere/raccogliere informazioni in modo automatico senza permesso espresso" (testo di un documento del 2019, [NV] per la versione attuale). I ToS sono un contratto: la conseguenza è il blocco dell'account o, in casi estremi, una causa civile, non una sanzione penale. Fonte: Help Center Instagram.
 
-**Meta contro Bright Data (2024).** Il giudice Chen (N.D. Cal.) ha concesso a Bright Data il giudizio sommario nel gennaio 2024: i termini di Meta regolano "l'uso" dei prodotti da parte di chi è iscritto, quindi lo scraping senza login di dati pubblici non è coperto dal divieto. Anche la clausola di sopravvivenza per Facebook è stata giudicata non applicabile ai dati pubblici; per Instagram non c'era. A febbraio 2024 Meta ha ritirato la domanda residua (senza pregiudizio) e ha rinunciato all'appello. La sentenza è specifica: non stabilisce che ogni scraping di dati pubblici sia lecito. Bright Data la presenta come una vittoria ampia; il testo della decisione è più stretto.
+**Meta contro Bright Data (2024).** Il giudice Chen (N.D. Cal.) ha concesso a Bright Data il giudizio sommario nel gennaio 2024: i termini di Meta regolano "l'uso" dei prodotti da parte di chi è iscritto, quindi lo scraping senza login di dati pubblici non è coperto dal divieto. Il giudice ha anche respinto l'argomento di Meta sulla clausola di sopravvivenza; la distinzione Facebook/Instagram che avevo scritto non è verificata [NV]. A febbraio 2024 Meta ha ritirato la causa (TechCrunch, 26/02/2024) [V]; che sia stata senza pregiudizio e che Meta abbia rinunciato all'appello è [NV] (una sola fonte, un post LinkedIn). La sentenza è specifica: non stabilisce che ogni scraping di dati pubblici sia lecito. Bright Data la presenta come una vittoria ampia; il testo della decisione è più stretto.
 
-**hiQ v. LinkedIn.** Il 9° Circuito (2022) ha stabilito che il CFAA non si applica allo scraping di pagine pubbliche senza login. Il caso però si è chiuso a favore di LinkedIn su un punto contrattuale (violazione dello User Agreement). Una fonte meno autorevole parla di un accordo da 500.000 dollari e della chiusura di hiQ [NV].
+**hiQ v. LinkedIn.** Il 9° Circuito (aprile 2022) ha confermato un'ingiunzione preliminare: il CFAA probabilmente non si applica allo scraping di dati pubblici LinkedIn [V]. Non è una sentenza di merito. Il caso si è poi chiuso a favore di LinkedIn su un punto contrattuale (violazione dello User Agreement) [NV]. Una fonte meno autorevole parla di un accordo da 500.000 dollari e della chiusura di hiQ [NV].
 
 **Meta, termini sulla raccolta automatizzata.** Il divieto (Facebook ToS 3.2.3) copre la raccolta con mezzi automatici senza permesso, loggati o no. Una fonte del 2026 indica una data di efficacia del 7 ottobre 2024 [NV]. Nel 2026 Meta ha aggiornato i termini commerciali per i siti aziendali (efficaci dal 30 ottobre 2026, fonti secondarie [NV]): riguarda Meta che scansiona, non chi scansiona Meta.
 
 **Diritto d'autore (Italia e UE).**
 - Un reel è un'opera audiovisiva protetta. Scaricare l'mp4 è una riproduzione. Analizzarlo a fini di studio personale senza diffonderlo è un uso a basso impatto, ma non ho trovato fonti che dicano esplicitamente che rientri nelle eccezioni.
-- Gli articoli 70-ter e 70-quater (estrazione di testo e dati) ammettono l'estrazione salvo riserva dei titolari. Il 70-septies (introdotto dalla L. 132/2025) applica le stesse regole all'IA. Il testo dell'art. 70 sull'uso personale non l'ho trovato [NV]: va letto su Normattiva.
+- L'art. 70-ter (ricerca scientifica, per organismi di ricerca) non ha opt-out [V]. L'art. 70-quater (estrazione generale, anche commerciale) ammette l'estrazione solo se i titolari non hanno riservato l'uso [V]. Il 70-septies (introdotto dalla L. 132/2025, art. 25) applica le stesse regole alle estrazioni fatte con sistemi di IA [V]. Il testo dell'art. 70 sull'uso personale non l'ho trovato [NV]: va letto su Normattiva.
 - Regola prudente: conservare i consigli distillati con autore, link e data; non conservare trascrizioni integrali; cancellare i file video dopo l'analisi; non ridistribuire il materiale.
 
 **GDPR.**

@@ -8,7 +8,7 @@ Prezzi da snippet di ricerca e pagine di terze parti: quelli marcati [NV] (non v
 1. Il video mp4 va già bene a Gemini: un'unica chiamata legge audio, fotogrammi e testo a schermo. Per il nostro caso non serve un OCR separato né un servizio video dedicato.
 2. Trascrivere 300 video da 60 s (5 ore di audio) costa tra 0 e circa 1,3 $/mese con i servizi ASR: Whisper su Workers AI resta nei 10.000 neuroni gratuiti al giorno.
 3. Il costo di Gemini per 300 video è circa 1 $/mese a pagamento; il free tier regge se restiamo sotto circa 40 video al giorno (osservato dal Worker nel progetto, vedi `../social-instagram-tiktok.md`).
-4. Rischio concreto da controllare: il limite inline di Gemini è 20 MB sulla richiesta totale secondo la documentazione (100 MB secondo un post di blog Google). Il codice manda inline fino a 18 MB di file, che in base64 diventano circa 24 MB. Va abbassata la soglia o usata sempre la Files API.
+4. Rischio da controllare: il limite inline di Gemini è probabilmente 100 MB per richiesta (annuncio Google di gennaio 2026, citato dai risultati di ricerca [NV]). Il 20 MB è della documentazione Firebase AI Logic, che è indietro. Con 100 MB il codice (fino a 18 MB di file, circa 24 MB in base64) è sotto soglia. Resta da provare con un file reale di 16–20 MB.
 5. Raccomandazione: tenere Gemini come motore principale, aggiungere una trascrizione Whisper su Workers AI (gratuita, stessa piattaforma) come archivio testuale e come riserva quando la quota Gemini è esaurita. Escludere Twelve Labs (circa 13 $/mese) e OCR a frame (da 4 a 25 $/mese).
 
 ## Strumenti e fonti
@@ -16,7 +16,7 @@ Prezzi da snippet di ricerca e pagine di terze parti: quelli marcati [NV] (non v
 | Strumento | Cosa fa | Costo per 300 video da 60 s (5 h) | Stato | Rilevanza per noi |
 |---|---|---|---|---|
 | **Gemini Flash** (video + audio, una chiamata per video) | Trascrizione, consigli, testo a schermo, timestamp | Circa 0,9–1,2 $/mese a pagamento (1,8–2,3 M token; 0,50 $/M input da terza parte [NV]). Free tier: 0 $ ma quota limitata | Funziona (già in uso) | **Motore principale** |
-| **Whisper large-v3-turbo su Cloudflare Workers AI** | Solo audio → testo (con timestamp) | **0 $**: 300 min × 46,63 neuroni = circa 14.000 neuroni/mese, circa 470/giorno contro 10.000 gratuiti/giorno. Oltre: circa 0,0005 $/min | Funziona (pagina modello, snippet) | **Consigliato** come archivio testuale e riserva |
+| **Whisper large-v3-turbo su Cloudflare Workers AI** | Solo audio → testo (con timestamp) | **0 $**: 300 min × 46,63 neuroni = circa 14.000 neuroni/mese, circa 470/giorno contro 10.000 gratuiti/giorno. Oltre: circa 0,0005 $/min | Funziona (doc Cloudflare, verificato [V]) | **Consigliato** come archivio testuale e riserva |
 | Groq whisper-large-v3-turbo | Stessa famiglia, API veloce | circa 0,20 $/mese (0,04 $/h [NV]) | Free tier con limiti non chiari [NV] | Riserva secondaria |
 | OpenAI gpt-4o-mini-transcribe | Trascrizione | circa 0,90 $/mese (0,003 $/min [NV, stima]). whisper-1: circa 1,80 $ | Alcune fonti dicono che è dismesso il 2027-02-26 [NV] | Non prioritario |
 | AssemblyAI Universal-2 / Universal-3.5 Pro | Trascrizione con diarizzazione (+0,02 $/h) | 0,75 $ / 1,05 $ [NV] | Funziona | Solo se servono più parlanti |
@@ -34,13 +34,13 @@ Fonti per la tabella: ricerca su Supadata (docs e pagine di prodotto), Apify Sto
 ## Dettagli
 
 ### 1. Sottotitoli e trascrizioni native
-- **Instagram**: non esiste un file di sottotitoli scaricabile da API ufficiali. Il Graph API non ha endpoint per le trascrizioni. Ogni trascrizione Instagram è generata dall'audio (Supadata, Apify). Le didascalie automatiche che l'app mostra non si esportano in modo ufficiale [NV].
-- **TikTok**: in alcuni casi esistono sottotitoli nativi (generati o caricati dall'autore). Supadata li usa se presenti e genera l'audio solo come riserva. yt-dlp li scarica con `--write-auto-subs`, ma l'estrattore TikTok riempie la lista dei sottotitoli solo se si chiede di scriverli o elencarli (segnalazione community, non ancora nel ramo principale [NV]). Il comando utile è `yt-dlp --list-subs` su un URL di prova.
+- **Instagram**: non esiste un file di sottotitoli scaricabile da API ufficiali. Il Graph API non ha endpoint per le trascrizioni. Ogni trascrizione Instagram è generata dall'audio (Supadata, Apify). Le didascalie automatiche che l'app mostra non si esportano in modo ufficiale [NV]. Verificato: l'estrattore Instagram di yt-dlp non produce mai sottotitoli [V]. Il Graph API non è stato verificato [NV].
+- **TikTok**: in alcuni casi esistono sottotitoli nativi (generati o caricati dall'autore). Supadata li usa se presenti e genera l'audio solo come riserva [NV, Supadata non raggiungibile]. Il codice di yt-dlp nel ramo principale legge i sottotitoli da tre punti: le auto-caption dell'app (`auto_captions`), `cla_info` e `subtitleInfos` della pagina web [V, vedi Verifica ondata 2]. Quindi l'idea che non siano nel ramo principale è smentita. Non è ancora chiaro se si attivano con un'opzione: il gate sta nella classe base, non visibile. Il codice mette le auto-caption nel dizionario dei sottotitoli normali, quindi con yt-dlp conviene provare anche `--write-subs`, oltre a `--write-auto-subs` [NV]. Il comando utile è `yt-dlp --list-subs` su un URL di prova.
 - **YouTube**: non nel tema, ma stessa logica (sottotitoli reali contro automatici, vedi `../youtube.md`).
 
 ### 2. Trascrizione dell'audio
 - Whisper large-v3-turbo è il modello più economico e rapido tra quelli provati. A 60 s per clip il minimo di fatturazione di Groq (10 s per richiesta) non pesa.
-- Su Workers AI l'audio va inviato in base64 nel campo `audio`. Il base64 aggiunge circa il 33% alla dimensione. Il limite preciso di dimensione non è confermato (una segnalazione parla di 25 MB [NV]).
+- Su Workers AI l'audio va inviato in base64 nel campo `audio`. Il base64 aggiunge circa il 33% alla dimensione. Il limite preciso di dimensione non è confermato (una segnalazione parla di 25 MB [NV]). Confermato invece il limite di richieste: 720 richieste al minuto per il task Automatic Speech Recognition (doc Cloudflare, limiti della piattaforma [V]).
 - Workers AI gira dentro Cloudflare, quindi evita il blocco "User location is not supported" che colpisce Gemini dai Worker (vedi `../youtube.md`).
 
 ### 3. Comprensione video multimodale
