@@ -14,3 +14,12 @@
 | Cloudflare R2 (proposto) | video privati | 0 fino a 10 GB |
 
 - **Apify** (Instagram/TikTok): piano Free con 5 $/mese di credito, senza carta. Uso stimato ≈ 1,5 $/mese (vedi social-instagram-tiktok.md). Tetto per run: `maxTotalChargeUsd=0.5`.
+
+- **Accesso gratuito a Instagram/TikTok** (Divisione Social, 2026-12-04). Nessuna nuova spesa adottata. Riferimenti per il piano B e il piano C:
+  - Instagram oEmbed e Business Discovery: 0 €;
+  - Workers AI Whisper: 0 € fino a ≈214 min/giorno;
+  - Mac di casa con yt-dlp: 0 €;
+  - ScrapeCreators: 100 crediti gratis, poi 47 $ per 25.000 crediti senza scadenza (riserva);
+  - Supadata: 100 crediti/mese gratis.
+
+  Con la deduplica YouTube l'uso di Apify stimato scende a ≈0,6–1 $/mese, dentro i 5 $ gratuiti. Dettagli in `divisione-social/00-brief-capo-divisione.md`.

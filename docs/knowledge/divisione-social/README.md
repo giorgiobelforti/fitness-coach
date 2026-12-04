@@ -19,6 +19,17 @@ Sotto-divisione del progetto dedicata **solo** a come far interagire l'AI con In
 | `06-tutorial-casi.md` | Tutorial, video YouTube, blog, flussi n8n/Make, agenti con browser |
 | `07-community-rischi.md` | Cosa dicono Reddit/HN/X: cosa si rompe, anti-bot, ban, legale |
 | `08-scoperta-watchlist.md` | Trovare creator/contenuti migliori + fonti da monitorare |
+| `10-verifica-incrociata.md` | Secondo controllo indipendente delle affermazioni chiave (prezzi, free tier, limiti) |
+| `11-business-discovery.md` | Business Discovery con profilo dedicato: requisiti, campi, limiti, procedura |
+| `12-oembed-embed.md` | oEmbed e pagine embed di Instagram e TikTok |
+| `13-endpoint-web-instagram.md` | Endpoint web pubblici di Instagram (graphql, web_profile_info) e test |
+| `14-endpoint-web-tiktok.md` | Endpoint web TikTok, rehydration, sottotitoli, tikwm e altri servizi gratuiti |
+| `15-rsshub-mirror-viewer.md` | RSSHub, frontend alternativi, mirror e viewer anonimi |
+| `16-cloudflare-browser-ai.md` | Cloudflare Browser Run, Workers AI, Containers e free tier |
+| `17-github-actions.md` | GitHub Actions come motore di download: limiti e rischi |
+| `18-ip-residenziale-iphone-mac.md` | iPhone/Mac dell'utente come IP residenziale (Comandi Rapidi, a-Shell, launchd) |
+| `19-crediti-gratuiti.md` | Crediti gratuiti dei fornitori a confronto |
+| `20-strategie-ibride.md` | Combinazioni a costo 0 €, crosspost su YouTube |
 | `watchlist.md` | Fonti da controllare a ogni aggiornamento |
 | `changelog.md` | Novità, settimana per settimana |
 
