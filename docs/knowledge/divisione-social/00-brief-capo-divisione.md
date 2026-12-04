@@ -23,7 +23,7 @@ Le decisioni che cambiano:
 1. **ALLERTA Gemini e UE.** I termini aggiuntivi dell'API Gemini (versione archiviata 2025) dicono che per servizi usati da persone in **SEE, Svizzera o Regno Unito si possono usare solo i "Paid Services"**. Sul free tier, inoltre, Google usa i dati per migliorare i prodotti e revisori umani possono leggerli. La versione 2026 della clausola non è stata letta: [NV]. Dettagli in `05` (ondate 7 e 9).
 
    Per un utente in Italia la lettura più prudente è: **attivare la fatturazione** oppure **non usare Gemini per i contenuti**. Due vie lecite:
-   - Gemini a pagamento: Flash-Lite ≈ **1,6–3 $/mese** per 300 clip;
+   - Gemini a pagamento: Flash-Lite ≈ **1,6–3,3 $/mese** (300 reel + 100 video YouTube, stima di `58`);
    - **Workers AI**: 0 €, provato dal vivo, vedi il punto 2.
 
    Riguarda tutta l'app, non solo i social.
@@ -38,7 +38,7 @@ Le decisioni che cambiano:
    - le miniature fornite da Apify;
    - il PC Windows.
 3. **Didascalie gratis tramite API ufficiale, senza la nostra App Review** (resta il tema dei termini Meta sull'uso dei dati): **Make Free**, modulo Instagram "Watch public user posts", oppure **Windsor.ai Free**. Entrambi usano Business Discovery con la propria app approvata da Meta. Servono un **profilo Instagram Creator dedicato** e una Pagina Facebook. Guida in `55`. **Make è preferibile a Windsor**: ha un webhook verso il Worker, mentre l'accesso API di Windsor sul piano Free non è verificato [NV].
-   - Make Free: 1.000 crediti/mese, controllo ogni 15 minuti, webhook verso il Worker.
+   - Make Free: 1.000 crediti/mese, controllo ogni 15 minuti [fonti di terzi concordi; make.com non letto], webhook verso il Worker.
    - Windsor Free: 1 solo profilo di terzi.
    - Nessuno dei due dà i video.
 4. **Apify Free: niente attori di terze parti a pagamento.** Sul piano gratuito gli attori "rental" o a pagamento della community girano solo in demo o prova. Attenzione: anche Clockworks è un autore di terze parti. La limitazione "solo demo" riguarda però soprattutto gli attori **in affitto (rental)**; quelli **pay-per-event**, come `clockworks/tiktok-scraper`, consumano il credito [NV: verificarlo alla prima run]. Il campo dei sottotitoli TikTok di Clockworks risulta essere `videoMeta.subtitleLinks[].downloadLink` [NV: da confermare alla prima run].
@@ -88,6 +88,9 @@ Le decisioni che cambiano:
 - **Workers AI:** non addestra sui dati (`57`), ma **dove avviene l'elaborazione in UE non è dichiarato**. Va bene per contenuti pubblici dei creator; **non mandare dati di salute personali**. Modelli ritirati da evitare: gemma-3-12b (ritirato il 30/05/2026), melotts. Inkling-2 è a pagamento.
 - **Gemini dal Worker:** errore 400 "User location is not supported" segnalato (`31`, `../youtube.md`). Riserve: chiamata dal PC Windows o Workers AI.
 - **Costi:** tutte le voci adottate o proposte sono annotate in `../costi.md` (aggiornamento 2026-12-04 sera).
+- **Dati personali:** Workers AI e Gemini a pagamento servono per i **contenuti pubblici dei creator**. I dati di salute dell'utente restano dove sono oggi (telefono e Worker con il coach Claude). Non vanno mandati a Workers AI finché la sede del trattamento in UE non è chiarita, né al free tier di Gemini.
+- **Clockworks** (`clockworks/tiktok-scraper`) è di terze parti ma pay-per-event, non in affitto. Va confermato alla prima run che consumi il credito Free e non sia limitato a demo. Se è limitato, per TikTok si passa al Piano B (PC Windows).
+- **Screenshot** del flusso lato utente (`42`): se l'utente manda uno screenshot della didascalia, va letto con Gemma 4 vision su Workers AI (provato), non con il free tier di Gemini.
 
 ## 1. Stato dell'arte (dicembre 2026)
 
@@ -138,7 +141,7 @@ Le decisioni che cambiano:
 
 | # | Strada | Costo | Affidabilità | Rischio ban/blocco | Volume sostenibile | Fragilità |
 |---|---|---|---|---|---|---|
-| 1 | **YouTube Data API + Gemini (URL)** per 11 creator attivi su 13 | 0 € solo se il free tier è consentito, altrimenti ≈2–3 $/mese (vedi 0.1); in alternativa Workers AI | Alta | Nessuno | Centinaia/mese (limite: quota Gemini) | Bassa |
+| 1 | **YouTube Data API + Gemini (URL)** per 11 creator attivi su 13 | 0 € solo se il free tier è consentito, altrimenti ≈1,6–3,3 $/mese (vedi 0.1); in alternativa Workers AI | Media (dal Worker possibile errore 400 "location": riserva sul PC o Workers AI) | Nessuno | Centinaia/mese (limite: quota Gemini) | Bassa |
 | 2 | **Apify Free**: reel IG e TikTok con video | 0 € (si blocca a 5 $) | Media-alta | Nessuno per noi | ~2.000 reel IG/mese al massimo teorico (5 $ ÷ 2,30 $/1000); con il tetto a 4 $ ≈1.700 | Media: gli attori cambiano campi e prezzi |
 | 3 | **Comando Rapido iOS → Worker** (solo il link) + Apify `run-sync` sul singolo post | 0 € (stima ≈0,002–0,003 $/post a 2,30 $/1000 [stima]) | Alta | Nessuno | Quanto l'utente condivide | Bassa |
 | 3b | **Make Free / Windsor Free** (didascalie via Business Discovery con la loro app) + profilo Creator dedicato | 0 € | Media [NV campi reali] | Basso (API ufficiale) | Make: 1.000 crediti/mese; Windsor: 1 profilo | Bassa; niente video |
@@ -177,7 +180,7 @@ Le decisioni che cambiano:
 
 | Fase | Calcolo | Costo |
 |---|---|---|
-| Prime 4 settimane, misura su tutti | ~420 reel IG × 2,30 $/1000 ≈ 1 $ + TikTok ≈ 0,3–0,6 $ per ≈70 video/mese di 2 creator. Il dossier `45` stima ≈2,10 $ per 300 video TikTok: se i creator TikTok aumentano, il costo sale | ≈1,5 $/mese |
+| Prime 4 settimane, misura su tutti | ~420 reel IG × 2,30 $/1000 ≈ 1 $ + TikTok con Clockworks (pay-per-event, tabella eventi [NV]): per ≈70 video/mese di 2 creator da ≈0,5 $ a ≈1 $ (proporzione dalla stima del dossier `45`, ≈2,10 $ per 300 video) | ≈1,5–2 $/mese, da misurare alla prima run |
 | Dopo la misura | | probabilmente < 1 $/mese |
 
 Sempre dentro i 5 $ gratuiti, e Apify si blocca da solo se si esauriscono.
