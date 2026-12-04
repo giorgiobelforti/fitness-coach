@@ -154,3 +154,29 @@ Con 10.000 neuroni al giorno: circa 70 reel al giorno con Llama 3.2 Vision, circ
   - con `max_tokens` 400 la risposta esce vuota, perché il ragionamento consuma i token: servono ≥2.000.
 - **Stima:** 6–8 fotogrammi di un reel in una sola chiamata ≈ 60–120 neuroni, + Whisper 47/min, quindi **≈60–80 reel/giorno nei 10.000 neuroni gratuiti**.
 - **Limite:** il Worker non ha ffmpeg, quindi i fotogrammi vanno estratti altrove. Possibilità: miniatura Apify, Cloudflare Media Transformations (da verificare) o PC Windows.
+
+### Test `@cf/cloudflare/clef-flash` come filtro delle didascalie (2026-12-04)
+**Chiamata** (formato verificato):
+
+```json
+{
+  "model": "clef-flash",
+  "state": {"caption": "..."},
+  "questions": {
+    "tutorial": {"type": "noul", "instructions": "Does this caption describe an actionable exercise technique, training or nutrition tip?"},
+    "tipo": {"type": "choice", "instructions": "Classify the reel", "criteria": {"tecnica": "...", "nutrizione": "...", "promo": "...", "vita": "..."}}
+  }
+}
+```
+
+**Esiti:**
+
+| Didascalia di prova | tutorial | tipo |
+|---|---|---|
+| "3 cues to fix knee cave in your squat…" | 0,93 | tecnica (0,96) |
+| "Use code JEFF20 for 20% off… protein powder" | 0,04 | promo (0,95) |
+| "Vlog: my morning routine…" | 0,07 | vita (0,93) |
+
+- Tempo: 0,4–1,1 s; circa 280 token di input, 0 di output; prezzo di listino 0,038 $/M token, quindi trascurabile e dentro i neuroni gratuiti.
+- Lo schema API non mostra come passare un video (il campo `state` è testo o JSON). L'input video dichiarato nella descrizione è [NV].
+- **Uso consigliato:** filtrare le didascalie (da Apify, Make/Windsor o oEmbed lato utente) e mandare a Gemini o Whisper solo i reel con `tutorial` ≥ 0,6.
