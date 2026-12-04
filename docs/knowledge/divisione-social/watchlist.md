@@ -83,6 +83,16 @@ Aggiornata il 2026-12-04 (correzioni dell'ondata 2). Controllo settimanale: per 
 | Windsor.ai Instagram Public | https://windsor.ai/connectors/instagram-public/ | Piano gratuito, campi, API |
 | transcriptor-mcp | https://mcpservers.org/servers/samson-art/transcriptor-mcp | Ultimo commit; supporto Instagram/TikTok |
 
+## Watchlist estesa
+`60-proposta-watchlist.md` raccoglie circa 90 fonti dai dossier `25`–`56`, con la priorità indicata.
+- **Ogni settimana:** le fonti ad alta priorità, cioè
+  - prezzi e crediti di Apify, ScrapeCreators, Supadata, TranscriptFetch, Make e Windsor;
+  - termini di YouTube, Gemini, Skool, Instagram e TikTok;
+  - limiti e deprecazioni di Gemini;
+  - modelli Workers AI (`clef-omni`, Whisper, Gemma 4) e Media Transformations.
+- **Una volta al mese:** le altre.
+- Applicare anche la sezione "Da rimuovere o correggere" di quel file.
+
 ## Procedura settimanale
 1. Aprire ogni URL della tabella "changelog" e le release dei repo; annotare solo le novità dall'ultimo controllo.
 2. Per i registri MCP: cercare "instagram", "tiktok", "apify".

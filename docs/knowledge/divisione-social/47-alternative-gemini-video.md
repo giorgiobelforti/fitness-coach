@@ -144,7 +144,7 @@ Con 10.000 neuroni al giorno: circa 70 reel al giorno con Llama 3.2 Vision, circ
   | `@cf/mistralai/mistral-small-3.1-24b-instruct` | 0,351 | 0,555 | |
   | `@cf/qwen/qwen3.8-27b` | | | |
   | `@cf/moondream/moondream3.1-9B-A2B` | | | image-to-text |
-  | `@cf/cloudflare/clef-flash` | | | modello "di decisione", legge **anche video** e restituisce probabilità su opzioni date, non testo libero |
+  | `@cf/cloudflare/clef-flash` | | | modello "di decisione": restituisce probabilità su opzioni date, non testo libero. **Video NON accettato** dallo schema (solo testo e immagini); il video lo legge solo `clef-omni` (dossier `49`, provato dal vivo) |
   | `@cf/cloudflare/clef-omni` | | | come clef-flash, legge **anche video e audio** |
 
   `clef-flash` e `clef-omni` potrebbero servire a classificare un reel (è un tutorial? quale esercizio?) senza Gemini [NV formato d'ingresso video].
