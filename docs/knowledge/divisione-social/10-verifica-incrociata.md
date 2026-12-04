@@ -189,3 +189,48 @@ Verifica da zero (2026-12-04). Dossier 46-54 non letti. Ricerche web usate: 14 s
 - 9. n8n Node: guida che dice Node 24+ contro test che dice 20.19-24.x.
 - 10. Prehab: 144 $/anno (pagina vecchia) contro 189 $/anno (pagina attuale).
 - 11. Rumble: termini solo da fonti secondarie, la pagina primaria non è stata letta.
+
+## Ondata 11 – terzo passaggio sui prezzi
+
+Data: 2026-12-04. Agente: `ricercatore-social`, terzo passaggio.
+
+Budget usato: 16 WebSearch su 18 (2 non usate). 5 WebFetch, tutti falliti: `apify.com`, `transcriptfetch.com`, `windsor.ai` e `www.make.com` non si risolvono da questa sessione (errore DNS). Non ho provato altri siti, come chiesto dalla risposta del proxy.
+
+Strategie nuove provate: pacchetto npm `transcriptfetch-mcp` (solo via mirror del README), liste di attori di terzi, confronti tra fornitori (costbench, aisotools, blog di concorrenti), video YouTube (nessun tutorial utile), newsletter e blog di ottobre-dicembre 2026 (nessun risultato utile). Repo GitHub ufficiali di ScrapeCreators e dell'attore reel: non trovati.
+
+| Voce | Valore finale | Fonti | Fiducia |
+|---|---|---|---|
+| `apify/instagram-reel-scraper`, prezzo per 1000 | **2,30 $ per 1000 reel**. Il valore "1,00 $" non è confermato: compare su una pagina API con "da", e i prezzi vicini a 1 $ appartengono ad altri attori (zaver.api 0,99 $; datascraperes 1 $). | apify.com/apify/instagram-reel-scraper (snippet, più listing); apify.com/apify/instagram-reel-scraper/api (snippet) | Media per 2,30. "Da 1,00" resta [NV] |
+| `clockworks/tiktok-scraper`, eventi e prezzi | **Valore finale non trovato.** Modello: pay per event. Prezzi visti: "da 1,70 $/1000" (listing di un attore sorella del medesimo autore); `tiktok-video-scraper` 3,00 $/1000 video (listing recente) contro 10,00 $/1000 (listing vecchia); evento "Actor start" 0,005 $ (issue vecchia). Un concorrente cita 3,70 $/1000. Sottotitoli: `clockworks/tiktok-transcript-extractor`, modalità DOWNLOAD_SUBTITLES: sottotitoli nativi nel costo base; trascrizione AI a parte solo dove mancano. Tabella eventi di `tiktok-scraper`: irrisolvibile da qui (pagina Apify non raggiungibile). | apify.com/clockworks/tiktok-scraper/issues (snippet); apify.com/clockworks/tiktok-transcript-extractor (snippet); apify.com/clockworks/tiktok-video-scraper/pricing (snippet) | Bassa |
+| ScrapeCreators, crediti gratis | **100 crediti gratuiti una tantum** (non mensili, non scadono). Il "1.000" compare solo in una variante della home: [NV]. Il "10.000" viene da un blog di terzi: scartato. La pagina prezzi elenca bonus (100 per passaparola, 100 per stella GitHub, 1.000 per recensione G2): non sono crediti base. Costo trascrizione TikTok: 1 credito (+10 con fallback AI sotto 2 minuti). | aisotools.com/pricing/scrape-creators (2026); scrapecreators.com/credits-never-expire (snippet); scrapecreators.com (home e pricing, snippet); jc-aiwiki.pages.dev (terza parte) | Media-alta per 100. Bassa per 1.000 e per i bonus |
+| TranscriptFetch, crediti gratis | **100 crediti/mese**, senza carta, non riportati al mese dopo (rinnovo a inizio mese). Il "50" viene da publicapis.io e da un mirror del README npm: minoranza. Trascrizioni fallite non addebitate (più fonti). Piano Basic: 5 $ per 500 crediti (aisotools) oppure per 1.000 (AI Agent Index): conflitto. Sito ufficiale non raggiungibile. | stork.ai/en/transcriptfetch (snippet); theaiagentindex.com/agents/transcriptfetch; aisotools.com/pricing/transcriptfetch; glama.ai/mcp/servers/TranscriptFetch/mcp-server (rinnovo); publicapis.io/transcriptfetch-api (50) | Media per 100 |
+| Make, crediti e intervallo (Free) | **1.000 crediti/mese**, **max 2 scenari attivi**, **intervallo minimo 15 minuti** (contro 1 minuto nei piani a pagamento). Un credito per azione del modulo. Reset: non chiaro (la FAQ dice che i crediti scadono a fine periodo; ciclo fisso o mobile [NV]). Prezzo Core: 9 $ (G2) contro 10,59 $ (altra fonte): conflitto, [NV]. | make.com/en/pricing (snippet); make.com/en/help/general/pricing-parameters (snippet); g2.com; activepieces.com e jetadmin.io (settembre 2026) | Alta per 1.000, 2 scenari, 15 minuti. Bassa per il prezzo Core |
+| Windsor, piano Free e Instagram Public | **Free: 1 fonte, 1 account, 1 utente, 30 giorni di storico**, senza carta (documentazione Windsor e terze parti concordi). Il connettore Instagram Public esiste. Le pagine Windsor dicono che seguire due profili richiede un piano a pagamento: quindi sul Free si segue un profilo (deduzione). I dati arrivano solo da account Business o Creator pubblici, collegati a una Pagina Facebook. Se un profilo di terzi conta come fonte o come account: **irrisolvibile da qui** (le pagine non lo spiegano). API nel Free: [NV]. Nota: una pagina di test Windsor (19 novembre 2026) mostra tre account pubblici con la riga ripetuta per ogni post. | windsor.ai/documentation (snippet, pagine Instagram Public e how-to); costbench.com/software/marketing-attribution/windsor-ai/free-plan (terza parte); whatagraph.com (dicembre 2025, terza parte) | Alta per Free 1 fonte/1 account/30 giorni. Media per il vincolo Business/Creator. Bassa per il conteggio del profilo di terzi e per l'API |
+
+Cosa serve per chiudere il resto:
+- Aprire `apify.com`, `transcriptfetch.com`, `windsor.ai` e `www.make.com` dalle impostazioni di rete della sessione, poi rifare: prezzi Apify (reel e clockworks), crediti TranscriptFetch, prezzo Core di Make, conteggio fonti Windsor.
+- Sulla pagina Apify di `clockworks/tiktok-scraper`, tab Monetization: tabella eventi.
+
+Fonti (URL da snippet di ricerca, accesso 2026-12-04):
+- https://apify.com/apify/instagram-reel-scraper
+- https://apify.com/apify/instagram-reel-scraper/api/Help & Support
+- https://apify.com/clockworks/tiktok-scraper/issues/unsustainable-price-bnhNrBZ9RVGFmTAuq
+- https://apify.com/clockworks/tiktok-transcript-extractor
+- https://apify.com/clockworks/tiktok-video-scraper/pricing
+- https://scrapecreators.com/credits-never-expire
+- https://aisotools.com/pricing/scrape-creators
+- https://jc-aiwiki.pages.dev/agents-agentic-systems/scrapecreators
+- https://stork.ai/en/transcriptfetch
+- https://theaiagentindex.com/agents/transcriptfetch
+- https://aisotools.com/pricing/transcriptfetch
+- https://glama.ai/mcp/servers/TranscriptFetch/mcp-server
+- https://publicapis.io/transcriptfetch-api
+- https://www.make.com/en/pricing
+- https://make.com/en/help/general/pricing-parameters
+- https://www.g2.com/products/make-formerly-integromat/pricing
+- https://www.activepieces.com/blog/comparing-make-com-pricing-2026-plans-and-real-costs
+- https://windsor.ai/documentation/reference/pricing/
+- https://windsor.ai/connectors/instagram-public/
+- https://costbench.com/software/marketing-attribution/windsor-ai/free-plan/
+- https://whatagraph.com/blog/articles/windsor-ai-pricing
+
