@@ -183,3 +183,12 @@ describe('gemini model & channel helpers', () => {
     expect(channelIdFromHtml('nothing')).toBeNull();
   });
 });
+
+describe('parseJsonLoose', () => {
+  it('repairs trailing commas but keeps strings intact', async () => {
+    const { parseJsonLoose } = await import('./library');
+    expect(parseJsonLoose('{"a": [1, 2,], "b": "x, }",\n}')).toEqual({ a: [1, 2], b: 'x, }' });
+    expect(parseJsonLoose('{"u": "http://x.y"} ')).toEqual({ u: 'http://x.y' });
+    expect(() => parseJsonLoose('{nope')).toThrow();
+  });
+});

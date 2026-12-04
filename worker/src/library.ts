@@ -267,7 +267,7 @@ export function geminiText(resp: unknown): string {
 
 /** Valida e normalizza il JSON prodotto dal modello (tollerante a campi mancanti). */
 export function parseAnalysis(text: string): Analysis {
-  const raw = JSON.parse(stripFences(text)) as Record<string, unknown>;
+  const raw = parseJsonLoose(stripFences(text)) as Record<string, unknown>;
   const area = (x: unknown): Area => (AREAS.includes(x as Area) ? (x as Area) : 'other');
   const tips: Tip[] = (Array.isArray(raw.tips) ? raw.tips : [])
     .map((t: Record<string, unknown>) => ({
@@ -398,7 +398,7 @@ Return ONLY JSON:
 }`;
 
 export function parseSheet(text: string, key: string, fallbackName: string, sources: SheetSource[], now: number, demo: ExerciseSheet['demo'] = null): ExerciseSheet {
-  const raw = JSON.parse(stripFences(text)) as Record<string, unknown>;
+  const raw = parseJsonLoose(stripFences(text)) as Record<string, unknown>;
   return {
     key,
     name: fallbackName,
@@ -600,4 +600,21 @@ export function channelIdFromHtml(html: string): string | null {
     /"channelId":"(UC[\w-]{22})"/.exec(html)?.[1] ??
     null
   );
+}
+
+/** JSON.parse tollerante: ripara gli errori tipici dei modelli (virgole finali, commenti). */
+export function parseJsonLoose(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    const fixed = text
+      .replace(/^\uFEFF/, '')
+      .replace(/("(?:[^"\\]|\\.)*")|\/\/[^\n]*/g, (m, str) => str ?? '')
+      .replace(/("(?:[^"\\]|\\.)*")|,(\s*[}\]])/g, (m, str, end) => str ?? end);
+    try {
+      return JSON.parse(fixed);
+    } catch {
+      throw e;
+    }
+  }
 }

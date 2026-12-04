@@ -24,3 +24,6 @@ Leggi questi file **prima** di fare nuove ricerche. Aggiungi qui ogni nuova scop
 - Per i canali con solo l'handle (@nome) il Worker ricava l'ID `UC…` dalla pagina del canale (link canonical / `externalId`).
 - Con chiave gratuita il modello flash più nuovo (`gemini-3.8-flash`, dic 2026) risponde spesso 503 "high demand". Il Worker allora prova fino a 3 alternative, prima le "lite" (`gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`), che funzionano. Il 503 non consuma i tentativi del video.
 - Il primo backfill prende anche video poco tecnici (vlog, ranking di integratori): Gemini li segna "non pertinente" o ne estrae pochi consigli. Da migliorare: filtro titoli più severo.
+- Gemini a volte restituisce JSON con virgole finali: si usa `parseJsonLoose` (ripara virgole e commenti).
+- Apple Web Push rifiutava le notifiche con `BadWebPushTopic` (header Topic non conforme): il Topic è stato rimosso (serviva solo a raggruppare le notifiche).
+- Quota gratuita Gemini: con ~1 video ogni pochi minuti si esaurisce in giornata (429), poi il Worker riprova ogni ora. In 24 ore ~40 video analizzati.

@@ -457,7 +457,7 @@ export class CoachDO extends DurableObject<Env> {
     const keep: PushSubscription[] = [];
     for (const sub of subs) {
       try {
-        const payload = await buildPushPayload({ data: msg, options: { ttl: 3600, urgency: 'high', topic: msg.tag.replace(/[^\w-]/g, '').slice(0, 32) || 'coach' } }, sub, vapid);
+        const payload = await buildPushPayload({ data: msg, options: { ttl: 3600, urgency: 'high' } }, sub, vapid);
         const res = await fetch(sub.endpoint, payload);
         if (res.status === 404 || res.status === 410) continue; // gone
         if (res.ok) ok++;
