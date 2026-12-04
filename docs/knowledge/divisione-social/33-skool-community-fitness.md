@@ -107,3 +107,90 @@ Prossimo passo: con il permesso dell'utente, aprire le pagine "about" dei punti 
 - https://www.skool.com/physio-daily-academy-6538/about
 - https://www.skool.com/agileperiodization/about (ricerca RP, risultato non RP)
 - https://theprehabguys.com/?p=167097
+
+---
+
+## Censimento completato (ondata 9)
+
+Data: 2026-12-04. Ricercatore: `ricercatore-social`. Ricerca fatta con 13 WebSearch (su 15 consentiti). Due tentativi di WebFetch su `skool.com/.../about` sono falliti: `www.skool.com` non si risolve da questo ambiente (errore ENOTFOUND). Quindi nessuna pagina "about" è stata letta per intero. Tutti i dati vengono da snippet di ricerca, cioè da testi brevi scelti dal motore di ricerca, spesso vecchi. Nessuna registrazione, nessun login.
+
+### Sintesi del censimento
+1. Le community Skool gratuite con professionisti dichiarati (DPT, PT, RD) esistono, ma sono piccole: spesso 1-130 membri. [V snippet, NV sulle qualifiche]
+2. Il gruppo più utile per il coach è quello di **nutrizione con RD** (Gut School, RDY Fuel Academy, Rooted in Real Nutrition, Celiac Community). Per mobilità e movimento ci sono **DPT e PT** (Move Fizeo, Movement with Age, Free To Move with Dr. Vance, Athlete's Movement Practice). [NV sulle qualifiche]
+3. Nessuna community Skool ufficiale trovata per Jeff Nippard, Mike Israetel (RP), Squat University, E3 Rehab, Layne Norton, Andy Galpin. Non è una prova che non esistano: la ricerca non le ha trovate. [V assenza nei risultati]
+4. Le pagine "about" indicizzate bastano per una prima selezione (prezzo, nome, a volte membri), **non per decidere di iscriversi**: non si vedono i corsi completi, le qualifiche sono spesso assenti o generiche.
+
+### Nuove community candidate (gratuite o con livello gratuito)
+
+| # | Community (URL) | Creatore e qualifiche dichiarate | Prezzo (snippet) | Membri (snippet) | Classroom / contenuti | Ultimo aggiornamento | Utilità 1-5 |
+|---|---|---|---|---|---|---|---|
+| 1 | Move Fizeo (skool.com/move-fizeo-2024) | DPT, coach di calistenia e mobilità [NV] | Gratis, pubblica | 1 | Riabilitazione, mobilità, forza progressiva | [NV] | 3 |
+| 2 | Movement with Age (skool.com/movement-with-age-6453) | DPT specializzato in adulti over 60 [NV] | Gratis, pubblica | [NV] | Equilibrio, forza, mobilità per over 60 | [NV] | 3 |
+| 3 | Free To Move with Dr. Vance (skool.com/my-abaton-movement-training) | Vance Shurtliff, DPT, metodo Abaton [NV] | Gratis | [NV] | Flussi di forza guidati, Q&A dal vivo, over 50 | [NV] | 3 |
+| 4 | Athlete's Movement Practice (skool.com/athletes-movement-practice-6041) | Dr. Brandon Keilman, PT (dallo snippet) | Prova 7 giorni, poi a pagamento [NV] | 127 (snippet) | Programma "30-Day Athletic Reset" | [NV] | 3 |
+| 5 | MD Movement Lab (skool.com/movement-lab) | [NV] nome "MD" non spiegato nello snippet | Gratis | 123 | Tensione, controllo articolare, forza in range completo | [NV] | 3 |
+| 6 | Physio Led Strength System (skool.com/nhs-pain-free-strength-system-7757) | "Physio-led", privata [NV] | Gratis | 54 | Ponte tra fisioterapia e forza | [NV] | 3 |
+| 7 | The Movement Collective (skool.com/the-movement-collective-7114) | DPT con seguito (snippet precedente) [NV] | **Conflitto**: uno snippet dice gratis, un altro 49 $/mese (prezzo fondatori) | 61 (snippet) | Mobilità, riabilitazione, forza di base | [NV] | 2 |
+| 8 | MoveBetter.Club (skool.com/movebetterclub-7781) | [NV] | Gratis | 28 | Mobilità, forza funzionale, abitudini | [NV] | 2 |
+| 9 | Gut School (skool.com/gut-school-6299) | Kelly, RD e CSCS (snippet) [NV] | Gratis | [NV] | Salute digestiva | [NV] | 3 |
+| 10 | RDY Fuel Academy (skool.com/rdy-fuel-academy-6705) | Dietista, focus su atleti acquatici [NV] | Livello gratuito | [NV] | Alimentazione per atleti | [NV] | 2 |
+| 11 | Rooted in Real Nutrition (skool.com/weight-loss-by-searrard-4198) | RD con master (snippet) [NV] | Gratis | [NV] | Nutrizione dopo una diagnosi, donne | [NV] | 2 |
+| 12 | Celiac Community (skool.com/celiac-community) | Fondatrice RD (snippet) [NV] | Livello gratuito; il prezzo del piano a pagamento sale **il 1 gennaio** (tra circa 4 settimane) | [NV] | Celiachia | [NV] | 2 |
+| 13 | Pocket PhD (skool.com/pocket-phd) | Titolo PhD nel nome, non verificato [NV] | Gratis | 16 | Strumenti basati sull'evidenza | [NV] | 2 |
+| 14 | Flekks Method (Free) (skool.com/flekksai-6406) | Host DPT (snippet) [NV] | Gratis | [NV] | Esercizio e nutrizione | [NV] | 2 |
+| 15 | Fitness Academy Online (skool.com/fitness-academy-online-7409) | [NV] | Corso introduttivo gratuito | [NV] | Percorso di base per coach | [NV] | 1 |
+
+Non inserite, perché non hanno un livello gratuito o non hanno professionisti dichiarati: Do You Even Lift Academy (master in fisiologia dell'esercizio e nutrizione dichiarato, prezzo [NV]: da valutare solo come riferimento), Strength & Conditioning Skool ($20/mese con prova 7 giorni), The Offline Coach ($25/mese), Coach OS Academy ($397 una tantum). Fitness that Fits (73 membri, gratis) è generica: utilità 1.
+
+Italiano: restano FitSkool Collective, Fit Italian, De Giuli's Gym (vedi tabella sopra). Nessuna è confermata come gratuita e in italiano. [NV]
+
+### Coach famosi: community su Skool, Circle o app proprie?
+
+| Creator | Esito | Fonte |
+|---|---|---|
+| Jeff Nippard | Nessuna community Skool trovata. Il suo Linktree (linktr.ee/jeffnippard) elenca app proprie (MacroFactor, programmi) con prova gratuita e una newsletter gratuita. "Athletic Expression" è di un altro Jeff, non di Nippard [V snippet, NV sull'assenza] | linktr.ee/jeffnippard |
+| Mike Israetel / Renaissance Periodization | Nessuna community Skool o Circle trovata. Risulta un'app RP (Hypertrophy App, Diet Coach App). Verificare su rpstrength.com [NV] | snippet vari |
+| Peter Attia | Esistono community Skool che citano Attia (The Longevity Experiment, Thrive Strength): sono di terzi, non ufficiali [V snippet, NV] | skool.com/longevity-lab-7690 |
+| Andy Galpin | Nessun risultato [NV] | — |
+| Layne Norton | Nessun risultato [NV] | — |
+| Jeremy Ethier, Squat University, E3 Rehab | Nessuna community Skool trovata. e3rehab.com non nomina Skool nel testo letto [NV] | e3rehab.com/?p=5030 |
+| Squat University (Aaron Horschig), The Prehab Guys | Nessuna community Skool (già nel censimento precedente) [V] | — |
+
+### Le pagine "about" bastano per decidere?
+**No, non da sole.** Dagli snippet si ricavano: nome, a volte prezzo, a volte numero di membri e qualche corso. Mancano quasi sempre: qualifiche verificabili del creatore, elenco completo dei moduli, data dell'ultimo post, politica sui contenuti. Le pagine "about" sono scritte per vendere, quindi sono di parte. Per scegliere si può usare la lista come **shortlist**, poi aprire ogni "about" con un profilo dedicato (solo con OK dell'utente), leggendo di persona prezzo, membri e qualifiche. [V limite strumento; NV sulle pagine non lette]
+
+### Limiti
+- www.skool.com non raggiungibile: nessuna pagina letta per intero, nessuna verifica di qualifiche.
+- Snippet possibilmente vecchi; i numeri di membri cambiano di continuo (Nutrition x Fitness Collective: 137 in un elenco, 98 in un altro).
+- "Gratis" spesso significa solo un livello base: i corsi completi sono a pagamento.
+
+### Prossimo passo consigliato
+1. Abilitare `www.skool.com` e `help.skool.com` nelle impostazioni di rete della sessione, poi riaprire le pagine "about" dei punti 1-9 e di Iron Habits, Evidence-Based Hypertrophy, The Movement Doctor.
+2. Controllare il prezzo di Celiac Community prima del 1 gennaio (la pagina ha un avviso).
+3. Per Jeff Nippard, Mike Israetel, Layne Norton, Andy Galpin: cercare sui loro siti ufficiali e canali (linktr.ee, rpstrength.com, sito del creator) piuttosto che su Skool.
+
+### Fonti (snippet di ricerca, 2026-12-04)
+- https://www.skool.com/move-fizeo-2024/about
+- https://www.skool.com/movement-with-age-6453/about
+- https://www.skool.com/my-abaton-movement-training/about
+- https://www.skool.com/athletes-movement-practice-6041
+- https://www.skool.com/movement-lab/about
+- https://www.skool.com/nhs-pain-free-strength-system-7757
+- https://www.skool.com/the-movement-collective-7114
+- https://www2.skool.com/the-mobility-collective/about
+- https://www.skool.com/movebetterclub-7781/about
+- https://www.skool.com/gut-school-6299/about
+- https://www.skool.com/rdy-fuel-academy-6705/about
+- https://www.skool.com/weight-loss-by-searrard-4198/about
+- https://www.skool.com/celiac-community
+- https://www.skool.com/pocket-phd
+- https://www.skool.com/flekksai-6406/about
+- https://www.skool.com/fitness-academy-online-7409
+- https://www.skool.com/leverage-nutrition-4436/about
+- https://www.skool.com/the-longevity-lab-1630
+- https://www.skool.com/longevity-lab-7690
+- https://linktr.ee/jeffnippard
+- https://rpstrength.com/pages/science
+- https://e3rehab.com/?p=5030
+- https://www.skool.com/strength-conditioning-skool/about
+- https://www.skool.com/doyouevenliftacademy/about
