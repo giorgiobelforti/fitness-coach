@@ -5,7 +5,7 @@ Metodo: issue e release lette direttamente su GitHub (yt-dlp, instaloader, insta
 Test pratici: nessuno. Questo ambiente non può verificare da un IP di datacenter, quindi tutto ciò che riguarda il blocco dei datacenter è [NV].
 
 ## Sintesi
-1. **yt-dlp è lo strumento più vivo** (release stabili a giugno, luglio, agosto, ottobre e novembre 2026, ultima 2026.11.23). Per TikTok i problemi del 2026 sono stati corretti (issue #16199 chiusa il 13 marzo via PR #16223). Per Instagram funziona bene su contenuti pubblici, ma gli estrattori con cookie sono cambiati più volte e le storie con cookie si sono rotte a ripetizione (ott 2026).
+1. **yt-dlp è lo strumento più vivo** (release stabili a marzo, giugno, luglio, agosto, ottobre e novembre 2026, ultima 2026.11.23). Per TikTok i problemi del 2026 sono stati corretti (issue #16199 chiusa il 13 marzo via PR #16223). Per Instagram funziona bene su contenuti pubblici, ma gli estrattori con cookie sono cambiati più volte e le storie con cookie si sono rotte a ripetizione (ott 2026).
 2. **instagrapi (API privata Instagram) è da escludere per noi**: richiede un account che fa login, con rischio di challenge e ban alto. Le issue di novembre 2026 parlano di `challenge_required`, 429 al login e login che cade dopo il primo invio.
 3. **instaloader** è maturo ma con molti problemi aperti nel 2026 (400, 403, "login required", "profile does not exist"). Funziona meglio in modalità anonima su profili pubblici, con limiti più stretti; con login il rischio sull'account sale.
 4. **TikTok-Api, pyktok e gallery-dl** funzionano a tratti: TikTok cambia la struttura spesso e le issue aperte (ms_token, risposte vuote, 403) restano senza risposta. Sono riserve, non la via principale.
