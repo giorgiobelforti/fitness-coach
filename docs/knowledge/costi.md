@@ -24,3 +24,8 @@
 
   Con la deduplica YouTube l'uso di Apify stimato scende a ≈0,6–1 $/mese, dentro i 5 $ gratuiti. Dettagli in `divisione-social/00-brief-capo-divisione.md`.
 - **Workers AI Whisper** (verificato dal vivo il 2026-12-04): 0,000513 $/min = 46,6 neuroni/min; ≈214 min/giorno gratis. Accetta l'mp4 diretto. Cloudflare Browser Run Free: 10 min/giorno. Containers: solo Workers Paid (5 $/mese), non previsto.
+- **Aggiornamento 2026-12-04 sera (Divisione Social, brief v4):**
+  - **Gemini:** in UE il free tier potrebbe non essere consentito dai termini. Prevedere ≈2–3 $/mese (Flash-Lite, prepagamento minimo 5–10 $, cap di progetto) oppure Workers AI (0 € entro 10.000 neuroni/giorno). Dettagli in `divisione-social/58-gemini-a-pagamento-guida.md`.
+  - **oEmbed:** NON usarlo nella pipeline (termini Meta).
+  - **Make Free** (1.000 crediti/mese) e **Windsor Free** (1 profilo): 0 €, servono profilo Instagram dedicato e Pagina Facebook.
+  - **Cloudflare Media Transformations:** 5.000 operazioni gratis al mese, ma serve un dominio su Cloudflare (≈10 €/anno [NV]).

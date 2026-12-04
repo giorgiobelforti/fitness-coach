@@ -1,4 +1,4 @@
-# Brief del capo divisione – AI × Instagram/TikTok (v3)
+# Brief del capo divisione – AI × Instagram/TikTok (v4)
 
 Aggiornato il **2026-12-04**, v2. Lavoro svolto:
 - ondate 1, 2, 2-bis, 3 e 3-bis: 39 incarichi a ricercatori Haiku;
@@ -41,7 +41,7 @@ Le decisioni che cambiano:
    - Make Free: 1.000 crediti/mese, controllo ogni 15 minuti, webhook verso il Worker.
    - Windsor Free: 1 solo profilo di terzi.
    - Nessuno dei due dà i video.
-4. **Apify Free: niente attori di terze parti a pagamento.** Sul piano gratuito gli attori "rental" o a pagamento della community girano solo in demo o prova. Restano utilizzabili gli ufficiali `apify/*` e Clockworks: è la scelta attuale, quindi OK. Il campo dei sottotitoli TikTok di Clockworks è `videoMeta.subtitleLinks[].downloadLink`.
+4. **Apify Free: niente attori di terze parti a pagamento.** Sul piano gratuito gli attori "rental" o a pagamento della community girano solo in demo o prova. Attenzione: anche Clockworks è un autore di terze parti. La limitazione "solo demo" riguarda però soprattutto gli attori **in affitto (rental)**; quelli **pay-per-event**, come `clockworks/tiktok-scraper`, consumano il credito [NV: verificarlo alla prima run]. Il campo dei sottotitoli TikTok di Clockworks risulta essere `videoMeta.subtitleLinks[].downloadLink` [NV: da confermare alla prima run].
 5. **YouTube: vincoli dei termini API.** I dati ottenuti dalla Data API (titoli, descrizioni) vanno **aggiornati o cancellati entro 30 giorni**. Da applicare all'archivio dell'app. I consigli distillati dal coach non sono dati dell'API, ma conviene non conservare titoli e descrizioni grezzi oltre 30 giorni.
 6. **Skool: nessuna via automatica lecita.** Non c'è un'API pubblica, la policy vieta scraping e automazione, e i corsi sono contenuti a pagamento. Ci sono una quindicina di community gratuite con professionisti, da usare **solo come lettura personale** con un account dedicato (`32`, `33`). Nessuno dei grandi coach seguiti ha una community Skool.
 7. **Fonti testuali gratuite e lecite (RSS)**: blog e Substack dei creator, newsletter, podcast con RSS (`34`, `35`, `54`, `56`). Il Worker in produzione le raggiunge anche se dalla sandbox di ricerca sono bloccate. Il tag `<podcast:transcript>` è supportato da Apple dal 2024. **Prima di ogni recupero va controllato l'opt-out TDM**: `robots.txt`, header `TDM-Reservation`, `/.well-known/tdmrep.json`.
@@ -63,6 +63,24 @@ Le decisioni che cambiano:
     - Italiani: nessun divulgatore forte verificato. Le fonti migliori sono il podcast "Scienze Motorie", i documenti ISS/CREA e Project inVictus (che però vende programmi).
 
 ---
+
+## 0-bis. Correzioni della v4 (dalla revisione indipendente, dossier `61`)
+- **Gemini:** il "0 €" vale solo se il free tier è consentito. Per l'Italia prevedere ≈2–3 $/mese oppure Workers AI (punto 0.1).
+- **Make/Windsor e Pagina Facebook:** per creare la Pagina serve un **profilo Facebook personale come amministratore** (dossier `55`). Se è quello principale dell'utente, è un contatto indiretto con l'account principale: Make/Windsor leggono via API con l'account Instagram dedicato e la Pagina, il profilo personale fa solo da amministratore. **È una decisione dell'utente.** Non creare profili falsi.
+- **Make Free:** 1.000 crediti/mese e intervallo minimo di 15 minuti, confermati nel terzo passaggio (`10`, ondata 11; fiducia alta, da blog di terzi).
+- **Prezzi chiusi nel terzo passaggio** (`10`, ondata 11):
+  - Apify reel 2,30 $/1000 (fiducia media);
+  - ScrapeCreators 100 crediti una tantum;
+  - TranscriptFetch 100 crediti/mese (maggioranza delle fonti);
+  - Clockworks: eventi ancora [NV], si leggono alla prima run.
+- **oEmbed:** alcuni dossier precedenti (`01`, `04`, `44`, `47`) lo consigliano ancora. **Vale il brief: fuori dalla pipeline** (termini Meta).
+- **Fonti aggiunte:**
+  - griglia di qualità dei consigli (`59`), da usare nel prompt di estrazione;
+  - export GDPR dei "salvati" (`36`), come recupero manuale settimanale;
+  - fonti di nutrizione (`43`);
+  - via del consenso con modelli di email (`62`);
+  - termini e limiti di Workers AI (`57`): niente addestramento sui dati, richieste fino a 100 MB, 10.000 neuroni con reset alle 00:00 UTC;
+  - guida a Gemini a pagamento (`58`): prepagamento di 5–10 $, cap di progetto, ≈3,3 $/mese per 300 reel + 100 video YouTube.
 
 ## 1. Stato dell'arte (dicembre 2026)
 
@@ -87,7 +105,7 @@ Le decisioni che cambiano:
    - `?__a=1` è morto [V];
    - cobalt su Instagram dà segnali negativi (#1587) [V issue].
 7. **TikTok ha una sfida JavaScript.** La pagina video contiene `__UNIVERSAL_DATA_FOR_REHYDRATION__` con `playAddr` e **`subtitleInfos` (sottotitoli WebVTT)** [V codice].
-   - yt-dlp: il target `chrome-150` viene bloccato (#17604, aperta), **`chrome-146:macos-26` funziona** [V issue].
+   - yt-dlp: il target `chrome-150` viene bloccato (#17604, aperta), **`chrome-146:macos-26` funziona** secondo un commento nell'issue [V issue; NV su Windows e da IP di casa].
    - La lista dei video di un profilo (embed → secUid → item_list) funziona a tratti (circa 1 volta su 3 fallisce) [V issue].
    - **RSSHub `/tiktok/user`** non richiede cookie né Puppeteer [V codice], ma va ospitato su Node.
 8. **Trascrizione: verificata dal vivo su Cloudflare** (sezione 8).
@@ -103,7 +121,7 @@ Le decisioni che cambiano:
    - **Cloudflare Containers**: solo su Workers Paid (5 $/mese) [V];
    - **GitHub Actions**: IP di datacenter, e un runner self-hosted su un repo pubblico è pericoloso [V].
 10. **YouTube copre quasi tutti i nostri creator.**
-    - Dei 15 creator in `worker/src/creators.ts`, **13 hanno già un canale YouTube** nell'app.
+    - `worker/src/creators.ts` ha 21 voci, di cui **13 attive**. **11 delle 13 attive hanno già un canale YouTube** nell'app.
     - Mancano solo **Adam Meakins**, senza canale YouTube verificato, e **Rehab Science**, che ha un canale grande da aggiungere.
     - Quanti reel siano identici agli Shorts **non è stato misurabile da qui** (YouTube e Instagram irraggiungibili) [NV]: lo misurerà il Worker (sezione 4).
 
@@ -113,12 +131,12 @@ Le decisioni che cambiano:
 
 | # | Strada | Costo | Affidabilità | Rischio ban/blocco | Volume sostenibile | Fragilità |
 |---|---|---|---|---|---|---|
-| 1 | **YouTube Data API + Gemini (URL)** per 13 creator su 15 | 0 € | Alta | Nessuno | Centinaia/mese (limite: quota Gemini) | Bassa |
-| 2 | **Apify Free**: reel IG e TikTok con video | 0 € (si blocca a 5 $) | Media-alta | Nessuno per noi | ~1.000–2.000 risultati/mese | Media: gli attori cambiano campi e prezzi |
+| 1 | **YouTube Data API + Gemini (URL)** per 11 creator attivi su 13 | 0 € solo se il free tier è consentito, altrimenti ≈2–3 $/mese (vedi 0.1); in alternativa Workers AI | Alta | Nessuno | Centinaia/mese (limite: quota Gemini) | Bassa |
+| 2 | **Apify Free**: reel IG e TikTok con video | 0 € (si blocca a 5 $) | Media-alta | Nessuno per noi | ~2.000 reel IG/mese al massimo teorico (5 $ ÷ 2,30 $/1000); con il tetto a 4 $ ≈1.700 | Media: gli attori cambiano campi e prezzi |
 | 3 | **Comando Rapido iOS → Worker** (solo il link) + Apify `run-sync` sul singolo post | 0 € (≈0,003 $/post) | Alta | Nessuno | Quanto l'utente condivide | Bassa |
 | 3b | **Make Free / Windsor Free** (didascalie via Business Discovery con la loro app) + profilo Creator dedicato | 0 € | Media [NV campi reali] | Basso (API ufficiale) | Make: 1.000 crediti/mese; Windsor: 1 profilo | Bassa; niente video |
 | 4 | **Whisper su Workers AI** con l'mp4 diretto + sottotitoli nativi TikTok | 0 € (≈214 min/giorno) | Alta [V test] | Nessuno | Molto oltre il nostro uso | Bassa (attenzione alle deprecazioni dei modelli: un TTS è stato ritirato il 20/11/2026) |
-| 5 | **PC Windows di casa**: yt-dlp `--impersonate` + Utilità di pianificazione → `POST /ingest-file` | 0 € | Media | Basso, se anonimo e a basso volume | 10–30 video/giorno con pause | Media-alta (target di impersonation, PC spento) |
+| 5 | **PC Windows di casa**: yt-dlp `--impersonate` + Utilità di pianificazione → `POST /ingest-file` | 0 € | Media | Basso, se anonimo e a basso volume | ≤5 video per esecuzione, 2 esecuzioni a settimana (dossier `28`) | Media-alta (target di impersonation, PC spento) |
 | 6 | **Crediti di riserva**: ScrapeCreators 100 una tantum, Supadata 100/mese, TranscriptFetch 50–100/mese | 0 € | Media | Nessuno per noi | ~250 operazioni | Media |
 | 7 | **ScrapeCreators a pagamento** (crediti senza scadenza) | ~47 $ una tantum [NV pacchetti] | Media-alta | Nessuno per noi | Anni al nostro ritmo | Media |
 | 8 | RSSHub `/tiktok/user` self-hosted (Node/Docker sul PC Windows o su un hosting) | 0 € sul PC | Incerta [NV test] | Basso da casa | Pochi profili | Alta |
@@ -134,7 +152,7 @@ Le decisioni che cambiano:
 **"YouTube prima; Apify Free solo per ciò che non è su YouTube; l'utente come curatore; trascrizione gratis su Cloudflare; PC Windows di casa come rete di sicurezza."**
 
 ### Piano A (0 €/mese)
-1. **YouTube come fonte primaria** (già nell'app) per 13 creator su 15. Da aggiungere:
+1. **YouTube come fonte primaria** (già nell'app) per 11 creator attivi su 13. **Premessa da misurare:** che reel e Short coincidano non è verificato (dossier `21a`/`21b`), quindi va misurato col punto 3. Da aggiungere:
    - `youtubeHandle: '@rehabscience'` per Rehab Science [NV handle: controllarlo];
    - priorità agli Shorts con il punteggio "tutorial".
 2. **Apify Free mirato** a:
@@ -152,7 +170,7 @@ Le decisioni che cambiano:
 
 | Fase | Calcolo | Costo |
 |---|---|---|
-| Prime 4 settimane, misura su tutti | ~420 reel IG × 2,30 $/1000 ≈ 1 $ + TikTok ≈ 0,3–0,5 $ | ≈1,5 $/mese |
+| Prime 4 settimane, misura su tutti | ~420 reel IG × 2,30 $/1000 ≈ 1 $ + TikTok ≈ 0,3–0,6 $ per ≈70 video/mese di 2 creator. Il dossier `45` stima ≈2,10 $ per 300 video TikTok: se i creator TikTok aumentano, il costo sale | ≈1,5 $/mese |
 | Dopo la misura | | probabilmente < 1 $/mese |
 
 Sempre dentro i 5 $ gratuiti, e Apify si blocca da solo se si esauriscono.
@@ -160,7 +178,7 @@ Sempre dentro i 5 $ gratuiti, e Apify si blocca da solo se si esauriscono.
 ### Piano B (se Apify si rompe, cambia prezzo o esaurisce il credito; 0 €)
 L'utente ha un **PC Windows** (corretto il 2026-12-04: non un Mac).
 - **Strumento:** `yt-dlp` per Windows (`winget install yt-dlp`, oppure Python + `pip install "yt-dlp[default,curl-cffi]"`), aggiornato (`yt-dlp -U`, o il canale nightly).
-  - Opzioni: `--impersonate` con un target Chrome che funziona in quel momento (`--list-impersonate-targets`; su TikTok oggi `chrome-146` sì, `chrome-150` no) e `--write-subs`.
+  - Opzioni: `--impersonate` con un target Chrome che funziona in quel momento (`--list-impersonate-targets`; su TikTok `chrome-146` risulta funzionante in un'issue e `chrome-150` no [NV su Windows]) e `--write-subs`. **Massimo 5 video per esecuzione.** Lo script esistente `raccogli.py` usa instaloader **con login di un account secondario**: va cambiato in modalità **anonima**, coerente con questo brief.
   - Anonimo, senza cookie.
   - Che l'eseguibile `.exe` includa già curl_cffi è [NV]: verificarlo con `--list-impersonate-targets`.
 - **Pianificazione:** Utilità di pianificazione di Windows, due volte a settimana:
