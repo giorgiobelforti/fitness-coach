@@ -19,3 +19,8 @@ L'utente parla italiano: rispondigli in italiano.
 - Deploy del Worker: Cloudflare a volte risponde "code 971" (troppe richieste): aspettare 2-3 minuti e riprovare.
 - Architettura, deploy e segreti: vedi `docs/HANDOFF.md`.
 - Indice della conoscenza: `docs/knowledge/README.md`.
+
+## Divisione Social (AI × Instagram/TikTok)
+- Per qualsiasi domanda o decisione su Instagram/TikTok usa l'agente **`capo-divisione-social`** (`.claude/agents/`). Lui delega la ricerca ai **`ricercatore-social`** (Haiku, economici).
+- Base di conoscenza: `docs/knowledge/divisione-social/`. Parti sempre da `00-brief-capo-divisione.md`. Novità in `changelog.md`, fonti da monitorare in `watchlist.md`.
+- Ogni settimana una sessione programmata aggiorna i dossier.
