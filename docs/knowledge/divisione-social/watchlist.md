@@ -77,6 +77,12 @@ Aggiornata il 2026-12-04 (correzioni dell'ondata 2). Controllo settimanale: per 
 | cobalt Instagram | https://github.com/imputnet/cobalt/issues/1587 | Se Instagram torna a funzionare |
 | Meta oEmbed, termini d'uso | pagina oEmbed su developers.facebook.com | Restrizione "solo front-end" |
 
+## Aggiunte (notte del 2026-12-04)
+| Fonte | URL | Cosa controllare |
+|---|---|---|
+| Windsor.ai Instagram Public | https://windsor.ai/connectors/instagram-public/ | Piano gratuito, campi, API |
+| transcriptor-mcp | https://mcpservers.org/servers/samson-art/transcriptor-mcp | Ultimo commit; supporto Instagram/TikTok |
+
 ## Procedura settimanale
 1. Aprire ogni URL della tabella "changelog" e le release dei repo; annotare solo le novità dall'ultimo controllo.
 2. Per i registri MCP: cercare "instagram", "tiktok", "apify".

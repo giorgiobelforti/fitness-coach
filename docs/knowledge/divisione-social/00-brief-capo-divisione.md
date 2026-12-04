@@ -64,11 +64,12 @@ Dettagli nei dossier `01`–`24` di questa cartella. [V] = verificato con fonte 
 | 2 | **Apify Free**: reel IG e TikTok con video | 0 € (si blocca a 5 $) | Media-alta | Nessuno per noi | ~1.000–2.000 risultati/mese | Media: gli attori cambiano campi e prezzi |
 | 3 | **Comando Rapido iOS → Worker** (solo il link) + Apify `run-sync` sul singolo post | 0 € (≈0,003 $/post) | Alta | Nessuno | Quanto l'utente condivide | Bassa |
 | 4 | **Whisper su Workers AI** con l'mp4 diretto + sottotitoli nativi TikTok | 0 € (≈214 min/giorno) | Alta [V test] | Nessuno | Molto oltre il nostro uso | Bassa (attenzione alle deprecazioni dei modelli: un TTS è stato ritirato il 20/11/2026) |
-| 5 | **Mac di casa**: yt-dlp `--impersonate chrome-146:macos-26` + launchd → `POST /ingest-file` | 0 € | Media | Basso, se anonimo e a basso volume | 10–30 video/giorno con pause | Media-alta (target di impersonation, Mac che dorme) |
+| 5 | **PC Windows di casa**: yt-dlp `--impersonate` + Utilità di pianificazione → `POST /ingest-file` | 0 € | Media | Basso, se anonimo e a basso volume | 10–30 video/giorno con pause | Media-alta (target di impersonation, PC spento) |
 | 6 | **Crediti di riserva**: ScrapeCreators 100 una tantum, Supadata 100/mese, TranscriptFetch 50–100/mese | 0 € | Media | Nessuno per noi | ~250 operazioni | Media |
 | 7 | **ScrapeCreators a pagamento** (crediti senza scadenza) | ~47 $ una tantum [NV pacchetti] | Media-alta | Nessuno per noi | Anni al nostro ritmo | Media |
-| 8 | RSSHub `/tiktok/user` self-hosted (Node, sul Mac o su un hosting) | 0 € sul Mac | Incerta [NV test] | Basso da casa | Pochi profili | Alta |
-| 9 | Business Discovery | 0 € ma settimane di App Review e Business Verification | Media | Basso | 1.000 query/ora | Media; niente video |
+| 8 | RSSHub `/tiktok/user` self-hosted (Node/Docker sul PC Windows o su un hosting) | 0 € sul PC | Incerta [NV test] | Basso da casa | Pochi profili | Alta |
+| 9 | **Windsor.ai "Instagram Public"** (Business Discovery già approvato da Meta per conto loro) con un profilo IG dedicato | 0 € (1 fonte, 30 giorni di storico) | Media [NV] | Basso (API ufficiale) | Pochi account sul piano gratuito; 19 $/mese per 75 account | Bassa; **niente video**, solo didascalie e conteggi |
+| 9b | Business Discovery con app Meta propria | 0 € ma settimane di App Review e Business Verification | Media | Basso | 1.000 query/ora | Media; niente video |
 | 10 | tikwm.com | 0 € | Incerta [NV] | Servizio terzo | ? | Alta |
 | — | **Escluse**: oEmbed nella pipeline (termini), login/instagrapi, viewer e mirror, RSSHub IG, Browser Run, Containers (a pagamento), GitHub Actions, account multipli per moltiplicare i crediti | | | | | |
 
@@ -76,7 +77,7 @@ Dettagli nei dossier `01`–`24` di questa cartella. [V] = verificato con fonte 
 
 ## 3. Strategia consigliata per l'accesso GRATUITO
 
-**"YouTube prima; Apify Free solo per ciò che non è su YouTube; l'utente come curatore; trascrizione gratis su Cloudflare; Mac di casa come rete di sicurezza."**
+**"YouTube prima; Apify Free solo per ciò che non è su YouTube; l'utente come curatore; trascrizione gratis su Cloudflare; PC Windows di casa come rete di sicurezza."**
 
 ### Piano A (0 €/mese)
 1. **YouTube come fonte primaria** (già nell'app) per 13 creator su 15. Da aggiungere:
@@ -103,14 +104,17 @@ Dettagli nei dossier `01`–`24` di questa cartella. [V] = verificato con fonte 
 Sempre dentro i 5 $ gratuiti, e Apify si blocca da solo se si esauriscono.
 
 ### Piano B (se Apify si rompe, cambia prezzo o esaurisce il credito; 0 €)
-- **Mac di casa**:
-  - `yt-dlp[default,curl-cffi]` aggiornato con `--impersonate chrome-146:macos-26` (o il target che funziona in quel momento: `--list-impersonate-targets`) e `--write-subs`;
-  - anonimo, senza cookie;
-  - `launchd` due volte a settimana, con pause, solo per i creator senza YouTube e per i link condivisi in coda;
-  - invio al Worker con `POST /ingest-file`.
-- Per Instagram, in alternativa, instaloader anonimo.
-- Per i profili TikTok: RSSHub `/tiktok/user` sul Mac (Docker), da provare prima.
-- Il **Mac deve restare sveglio** (`pmset`/`caffeinate`); in alternativa un Raspberry Pi.
+L'utente ha un **PC Windows** (corretto il 2026-12-04: non un Mac).
+- **Strumento:** `yt-dlp` per Windows (`winget install yt-dlp`, oppure Python + `pip install "yt-dlp[default,curl-cffi]"`), aggiornato (`yt-dlp -U`, o il canale nightly).
+  - Opzioni: `--impersonate` con un target Chrome che funziona in quel momento (`--list-impersonate-targets`; su TikTok oggi `chrome-146` sì, `chrome-150` no) e `--write-subs`.
+  - Anonimo, senza cookie.
+  - Che l'eseguibile `.exe` includa già curl_cffi è [NV]: verificarlo con `--list-impersonate-targets`.
+- **Pianificazione:** Utilità di pianificazione di Windows, due volte a settimana:
+  - opzioni "Riattiva il computer per eseguire l'attività" ed "Esegui indipendentemente dalla connessione dell'utente";
+  - uno script PowerShell scarica pochi video con pause, poi li invia al Worker con `Invoke-RestMethod -Method Post -InFile <mp4>` verso `POST /ingest-file` (header segreto).
+- Per Instagram, in alternativa, instaloader anonimo (Python per Windows).
+- Per i profili TikTok: RSSHub `/tiktok/user` con Docker Desktop o WSL, da provare prima.
+- Il PC deve essere acceso o in sospensione con riattivazione consentita; in alternativa un Raspberry Pi o un vecchio Android con Termux.
 - **Non** usare GitHub Actions con runner self-hosted sul repo pubblico. **Non** scaricare dal Comando Rapido: è fragile [V 3-bis].
 
 ### Piano C
@@ -142,9 +146,9 @@ Sempre dentro i 5 $ gratuiti, e Apify si blocca da solo se si esauriscono.
 2. **Prove dal vivo** (dettagli in `09-permessi-e-limiti.md`), in uno di tre modi:
    - permesso per un **Worker di prova temporaneo** su Cloudflare, poi cancellato: è l'opzione migliore;
    - aggiungere alla rete dell'ambiente: `www.instagram.com`, `www.tiktok.com`, `www.tikwm.com`, `www.youtube.com`, `api.apify.com`, `apify.com`, `graph.facebook.com`, `developers.facebook.com`, `ai.google.dev`, `eur-lex.europa.eu`;
-   - fare i test dal Mac.
-3. **Il Mac** acceso per il Piano B, e il consenso a usare l'IP di casa (anonimo, basso volume).
-4. **Profilo Instagram dedicato**: **non serve ora**. Business Discovery richiede App Review e Business Verification e non dà i video. Lo chiederò solo se si sceglie quella strada.
+   - fare i test dal PC Windows.
+3. **Il PC Windows** acceso (o riattivabile) per il Piano B, e il consenso a usare l'IP di casa (anonimo, basso volume).
+4. **Profilo Instagram dedicato**: serve solo se vogliamo le didascalie via **Windsor.ai** (dossier `25`), che evita a noi l'App Review. Business Discovery richiede App Review e Business Verification e non dà i video. Lo chiederò solo se si sceglie quella strada.
 5. **Decisione sul rischio legale** (sezione 6) e su quali nuovi creator aggiungere.
 
 ## 6. Rischi e aspetti legali (non è un parere legale)
@@ -207,8 +211,8 @@ Da fare senza credenziali su 2–3 reel pubblici (es. Squat University), dal Wor
 | 2 | `GET https://www.tiktok.com/@squatuniversity/video/<id>` con UA browser | pagina vera (~400 KB) o sfida (~537 byte); `subtitleInfos` |
 | 3 | `GET https://www.tiktok.com/embed/v2/<id>` | JSON con `playAddr` |
 | 4 | `GET https://www.tikwm.com/api/?url=<url TikTok>` | `play`, `duration`, limiti |
-| 5 | Da casa: `yt-dlp --impersonate chrome-146:macos-26 --write-subs -J <url>` su IG e TikTok | esito, campi, sottotitoli |
-| 6 | Da casa: RSSHub Docker `/tiktok/user/squatuniversity` | elementi, link video nella description |
+| 5 | Dal PC Windows: `yt-dlp --impersonate chrome-146 --write-subs -J <url>` su IG e TikTok | esito, campi, sottotitoli |
+| 6 | Dal PC: RSSHub Docker `/tiktok/user/squatuniversity` | elementi, link video nella description |
 | 7 | Nel Worker: Gemini con URL `youtube.com/shorts/<id>` | accettato o no |
 
 Dettagli e header in `12`, `13`, `14`, `15`, `18`.

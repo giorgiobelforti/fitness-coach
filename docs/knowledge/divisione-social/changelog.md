@@ -2,6 +2,11 @@
 
 Voci più recenti in alto. Il controllo settimanale automatico (lunedì 03:17, ora italiana) aggiunge qui le novità.
 
+## 2026-12-04 (notte) – Correzioni su richiesta dell'utente
+- L'utente ha un **PC Windows**, non un Mac. Il Piano B del brief è riscritto per Windows: yt-dlp, Utilità di pianificazione, PowerShell `Invoke-RestMethod`.
+- **Lacuna colmata: Windsor.ai** (dossier `25`). Il connettore "Instagram Public" usa Business Discovery con l'app già approvata di Windsor: con un profilo Creator dedicato dà le didascalie dei creator senza la nostra App Review. Free con 1 fonte e 30 giorni [NV]. Niente video.
+- **MCP di trascrizione:** youtube-transcript-mcp è solo YouTube e non serve all'app. transcriptor-mcp (yt-dlp + Whisper) è un candidato per il PC Windows.
+
 ## 2026-12-04 (sera) – Brief v2, ondate 2-bis e 3-bis
 - **12 nuovi incarichi Haiku:** crosspost YouTube, creator solo-IG, nuovi creator internazionali e italiani, [NV] su prezzi, Meta, Gemini/Cloudflare, open source/TikTok, legale, Mac/iPhone/Actions, RSSHub/viewer.
 - **Prova pratica su Workers AI** [V]:

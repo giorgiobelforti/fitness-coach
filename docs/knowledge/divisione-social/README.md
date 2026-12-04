@@ -35,6 +35,7 @@ Sotto-divisione del progetto dedicata **solo** a come far interagire l'AI con In
 | `22-creator-solo-instagram.md` | Creator dell'app senza YouTube: contenuto unico che si perderebbe |
 | `23-nuovi-creator-internazionali.md` | Nuovi creator evidence-based forti su IG/TikTok |
 | `24-nuovi-creator-italiani.md` | Creator italiani candidati (da verificare) |
+| `25-windsor-ai-e-mcp-trascrizioni.md` | Windsor.ai (Instagram Public via Business Discovery già approvata) e MCP di trascrizione |
 | `watchlist.md` | Fonti da controllare a ogni aggiornamento |
 | `changelog.md` | Novità, settimana per settimana |
 

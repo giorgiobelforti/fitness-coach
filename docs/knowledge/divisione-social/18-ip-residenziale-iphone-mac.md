@@ -1,5 +1,7 @@
 # Usare iPhone o Mac come IP residenziale gratuito – ricerca del 2026-12-04
 
+> **Nota del capo divisione (2026-12-04):** l'utente ha un **PC Windows**, non un Mac. Le ricette con launchd vanno lette come "Utilità di pianificazione di Windows + PowerShell" (vedi il Piano B nel brief).
+
 Tema (ondata 3): far scaricare i reel e i video TikTok di creator pubblici dal telefono o dal Mac dell'utente, cioè da un IP di casa, invece che da un server o da un IP di datacenter. Il file `02-open-source.md` copre già gli strumenti (yt-dlp, instaloader); qui si valuta **dove** girano e **come** arrivano i file al nostro Worker.
 
 ## Nota di metodo (leggere prima)
