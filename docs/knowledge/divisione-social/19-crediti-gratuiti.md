@@ -122,3 +122,68 @@ Sito ufficiale non raggiungibile da questa sessione (DNS): apify.com, api.apify.
 | 5. EnsembleData: 50 unità/giorno permanente | **Ancora NV** | aisotools: "$0 forever" a 50 unità/giorno, ma la voce si chiama "Free Trial". Capterra: free trial, senza dettagli | Nome in conflitto, sito ufficiale non raggiungibile |
 
 Rimangono NV: prezzi evento Clockworks e Instagram Apify, TranscriptFetch, EnsembleData. Per chiuderle: abilitare apify.com, api.apify.com, scrapecreators.com e transcriptfetch.com nella rete della sessione, poi rifare la verifica.
+
+## Supadata e ScrapeCreators dalle fonti primarie (ondata 6)
+
+Data: 2026-12-04. Ricercatore-social, ondata 6. Fonti letti: repo GitHub ufficiali (README), PyPI, pagina npm (403, non letta), snippet di ricerca. docs.supadata.ai e docs.scrapecreators.com non risolvono il DNS da questa sessione: vanno abilitati nelle impostazioni di rete per la verifica finale. Budget ricerche web (17 su 18) quasi esaurito.
+
+### Supadata
+
+- **Endpoint trascrizione** [V, doc ufficiale via snippet]: `GET https://api.supadata.ai/v1/transcript`. Header: `x-api-key`. Parametri: `url`, `mode` (`native`, `generate`, `auto`; default auto; file = sempre generate), `lang` (ISO 639-1), `text` (true = testo unico, false = segmenti con timestamp).
+- **Costo** [V, due fonti concordi]: trascrizione nativa 1 credito; generata 2 crediti al minuto. Con `auto` un video senza sottotitoli può costare caro: usare `mode=native` quando si può.
+- **206** [V, doc errori]: "transcript unavailable", **addebitato 1 credito** anche senza testo. Il controllo errori va fatto sullo status code, non solo con `raise_for_status()`.
+- **Timeout** [V, doc]: se l'app va in timeout, la richiesta conta lo stesso.
+- **Job asincroni**: SDK Python e JS restituiscono `job_id` / `jobId` per i casi lunghi, poi si chiama `get_job_status` / `getJobStatus` (stati: queued, active, completed, failed). Il "202" del dossier non compare nei README [NV].
+- **Metadati** [V, snippet doc]: `GET https://api.supadata.ai/v1/metadata?url=` (universale: TikTok, IG, YouTube, X, Facebook). L'endpoint YouTube-specifico è marcato come deprecato.
+- **Piano gratuito**: 100 richieste/mese, senza carta [V, pagina prezzi via snippet]. Aggregatori dicono "100 crediti/mese" e "1 richiesta al secondo" [NV]. Il sito dice "requests", non "credits": l'unità non è chiara.
+- **SDK** [V]: Python `supadata` 1.6.0, rilascio 23 feb 2026, Python >=3.7, repo supadata-ai/py (PyPI punta a supadata/py: minore). JS `@supadata/js`: repo supadata-ai/js, versione non letta (npm 403). Nei README il client si crea con `Supadata(api_key=...)` (Python) o con la chiave in opzioni (JS): la chiave va sempre lato server.
+- **MCP ufficiale** [V, README supadata-ai/mcp]: remoto `https://api.supadata.ai/mcp`. Auth: OAuth 2.1 (sessione scade dopo 30 giorni di inattività) oppure header `x-api-key`. Locale: `npx -y @supadata/mcp` con `SUPADATA_API_KEY`. Tool: `supadata_transcript`, `supadata_metadata`, `supadata_check_transcript_status`, `supadata_extract`, `supadata_scrape`, `supadata_map`, `supadata_crawl` (e i check di stato). Nessun costo indicato nel README.
+
+Esempio (senza chiave vera, da Worker, mai dal browser):
+```ts
+const r = await fetch(
+  "https://api.supadata.ai/v1/transcript?url=" + encodeURIComponent(videoUrl) + "&mode=native&text=true",
+  { headers: { "x-api-key": env.SUPADATA_API_KEY } }   // secret del Worker
+);
+```
+
+### ScrapeCreators
+
+- **Nessun SDK ufficiale trovato** [V per la ricerca, NV per l'assenza]. Il repo ufficiale è la CLI `github.com/ScrapeCreators/scrapecreators-cli` (242 commit, nessuna release, data ultimo commit non letta) [V]. Pacchetto npm `@scrapecreators/cli` citato da pkgstats: se ufficiale non verificato [NV]. Integrazioni Composio e Scalekit sono di terzi.
+- **Auth** [V, CLI]: header `x-api-key`; variabile `SCRAPECREATORS_API_KEY`; MCP su `https://api.scrapecreators.com/mcp`. Base REST: `https://api.scrapecreators.com/v1/...`.
+- **Endpoint** (da CLI, percorsi da snippet di terzi [NV]):
+  - TikTok: profilo `/v1/tiktok/profile?handle=`; video `/v2/tiktok/video?url=` (con `get_transcript=true` per i sottotitoli nativi; campo `download_no_watermark_addr`, o `play_addr` se `has_watermark` è false); trascrizione `/v1/tiktok/video/transcript?url=&language=` (risposta WEBVTT con tempi).
+  - Instagram: profilo `/v1/instagram/profile`; post/reel `/v1/instagram/post?url=` (campo video URL NON confermato [NV]); reel di un profilo `/v1/instagram/user/reels`; ricerca reel `reels-search`.
+- **Crediti** [V pagina vendor via snippet]: "credits never expire"; cache = 0 crediti ("CACHE HIT 0 credits"). Pacchetto 47 $ = 25.000 crediti; PAYG 497 $ = 500.000 [V, snippet, ma una fonte dice "10 $ per 5.000" [NV]].
+- **Costo per endpoint** [CONFLITTO, NV]: la maggior parte 1 credito; trascrizione TikTok con AI fallback: +10 crediti (blog) oppure flat 1 credito per video fino a 120 secondi (pagina video info). Find Social Profiles 10 crediti (terza fonte).
+- **Crediti gratis** [CONFLITTO, NV]: 100 (pagina ufficiale, 2 fonti); 1.000 (snippet della pagina con `?via=signup`); 10.000 (README CLI, "GitHub signup"; nessuna altra fonte lo conferma). Bonus fino a 1.200 o 7.000 con azioni: non chiaro. Senza carta [V].
+- **Rate limit** [V, pagina vendor via snippet]: nessun limite per account né per minuto dichiarato; consigliato restare sotto 500 richieste concorrenti. Nessuna recensione indipendente letta.
+
+Esempio (senza chiave vera, da Worker, non testato):
+```ts
+const r = await fetch(
+  "https://api.scrapecreators.com/v1/tiktok/video/transcript?url=" + encodeURIComponent(videoUrl),
+  { headers: { "x-api-key": env.SCRAPECREATORS_API_KEY } }
+);
+```
+
+### Architettura (Cloudflare Worker)
+
+- Sì: le chiavi vanno nel Worker come secret (`npx wrangler secret put NOME`), per sviluppo in `.dev.vars` (non committato). Il Worker chiama Supadata/ScrapeCreators lato server e restituisce al PWA la risposta con CORS, così la chiave non arriva mai al browser [V pattern, NV per le policy CORS dei due vendor].
+- Cache: usare `cache_max_age` su ScrapeCreators e salvare il risultato nel proprio storage per non pagare due volte lo stesso video.
+
+### Domande aperte (ondata 6)
+- ScrapeCreators: crediti gratis reali (100, 1.000 o 10.000)? Serve verifica su app.scrapecreators.com.
+- ScrapeCreators: costo trascrizione TikTok con AI fallback (1 o 10 crediti)? Campo video URL dei reel IG?
+- Supadata: il piano gratuito conta "requests" o "credits"? Limite 1 al secondo confermato?
+- Supadata: `@supadata/js` versione attuale; `api.supadata.ai` e `docs.*` da verificare con dominio abilitato.
+- Test pratico: 20 video TikTok e 20 reel IG con il Worker, misurando i crediti spesi.
+
+### Fonti (ondata 6)
+- https://github.com/supadata-ai/mcp (README raw)
+- https://github.com/supadata-ai/py (README raw); https://pypi.org/project/supadata/
+- https://github.com/supadata-ai/js (README raw); https://www.npmjs.com/package/@supadata/js (403)
+- https://github.com/ScrapeCreators/scrapecreators-cli
+- https://docs.supadata.ai/get-transcript (snippet, DNS KO nella fetch diretta); https://docs.supadata.ai/errors (snippet)
+- https://scrapecreators.com/credits-never-expire ; https://scrapecreators.com/tiktok-video-info-api ; https://scrapecreators.com/no-rate-limits (snippet)
+- https://scrapecreators.com/blog/best-tiktok-transcript-apis (snippet)

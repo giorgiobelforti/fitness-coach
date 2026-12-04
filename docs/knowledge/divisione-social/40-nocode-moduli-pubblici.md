@@ -86,3 +86,73 @@ Ricerca del ricercatore-social. Domanda: quali moduli no-code (Make, Zapier, n8n
 - Windsor.ai, Instagram Public: https://windsor.ai/connectors/instagram-public/ ; https://windsor.ai/documentation/mcp/chatgpt-plugins/instagram-public/ (snippet)
 - Dataslayer, Instagram Public Data: https://dataslayer.ai/connectors/instagram-public-data (snippet, pagina prezzi non aperta)
 - Non raggiunti (host non risolti): developers.facebook.com (fetch), make.com (fetch), zapier.com (fetch), apps.make.com (solo snippet).
+
+## Approfondimento ondata 6 (2026-12-04)
+
+**Metodo.** 15 ricerche web (budget 18) e 5 pagine aperte con WebFetch. Quasi tutti i fetch sono falliti: `www.make.com`, `developers.facebook.com` e `community.make.com` non risolvono dalla sessione (errore DNS, vedi nota in fondo). Tutto il resto è da snippet di ricerca: [V] = più snippet concordi o documentazione citata in snippet; [NV] = fonte unica, secondaria o non verificata. Nessuna registrazione, nessuna credenziale.
+
+### Tabella: cosa serve e cosa restituisce
+
+| Punto | Esito | Stato |
+|---|---|---|
+| Nome del modulo Make | "Watch public user posts" nella lista Media dell'app "Instagram for Business (Facebook login)" (accanto a "Watch media", "Get carousel media", "Download Media"). Nelle pagine vecchie: "Watch Public User Media" | [V] snippet apps.make.com |
+| Cosa legge | Nuovi post di un account **Business o Creator pubblico** di terzi, tramite Business Discovery con la app di Make | [V] snippet; meccanismo esatto [NV] |
+| Cosa serve a noi | Account Instagram **Creator o Business dedicato** (mai quello principale), collegato a una **Pagina Facebook**. Login Facebook dentro Make. Niente App Review nostra | [V] snippet Make |
+| Campi (Business Discovery, Meta) | `caption`, `permalink`, `timestamp`, `media_type`, `like_count`, `comments_count`: indicati come campi pubblici. `media_url` può mancare | [V] snippet Meta; per il **modulo Make** l'output esatto non è confermato [NV] |
+| Caption/permalink su album | Non disponibili sui figli di un album (carousel) | [V] snippet Meta |
+| media_url mancante | Changelog Meta (snippet, data 5 ott 2026): per i video con audio protetto da copyright (anche libreria audio Instagram) o segnalati, `media_url` viene **omesso** con risposta 200. Meta consiglia di usare `permalink` o `thumbnail_url` come riserva. Non è chiaro se Business Discovery sia fra gli endpoint interessati | [V] snippet changelog; ambito per Business Discovery [NV] |
+| Account esclusi | Account professionali con limite d'età: nessun dato. Account personali: non coperti | [V] snippet |
+| Metriche nascoste | Il proprietario può nascondere like/commenti: mancano | [V] snippet, ondate precedenti |
+| Trigger: polling o istantaneo | Nella community Make il trigger "watch media" è descritto come **polling**, non webhook. Per "public posts" non trovata una conferma diretta | Polling probabile [NV] |
+| Più profili | Una segnalazione community: uno scenario guarda **un solo profilo** e non accetta variabili. Può essere superata | [NV] |
+| Problemi noti (community, date non verificabili) | Trigger che non scatta; errore "Data Error" su carousel; errore `Invalid user id (110)` per ID non corretti; commenti di post altrui non estraibili; risposta di un utente: "funziona per i tuoi media, non per i pubblici" | [NV] (community non aperta) |
+| Piano Free Make | 1.000 crediti/mese (ex operazioni); **2 scenari attivi**; intervallo minimo **15 min**; storico log circa 7 giorni (fonte secondaria G2) | Concordante in più snippet [NV] per i dettagli |
+| Piani a pagamento Make | Core da circa 9–12 $/mese, 10.000 crediti, intervallo 1 min. Le fonti discordano | [NV] |
+| Costo crediti | Ogni modulo eseguito = 1 credito; i test consumano crediti. Un trigger che non trova nulla probabilmente consuma comunque 1 credito [NV] | [NV] |
+| Webhook verso nostro endpoint | Make ha il modulo "Custom webhook" (trigger istantaneo, deve stare all'inizio dello scenario) e il modulo HTTP "Make a request" (POST) per inviare dati fuori. Nessun tutorial specifico "Instagram → nostro endpoint" trovato | [V] docs Make Academy; esempio Instagram [NV] |
+| Windsor Free | 1 fonte, **1 account**, storico 30 giorni, senza carta. Campi dichiarati per post: didascalia, tipo di media (immagine, Reel, carosello), data, permalink, like, commenti. **Tracciare due profili richiede un piano a pagamento** (Basic da 19 $/mese) | [V] più snippet Windsor (pagine ufficiali); campi [NV] |
+| n8n su Windows | Documentazione ufficiale (snippet): dalla versione 3.0 n8n si distribuisce **solo con Docker**. Su Windows: Docker Desktop con WSL2. Gli installi npm esistenti continuano a funzionare | [V] snippet docs n8n |
+| n8n + Graph API | Nodo HTTP Request con `GET /<IG_USER_ID>?fields=business_discovery.username(<NOME>){followers_count,media_count,media{caption,permalink,...}}` con il token dell'app. Token con `instagram_basic`, `pages_read_engagement` (e `instagram_manage_insights` per alcuni dati) | [V] snippet Meta |
+| n8n: App Review | Con l'accesso **Standard** un'app vede solo account che possiede o gestisce. Per servire account altrui serve **Advanced Access**: App Review + Business Verification. Inferenza: Business Discovery su creator altrui richiede quindi la review | [V] snippet Meta sull'accesso; applicazione a Business Discovery [NV] |
+| Rate limit Instagram | Limiti BUC per Instagram Platform (snippet Meta). Pubblicazione: 25 post ogni 24 h (endpoint `content_publishing_limit`). Un "200 chiamate/ora" citato da terzi è in conflitto con altre fonti | [V] per il meccanismo; numeri [NV] |
+
+### Confronto (Free, per il nostro caso)
+
+| Strada | Costo | Quanti profili di terzi | Requisiti | Pro | Contro |
+|---|---|---|---|---|---|
+| **Make Free, "Watch public user posts"** | 0 € | Pochi: 2 scenari attivi, 1.000 crediti/mese, 15 min | Account IG Creator dedicato + Pagina FB + login Facebook | Niente App Review, niente codice | Campi del modulo non verificati; polling; limiti community |
+| **Windsor.ai Free** | 0 € | **1 solo profilo di terzo** (2 richiede piano da 19 $/mese) | Account IG Creator dedicato collegato | Didascalie e permalink dichiarati; più semplice | Un solo creator; API per il Worker non confermata nel Free |
+| **n8n self-host (Docker su Windows) + Graph API** | 0 € software, ma tempo | Illimitati nei limiti di rate | App Facebook propria, **App Review + Business Verification** probabili | Controllo totale, può alimentare il Worker | Lavoro a codice, review lunga, rischio di rifiuto |
+
+### Ricetta passo-passo per l'utente (Make Free, test su 1 creator)
+
+1. Crea un **account Instagram Creator dedicato** (non il principale) e una **Pagina Facebook** collegata. [V]
+2. Su make.com crea un account gratuito. Crea uno scenario nuovo.
+3. Aggiungi il modulo **Instagram for Business (Facebook login) → Watch public user posts** (se non c'è, cerca "Watch Public User Media"). Collega la connessione con l'account Creator dedicato.
+4. Inserisci lo **username di 1 creator** con profilo pubblico Business o Creator. Non usare account privati o personali. [V]
+5. Clicca **Run once**. Controlla nell'output: `caption`, `permalink`, `media_type`, `timestamp`. Se `media_url` manca, è normale per alcuni video: usa `permalink`. [V/NV]
+6. Se nessun dato arriva: prova un altro creator pubblico, controlla che l'account dedicato sia Creator/Business e che la connessione non dia errori tipo `Invalid user id`. [NV]
+7. Dopo il test, imposta la pianificazione a **15 minuti** (minimo Free). Tieni **un solo scenario attivo** finché non sai quanti crediti consuma. [V/NV]
+8. Per mandare i dati al nostro endpoint: aggiungi il modulo HTTP **Make a request**, metodo POST, con URL del Worker e corpo JSON con i campi che ti servono. [NV]
+9. Ogni settimana controlla il contatore crediti in Make. Se si esaurisce, il test si ferma fino al mese dopo.
+
+### Cosa resta da verificare (con costo di verifica)
+- Output reale del modulo "Watch public user posts": aprire apps.make.com/instagram-business (non risolto da questa sessione).
+- Se Business Discovery è fra gli endpoint toccati dal changelog copyright di ottobre 2026.
+- Se il Free di Windsor consente l'API per il Worker.
+- Pagine ufficiali Make pricing e Meta Business Discovery (non risolte): `make.com`, `developers.facebook.com`, `community.make.com`, `zapier.com`.
+
+### Fonti (snippet o pagine non aperte, salvo dove indicato)
+- Make, Instagram for Business: https://www.make.com/en/help/app/instagram-business ; https://apps.make.com/instagram-business.md (snippet)
+- Make, Watch public user media (community, non aperta): https://community.make.com/t/ig-business-watch-public-user-media-and-create-a-comment/19512
+- Make, Watch Public User Media da più account: https://community.make.com/t/watch-public-user-media-from-multiple-accounts/58937
+- Make, pricing e parametri: https://make.com/en/help/general/pricing-parameters ; https://www.make.com/en/pricing (snippet)
+- Make, prezzi (terze parti, discordanti): https://www.g2.com/products/make-formerly-integromat/pricing ; https://www.activepieces.com/blog/makecom-pricing-2026-plans-credits-and-real-costs.md (snippet)
+- Make, Academy webhook/HTTP: https://academy-content.make.com/courses/make-intermediate-webhooks/03-exchanging-data-with-webhooks-post-requests (snippet)
+- Meta, Business Discovery: https://developers.facebook.com/docs/instagram-platform/instagram-api-with-facebook-login/business-discovery (snippet, non aperta)
+- Meta, IG Media: https://developers.facebook.com/docs/instagram-platform/reference/instagram-media (snippet)
+- Meta, changelog (copyright, ottobre 2026): https://developers.facebook.com/documentation/instagram-platform/changelog (snippet)
+- Meta, App Review e accesso: https://developers.facebook.com/docs/instagram-platform/app-review (snippet)
+- Windsor.ai, Instagram Public: https://windsor.ai/connectors/instagram-public/ ; https://windsor.ai/how-to-connect-instagram-public-data-to-claude/ (snippet)
+- n8n, installazione (Windows/Docker): https://docs.n8n.io/deploy/host-n8n/install-options/one-line-setup (snippet)
+- Community Make (2026 non trovato): https://community.make.com/t/instagram-watch-media-scenario-not-working/63667 ; https://community.make.com/t/instagram-business-watch-events-bug/16772 (titoli dallo snippet)

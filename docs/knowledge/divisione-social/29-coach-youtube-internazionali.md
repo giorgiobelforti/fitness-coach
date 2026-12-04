@@ -97,3 +97,45 @@ Domande aperte:
 - https://creators.spotify.com/pod/profile/runningexplained/episodes/s2e08-The-Science-of-Aerobic--Anaerobic-Running-with-Coach-Laura-Norris-lauranorrisrunning-e1fh5k0 (Running Explained)
 - https://www.barbellmedicine.com/ (Barbell Medicine)
 - https://hypeauditor.com/top-youtube-fitness/?p=2 (classifiche fitness, snapshot [NV])
+
+## ID canali verificati (ondata 6)
+
+Ricerca del 2026-12-04. Budget: 18 WebSearch usati; WebFetch riusciti: 0. vidiq.com e nexlev.io non si risolvono da questa sessione (DNS bloccato), quindi non ho potuto aprire le pagine vidIQ che danno handle e ID. Gli ID sotto vengono dai link che compaiono nei risultati di ricerca, non dalla pagina YouTube.
+
+| Nome | Handle | channel_id | Fonte | [V]/[NV] |
+|---|---|---|---|---|
+| Dr. Stacy Sims | n.d. | UCPD55VPa1ZWx1a_nzWC2VJA | Link `youtube.com/channel/...` in una pagina di episodio podcast; il sito di Sims dice che il canale è nato il 24/02/2025. Iscritti n.d. | [V] (solo ID; handle da cercare) |
+| Jeremy Ethier | @jeremyethier | UCERm5yFZ1SptUEU4wZ2vJvw | URL `vidiq.com/youtube-stats/channel/UCERm5...` (titolo "Jeremy Ethier") e FindAChannel. Circa 7,8M iscritti (vidIQ, dato più recente) | [V]. Canale Shorts separato (circa 88K): non confonderlo |
+| Will Harlow (HT Physio) | @HT-Physio | UCXGeAZFwWu-zMxskaDuXjmg | URL di un mirror Invidious con il nome del canale; handle da `vidiq.com/.../@ht-physio`. Circa 1,87M iscritti (vidIQ, 2 nov 2026) | [V] da mirror: verificare su YouTube |
+| Dr Idz | n.d. (TikTok/IG `dr_idz`) | UCoO_coPbYTbcev9vr-PGNcw | URL socialcounts con questo ID; circa 13.694 iscritti, 220 video (snapshot ago 2026, tracker) | [V] da tracker. Già in creators.ts. **Conflitto**: il dossier 43 dice che non esiste un canale YouTube |
+| Rehab Science (Tom Walters) | @rehabscience | n.d. | URL vidIQ con handle; circa 1,2M iscritti, 530 video (nov 2026) | Handle [V]. ID [NV]: non trovato |
+| Barbell Medicine | @barbellmedicine | n.d. | URL vidIQ con handle; circa 76K iscritti (13 nov 2026) | Handle [V]. ID non trovato |
+| Doctor Jo (Ask Doctor Jo) | @AskDoctorJo | n.d. | Directory di terzi; circa 2,2-2,4M iscritti (dato di terzi) | [NV] |
+| Data Driven Strength | @datadrivenstrength | n.d. | Show notes di podcast (link troncato in altri) | [NV] |
+| Dr. Alyssa Olenick | n.d. (Instagram @doclyssfitness) | UCW4CCAMyceAtaGVKhpUqcfQ (dal dossier 29, non riaperto) | Intervista su Substack; nessun link YouTube | [NV] |
+| National Institute on Aging (Go4Life) | n.d. | n.d. | Archivio 2020 del canale NIA (user `NatlInstituteOnAging`). Un NIH dice che la campagna Go4Life è conclusa | [NV] stato incerto |
+
+Non trovati nella ricerca (nessun canale o ID): Alyssa Kuhn (Keep the Adventure Alive), Lauren Colenso-Semple, Mvmt.101 (Michelle Edmison), Max Coleman (solo Instagram `@coleman.et.al`). Evidence Strong ha solo una playlist YouTube, non un canale.
+
+Non cercati per esaurimento del budget: Chris Tiley, YourPTguy, Critical Oxygen, The Endurance Lab, Running Explained, Jeremy Either, Jeff Cavaliere, Doug McGuff, Lynn Sederlöf-Airisto, Beth Drayer. Dal dossier 43 non ricercati: Eric Helms, Layne Norton, Abbey Sharp, Sigma Nutrition, Scott Baptie (già in creators.ts con ID non verificati).
+
+### Righe per creators.ts (solo verificate, `enabled: false`)
+
+```ts
+  { id: 'stacy-sims', name: 'Dr. Stacy Sims', areas: ['nutrition'], lang: 'en', enabled: false,
+    why: 'Fisiologa (PhD): esercizio e nutrizione per le donne, menopausa',
+    youtubeChannelId: 'UCPD55VPa1ZWx1a_nzWC2VJA' },
+  { id: 'jeremy-ethier', name: 'Jeremy Ethier', areas: ['mobility', 'strength'], lang: 'en', enabled: false,
+    why: 'Mobilità e forza, molto seguito. Da controllare se vende programmi',
+    youtubeHandle: '@jeremyethier', youtubeChannelId: 'UCERm5yFZ1SptUEU4wZ2vJvw' },
+  { id: 'will-harlow', name: 'Will Harlow (HT Physio)', areas: ['rehab', 'strength'], lang: 'en', enabled: false,
+    why: 'Fisioterapista per over 50: forza, mobilità, dolore',
+    youtubeHandle: '@HT-Physio', youtubeChannelId: 'UCXGeAZFwWu-zMxskaDuXjmg' },
+```
+
+Note:
+- Stacy Sims: l'area `women` del dossier non esiste in creators.ts, quindi uso `nutrition`. Serve un handle prima della verifica dal Worker.
+- Rehab Science: il profilo `rehab-science` esiste già. Da aggiungere solo `youtubeHandle: '@rehabscience'` (handle [V]), senza ID.
+- Dr Idz: l'ID è già in creators.ts. Non serve una riga nuova, ma il dossier 43 va corretto.
+
+Domande aperte: cercare gli ID di Barbell Medicine e Rehab Science da una fonte che apra YouTube o vidIQ (serve che la sessione abbia vidiq.com tra i domini consentiti). Verificare Doctor Jo e Data Driven Strength con l'API YouTube. Chiarire se il canale Dr Idz esiste davvero.

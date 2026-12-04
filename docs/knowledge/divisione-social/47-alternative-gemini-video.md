@@ -132,3 +132,25 @@ Con 10.000 neuroni al giorno: circa 70 reel al giorno con Llama 3.2 Vision, circ
 - Gemma 3 hardware (terze parti): https://llmhardware.io/guides/gemma3-hardware-requirements
 - Vid2Coach: https://arxiv.org/pdf/2506.00717
 - Per il contesto Gemini e il lavoro precedente: `docs/knowledge/divisione-social/05-trascrizione-video.md`, `docs/knowledge/divisione-social/16-cloudflare-browser-ai.md`
+
+## Prove dal vivo del capo divisione (2026-12-04, via api.cloudflare.com)
+- **Catalogo Workers AI, modelli con `vision: true`**:
+
+  | Modello | Input $/M token | Output $/M token | Note |
+  |---|---|---|---|
+  | `@cf/meta/llama-3.2-11b-vision-instruct` | 0,0485 | 0,676 | |
+  | `@cf/google/gemma-4-26b-a4b-it` | 0,10 | 0,30 | MoE, ragionamento, contesto 256k |
+  | `@cf/meta/llama-4-scout-17b-16e-instruct` | 0,27 | 0,85 | |
+  | `@cf/mistralai/mistral-small-3.1-24b-instruct` | 0,351 | 0,555 | |
+  | `@cf/qwen/qwen3.8-27b` | | | |
+  | `@cf/moondream/moondream3.1-9B-A2B` | | | image-to-text |
+  | `@cf/cloudflare/clef-flash` | | | modello "di decisione", legge **anche video** e restituisce probabilità su opzioni date, non testo libero |
+  | `@cf/cloudflare/clef-omni` | | | come clef-flash, legge **anche video e audio** |
+
+  `clef-flash` e `clef-omni` potrebbero servire a classificare un reel (è un tutorial? quale esercizio?) senza Gemini [NV formato d'ingresso video].
+- **Test Gemma 4 26B su un fotogramma** (squat generato con flux-1-schnell, con errori voluti: ginocchia in valgo, talloni sollevati):
+  - risposta corretta in italiano con 5 errori e 5 correzioni; ha riconosciuto valgismo, busto inclinato e talloni;
+  - **45 neuroni** per immagine + risposta (314 token di input, 1.552 di output di cui gran parte ragionamento), circa 30 s;
+  - con `max_tokens` 400 la risposta esce vuota, perché il ragionamento consuma i token: servono ≥2.000.
+- **Stima:** 6–8 fotogrammi di un reel in una sola chiamata ≈ 60–120 neuroni, + Whisper 47/min, quindi **≈60–80 reel/giorno nei 10.000 neuroni gratuiti**.
+- **Limite:** il Worker non ha ffmpeg, quindi i fotogrammi vanno estratti altrove. Possibilità: miniatura Apify, Cloudflare Media Transformations (da verificare) o PC Windows.
