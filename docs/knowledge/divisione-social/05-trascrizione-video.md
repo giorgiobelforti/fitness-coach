@@ -231,3 +231,63 @@ Esito in breve: **nessun numero ufficiale per modello** (RPM, TPM, RPD) è stato
 
 ### Fonti non raggiungibili da questo ambiente
 ai.google.dev (fetch diretto), blog.google, discuss.ai.google.dev (fetch diretto), web.archive.org. LiteLLM `model_prices_and_context_window.json` su GitHub raw: pagina da 5 MB, nei primi 100 KB non ci sono voci Gemini. Non riletta per il resto (prossima ondata: cercare la voce `gemini/gemini-3-flash` con offset).
+
+## Gemini free tier e UE (ondata 9)
+
+Ricerca del 2026-12-04 (ricercatore-social). Budget: 14 WebSearch, poi 4 WebFetch. I WebFetch su `ai.google.dev` e `discuss.ai.google.dev` non si risolvono da questo ambiente: nessuna pagina Google è stata letta in pagina. Tutto viene da snippet di ricerca o da copie archiviate dei termini. Legenda come sopra: [V] letto in pagina ufficiale, [NV] snippet o terze parti, [stima] calcolo nostro. Questa non è una consulenza legale.
+
+### 1. Cosa dicono i termini per UE, SEE, Svizzera e UK
+Fonte: "Gemini API Additional Terms of Service", copie archiviate del 25 settembre 2025 e del 7 ottobre 2025 [NV].
+- Testo citato dagli snippet (breve): "developers may use only Paid Services when making API Clients available to users in the European Economic Area, Switzerland, or the United Kingdom". In italiano: chi rende disponibile un client API a utenti in SEE, Svizzera o UK può usare solo i Paid Services.
+- Le regole "How Google uses Your Data" della parte Paid Services valgono per tutti i Services in quelle aree, incluse AI Studio e la quota gratuita dell'API.
+- Per i servizi gratuiti (Unpaid Services) i termini dicono di non inviare informazioni sensibili, riservate o personali. Revisori umani possono leggere input e output.
+- Versioni: il 17 ottobre 2025 si aggiunge che attivare Cloud Billing rende ogni uso "Paid Service" ai fini dei dati. Il 18 dicembre 2025 l'accesso API è "Paid" solo con un progetto collegato a billing attivo [NV].
+- Uno snippet dice che la versione attuale è del 23 marzo 2026. Il testo su UE/SEE non è stato letto in quella versione [NV].
+- Forum (post che sembra di staff, non vincolante): utenti UE/CH/UK ricevono solo Paid Services, attivare billing porta al Tier 1 e "l'IP" è il segnale principale per la posizione. Il thread che chiede se conta la posizione dello sviluppatore o dell'utente non ha risposta [NV].
+
+Lettura più probabile: per un utente in Italia il free tier non è coerente con i termini. Qui l'utente siamo noi, quindi il caso è diretto.
+
+### 2. Il free tier funziona dall'Italia a dicembre 2026?
+- Snippet della pagina regioni ufficiale: l'Italia compare tra i paesi con AI Studio e API disponibili [NV].
+- Forum 2026: molti errori 403 PERMISSION_DENIED con "free tier not available / Billing Tier: Unavailable", spesso su progetti nuovi. Uno staff risponde che c'è un "flag" sull'account. Un utente con sede in Italia riporta lo stesso errore nonostante l'Italia risulti tra le regioni. Nessuna soluzione vista [NV].
+- Forum: errore 400 "User location is not supported" da VPS nei Paesi Bassi, Germania, Polonia, Svezia, Francia, Moldova, anche su Tier 1 pagante. Le risposte non concordano sul fatto che il billing risolva [NV].
+- Non ho trovato un annuncio ufficiale di blocco per l'Italia.
+
+Conclusione: può funzionare, ma non è garantito. Può bloccarsi per account, per progetto o per IP. Non è una base su cui costruire l'app.
+
+### 3. È violazione usarlo?
+- Usare il free tier per un'app personale usata solo da noi, dall'Italia: la lettura più probabile dei termini dice di no, cioè non è lecito. Rischio pratico di sanzioni: nessuna fonte lo documenta [NV].
+- Rischi concreti: (a) i dati sono sanitari (peso, dieta, allenamenti) e i termini sconsigliano dati personali sul free tier; (b) il progetto o l'account può essere sospeso senza preavviso.
+- I video pubblici dei creator sono un caso meno grave. Il problema resta la regola UE, che vale per il client.
+
+### 4. Cosa serve per passare a pagamento
+- Passare da Free a Paid: collegare un account di fatturazione e prepagare almeno 10 $ [NV, snippet della pagina billing]. Se il saldo arriva a zero, tutte le chiavi dei progetti collegati smettono di funzionare insieme [NV]. Si può impostare un tetto di spesa per progetto nella pagina Spend di AI Studio [NV].
+- Crediti Google Cloud: 300 $ per 90 giorni per i nuovi clienti [NV, pagina cloud.google.com/free, data non verificata]. Questi crediti non valgono per i costi dell'API Gemini Developer (AI Studio) [NV]. Non contare su di essi.
+- Prezzo Gemini 3.1 Flash-Lite (GA dal 7 maggio 2026, secondo uno snippet) [NV, snippet della pagina prezzi ufficiale]: input testo, immagine o video 0,25 $/M token; audio 0,50 $/M; output, thinking incluso, 1,50 $/M. Il free tier è "free of charge".
+- Stima per noi [stima]: 300 clip da 60 s. Con circa 15.000 token di video a clip (258 token/s, valore di default, da verificare con il mediaResolution LOW), si hanno 4,5 M token di input, cioè circa 1,13 $. L'output è circa 1.000 token a clip, cioè 0,3 M, circa 0,45 $. Totale: circa 1,6 $ al mese, cioè circa 1,5 €. Fascia alta con audio fatturato a parte: circa 3 $ al mese.
+- Flash (non Lite) costa di più: non calcolato [NV].
+
+### 5. Alternative gratuite lecite (già provate, vedi 47 e 49)
+- Workers AI, piano gratuito: 10.000 neuroni al giorno [V, file 47].
+- `@cf/cloudflare/clef-omni` legge video e audio: massimo 2 video, 16 MiB e 60 s ciascuno [V, JSON, file 49]. Prova dal vivo: 2.375 token di input per una clip di 7,5 s [prova, file 49]. Classifica tema e tutorial, non trascrive e non conta ripetizioni.
+- Whisper large-v3-turbo per l'audio: circa 47 neuroni al minuto [V, file 47].
+- Termini Cloudflare sull'uso dei dati: non letti in questa ondata [NV].
+
+### Cosa fare
+1. Regola subito: niente dati personali o di salute sul free tier Gemini. Vale per la fase di coach.
+2. Scegliere tra: (a) fatturazione attiva e tier a pagamento, circa 2-3 $ al mese stimati, con dati conformi; (b) nessun Gemini per l'utente in Italia, usando Workers AI (clef-omni come filtro, Whisper per l'audio). Decisione dell'utente.
+3. In AI Studio controllare la colonna Billing Tier e le quote per modello, e annotare la data in `docs/knowledge/costi.md`.
+4. Quando `ai.google.dev` sarà autorizzato nella rete della sessione, leggere la versione attuale dei termini (23 marzo 2026) e confermare la clausola SEE/UK.
+5. Correzione alla riga precedente di questo file: la FAQ di billing "EEA incluso" non è stata riletta. Lo snippet diceva solo che l'Italia compare nella pagina regioni [NV].
+
+### Fonti (URL, da snippet o copie archiviate)
+- Termini archiviati 25/09/2025: https://ai.google.dev/gemini-api/terms-archive/terms_09_25_25
+- Termini archiviati 07/10/2025: https://ai.google.dev/gemini-api/terms-archive/terms_10_07_25
+- Termini archiviati 17/10/2025 e 18/12/2025: https://ai.google.dev/gemini-api/terms-archive/terms_10_17_25 e https://ai.google.dev/gemini-api/terms-archive/terms_12_18_25
+- Termini attuali (non letti): https://ai.google.dev/gemini-api/terms
+- Forum, clausola UE e posizione: https://discuss.ai.google.dev/t/clarification-on-only-paid-services-for-eea-ch-uk/107860 e https://discuss.ai.google.dev/t/free-tier-gemini-api-and-uk-eea-ch-does-you-re-in-the-uk-mean-the-developer-or-the-end-users/188180
+- Forum, errori di località: https://discuss.ai.google.dev/t/gemini-api-returns-400-failed-precondition-from-netherlands-vps-paid-tier-1/189840
+- Forum, 403 Billing Tier Unavailable: https://discuss.ai.google.dev/t/cannot-access-google-ai-studio-italy-36-years-old/110497 e https://discuss.ai.google.dev/t/request-for-manual-review-gemini-api-403-permission-denied-billing-tier-unavailable/187695
+- Billing: https://ai.google.dev/gemini-api/docs/billing
+- Prezzi: https://ai.google.dev/gemini-api/docs/pricing
+- Crediti Google Cloud: https://cloud.google.com/free
