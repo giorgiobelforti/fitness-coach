@@ -67,6 +67,13 @@ Sotto-divisione del progetto dedicata **solo** a come far interagire l'AI con In
 | `54-siti-ufficiali-creator.md` | Siti, blog e feed ufficiali dei creator seguiti |
 | `55-profilo-dedicato-guida.md` | Guida al profilo Instagram dedicato (Make/Windsor) |
 | `56-newsletter-coach.md` | Newsletter dei coach e lettura via email |
+| `57-workers-ai-termini-limiti.md` | Workers AI: termini (niente addestramento sui dati), limiti, deprecazioni, prove Whisper su mp4 grandi |
+| `58-gemini-a-pagamento-guida.md` | Gemini a pagamento dall'Italia: passi, costi, come mettere un tetto |
+| `59-qualita-consigli-griglia.md` | Studi sulla qualità dei contenuti fitness e griglia per pesare i consigli |
+| `60-proposta-watchlist.md` | Watchlist estesa (circa 90 fonti) |
+| `61-revisione-brief-v3.md` | Revisione indipendente del brief v3 |
+| `62-via-del-consenso.md` | Chiedere il permesso ai creator: licenze, modelli di email, opt-out TDM |
+| `63-revisione-brief-v4.md` | Seconda revisione indipendente (dossier 25–62) |
 | `watchlist.md` | Fonti da controllare a ogni aggiornamento |
 | `changelog.md` | Novità, settimana per settimana |
 

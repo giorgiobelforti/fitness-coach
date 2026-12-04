@@ -1,4 +1,7 @@
 # 04 – API ufficiali Meta e TikTok: quali leggono i reel dei trainer?
+
+> **Nota v4 (2026-12-04), dal brief del capo divisione:** oEmbed **non va usato nella pipeline** (termini Meta, solo front-end). Business Discovery su account di terzi richiede Advanced Access, App Review e Business Verification: la via praticabile è Make o Windsor (dossier `40`, `25`). Le scelte aggiornate sono in `00-brief-capo-divisione.md`.
+
 Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite").
 
 **Nota sul metodo.** In questo ambiente `developers.facebook.com` e `developers.tiktok.com` non sono raggiungibili (DNS bloccato dalla rete della sessione). Tutto ciò che segue sulle pagine ufficiali viene dagli snippet dei motori di ricerca, che puntano alle pagine di Meta e TikTok. Ogni dettaglio non letto direttamente dalla documentazione è marcato [NV]. Prima di costruire qualcosa, rileggere le pagine ufficiali da una rete che le raggiunge.

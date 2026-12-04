@@ -1,4 +1,7 @@
 # 44 – Facebook (Reels di Pagina) e Threads: ci sono vie più aperte?
+
+> **Nota v4 (2026-12-04), dal brief del capo divisione:** oEmbed **non va usato nella pipeline** (termini Meta, solo front-end). Le scelte aggiornate sono in `00-brief-capo-divisione.md`.
+
 Ricerca del 2026-12-04 (ricercatore-social, tema "Facebook e Threads").
 
 **Metodo e limiti.** 14 ricerche web (budget 18). `developers.facebook.com` non risolve da questa sessione (DNS bloccato): 2 tentativi di lettura diretta falliti. Tutto ciò che segue viene da snippet di motori di ricerca, quindi è [NV] salvo dove indicato. Prima di costruire qualsiasi cosa, rileggere le pagine Meta da una rete che le raggiunge. Da aggiungere alla rete della sessione: `developers.facebook.com` (per la lettura diretta).

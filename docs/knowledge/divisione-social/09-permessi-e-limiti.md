@@ -1,5 +1,8 @@
 # Permessi negati e limiti dell'ambiente di ricerca – 2026-12-04
 
+> **Nota v4 (2026-12-04), dal brief del capo divisione:** l'utente ha un **PC Windows**, non un Mac: dove si parla di Mac, leggere "PC Windows" (dossier `28`). Le scelte aggiornate sono in `00-brief-capo-divisione.md`.
+
+
 Cosa ha impedito le prove dal vivo, così l'utente può decidere cosa abilitare. Il file non contiene segreti.
 
 ## 1. Azioni negate dal controllo dei permessi (modalità auto)

@@ -1,5 +1,8 @@
 # 47 – Alternative gratuite a Gemini per capire un video di esercizi (audio + immagini)
 
+> **Nota v4 (2026-12-04), dal brief del capo divisione:** oEmbed fuori dalla pipeline. `clef-flash` **non** legge video: lo fa solo `clef-omni` (dossier `49`). Le scelte aggiornate sono in `00-brief-capo-divisione.md`.
+
+
 Data: 2026-12-04 · Ricercatore: `ricercatore-social` · Tema: se il free tier di Gemini si riduce, cosa usare?
 
 Legenda: [V] verificato su doc ufficiale letta · [NV] non verificato (snippet, terze parti, o pagina non raggiungibile) · [stima] calcolo nostro.

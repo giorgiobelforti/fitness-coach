@@ -1,4 +1,7 @@
 # 12 – oEmbed e pagine embed di Instagram e TikTok come accesso gratuito
+
+> **Nota v4 (2026-12-04), dal brief del capo divisione:** oEmbed **non va usato nella pipeline** (termini Meta, solo front-end; autore e miniatura rimossi). Le pagine embed restano escluse. Le scelte aggiornate sono in `00-brief-capo-divisione.md`.
+
 Ricerca del 2026-12-04 (ricercatore-social, ondata 3, tema "oEmbed e pagine embed").
 
 **Nota sul metodo.** In questa sessione `developers.facebook.com`, `developers.tiktok.com`, `www.tiktok.com` e `web.archive.org` non si aprono (DNS non risolto o bloccato). Il limite di ricerche web della sessione è stato raggiunto dopo **12 ricerche riuscite** (obiettivo: almeno 20). Quindi questo dossier è **incompleto**. Tutto ciò che è sulle pagine ufficiali viene da snippet di ricerca, non letto direttamente, e viene marcato [NV] salvo doppia conferma. Da fare: rileggere le pagine ufficiali e fare le prove della sezione finale da una rete che le raggiunge.

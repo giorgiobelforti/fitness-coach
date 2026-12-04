@@ -1,5 +1,8 @@
 # GitHub Actions come motore gratuito per Instagram e TikTok – ricerca del 2026-12-04
 
+> **Nota v4 (2026-12-04), dal brief del capo divisione:** l'utente ha un **PC Windows**, non un Mac: il runner self-hosted andrebbe su Windows, ma resta sconsigliato. La via consigliata è il "pull" del dossier `46`. Le scelte aggiornate sono in `00-brief-capo-divisione.md`.
+
+
 Tema: usare GitHub Actions per scaricare o leggere contenuti di Instagram e TikTok (cron, runner, minuti gratuiti, rischi).
 Metodo: ricerca web (6 query riuscite, con snippet dei risultati) e tentativo di lettura diretta delle pagine ufficiali.
 

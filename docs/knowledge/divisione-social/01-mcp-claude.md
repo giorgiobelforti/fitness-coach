@@ -1,5 +1,8 @@
 # MCP server, skill e integrazioni Claude/LLM con Instagram e TikTok – ricerca del 2026-12-04
 
+> **Nota v4 (2026-12-04), dal brief del capo divisione:** oEmbed **non va usato nella pipeline**: i termini Meta lo limitano alla visualizzazione front-end. Le scelte aggiornate sono in `00-brief-capo-divisione.md`.
+
+
 ## Sintesi
 1. Non esiste un MCP ufficiale di Anthropic, OpenAI o Google per leggere reel o TikTok di terzi. Tutto ciò che funziona passa da terze parti (scraper, API a pagamento, yt-dlp), perché le piattaforme non offrono accesso pubblico ai contenuti altrui.
 2. I candidati più utili sono **TranscriptFetch** (MCP con trascrizione IG/TikTok, 50 crediti gratis al mese, MIT) e **Apify** (MCP ufficiale che espone gli attori Instagram/TikTok). Entrambi a consumo, senza abbonamento fisso.
