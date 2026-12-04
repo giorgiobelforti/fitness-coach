@@ -74,6 +74,8 @@ Sotto-divisione del progetto dedicata **solo** a come far interagire l'AI con In
 | `61-revisione-brief-v3.md` | Revisione indipendente del brief v3 |
 | `62-via-del-consenso.md` | Chiedere il permesso ai creator: licenze, modelli di email, opt-out TDM |
 | `63-revisione-brief-v4.md` | Seconda revisione indipendente (dossier 25–62) |
+| `64-verifica-brief-v5.md` | Verifica finale: punti delle revisioni risolti o no |
+| `65-piano-test-utente.md` | Piano di test e decisioni per l'utente |
 | `watchlist.md` | Fonti da controllare a ogni aggiornamento |
 | `changelog.md` | Novità, settimana per settimana |
 
