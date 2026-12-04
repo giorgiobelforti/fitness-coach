@@ -97,4 +97,4 @@ Sostituire `ACCOUNT_ID` e `TOKEN` con i valori dei segreti; non salvarli nel rep
 - https://developers.cloudflare.com/bots/concepts/bot/signed-agents (da risultato di ricerca)
 - https://radar.cloudflare.com/bots/directory/cloudflare-browser-rendering (da risultato di ricerca)
 
-Non aperte (404 o DNS non risolto, in questa sessione): pagine limiti e prezzi di Browser Rendering/Run su GitHub e su developers.cloudflare.com. Ricerca web esaurita dopo circa 14 query: da completare con un nuovo turno.
+Non aperte (404 o DNS non risolto, in questa sessione): pagine limiti e prezzi di Browser Rendering/Run su GitHub e su developers.cloudflare.com. Ricerca web: solo 3 ricerche riuscite su 6 tentativi, poi il limite di ricerca del turno è stato raggiunto. Mancano le ricerche su limiti Browser Run gratuiti, testimonianze Instagram/TikTok e dimensione massima audio Whisper: da completare con un nuovo turno. Totale query in questo turno: circa 20 tra ricerche e pagine aperte, di cui molte 404.

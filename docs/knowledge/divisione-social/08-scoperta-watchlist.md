@@ -69,7 +69,7 @@ Regola pratica: passare il creator al coach solo se 1 e 5 sono ok e almeno 2 deg
 - **Meta**: `top_media` degli hashtag cambierà dal 2027-02-16 con un nuovo algoritmo di ricerca e includerà i Reel (docs `ig-hashtag/top-media`, snippet). Il changelog Instagram Platform del 2026-06-22 non parla di hashtag; quello del 2026-07-30 riguarda `media_url` omesso per download disattivati o copyright (Business Discovery). Graph API v26.0 rilasciata il 2026-07-29 [NV, contenuto non letto].
 - **TikTok**: changelog Research Tools di maggio-giugno 2026 (campi favoriti, nomi dei commenti). Data pipeline ampliata nel febbraio 2026. Le due versioni della changelog (inglese e cinese) hanno date diverse: verificare sulla pagina ufficiale.
 - **Apify**: changelog degli attori Instagram ufficiali con una correzione il 2026-11-25. Un attore TikTok di terze parti ha rimosso la modalità "account" nella versione 1.2 (2026-05-22) perché TikTok non espone più le liste video nell'HTML pubblico: conferma che gli scraper per profili TikTok si rompono spesso.
-- **Registri MCP**: il registro ufficiale (Model Context Protocol) è la fonte canonica (solo metadati, nessuna recensione). Smithery: secondo uno snippet, il proxy e gli host `run.tools` / `server.smithery.ai` finiscono il 2026-10-31, dopo l'acquisizione da parte di Arcade.dev (agosto 2026) [NV]. Glama ha circa 111–125k server, mcp.so ~21k [NV, conteggi molto diversi tra fonti]. Nessuna fonte trovata su un server MCP di Apify (da verificare nei registri).
+- **Registri MCP**: il registro ufficiale (Model Context Protocol) è la fonte canonica (solo metadati, nessuna recensione). Smithery: secondo uno snippet, il proxy e gli host `run.tools` / `server.smithery.ai` finiscono il 2026-10-31, dopo l'acquisizione da parte di Arcade.dev (agosto 2026) [NV]. Glama ha circa 111–125k server, mcp.so ~21k [NV, conteggi molto diversi tra fonti]. Server MCP di Apify: **verificato** nel registro MCP ufficiale come `com.apify/apify-mcp-server` (vedi "Verifica ondata 2").
 - **Newsletter**: TLDR AI (gratuita, feriale, per tecnici); Ben's Bites: ci sono dubbi su proprietà e frequenza (2 uscite/settimana o giornaliera) e la fonte dice che è cambiata la proprietà nel 2024: verificare su bensbites.com prima di iscriversi.
 - **Reddit**: GummySearch (strumento di ricerca dei subreddit) avrebbe chiuso a dicembre 2026 secondo una sola fonte [NV, non confermato]. F5Bot per gli alert su parole chiave (gratis).
 
@@ -82,9 +82,9 @@ Regola pratica: passare il creator al coach solo se 1 e 5 sono ok e almeno 2 deg
 6. **Aggiornare la nota sui prezzi Apify** (2,30 vs 1,90 $/1000) con il prezzo reale della pagina dell'attore, alla prima run.
 
 ## Domande aperte
-- Qual è il prezzo corrente di apify/instagram-hashtag-scraper (2,30 o 1,90 $/1000)? [NV]
-- Il registro ufficiale MCP ha un server Apify? Quale? [NV]
-- Esiste un feed RSS per i changelog Meta e TikTok? Non trovato: va controllato a mano sulla pagina changelog.
+- Qual è il prezzo corrente di apify/instagram-hashtag-scraper (2,30 o 1,90 $/1000)? [NV] Ancora discordante: la pagina prezzi di apify.com non si apre da qui.
+- Il registro ufficiale MCP ha un server Apify? Sì: `com.apify/apify-mcp-server` [V] (vedi verifica ondata 2).
+- Esiste un feed RSS per i changelog Meta e TikTok? Per Instagram Platform non confermato. Per il changelog Messenger di Meta esiste un feed (snippet). TikTok non raggiungibile: [NV].
 - Il checker CreatorDB è affidabile? Non trovato alcun test indipendente.
 
 ## Fonti (URL)

@@ -7,13 +7,13 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
 1. **Nessuna API ufficiale permette di scaricare o trascrivere reel pubblici di terzi per un privato.** Le API ufficiali leggono metadati (didascalia, data, link, conteggi) e, solo in parte, l'URL del video. Non danno trascrizioni.
 2. **Meta, la via più utile e gratuita:** Business Discovery (Graph API) con un account Instagram *dedicato* (Creator o Business) e un token. Restituisce didascalie, permalink, data, like/commenti e a volte `media_url` (URL video, firmato e a scadenza). È la base lecita per "elenco dei reel recenti del trainer + didascalia". Costo: 0 €.
 3. **TikTok, nessuna via utile per un privato.** Display API legge solo i *propri* video. Research API è riservata a ricercatori di università non profit (USA/Europa). Commercial Content API riguarda solo le inserzioni pubblicitarie. Resta oEmbed, che dà metadati di un singolo link, e l'Embed Player, che mostra il video ma non lo rende analizzabile.
-4. **Cambiamenti 2025-2026 rilevanti:** Instagram Basic Display API è spenta (4 dic 2024); oEmbed Instagram è senza token (maggio/giugno 2026); Business Discovery ha restrizioni su `media_url` e sulle visualizzazioni (luglio/settembre 2026). Threads ha la ricerca per parola chiave, ma richiede App Review.
+4. **Cambiamenti 2025-2026 rilevanti:** Instagram Basic Display API è spenta (4 dic 2024, [NV]); oEmbed Instagram è senza token (maggio/giugno 2026, [V]); Business Discovery ha restrizioni su `media_url` (giugno/luglio 2026, [V]), mentre `view_count` è stato ampliato e non ristretto (aprile 2026, [V]). Threads ha la ricerca per parola chiave, ma richiede App Review.
 5. **Per il coach:** combinare Business Discovery (lista + didascalie, gratis, lecito) con il fornitore a pagamento già previsto (Apify) solo per i video, ammettendo il rischio ToS. Le trascrizioni restano il pezzo non coperto da nessuna API ufficiale.
 
 ## Strumenti/fonti
 | Strumento | Cosa dà | Serve | Costo | Per i reel di terzi? | Stato |
 |---|---|---|---|---|---|
-| **Instagram Graph API – Business Discovery** | Account Business/Creator di terzi: didascalia, permalink, timestamp, like/commenti, view_count, `media_url` quando disponibile | Account IG professionale *interrogante* (dedicato), Facebook Login con Pagina Facebook collegata [NV], token | 0 € | **Sì, solo metadati e URL video a scadenza** | Funziona [NV su account reale] |
+| **Instagram Graph API – Business Discovery** | Account Business/Creator di terzi: didascalia, permalink, timestamp, like/commenti, view_count, `media_url` quando disponibile | Account IG professionale *interrogante* (dedicato), Facebook Login con Pagina Facebook collegata [NV], token | 0 € | **Sì, solo metadati e URL video a scadenza** | Funziona su account propri [V]; su account di terzi in modalità sviluppo: probabilmente no, serve App Review [NV] |
 | **Instagram oEmbed** | Per un singolo URL pubblico: HTML embed, miniatura, autore (titolo/didascalia [NV]) | Nessun token dal 2026 (vedi Novità) | 0 € | Sì, un link per volta; niente elenco | Funziona (tokenless) |
 | **Instagram Hashtag Search** | Media recenti/popolari per hashtag (ID, permalink, caption, tipo) | App Review per *Public Content Access* + `instagram_basic`; max 30 hashtag uniche/7 giorni | 0 € | Per scoprire, non per leggere un profilo | Richiede review [NV] |
 | **Instagram Content Publishing** | Pubblicare sul *proprio* account | Account professionale | 0 € | **No** (scrittura) | Non utile |
@@ -39,8 +39,8 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
   - Chi pubblica può nascondere like, commenti, visualizzazioni, condivisioni: i campi non tornano.
   - Gli account con verifica dell'età non compaiono.
   - I reel con download disattivato dal titolare non restituiscono i dati di download.
-  - Dal 28 set 2026 i media restituiti da Business Discovery hanno le stesse protezioni di download e copyright dell'app; la didascalia continua a tornare. Un post può avere `config_issue: CAPTION_NOT_ATTACHED` se la didascalia non passa un controllo di integrità.
-  - Limite di frequenza: una fonte segnala 1.000 query per utente all'ora [NV]. Le formule "200 chiamate/ora" o "4800 × impressioni" sono di terzi e non verificate. Per le chiamate Instagram Platform vale il Business Use Case rate limit, e l'intestazione `X-Business-Use-Case` indica il tempo di attesa stimato.
+  - Il controllo su download e copyright per `business_discovery{media}` risulta dal changelog del 22 giu 2026 (non dal 28 set): `id`, `permalink`, `caption` e `timestamp` tornano normali [V, snippet]. La data del 28 set 2026 e `config_issue: CAPTION_NOT_ATTACHED` non sono stati trovati [NV].
+  - Limite di frequenza: 1.000 query per utente all'ora per la Discovery API, da 240 (changelog Meta, 22 giu 2026) [V, snippet]. Il "200 chiamate/ora" non ha fonte Meta: l'unico "200 ogni ora" trovato è di un connettore AWS Glue per Instagram Ads, quindi è smentito per Business Discovery. Il regime (Business Use Case o Platform rate limit) è discordante tra le fonti [NV]. L'intestazione `X-Business-Use-Case` indica il tempo di attesa stimato per le chiamate BUC. La formula "4800 × impressioni" non è verificata.
 - **Cosa NON dà:** trascrizione, sottotitoli, file video stabile. Il `media_url` è un link firmato che scade in circa un giorno (la CDN non restituisce più il contenuto dopo la cancellazione o la scadenza).
 - **Ci serve scaricare il video?** Il `media_url` è pensato per mostrare il contenuto nell'app, non per scaricarlo. Scaricare e analizzare il file va contro i termini di Instagram [NV sul testo dei termini]. È il punto grigio già segnalato in `../social-instagram-tiktok.md`.
 
@@ -49,7 +49,7 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
 2. Passarlo ad account **Creator** o **Business** (gratuito, nelle impostazioni dell'app IG). Business Discovery lavora solo con account professionali, anche quello che interroga [NV].
 3. Creare una **Pagina Facebook** gratuita e collegarla al profilo IG. Il percorso "Facebook Login" lo richiede; il percorso "Instagram Login" potrebbe non avere Business Discovery [NV].
 4. Su developers.facebook.com (da una rete che lo raggiunge), creare un'app di tipo Business, aggiungere il prodotto Instagram, collegare l'account dedicato come ruolo di test/amministratore.
-5. In modalità sviluppo, verificare con Graph API Explorer che `business_discovery` funzioni su un profilo pubblico di prova. Non è chiaro se in modalità sviluppo funzioni anche su profili di terzi senza App Review [NV]: è il primo test da fare.
+5. In modalità sviluppo, verificare con Graph API Explorer che `business_discovery` funzioni su un profilo pubblico di prova. Non è chiaro se in modalità sviluppo funzioni anche su profili di terzi senza App Review [NV]: è il primo test da fare. Le linee guida App Review di Meta dicono che l'accesso a dati di account non posseduti né gestiti richiede App Review e Business Verification: quindi probabilmente no [NV, inferenza].
 6. Generare un token di accesso a lunga durata (circa 60 giorni, da rinnovare) [NV sulla durata attuale]. Salvarlo come segreto del Worker (mai nel repo).
 7. Chiamata tipo (da confermare): `GET /{ig-user-id}?fields=business_discovery.username(<handle>){media.limit(4){caption,permalink,timestamp,media_type,media_url,like_count,comments_count,view_count}}`.
 8. Se servono più di pochi profili o più volte al giorno, controllare il limite di frequenza nelle intestazioni.
@@ -58,7 +58,7 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
 
 **oEmbed Instagram (senza token).**
 - Dal 2026 è chiamabile senza token: il changelog di Instagram riporta 15 maggio 2026, il post del blog di Meta del 15 giugno 2026 [le date non coincidono]. Il post dice anche che Meta oEmbed non richiede più App Review per incorporare contenuti pubblici. Le approvazioni esistenti restano valide, e il token dà limiti di frequenza più alti.
-- Parametro: `url`. Restituisce HTML embed, miniatura, autore. Il campo `title` o didascalia [NV]: il nostro file precedente dice "didascalia", da verificare su una risposta reale.
+- Parametro: `url`. Endpoint Graph: `GET https://graph.facebook.com/v25.0/instagram_oembed?url=...` [V, esempio nel blog Meta; snippet]. Nel 2025 Meta ha tolto `thumbnail_url`, `thumbnail_width`, `thumbnail_height` e `author_name` da `/instagram_oembed` [NV, snippet del post 8 apr 2025, non letto]. Nessuna fonte cita `title`. Quindi la didascalia probabilmente NON arriva da oEmbed: il dato precedente è smentito [NV], da confermare con una risposta reale.
 - Solo contenuti pubblici. Serve un link per volta: non elenca i post di un profilo.
 - Per un privato è la via più semplice per "dammi la didascalia di questo reel" senza account dedicato, ma non va usata in massa senza un limite di frequenza.
 
