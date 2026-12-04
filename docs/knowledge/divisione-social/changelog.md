@@ -2,6 +2,24 @@
 
 Voci più recenti in alto. Il controllo settimanale automatico (lunedì 03:17, ora italiana) aggiunge qui le novità.
 
+## 2026-12-04 (sera, ondate 4–9) – Brief v3
+- **Nuovi dossier `25`–`56`:**
+  - Windsor e alternative, Make "Watch public user posts";
+  - Windows, coach YouTube, Skool;
+  - podcast, newsletter, siti ufficiali, export GDPR;
+  - browser agentici, AI native, Facebook/Threads, Rumble, archivi;
+  - Workers AI video, Media Transformations, profilo dedicato.
+- **Allerta:** i termini Gemini (copia 2025) dicono "solo Paid Services" per gli utenti in SEE/CH/UK, e sul free tier i dati vengono usati da Google. Testo 2026 [NV].
+- **Prove dal vivo su Workers AI:**
+  - Gemma 4 26B vision valuta lo squat da un fotogramma (45 neuroni);
+  - clef-flash classifica le didascalie (3 su 3 giuste, 0,4 s);
+  - clef-omni classifica un video mp4 usando l'audio (2.400 token).
+- **Apify Free:** gli attori di terze parti a pagamento girano solo in demo. Campo dei sottotitoli TikTok di Clockworks: `videoMeta.subtitleLinks`.
+- **Cloudflare Media Transformations:** frame/spritesheet/audio, 5.000 operazioni gratis al mese, richiede una zona [V].
+- **YouTube API:** dati da aggiornare o cancellare entro 30 giorni. Skool: scraping vietato, nessuna API pubblica.
+- **yt-dlp.exe x64:** include curl_cffi [V README].
+- **Bing Search API:** ritirata l'11/08/2025.
+
 ## 2026-12-04 (notte) – Correzioni su richiesta dell'utente
 - L'utente ha un **PC Windows**, non un Mac. Il Piano B del brief è riscritto per Windows: yt-dlp, Utilità di pianificazione, PowerShell `Invoke-RestMethod`.
 - **Lacuna colmata: Windsor.ai** (dossier `25`). Il connettore "Instagram Public" usa Business Discovery con l'app già approvata di Windsor: con un profilo Creator dedicato dà le didascalie dei creator senza la nostra App Review. Free con 1 fonte e 30 giorni [NV]. Niente video.

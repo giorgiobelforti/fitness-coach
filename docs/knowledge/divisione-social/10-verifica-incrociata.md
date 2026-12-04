@@ -157,3 +157,35 @@ Verifica da zero (2026-12-04). Ricerche web usate: 10 su 15. Pagine Apify lette 
 - clockworks/free-tiktok-scraper: uno snapshot indica utenti mensili diversi dall'altro (854 contro circa 1,5K). Il prezzo è invece concorde a 4,00 $.
 - clockworks/tiktok-scraper: il prezzo di 0,005 $ per evento viene da un issue page vecchio. La tabella attuale non è stata trovata.
 - Nessun "ultimo agg." trovato per nessun attore. Tutti i dati sono da snippet, nessuno da pagina aperta.
+
+## Ondata 9 – verifica indipendente
+
+Verifica da zero (2026-12-04). Dossier 46-54 non letti. Ricerche web usate: 14 su 15. WebFetch: 10, di cui 5 riusciti (Cloudflare docs su raw.githubusercontent.com, repo cloudflared, PR n8n su github.com) e 5 con 404 (percorsi GitHub non trovati). Pagine primarie lette: docs Media Transformations (pagina stream/transform-videos), changelog Cloudflare 2025-06-10, pagina pricing Media Transformations (stream/pricing), README cloudflared, PR n8n-io/n8n #43028. Pagina primaria di clef-omni: NV (404 su tutti i percorsi provati). Pagine Make, Windsor, Microsoft, Brave, Rumble, Prehab: solo snippet e blog di terzi.
+
+| Affermazione | Valore trovato | Fonte con data | Fiducia |
+|---|---|---|---|
+| 1. Media Transformations: 5.000 gratis/mese; input max 100 MB e 10 min; serve una zona; mode frame, spritesheet, audio | Confermato. 5.000 unità gratis/mese, poi 0,50 $ ogni 1.000 unità uniche. Input 100 MB e 10 min (il limite è salito da 40 MB il 10/06/2025). Zona con trasformazioni attive: obbligatoria. Modi: video, frame, spritesheet, audio. Fatturazione attiva dal 01/11/2025. Il cambio di fatturazione del binding Images del 01/07/2026 riguarda Images, non Media: NV per Media | Docs Cloudflare raw, stream/transform-videos (letta 2026-12-04); pricing Media Transformations (letta 2026-12-04); changelog 2025-06-10 | Alta |
+| 2. Tunnel gratuito; Quick Tunnel trycloudflare senza account; dominio per hostname stabile | Software gratuito (Apache-2.0, README cloudflared). README: TryCloudflare serve per testare prima di aggiungere un sito, quindi senza dominio, ma la pagina non lo dice esplicitamente. Senza account e con URL casuale: solo da blog di terzi. Durata: fonti discordanti (60 min contro fino a Ctrl-C). Dominio per hostname stabile: NV | README github.com/cloudflare/cloudflared (letto 2026-12-04); blog di terzi (snippet, 2026) | Media (senza account); NV (dominio) |
+| 3. clef-omni: video max 2, 16 MiB, 60 s | Confermato solo da snippet: max 2 video, 16 MiB e 60 s ciascuno, campionati a 2 fps. I 16 MiB sono condivisi con l'audio e riferiti al decodificato (il base64 pesa di più). Circa 256 token per secondo di video. Input come data URL base64, non URL remoti (blog terzi) | Snippet di ricerca su docs Cloudflare e MarkTechPost (2026-10-11). Pagina primaria: 404 | Media |
+| 4. Make Free: 1.000 crediti/mese; intervallo minimo 15 min; 2 scenari attivi | Concordi in più blog: 1.000 crediti/mese, 2 scenari attivi, 15 min di minimo. Core: 1 min e scenari illimitati. Prezzo Core discordante (circa 9-16 $/mese) | Solo blog di terzi (2026). Pagina make.com: non letta | Media-bassa |
+| 5. Windsor Free: 1 account di terzi in Instagram Public | Piano free: 1 utente, 1 fonte dati, 1 account in totale (non specifico per Instagram). Il connettore Instagram Public esiste (pagina vendor). Requisito Business/Creator per profili pubblici: discordante (una pagina sì, una no) | Pagine windsor.ai (dichiarazioni del vendor) e blog terzi (2026) | Media-bassa |
+| 6. Bing Search API ritirata l'11/08/2025 | Confermato da più fonti concordi: ritirata l'11/08/2025, nuove chiavi non emesse. Annuncio: 12 o 15 maggio 2025 (discordanza). HTTP 410 sugli endpoint: NV. Pagina Microsoft: non letta | Snippet di 8+ articoli secondari (2026) | Media-alta |
+| 6b. Brave Search API senza piano gratuito dal 2026 | Vero in parte. Dal 12/02/2026 non c'è più il piano free con 2.000 query: resta un credito di 5 $/mese (circa 1.000 ricerche) con carta obbligatoria. FAQ Brave (riportata): "We do not offer a standalone free plan". Una fonte dissente (agentdeals.dev) | Articoli 2026 di terzi (snippet). brave.com/search/api: non letto | Media |
+| 7. Common Crawl: indice CDX consultabile gratis con output JSON | Formato confermato: index.commoncrawl.org/CC-MAIN-...-index?url=...&output=json, output NDJSON (una riga = un JSON). Elenco crawl: collinfo.json. Gratuità non dichiarata: inferita da richieste senza login | Snippet di tutorial e blog (2026). commoncrawl.org sulla gratuità: non letto | Alta (formato); Media (gratuità) |
+| 8. Rumble: termini vietano accesso automatizzato senza permesso | Confermato da più fonti secondarie: vietati accesso automatizzato e raccolta sistematica senza permesso scritto. Live Stream API citata come uso consentito | PR thelabcat/cocorum #40 (snippet); guide di scraping (terzi). Termini Rumble: non letti | Media |
+| 9. Prehab Guys: libreria esercizi a pagamento | Confermato. Prehab Professional: Standard 189 $/anno (circa 16 $/mese), Plus 289 $/anno, prova gratuita di 7 giorni sui piani annuali. Pagina più vecchia: 19 $/mese o 144 $/anno. App Prehab separata: 199,99 $/anno | Pagina ufficiale Prehab Professional (snippet, data NV) | Media-alta (a pagamento); Media (prezzo) |
+| 10. n8n 2.x/3.x su Windows solo via Docker (npm non supportato?) | 2.x: risposta trovata. npm install -g n8n era rotto da 2.46.0 su ogni macchina ("unsupported platform", causa: dipendenze musl). La PR #43028 è stata unita il 04/11/2026 e rilasciata in n8n@2.48.0 il 10/11/2026: quindi npm è di nuovo supportato dalla 2.48.0 (dato dalla PR, non dalle note di rilascio). 3.x solo Docker: solo da guide di terzi, NV. Node richiesto: discordante (Node 24+ contro 20.19-24.x) | PR n8n-io/n8n #43028 (letta 2026-12-04); guide di terzi (snippet, 2026) | Alta (2.x, dalla PR); Bassa (3.x Docker-only) |
+
+### Discrepanze
+
+- 1. Cloudflare Media: il binding Workers, dopo la beta, si fattura per singola operazione e non per unità uniche (pagina pricing). Non era nella lista.
+- 2. Tunnel: durata del Quick Tunnel discordante (60 min contro fino a Ctrl-C). Dominio per hostname stabile: NV.
+- 3. clef-omni: solo snippet, pagina primaria non raggiunta. I 16 MiB valgono per il decodificato.
+- 4. Make: Core 9 $ contro 16 $/mese. Tutte le fonti sono di terzi.
+- 5. Windsor Instagram Public: una pagina richiede account Business/Creator, un'altra basta l'handle.
+- 6. Bing: annuncio del ritiro 12 maggio contro 15 maggio 2025.
+- 7. Brave: esiste ancora un credito di 5 $/mese, quindi "senza piano gratuito" è vero solo in parte. Una fonte dissente.
+- 8. n8n npm: era rotto da 2.46.0 e riparato in 2.48.0 (secondo la PR). Il "?" della domanda è risolto. 3.x Docker-only: NV.
+- 9. n8n Node: guida che dice Node 24+ contro test che dice 20.19-24.x.
+- 10. Prehab: 144 $/anno (pagina vecchia) contro 189 $/anno (pagina attuale).
+- 11. Rumble: termini solo da fonti secondarie, la pagina primaria non è stata letta.
