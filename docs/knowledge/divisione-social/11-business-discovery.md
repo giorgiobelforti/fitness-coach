@@ -115,6 +115,22 @@ Tempi stimati per una persona che non ha mai usato Meta for Developers.
 - Per quanto resta valido `media_url` quando è presente? [NV]
 - `view_count`: restano solo visualizzazioni Instagram? (fonti contraddittorie)
 
+## Verifica ondata 2-bis (2026-12-04)
+
+**Metodo.** Ricerche web di questa ondata incluse nel budget condiviso (15). `developers.facebook.com` non risolve da questa sessione: dati da snippet. Nessun Stack Overflow utile trovato.
+
+| Punto | Esito | Fonte | Nota |
+|---|---|---|---|
+| Modalità sviluppo su account di terzi senza App Review | risolta: probabilmente no | Guida App Review Meta (snippet) | Standard Access solo per account propri o con ruolo; altri account professionali: Advanced Access |
+| Advanced Access per `instagram_basic` / `instagram_manage_insights` | parziale | Doc App Review; doc Business Discovery (snippet) | Regola confermata. Il reading request usa `instagram_basic`, `instagram_manage_insights`, `pages_read_engagement` (snippet) |
+| Advanced Access per `instagram_business_basic` | segnalazione singola, non ufficiale | Thread community Meta | Pulsante assente con account di test |
+| Esperienze 2025-2026 (Stack Overflow, GitHub, forum) | nessun SO; forum Meta | Thread Meta | "Invalid user id" (code 110, subcode 2207013); `media_url` mancante su alcuni account. Nessun fix confermato |
+| `media_url` omesso (30 lug 2026, copyright, download reel off) | confermata | Changelog 30 lug 2026; doc copyright detection | Risposta 200. Campo `copyright_check_information` per diagnosi |
+| `view_count` (22 giu 2026) | ancora contraddittorio | Snippet diversi | Dato secondario |
+| Business Discovery con percorso Instagram Login | ancora NV | Non cercato | Non contare su di esso |
+
+**Correzioni in linea:** Sintesi punto 1 e domanda aperta sulla modalità sviluppo aggiornate con la regola Advanced Access.
+
 ## Fonti (dagli snippet di ricerca, non lette direttamente)
 - Business Discovery (Facebook Login): https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-facebook-login/business-discovery
 - IG User – Business Discovery (riferimento): https://developers.facebook.com/documentation/instagram-platform/instagram-graph-api/reference/ig-user/business_discovery

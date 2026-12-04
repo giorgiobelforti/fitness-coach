@@ -50,13 +50,13 @@
 - Conseguenza: scaricare l'mp4 nello stesso ciclo in cui si riceve il link (già previsto nel nostro piano); se scade, rilanciare l'attore sul singolo post. Non salvare il link come riferimento.
 
 ### Aspetti legali
-**Termini di servizio.** Instagram e TikTok vietano la raccolta automatica non autorizzata. Il testo di Instagram citato da fonti secondarie vieta "creare account o accedere/raccogliere informazioni in modo automatico senza permesso espresso" (testo di un documento del 2019, [NV] per la versione attuale). I ToS sono un contratto: la conseguenza è il blocco dell'account o, in casi estremi, una causa civile, non una sanzione penale. Fonte: Help Center Instagram.
+**Termini di servizio.** Instagram e TikTok vietano la raccolta automatica non autorizzata. Il testo di Instagram citato da fonti secondarie vieta "creare account o accedere/raccogliere informazioni in modo automatico senza permesso espresso" (testo confermato da due fonti indipendenti per il 2019; versione 2026 ancora [NV], help center non raggiungibile da qui). I ToS sono un contratto: la conseguenza è il blocco dell'account o, in casi estremi, una causa civile, non una sanzione penale. Fonte: Help Center Instagram. TikTok: una fonte di tracciamento (ConductAtlas, copia datata 2026-05-05) riporta la clausola che vieta di estrarre dati con mezzi automatici senza approvazione scritta di TikTok USDS Joint Venture; testo primario non raggiunto [NV].
 
 **Meta contro Bright Data (2024).** Il giudice Chen (N.D. Cal.) ha concesso a Bright Data il giudizio sommario nel gennaio 2024: i termini di Meta regolano "l'uso" dei prodotti da parte di chi è iscritto, quindi lo scraping senza login di dati pubblici non è coperto dal divieto. Il giudice ha anche respinto l'argomento di Meta sulla clausola di sopravvivenza; la distinzione Facebook/Instagram che avevo scritto non è verificata [NV]. A febbraio 2024 Meta ha ritirato la causa (TechCrunch, 26/02/2024) [V]; che sia stata senza pregiudizio e che Meta abbia rinunciato all'appello è [NV] (una sola fonte, un post LinkedIn). La sentenza è specifica: non stabilisce che ogni scraping di dati pubblici sia lecito. Bright Data la presenta come una vittoria ampia; il testo della decisione è più stretto.
 
 **hiQ v. LinkedIn.** Il 9° Circuito (aprile 2022) ha confermato un'ingiunzione preliminare: il CFAA probabilmente non si applica allo scraping di dati pubblici LinkedIn [V]. Non è una sentenza di merito. Il caso si è poi chiuso a favore di LinkedIn su un punto contrattuale (violazione dello User Agreement) [NV]. Una fonte meno autorevole parla di un accordo da 500.000 dollari e della chiusura di hiQ [NV].
 
-**Meta, termini sulla raccolta automatizzata.** Il divieto (Facebook ToS 3.2.3) copre la raccolta con mezzi automatici senza permesso, loggati o no. Una fonte del 2026 indica una data di efficacia del 7 ottobre 2024 [NV]. Nel 2026 Meta ha aggiornato i termini commerciali per i siti aziendali (efficaci dal 30 ottobre 2026, fonti secondarie [NV]): riguarda Meta che scansiona, non chi scansiona Meta.
+**Meta, termini sulla raccolta automatizzata.** Il divieto (Facebook ToS 3.2.3) copre la raccolta con mezzi automatici senza permesso, loggati o no. Una fonte secondaria (Thunderbit) indica che le Automated Data Collection Terms di Meta, efficaci dal 7 ottobre 2024, vietano bot e scraper senza permesso scritto: testo primario non raggiunto [NV]. Nel 2026 Meta ha aggiornato i termini commerciali per i siti aziendali (efficaci dal 30 ottobre 2026, fonti secondarie [NV]): riguarda Meta che scansiona, non chi scansiona Meta.
 
 **Diritto d'autore (Italia e UE).**
 - Un reel è un'opera audiovisiva protetta. Scaricare l'mp4 è una riproduzione. Analizzarlo a fini di studio personale senza diffonderlo è un uso a basso impatto, ma non ho trovato fonti che dicano esplicitamente che rientri nelle eccezioni.
@@ -129,6 +129,26 @@ Limite incontrato: il budget di ricerca web del turno (200 chiamate, condiviso t
 - Durata degli URL TikTok e Instagram (resta una questione di fonti contrastanti).
 - Discussioni della community su HN e Reddit.
 
+## Verifica ondata 2-bis (2026-12-04)
+
+Budget: 9 ricerche web su 15 e 4 pagine lette (GitHub, social-vision, SousVid, ClawdBites). Non raggiungibili da questo ambiente (DNS bloccato): eur-lex.europa.eu, legislation.gov.uk, tiktok.com, help.instagram.com, tikneuron.com. Per chiuderle serve abilitarle nella rete della sessione. Non sono un avvocato: le voci legali restano con la fonte.
+
+| Affermazione | Esito | Fonte | Nota |
+|---|---|---|---|
+| Instagram ToS: divieto di raccolta automatica "senza permesso espresso" | Risolta per il testo 2019; versione 2026 ancora NV | Copia in atti giudiziari (lb7.uscourts.gov, 2019) e snippet help center | Help center non apribile |
+| TikTok ToS: divieto di estrazione automatica senza approvazione scritta | Parziale: fonte terza, testo primario NV | ConductAtlas (ultimo aggiornamento dichiarato 2026-05-05); copia US 08/2024 (GMU) | Anche i termini pubblicitari (TikTok Promote, TikTok One) vietano lo scraping |
+| Meta: Automated Data Collection Terms, efficaci dal 7/10/2024 | Parziale, testo primario NV | Thunderbit (secondaria) | Meta non ha messo nei termini una clausola sul rispetto di robots.txt (Nieman Lab, snippet) |
+| Direttiva 2019/790 art. 4: testo e opt-out | Struttura confermata; testo NV | Commentari (snippet): eccezione TDM salvo riserva espressa dei diritti | EUR-Lex non raggiungibile. La formula "leggibile da macchina" non è stata letta nel testo ufficiale |
+| Meta: opt-out TDM dichiarato | Non trovato [NV] | Meta indica robots.txt come canale; crawler meta-externalagent (fonte secondaria) | Non ho letto robots.txt di Instagram |
+| TikTok: opt-out TDM dichiarato | Non trovato [NV] | robots.txt esiste (contenuto non letto); opt-out AI training via impostazioni e modulo (Redact, secondaria) | Nessun effetto sul training dichiarato |
+| AI Act art. 53(1)(c) e Code of Practice | Quadro risolto; testo del Regolamento NV | Commentari e materiali UE (snippet) | L'obbligo è del fornitore del modello GPAI, non dell'utente. Per uso personale questa norma non crea obblighi diretti (mia lettura, non parere legale) |
+| TikNeuron: prezzo | Parziale | TrustMRR (terza parte): Free 20 crediti; Pro 7,49 $/mese, 500 crediti; Business 24 $/mese, 1.800 crediti | tikneuron.com non raggiungibile. Non chiaro se l'MCP ha un costo a parte |
+| social-vision: motore di trascrizione | Ancora NV | Pagina GitHub: "sceglie il miglior motore"; topic "whisper" | Nessuna chiave richiesta (dichiarato). Codice in scripts/ non letto |
+| SousVid: stato | Parziale | GitHub: MIT, 18 stelle, 20 commit, nessuna data | Chiave OpenRouter richiesta; se la didascalia contiene la ricetta, salta Whisper. Data ultimo commit NV |
+| ClawdBites: stato | Parziale | GitHub kylelol/clawdbites: MIT, 0 stelle, 8 commit, Whisper locale senza chiave | Chiave del modello visione NV. ClawHub segnala lo skill come sospetto (snippet): leggere il codice prima di usarlo |
+
+Domande aperte: abilitare eur-lex, tiktok.com, help.instagram.com, tikneuron.com; leggere robots.txt di Instagram; leggere scripts/ di social-vision per il motore.
+
 ## Fonti (URL)
 - Instaloader PR #2706 (doc_id): https://github.com/instaloader/instaloader/pull/2706
 - Issue TikTok X-Bogus (obscura #1526): https://github.com/h4ckf0r0day/obscura/issues/1526
@@ -157,3 +177,20 @@ Limite incontrato: il budget di ricerca web del turno (200 chiamate, condiviso t
 - (ondata 2) Meta v. Bright Data, analisi del giudice Chen (Eric Goldman, guest post): https://blog.ericgoldman.org/archives/2024/01/game-on-bright-data-scores-major-victory-in-web-scraping-dispute-with-meta-guest-blog-post.htm
 - (ondata 2) Hogan Lovells, copyright e nuova legge italiana sull'IA: https://www.hoganlovells.com/en/publications/copyright-provisions-in-the-new-italian-ailaw-reinforcing-human-authorship-and-text-and-data-mining
 - (ondata 2) Confcommercio Milano, estratto L. 633/1941: https://www.confcommerciomilano.it/export/sites/unione/doc/supporto_legale/servizi_argomenti_legali/2025/Allegati/news47_Estratto-Legge-633-del-1941.pdf
+
+Ondata 2-bis (fonti aggiunte):
+- https://help.instagram.com/581066165581870 (snippet)
+- https://www.lb7.uscourts.gov/documents/19-1861URL1Termsofuse.pdf
+- https://conductatlas.com/platform/tiktok/tiktok-terms-of-service/prohibition-on-scraping-and-data-extraction/
+- https://www.law.gmu.edu/assets/files/academics/schedule/2024/fall/law102_r04_first_reading_part_two.pdf
+- https://ads.tiktok.com/help/article/tiktok-promote-terms
+- https://thunderbit.com/blog/is-scraping-instagram-legal
+- https://www.niemanlab.org/legal-experts-warn-metas-new-terms-still-grant-broad-scraping-permissions-despite-language-changes
+- https://redact.dev/blog/how-to-opt-out-of-tiktoks-ai-training
+- https://digital-strategy.ec.europa.eu/en/faqs/stakeholder-consultation-ai-and-copyright-compliance
+- https://www.cliffordchance.com/insights/resources/blogs/ip-insights/2025/10/copyright-compliance-under-the-eu-ai-act-for-gpai-model-providers.html
+- https://trustmrr.com/startup/tikneuron
+- https://github.com/Shivang0/social-vision
+- https://github.com/leshicodes/SousVid
+- https://github.com/kylelol/clawdbites
+- https://clawhub.ai/kylelol/clawdbites (snippet della scansione)

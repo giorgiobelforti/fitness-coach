@@ -165,6 +165,24 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
 
 **Novità aggiuntive trovate:** changelog Instagram 22 giu 2026 con `media_audio_type` (MUSIC o ORIGINAL_SOUND per i Reels); blog Meta 22 apr 2026 su partnership, metriche e collaborazioni; changelog TikTok con assessment pre-lancio (mag 2026).
 
+## Verifica ondata 2-bis (2026-12-04)
+
+**Metodo.** 11 ricerche web in questa ondata (budget condiviso 15). `developers.facebook.com` non risolve da questa sessione (DNS), come nelle ondate precedenti: i dati vengono da snippet. Nessun risultato utile su Stack Overflow o GitHub per i punti 1-4.
+
+| Punto | Esito | Fonte | Nota |
+|---|---|---|---|
+| oEmbed IG: risposta reale 2026 con `html`, `title`? | ancora NV (risposta reale non ottenuta) | Esempio nella doc Meta oEmbed, v25.0 (snippet) | Campi dell'esempio: version, provider_name, provider_url, type, width, html. Nessun `title` |
+| oEmbed IG senza token | confermata | Doc Meta oEmbed; blog Meta 15 giu 2026 | Data ancora discordante (15 mag o 15 giu) |
+| oEmbed IG senza App Review | discordante | Blog Meta 15 giu 2026 (no review) vs pagina oEmbed Read (snippet: richiede App Review) | Da verificare nella pagina completa |
+| `author_name` e miniatura tolti | confermata (quasi) | Changelog Meta 8 apr 2025; doc oEmbed Read (snippet) | Un altro snippet cita `author_name` tra i campi: discordanza minore |
+| Didascalia nel `html` oEmbed | ancora NV, probabile no | Thread WordPress.org (una fonte): output senza didascalia | Iframely: didascalia nell'embed solo con opzione (terzi) |
+| Uso dei metadati oEmbed solo front-end | confermata (testo nelle doc oEmbed) | Doc Meta oEmbed (snippet) | "Strictly prohibited" per usi diversi dalla vista front-end, analisi inclusa. Testo nei Platform Terms non trovato direttamente: parere legale |
+| Business Discovery in sviluppo su terzi senza App Review | risolta: probabilmente no | Guida App Review Meta (snippet) | Regola generale: account professionali non posseduti richiedono Advanced Access, App Review e Business Verification. Caso BD esplicito non trovato |
+| `media_url` omesso (30 lug 2026, copyright, download disattivato) | confermata | Changelog 30 lug 2026; doc copyright detection (snippet) | Campo opzionale, risposta 200. `copyright_check_information` per diagnosi |
+| `embed/captioned` con didascalia e `video_url` nel 2026 | ancora NV, non trovato | Nessun progetto GitHub con questo pattern; nessuna issue yt-dlp 2025-26 trovata | Non testato dal vivo (scraping, non fatto) |
+
+**Correzioni in linea:** la riga oEmbed della tabella Strumenti e la bozza "didascalia probabilmente NON arriva da oEmbed" ora riportano l'esempio ufficiale senza `title`.
+
 ## Fonti
 - Instagram Platform – IG Media: https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media (riferimento, da snippet)
 - Instagram Platform – Business Discovery: https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-facebook-login/business-discovery (da snippet)

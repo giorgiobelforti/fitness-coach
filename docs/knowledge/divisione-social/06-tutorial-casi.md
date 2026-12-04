@@ -38,8 +38,8 @@ Nota metodo: la rete di questo ambiente blocca quasi tutti i siti di terze parti
 | 20 | **Plugin Obsidian: Reel2MD, Instagram Saves Manager; Save (estensione)** | Link reel → Markdown nel vault | Gratuiti o freemium [NV] | Bassa | Media: formato di salvataggio da copiare (frontmatter, autore, URL) | Non verificati |
 | 21 | **Pipeline ColdIQ (Mac, ogni ora, Obsidian)** | Reel salvati → trascrizione → hook, CTA, tag → note Markdown | Stima ~0,05 $/reel (dichiarato, [NV]) | Media-alta | Media: schema di metadati da copiare; guida dietro email | Tutorial a pagamento o con registrazione |
 
-| 22 | **SousVid** (github.com/leshicodes/SousVid) | Link di Reel, TikTok o Shorts → download, frame, trascrizione, LLM → ricetta strutturata. Se la didascalia contiene già la ricetta, salta Whisper | 0 di licenza (MIT), Docker, LLM a carico dell'utente | Media-alta | Media: stessa pipeline per ricette, può ispirare la nostra estrazione da didascalia | Trovato in ondata 2 (snippet); repo non aperto, stato [NV] |
-| 23 | **ClawdBites** (skill repo, raw.githubusercontent.com) | Reel → didascalia prima, poi Whisper locale, poi modello visione per testo a schermo; non richiede login Instagram | 0 (Whisper locale) [NV] | Media | Media: l'ordine "didascalia → audio → immagini" è da copiare | Trovato in ondata 2 (snippet); file SKILL.md non aperto [NV] |
+| 22 | **SousVid** (github.com/leshicodes/SousVid) | Link di Reel, TikTok o Shorts → download, frame, trascrizione, LLM → ricetta strutturata. Se la didascalia contiene già la ricetta, salta Whisper | 0 di licenza (MIT, 18 stelle, verificato), Docker, chiave OpenRouter per l'LLM | Media-alta | Media: stessa pipeline per ricette, può ispirare la nostra estrazione da didascalia | Trovato in ondata 2 (snippet); repo non aperto, stato [NV] |
+| 23 | **ClawdBites** (skill repo, raw.githubusercontent.com) | Reel → didascalia prima, poi Whisper locale, poi modello visione per testo a schermo; non richiede login Instagram | 0 (Whisper locale) [NV] | Media | Media: l'ordine "didascalia → audio → immagini" è da copiare | Trovato in ondata 2 (snippet); repo GitHub letto: MIT, 0 stelle, Whisper locale senza chiave; chiave del modello visione NV; ClawHub segnala lo skill come sospetto: leggere il codice prima di usarlo |
 
 Nota sui costi: i prezzi "per 1000" sono quelli degli snippet e non sono verificati sulle pagine (bloccate). Per il conto mensile fare riferimento a `docs/knowledge/social-instagram-tiktok.md` e `docs/knowledge/costi.md`.
 
@@ -133,6 +133,12 @@ Esito: 8 ricerche riuscite su 15 richieste. Dopo 6 ricerche web e 2 letture di p
 | Apify, prodotti "transcript" per Instagram (pikoulas, tubetext, ethereal_wool, fetch_cat, sian.agency) | nuove, non verificate | snippet Apify | candidati per la riserva di attori Instagram |
 
 Domande aperte ancora da chiudere: prezzi reali degli attori Apify (con pagina aperta); data e stato del template 20912 e 21770; se Peter-SB è ancora mantenuto; se SousVid e ClawdBites funzionano con reel recenti.
+
+## Verifica ondata 2-bis (2026-12-04)
+
+- **SousVid** (github.com/leshicodes/SousVid): MIT, 18 stelle, 20 commit; usa OpenRouter (chiave `OPENROUTER_API_KEY`) per modelli come Gemini, Claude o GPT; se la didascalia contiene già la ricetta, salta Whisper. Data ultimo commit NV. Esito: risolta per licenza e chiavi, data NV.
+- **ClawdBites** (github.com/kylelol/clawdbites): MIT, 0 stelle, 8 commit; Whisper locale senza chiave (`openai-whisper`); chiave del modello visione NV. La scansione automatica di ClawHub lo segnala come sospetto (snippet): per noi è un rischio di sicurezza da leggere prima di usarlo. Esito: parziale.
+- Budget: vedi 07 e 01 (stesso turno).
 
 ## Fonti
 - reel-relay, repo e pagina del connettore: https://github.com/siemd2/reel-relay ; https://glama.ai/mcp/servers/siemd2/reel-relay (letta; MIT, 14 stelle, 9 commit)

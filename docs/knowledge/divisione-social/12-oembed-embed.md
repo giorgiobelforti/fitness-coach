@@ -98,6 +98,23 @@ Ricerca del 2026-12-04 (ricercatore-social, ondata 3, tema "oEmbed e pagine embe
 - `embed/v2` di TikTok contiene ancora `playAddr` e la rehydration? [NV, da provare]
 - Il limite di 1.000/ora per endpoint è per IP, per app o per utente? [NV]
 
+## Verifica ondata 2-bis (2026-12-04)
+
+**Metodo.** Ricerche web di questa ondata incluse nel budget condiviso (15). Pagine Meta non raggiungibili (DNS); `instagram.com` non aperto di proposito, per non fare scraping. Esiti da snippet.
+
+| Punto | Esito | Fonte | Nota |
+|---|---|---|---|
+| oEmbed IG: risposta 2026 con `title`? | ancora NV; esempio ufficiale senza `title` | Doc Meta oEmbed, v25.0 (snippet) | Campi: version, provider_name, provider_url, type, width, html |
+| Didascalia nel `html` oEmbed IG | ancora NV, probabile no | Thread WordPress.org (una fonte) | Output senza didascalia; Iframely la include solo con opzione |
+| `author_name` e miniatura tolti | confermata | Doc oEmbed Read, Graph API (snippet); changelog 8 apr 2025 | Un snippet cita ancora `author_name` nei campi: discordanza |
+| oEmbed IG senza App Review | discordante | Blog 15 giu 2026 (no review) vs pagina oEmbed Read (snippet: richiede App Review) | Da leggere nella pagina completa |
+| Uso solo front-end, metadati vietati per altri scopi | confermata | Doc Meta oEmbed (snippet): "strictly prohibited", analitiche incluse | Testo nei Platform Terms non trovato direttamente; parere legale |
+| `/p/<code>/embed/captioned/` con `video_url` nel 2026 | ancora NV, non trovato | Nessun progetto GitHub con questo pattern | Elfsight: `data-instgrm-captioned` è un'opzione del blockquote di embed, non una pagina |
+| Progetti GitHub recenti che parsano `embed/captioned` | non trovati | Ricerca GitHub/yt-dlp | Solo InstaFix (proxy, scraping, uptime variabile) |
+| TikTok oEmbed: `title`, `author_name`, `author_url`, `embed_product_id` | parziale: NO nell'esempio video; sì nell'esempio profilo | Doc TikTok oEmbed (snippet) | Video: version, type, html, thumbnail_url, provider_url, provider_name. `embed_product_id` non confermato |
+
+**Correzioni in linea:** riga Instagram oEmbed (niente `title` nell'esempio), riga e sezione TikTok oEmbed (`title`/`author_*` solo nel profilo), Cosa consiglio punto 2.
+
 ## Fonti
 Lette solo come snippet di ricerca (non aperte direttamente):
 - Embed an Instagram Post (oEmbed Instagram): https://developers.facebook.com/docs/instagram-platform/oembed
