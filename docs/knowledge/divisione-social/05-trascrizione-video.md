@@ -93,7 +93,7 @@ Fonti per la tabella: ricerca su Supadata (docs e pagine di prodotto), Apify Sto
 - Su quali creator i sottotitoli nativi di TikTok esistono davvero? Va misurato su un campione.
 - Il limite di dimensione di Whisper su Workers AI non è confermato.
 - Prezzi ufficiali di Gemini, Cloudflare e Apify: da confermare quando le pagine saranno raggiungibili (vanno aggiunti gli host all'ambiente). Cloudflare: il prezzo Whisper è già confermato (vedi sotto).
-- Un snippet dice che alcuni modelli Gemini 2.5 chiudono il 16 ottobre 2026 [NV]. Quale modello usa il Worker del progetto, e resta disponibile?
+- Gemini 2.5: le date di dismissione sono in conflitto (16 ottobre 2026 per 2.5 Flash in una versione della pagina deprecazioni, "nessuna data" in quella più recente; 20 ottobre 2026 per 2.5 Flash-Lite su Vertex). Quale modello usa il Worker del progetto, e resta disponibile? Vedi verifica ondata 2-bis.
 - Il limite inline reale (20 o 100 MB) va provato con un file reale di 16–20 MB.
 
 ## Verifica ondata 2 (2026-12-04)
@@ -149,3 +149,27 @@ Metodo: ricerca di conferma su codice e doc su GitHub (raw), snippet di ricerca 
 - Agentic_Fitness_Coach: https://github.com/abdelrahmanmsamir41/Agentic_Fitness_Coach
 - Verifica di affermazioni in trascrizioni YouTube (report universitario): https://cis.temple.edu/~pwang/5603-AI/Project/2025F/Nilizadeh/AI_project_report-1.pdf
 - Verifica ondata 2: Cloudflare pricing (raw): https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers-ai/platform/pricing.mdx ; Cloudflare limiti (raw): https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers-ai/platform/limits.mdx ; yt-dlp TikTok (raw): https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/yt_dlp/extractor/tiktok.py ; yt-dlp Instagram (raw): https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/yt_dlp/extractor/instagram.py ; Gemini js-genai README (raw, nessun limite): https://raw.githubusercontent.com/googleapis/js-genai/main/README.md
+- Verifica ondata 2-bis: Cloudflare Browser Run limiti (raw): https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/browser-run/limits.mdx ; Cloudflare Containers (raw): https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/containers/index.mdx ; Cloudflare prezzi Workers (raw): https://raw.githubusercontent.com/cloudflare/cloudflare-docs/production/src/content/docs/workers/platform/pricing.mdx ; Gemini js-genai types (raw): https://raw.githubusercontent.com/googleapis/js-genai/main/src/types.ts ; Gemini cookbook video (raw): https://raw.githubusercontent.com/google-gemini/cookbook/main/quickstarts/Video_understanding.ipynb ; ricerche: discussioni forum Google (Files API 5 GB vs 2 GB; free tier 2.5 Flash; ritiro 2.5 Flash-Lite), snippet pagine ai.google.dev (non aperte)
+
+## Verifica ondata 2-bis (2026-12-04)
+
+Metodo: ricerca web (7 query) e pagine raw su GitHub. ai.google.dev e developers.cloudflare.com non si risolvono da questo ambiente: le affermazioni sui quei domini restano NV. `js-genai` non riporta limiti di dimensione. Il cookbook non cita limiti.
+
+| Domanda | Esito | Fonte | Nota |
+|---|---|---|---|
+| Gemini: limite inline per richiesta (20 o 100 MB) | **Ancora NV, fonti in conflitto** | snippet della pagina video (tabella "<100 MB" per inline e "20 MB totali" altrove); doc Firebase AI Logic (20 MB) | Il 100 MB non è confermato: va provato con un file di 16–20 MB. Per ora il codice resti sotto 14 MB di file |
+| Gemini: Files API 2 GB per file, 48 ore | **2 GB probabile, ancora NV**; 48 ore **NV** | snippet della pagina video; cookbook e js-genai senza numeri | Il 5 GB di terze parti resta smentito dal 2 GB dello snippet |
+| Gemini: Files API 20 GB per progetto | **Ancora NV** | snippet; forum: il 20 GB è storage totale del progetto | Interpretazione del forum, non ufficiale |
+| Gemini: free tier RPD Flash e Flash-Lite | **Ancora NV** | pagina rate limits non aperta; snippet dicono che i valori si leggono in AI Studio; forum: 1.500/giorno per 2.5 Flash (con grounding), 500 per un Preview | Nessun valore ufficiale per modello trovato. Il dato osservato dal progetto (circa 40 video/giorno) resta il riferimento |
+| Gemini: dismissione 2.5 Flash e Flash-Lite | **Ancora NV, date in conflitto** | snippet della pagina deprecazioni (16 ott 2026 in una versione, "nessuna data" in un'altra); Vertex: 20 ott 2026 per Flash-Lite; forum: 404 il 9 luglio 2026, poi di nuovo disponibili | Da controllare sulla pagina live e sul modello del Worker |
+| Gemini: `youtube.com/shorts/...` come `file_uri` | **Ancora NV** | cookbook e snippet: solo `youtube.com/watch?v=` | Test diretto: una chiamata con un URL shorts |
+| Gemini: YouTube come sorgente | Confermata in parte [V] per snippet | snippet della pagina video | Free: massimo 8 ore di video YouTube al giorno; a pagamento senza limite di durata. Video solo pubblici (doc storica, da verificare) |
+| Whisper: dimensione massima audio su Workers AI | **Ancora NV** | `workers-ai/platform/limits.mdx` (raw): nessun limite di file; pagina modello: 404 nel raw | 25 MB è di Mittwald, 100 MB di Groq: non sono limiti Cloudflare. Cloudflare suggerisce chunk da circa 1 MB nel tutorial |
+| Whisper: 720 richieste/min | **Confermata [V]** | `workers-ai/platform/limits.mdx` (raw) | — |
+| Cloudflare Browser Run, limiti Free | **Risolta [V]** (vedi file 16) | `browser-run/limits.mdx` (raw) | 10 min/giorno; 3 browser concorrenti |
+| Cloudflare Containers, Free | **Risolta [V]** (vedi file 16) | `containers/index.mdx`, `workers/platform/pricing.mdx` (raw) | Solo Workers Paid (5 $/mese): nessuna quota Free |
+
+Conseguenze per il progetto:
+1. Il piano di codice resta: Gemini sul video, con soglia inline prudente (circa 14 MB di file) fino alla prova con un file reale.
+2. Whisper: il limite di dimensione va provato con un file di 60 s e uno di 10 min; il chunking è già un'opzione.
+3. Prima di fidarsi della quota Gemini, leggere la pagina rate limits dal vivo in AI Studio e registrare il valore nel file costi.

@@ -86,7 +86,7 @@ Ricercatore: ricercatore-social (ondata 3, tema 15). Versione corta, perché la 
 Ricerche e pagine lette (tutte da snippet di ricerca, non da visite dirette salvo dove indicato):
 - RSSHub configurazione (pacchetto Coop Cloud): https://git.coopcloud.tech/coop-cloud/rsshub/src/branch/main/README.md
 - RSSHub configurazione (ufficiale, non raggiungibile): https://docs.rsshub.app/deploy/config
-- Issue IG 403 login_required su RSSHub: https://github.com/DIYgod/RSSHub/pull/15384 (PR citata nei risultati; contenuto non letto)
+- Issue IG login_required su RSSHub (corretta in ondata 3-bis; la vecchia citazione PR #15384 riguardava Twitter): https://github.com/DIYgod/RSSHub/issues/14357 e https://github.com/DIYgod/RSSHub/issues/10608
 - Railway template RSSHub: https://railway.com/deploy/rsshub-rss-generator
 - Pagina pubblica RSSHub, limiti (terze): https://unsubbed.pages.dev/tools/rsshub/
 - Bibliogram chiusura, Archive Team: https://wiki.archiveteam.org/index.php/Instagram
@@ -113,3 +113,70 @@ Ricerche e pagine lette (tutte da snippet di ricerca, non da visite dirette salv
 - OpenRSS changelog: https://openrss.org/changelog
 - OpenRSS limiti anti-abuso: https://openrss.org/work/193
 - Dossier collegati: `03-api-commerciali.md`, `07-community-rischi.md`
+
+## Approfondimento ondata 3-bis (2026-12-04)
+
+Ricercatore: ricercatore-social. Usate 13 WebSearch su 15 e circa 15 WebFetch. Il codice RSSHub è stato letto direttamente su GitHub [V]. I viewer e rsshub.app non risolvono il DNS da questo ambiente, quindi nessun test live [V errore di rete].
+
+### Sintesi
+1. **[V, codice] RSSHub Instagram `/instagram/user/:key`**: non servono più user e password. Serve il cookie di sessione `INSTAGRAM_COOKIE` (opzionale per il profilo, ma senza cookie Instagram rimanda al login e l'errore chiede di impostarlo). Stories, highlights e tag richiedono il cookie. Un cookie è un account: **escluso**.
+2. **[V] Correzione alla parte precedente**: `IG_USERNAME`/`IG_PASSWORD` sono del pacchetto Coop Cloud, non di RSSHub. Il PR #15384 citato prima riguarda `/twitter/likes` (2024), non Instagram. Le issue Instagram sul login sono #14357 (feb 2024) e #10608 (2022), entrambe chiuse. Nessuna issue 2026 su blocchi Instagram o TikTok trovata.
+3. **[V, codice] RSSHub TikTok `/tiktok/user/:user`**: non usa Puppeteer (`requirePuppeteer: false`), non richiede cookie né config. Usa ofetch e cheerio e gestisce da sola una sfida WAF. Il `link` punta alla pagina del post. L'URL del video (`playAddr`) finisce nell'HTML della `description`. Quindi il file c'è nel feed, ma non ho visto un output reale. Il vecchio dubbio su Puppeteer era sbagliato.
+4. **[V] Nessun test live**: rsshub.app e i viewer (picuki, imginn, dumpor.io, inflact, urlebird, greatfon, storiesig, anonyig) danno errore DNS. Ho smesso al primo blocco, come indicato dall'errore. Non ho provato Pixwox, ProxiTok, Tikvib né `insta-stories-viewer`.
+5. **Viewer**: le fonti sono quasi tutte blog di concorrenti, quindi di parte. Quasi tutti risultano instabili o con redirect. Inflact Reels è l'unico che si presenta come viewer anonimo senza login per reel pubblici, con piano a pagamento.
+
+### Tabella
+| Servizio | Stato oggi | Link video sì/no | Protezione | Volume sostenibile | Rischio | Fragilità |
+|---|---|---|---|---|---|---|
+| RSSHub `/instagram/user` (codice) | Richiede cookie di account per funzionare bene [V codice] | Non verificato | Login/cookie Instagram | 0: serve un account | Alto: account in automazione | Alta |
+| RSSHub `/tiktok/user` (codice) | Codice senza browser [V]; test live impossibile | Sì nella `description` (`playAddr`) [V codice]; `link` alla pagina | WAF gestito dal codice; IP datacenter a rischio | Non misurato; 1 profilo a bassa frequenza | Medio: ToS TikTok, blocco WAF | Media |
+| rsshub.app pubblico | Non raggiungibile da qui [V, DNS] | — | Limiti per IP [NV, terze parti] | — | Dipende da istanza pubblica | Alta |
+| Picuki | Incerto: redirect a TikTok o vivo con downtime [NV, fonti in conflitto] | Non verificato | Pubblicità; Cloudflare non verificato | 0 | Redirect, pubblicità | Alta |
+| Imginn | Downtime nel 2026 [NV, blog concorrente] | Dichiarato sì [NV] | Pubblicità, dominio cambia | 0 | Pubblicità, possibili falsi siti | Alta |
+| Dumpor | Dominio incerto: dumpor.io con traffico (Semrush, mag 2026), possibile rebrand [NV] | Dichiarato per reel pubblici [NV] | Pubblicità | 0 | Cloni e truffe | Molto alta |
+| Greatfon / Pixwox | Greatfon: fallisce per cambi di Instagram [NV]. Pixwox: Down Radar senza problemi, forse rinominato Pixnoy [NV] | Non verificato | Pubblicità | 0 | Stessa tecnologia di Picuki e Imginn: cadono insieme | Alta |
+| Inflact (Reels viewer) | Pagina attiva: viewer anonimo senza login per reel pubblici [V pagina da snippet; live NV] | Non verificato | Limiti; piano da 9,99 $/mese [NV] | Non noto | Recensioni miste, upsell | Media |
+| StoriesIG | Il più usato secondo blog 2026 [NV]; storie, highlights, reel, post | Non verificato per i reel | Pubblicità pesante | 0 | Pubblicità | Media |
+| AnonyIG | Lancio web feb 2026 da comunicato proprio [NV] | Non verificato | Proxy server-side: il sito vede IP e richieste | 0 | Vede IP e contenuti | Media |
+| Urlebird | Spesso giù, pubblicità invasiva [NV, review 2026]. Add-on Firefox aggiornato feb 2026 [V] | Sì [NV] | Pubblicità | 0 | Blackout frequenti | Alta |
+| Tikvib | Citato come destinazione di Picuki [NV] | Sì, download [NV] | Pubblicità | 0 | Incerto | Alta |
+| ProxiTok (pablouser1) | Progetto attivo, v2.5.0.0 con breaking change [V snippet]. Istanze da verificare in `instances.json` | Non verificato | Self-host possibile | Dipende dall'istanza | Istanze che spariscono | Media |
+| IgAnony, insta-stories-viewer.com | Quasi nessuna fonte [NV] | No o solo storie [NV] | — | — | Non valutabile | — |
+| tiktokviewer / tokviewer.net | Nessun dominio chiaro. Molti siti SEO di affiliazione [NV] | Non verificato | — | — | Siti di affiliazione, promesse false su account privati | Alta |
+
+### Cosa consiglio (ondata 3-bis)
+1. **Instagram via RSSHub: no**, perché richiede un cookie di account.
+2. **TikTok via RSSHub `/tiktok/user`**: è l'unico candidato nuovo. Prima di decidere, provare su un solo profilo pubblico, leggere l'output reale e verificare che `playAddr` sia accessibile. Non metterlo in pipeline ora.
+3. **Viewer: nessuno nella pipeline.** Al massimo una verifica manuale di un singolo post, senza login e senza pagamenti.
+4. **Da rifare**: test live di rsshub.app e dei viewer dopo che i domini saranno abilitati nella rete della sessione.
+
+### Lacune ondata 3-bis
+- Nessun test live: DNS non risolve per rsshub.app e per i viewer.
+- Nessun output reale di `/tiktok/user`: solo lettura del codice.
+- Nessuna issue 2026 trovata: la pagina delle issue mostra solo 2020-2024.
+- Fonti sui viewer: blog di concorrenti, da trattare come indizi.
+
+### Fonti ondata 3-bis (URL)
+- https://github.com/DIYgod/RSSHub/tree/master/lib/routes/instagram
+- https://github.com/DIYgod/RSSHub/blob/master/lib/routes/instagram/index.ts
+- https://github.com/DIYgod/RSSHub/blob/master/lib/routes/instagram/web-api/utils.ts
+- https://github.com/DIYgod/RSSHub/blob/master/lib/routes/tiktok/user.ts
+- https://github.com/DIYgod/RSSHub/issues?q=is%3Aissue+instagram+login_required
+- https://github.com/DIYgod/RSSHub/issues/14357
+- https://github.com/DIYgod/RSSHub/issues/10608
+- https://github.com/DIYgod/RSSHub/pull/15384 (letto: riguarda /twitter/likes, non Instagram)
+- https://discuss.privacyguides.net/t/is-there-any-working-way-to-follow-public-instagram-accounts-via-rss-in-2026/34753 (solo titolo letto)
+- https://www.view-ig-story.com/blog/picuki-not-working (snippet)
+- https://coruzant.com/?p=56968 (snippet)
+- https://peekstories.com/blog/picuki-imginn-not-working-best-alternatives-2026 (snippet)
+- https://www.view-ig-story.com/blog/imginn-not-working (snippet)
+- https://www.view-ig-story.com/blog/is-dumpor-legit (snippet)
+- https://it.semrush.com/website/dumpor.io/overview (snippet)
+- https://www.view-ig-story.com/blog/pixwox-not-working (snippet)
+- https://updownradar.com/status/Pixwox.net (snippet)
+- https://inflact.com/instagram-viewer/reels/ (snippet)
+- https://ca.trustpilot.com/review/inflact.com (snippet)
+- https://www.view-ig-story.com/blog/insta-reel-viewer-tools-compared (snippet)
+- https://addons.mozilla.org/firefox/addon/urlebird/ (snippet)
+- https://github.com/pablouser1/ProxiTok (snippet)
+- https://resident.com/technology-and-digital-resources/2026/04/28/anonyig-and-the-art-of-invisible-browsing-why-more-people-are-watching-instagram-without-being-watched (snippet)

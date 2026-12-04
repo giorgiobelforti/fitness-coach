@@ -14,7 +14,7 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
 | Strumento | Cosa dà | Serve | Costo | Per i reel di terzi? | Stato |
 |---|---|---|---|---|---|
 | **Instagram Graph API – Business Discovery** | Account Business/Creator di terzi: didascalia, permalink, timestamp, like/commenti, view_count, `media_url` quando disponibile | Account IG professionale *interrogante* (dedicato), Facebook Login con Pagina Facebook collegata [NV], token | 0 € | **Sì, solo metadati e URL video a scadenza** | Funziona su account propri [V]; su account di terzi in modalità sviluppo: probabilmente no, serve App Review [NV] |
-| **Instagram oEmbed** | Per un singolo URL pubblico: HTML embed, miniatura, autore (titolo/didascalia [NV]) | Nessun token dal 2026 (vedi Novità) | 0 € | Sì, un link per volta; niente elenco | Funziona (tokenless) |
+| **Instagram oEmbed** | Per un singolo URL pubblico: HTML embed e metadati tecnici (miniatura e autore tolti nel 2025; nessun `title` nell'esempio ufficiale, verifica 2-bis) | Nessun token dal 2026 (vedi Novità) | 0 € | Sì, un link per volta; niente elenco | Funziona (tokenless) |
 | **Instagram Hashtag Search** | Media recenti/popolari per hashtag (ID, permalink, caption, tipo) | App Review per *Public Content Access* + `instagram_basic`; max 30 hashtag uniche/7 giorni | 0 € | Per scoprire, non per leggere un profilo | Richiede review [NV] |
 | **Instagram Content Publishing** | Pubblicare sul *proprio* account | Account professionale | 0 € | **No** (scrittura) | Non utile |
 | **Instagram Basic Display API** | – | – | – | **No: dismessa il 4 dic 2024** | Rotta/spenta |
@@ -58,7 +58,7 @@ Ricerca del 2026-12-04 (ricercatore-social, tema "API ufficiali e strade lecite"
 
 **oEmbed Instagram (senza token).**
 - Dal 2026 è chiamabile senza token: il changelog di Instagram riporta 15 maggio 2026, il post del blog di Meta del 15 giugno 2026 [le date non coincidono]. Il post dice anche che Meta oEmbed non richiede più App Review per incorporare contenuti pubblici. Le approvazioni esistenti restano valide, e il token dà limiti di frequenza più alti.
-- Parametro: `url`. Endpoint Graph: `GET https://graph.facebook.com/v25.0/instagram_oembed?url=...` [V, esempio nel blog Meta; snippet]. Nel 2025 Meta ha tolto `thumbnail_url`, `thumbnail_width`, `thumbnail_height` e `author_name` da `/instagram_oembed` [NV, snippet del post 8 apr 2025, non letto]. Nessuna fonte cita `title`. Quindi la didascalia probabilmente NON arriva da oEmbed: il dato precedente è smentito [NV], da confermare con una risposta reale.
+- Parametro: `url`. Endpoint Graph: `GET https://graph.facebook.com/v25.0/instagram_oembed?url=...` [V, esempio nel blog Meta; snippet]. Nel 2025 Meta ha tolto `thumbnail_url`, `thumbnail_width`, `thumbnail_height` e `author_name` da `/instagram_oembed` [NV, snippet del post 8 apr 2025, non letto]. Nessuna fonte cita `title`. Quindi la didascalia probabilmente NON arriva da oEmbed: il dato precedente è smentito [NV], da confermare con una risposta reale. Ondata 2-bis: l'esempio ufficiale (v25.0) non contiene `title`; didascalia nel `html` non confermata (una fonte dice di no).
 - Solo contenuti pubblici. Serve un link per volta: non elenca i post di un profilo.
 - Per un privato è la via più semplice per "dammi la didascalia di questo reel" senza account dedicato, ma non va usata in massa senza un limite di frequenza.
 

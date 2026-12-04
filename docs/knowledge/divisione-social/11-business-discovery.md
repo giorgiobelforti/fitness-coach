@@ -4,7 +4,7 @@ Ricerca del 2026-12-04 (ricercatore-social, ondata 3, tema "Business Discovery")
 **Nota sul metodo.** `developers.facebook.com` non si apre da questa rete (DNS non risolto: WebFetch fallito). Tutto ciò che segue viene dagli snippet dei motori di ricerca, che puntano alle pagine Meta. Il limite di ricerche della sessione è stato raggiunto dopo 20 query riuscite (3 query fallite per limite d'uso), quindi alcune domande restano aperte. Le date nelle pagine Meta negli snippet non sempre coincidono tra loro: quando ci sono contraddizioni, sono marcate [NV]. Prima di costruire, rileggere le pagine ufficiali da una rete che le raggiunge.
 
 ## Sintesi
-1. **Business Discovery funziona con un account Instagram Business o Creator dedicato e con l'app Meta.** Le fonti lo collocano nel percorso "Instagram API with Facebook Login" (`graph.facebook.com`, account IG collegato a una Pagina Facebook). Il percorso con "Instagram Login" (`graph.instagram.com`) non è confermato [NV]. Non è verificato se la modalità sviluppo basti per interrogare account di terzi: per dati di utenti non tuoi serve, secondo Meta, l'App Review con Advanced Access [NV sul caso esatto].
+1. **Business Discovery funziona con un account Instagram Business o Creator dedicato e con l'app Meta.** Le fonti lo collocano nel percorso "Instagram API with Facebook Login" (`graph.facebook.com`, account IG collegato a una Pagina Facebook). Il percorso con "Instagram Login" (`graph.instagram.com`) non è confermato [NV]. In modalità sviluppo l'accesso vale solo per i propri account o per quelli con ruolo. Per account professionali non tuoi serve Advanced Access (App Review e Business Verification): regola generale di Meta [V]; applicazione esplicita a Business Discovery non trovata [NV, ma probabile].
 2. **Media_url non è più garantito.** Dal 30 lug 2026 (changelog, snippet) è omesso per i video, reel compresi, quando si leggono media di altri utenti. Risposta comunque 200. Resta `permalink` e `thumbnail_url` come ripiego. **Per scaricare i reel dei trainer questo percorso è inaffidabile.**
 3. **Limiti:** Business Discovery è fuori dai limiti "Business Use Case" e sta nei "Platform rate limits" (finestra mobile di un'ora). Il numero "200 chiamate/ora × utenti attivi" viene da un blog terzo [NV]. Il valore reale va letto dalle intestazioni delle risposte.
 4. **Token:** token utente di breve durata (1 h), scambiabile in uno di 60 giorni; si rinnova solo se ha almeno 24 ore e non è scaduto, e ogni rinnovo riparte da 60 giorni. Un token "non scadente" per un utente di sistema non è confermato per Instagram [NV]. Serve un job di rinnovo.
@@ -108,7 +108,7 @@ Tempi stimati per una persona che non ha mai usato Meta for Developers.
 5. **Prima di scegliere, rileggere da una rete che raggiunge Meta:** pagina Business Discovery (campi e permessi), changelog Instagram (`media_url`, `view_count`), pagina rate limit, pagina App Review.
 
 ## Domande aperte
-- Business Discovery su profili di terzi funziona in modalità sviluppo, senza App Review? [NV]
+- Business Discovery su profili di terzi funziona in modalità sviluppo, senza App Review? [NV] Ondata 2-bis: probabilmente no (vedi verifica).
 - Funziona con il percorso "Instagram Login" (`graph.instagram.com`)? [NV]
 - Il token utente di sistema per Instagram può essere non scadente? [NV]
 - Qual è il limite reale per ora (intestazioni `x-app-usage`/Platform)? [NV]

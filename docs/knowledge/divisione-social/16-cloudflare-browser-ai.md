@@ -4,9 +4,9 @@ Data: 2026-12-04 · Ondata 3 · Ricercatore: `ricercatore-social`
 
 ## Sintesi
 - **Browser Rendering (ora chiamato Browser Run nella documentazione)** identifica le sue richieste con firma Web Bot Auth (header `Signature`, `Signature-input`, `Signature-agent`) e le classifica come "signed agent". Instagram e TikTok quindi possono riconoscerlo come agente Cloudflare: non è un browser che si nasconde. [V] per la documentazione sugli header.
-- **Il limite gratuito di Browser Run (minuti browser al giorno, browser concorrenti, richieste REST al minuto) NON è stato confermato**: le pagine di limiti e prezzi della documentazione non si sono aperte. [NV]
+- **Limite gratuito di Browser Run (verificato in ondata 2-bis)**: 10 minuti di browser al giorno, 3 browser concorrenti (solo Browser Sessions), circa 3 nuove istanze al minuto, circa 6 richieste REST al minuto (Quick Actions), 5 job `/crawl` al giorno con 100 pagine a job. [V] dalla pagina limiti nel repo (`browser-run/limits.mdx`); i valori "al minuto" sono conversioni dagli intervalli.
 - **Workers AI** ha 10.000 neuroni gratuiti al giorno; Whisper large-v3-turbo costa circa 46,63 neuroni per minuto di audio, quindi il gratuito copre circa 214 minuti di audio al giorno. [V] fonte pagina prezzi, ma le fonti non concordano sull'unità (vedi Dettagli).
-- **Containers e Sandbox SDK**: la documentazione dice che Containers e Sandbox richiedono il piano Workers Paid (5 $ al mese). I materiali di marketing elencano una quota gratuita, ma è in conflitto. Per yt-dlp su Cloudflare serve quindi il piano a pagamento. [NV] sul gratuito.
+- **Containers e Sandbox SDK**: la documentazione dice che Containers e Sandbox richiedono il piano Workers Paid (5 $ al mese). Il piano Free non ha quota Containers: il conflitto con il marketing è risolto (vedi verifica ondata 2-bis). Per yt-dlp su Cloudflare serve quindi il piano a pagamento. [V]
 - **Testimonianze di uso con Instagram/TikTok tramite Browser Rendering**: non trovate (ricerca web esaurita). [NV]
 - **Verdetto provvisorio**: Cloudflare non è la strada gratuita per scaricare i video. Può servire per leggere pagine pubbliche e fare la trascrizione (Whisper), ma per i video di Instagram e TikTok resta il problema dei dati di accesso e dei blocchi anti-bot.
 
@@ -14,10 +14,10 @@ Data: 2026-12-04 · Ondata 3 · Ricercatore: `ricercatore-social`
 
 | Servizio | Cosa fa per noi | Piano gratuito | Stato | Rilevanza |
 |---|---|---|---|---|
-| Browser Run / Browser Rendering (endpoint Quick Actions: markdown, screenshot, pdf, json, scrape, links, snapshot, crawl; CDP con Puppeteer/Playwright) | Apre una pagina come browser reale, restituisce testo, HTML o screenshot | Limiti non confermati [NV] | Funziona (documentato) | Media: pagine pubbliche sì, login Instagram/TikTok da verificare |
+| Browser Run / Browser Rendering (endpoint Quick Actions: markdown, screenshot, pdf, json, scrape, links, snapshot, crawl; CDP con Puppeteer/Playwright) | Apre una pagina come browser reale, restituisce testo, HTML o screenshot | 10 min/giorno, 3 browser concorrenti, 5 `/crawl` al giorno [V] | Funziona (documentato) | Media: pagine pubbliche sì, login Instagram/TikTok da verificare |
 | Web Bot Auth / signed agents | Il sito sa che la richiesta viene da Cloudflare Browser Run | Incluso | [V] | Alta per capire il rischio di blocco |
 | Workers AI (Whisper large-v3-turbo, LLM e modelli di visione) | Trascrive audio e analizza fotogrammi/testo | 10.000 neuroni/giorno | [V] | Alta per la trascrizione a costo zero |
-| Containers | Esegue immagini Linux (yt-dlp) in microVM | Non disponibile secondo la documentazione (Paid) | [V] docs; marketing in conflitto | Alta, ma serve il piano a pagamento |
+| Containers | Esegue immagini Linux (yt-dlp) in microVM | Non disponibile (solo Workers Paid) | [V] docs (`containers/index.mdx`, pagina prezzi) | Alta, ma serve il piano a pagamento |
 | Sandbox SDK | Sandbox per codice, costruito su Containers | Richiede Workers Paid | [V] | Come sopra |
 | Cron Triggers (Workers Free) | Esecuzione pianificata | 5 trigger per account, 10 ms CPU, 15 min per invocazione | [V] | Già usato dalla app (cron ogni minuto) |
 | Queues | Coda di lavoro | 1 milione di operazioni al mese | [V] | Utile per distribuire il lavoro |
@@ -42,10 +42,10 @@ Data: 2026-12-04 · Ondata 3 · Ricercatore: `ricercatore-social`
 - **Visione (LLM con immagini)**: `@cf/meta/llama-3.2-11b-vision-instruct` costa 4.410 neuroni per milione di token in input e 61.493 in output. [V] Per un reel di 1 minuto con alcuni fotogrammi il costo è probabilmente sotto i 10 neuroni; da verificare con un test. [NV]
 - **Alcuni modelli richiedono il piano Paid** (es. kimi, glm, deepseek v4). [V]
 - **Limiti di richieste al minuto**: riconoscimento vocale 720/min; generazione di testo 300/min (20/min per modelli a pagamento). [V]
-- **Dimensione massima file audio**: non trovata. [NV]
+- **Dimensione massima file audio**: non trovata. [NV] (verifica ondata 2-bis: la pagina limiti Workers AI non ne riporta una; 720 richieste/min per il riconoscimento vocale [V]).
 
 ### 3. Containers e Sandbox SDK
-- **Containers**: la pagina dei prezzi indica "N/A" per il piano Free su memoria, CPU e disco. Il consumo è incluso nei 5 $ al mese del piano Workers Paid. Tariffe: memoria 0,0000025 $/GiB-secondo, CPU 0,000020 $/vCPU-secondo, disco 0,00000007 $/GB-secondo; egress 1 TB incluso, poi 0,025 $/GB. [V] per la documentazione, ma le pagine plans/marketing riportano 25 GiB-ore e 375 vCPU-minuti gratuiti: conflitto. [NV]
+- **Containers**: la pagina dei prezzi indica "N/A" per il piano Free su memoria, CPU e disco. Il consumo è incluso nei 5 $ al mese del piano Workers Paid. Allowance Paid: 25 GiB-ore di memoria, 375 vCPU-minuti, 200 GB-ore di disco al mese (il conflitto precedente era questo: i 25 GiB-ore e i 375 vCPU-minuti valgono solo per il piano Paid, non per il Free). Tariffe: memoria 0,0000025 $/GiB-secondo, CPU 0,000020 $/vCPU-secondo, disco 0,00000007 $/GB-secondo; egress 1 TB incluso, poi 0,025 $/GB. [V] (pagina prezzi Workers, repo)
 - **Istanze in anteprima**: `lite` (1/16 vCPU, 256 MiB, 2 GB disco), `basic` (1/4 vCPU, 1 GiB, 4 GB disco). [V] anteprima, cambiabile.
 - **IP di uscita**: la documentazione dice che ogni istanza è una microVM con rete propria. Un IP fisso non è stato trovato. Il controllo della rete in uscita (`enableInternet`) si fa nel codice. [V] per il controllo, [NV] per l'IP.
 - **Sandbox SDK**: richiede Workers Paid. [V]
@@ -98,3 +98,31 @@ Sostituire `ACCOUNT_ID` e `TOKEN` con i valori dei segreti; non salvarli nel rep
 - https://radar.cloudflare.com/bots/directory/cloudflare-browser-rendering (da risultato di ricerca)
 
 Non aperte (404 o DNS non risolto, in questa sessione): pagine limiti e prezzi di Browser Rendering/Run su GitHub e su developers.cloudflare.com. Ricerca web: solo 3 ricerche riuscite su 6 tentativi, poi il limite di ricerca del turno è stato raggiunto. Mancano le ricerche su limiti Browser Run gratuiti, testimonianze Instagram/TikTok e dimensione massima audio Whisper: da completare con un nuovo turno. Totale query in questo turno: circa 20 tra ricerche e pagine aperte, di cui molte 404.
+
+## Verifica ondata 2-bis (2026-12-04)
+
+Metodo: pagine del repo `cloudflare-docs` lette via raw GitHub (quelle sul dominio developers.cloudflare.com non si risolvono da questo ambiente). Ricerche web usate per trovare i percorsi. Il dominio developers.cloudflare.com non è raggiungibile: va aggiunto alla rete della sessione per le verifiche dirette.
+
+| Domanda | Esito | Fonte | Nota |
+|---|---|---|---|
+| Browser Run, Workers Free: minuti browser al giorno | **Risolta [V]**: 10 min/giorno | `browser-run/limits.mdx` (raw) | Errore 429 oltre il limite, reset alle 00:00 UTC (snippet) |
+| Browser Run, Free: browser concorrenti | **Risolta [V]**: 3 (solo Browser Sessions) | stessa pagina | Quick Actions non sono nel conteggio |
+| Browser Run, Free: nuove istanze | **Risolta [V]**: 1 ogni 20 s (circa 3/min) | stessa pagina | Conversione per minuto è nostra |
+| Browser Run, Free: richieste REST | **Risolta [V]**: 1 ogni 10 s (circa 6/min) | stessa pagina | Solo Quick Actions |
+| Browser Run, Free: `/crawl` | **Risolta [V]**: 5 job al giorno, 100 pagine a job | stessa pagina | — |
+| Containers: quota nel piano Free | **Risolta [V]**: nessuna | `containers/index.mdx` (`<Plan type="workers-paid" />`), `workers/platform/pricing.mdx` | Il Free include solo Workers, Pages Functions, KV, Hyperdrive |
+| Containers: allowance Paid | **Risolta [V]**: 25 GiB-ore, 375 vCPU-min, 200 GB-ore disco, dentro i 5 $ | `workers/platform/pricing.mdx` | Il conflitto con il marketing era Free contro Paid |
+| Whisper: dimensione massima audio | **Ancora NV** | `workers-ai/platform/limits.mdx` (raw): nessun limite di file. Pagina modello Whisper: 404 nel raw | 25 MB è di Mittwald, 100 MB di Groq: non sono limiti Cloudflare |
+| Whisper: 720 richieste/min | **Confermata [V]** | `workers-ai/platform/limits.mdx` (raw) | — |
+| Gemini: inline 20 MB o 100 MB per richiesta | **Ancora NV, fonti in conflitto** | snippet della pagina video (tabella: "<100 MB"; altrove "20 MB totali"); Firebase AI Logic (20 MB) | Pagine ai.google.dev non raggiungibili; `js-genai` (types.ts) non riporta limiti |
+| Gemini: Files API 2 GB per file, 20 GB per progetto | **Probabile, ancora NV** | snippet della pagina video; forum (il 20 GB è interpretato come storage totale) | Non letta la pagina ufficiale |
+| Gemini: retention Files API 48 h | **Ancora NV** | nessuna fonte letta | — |
+| Gemini: free tier RPD per Flash e Flash-Lite | **Ancora NV** | snippet: la doc rimanda ad AI Studio per i valori live; per tabelle e forum (1.500, 500) in conflitto | Non pubblicato per modello nella doc pubblica (snippet) |
+| Gemini 2.5: dismissione | **Ancora NV, date in conflitto** | snippet della pagina deprecazioni (versioni diverse: 16 ott 2026 per 2.5 Flash, poi "nessuna data"); Vertex: 20 ott 2026 per 2.5 Flash-Lite; forum: 404 il 9 luglio 2026 | Controllare la pagina deprecazioni dal vivo e il modello usato dal Worker |
+| Gemini: URL `youtube.com/shorts/...` come `file_uri` | **Ancora NV** | la doc mostra solo `youtube.com/watch?v=` | Test diretto con l'API: un URL shorts |
+| Gemini: YouTube come sorgente video | Confermata in parte [V] per snippet | snippet della pagina video | Free: massimo 8 ore di video YouTube al giorno; a pagamento nessun limite di durata (snippet) |
+
+Cosa cambia per il progetto:
+1. Il Free di Browser Run (10 min/giorno) basta per poche pagine, non per la lettura massiva di profili: confermato che non è la strada per scaricare video.
+2. Containers per yt-dlp richiede Workers Paid (5 $/mese): nessun passo gratuito su Cloudflare.
+3. Restano da fare con test reali: dimensione massima audio di Whisper, limite inline Gemini, quota Gemini per modello, e URL shorts.

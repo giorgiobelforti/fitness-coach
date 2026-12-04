@@ -133,3 +133,48 @@ Il segreto del Worker non va scritto in questo file né nel repo (il repo è pub
 - Eclectic Light, launchd (snippet, 2021): https://eclecticlight.co/2021/09/13/running-software-automatically-using-launchd/
 - Gist Pythonista, yt-dlp (snippet, 2021): https://gist.github.com/elepopp/8546243c1d548a335f9551cf0967544c
 - Reel-relay e Cloudflare Tunnel: vedi `06-tutorial-casi.md` (già letto nelle passate precedenti).
+
+## Approfondimento ondata 3-bis (2026-12-04)
+
+**Metodo e limiti.** 11 ricerche web più lettura di pagine: `support.apple.com` e `docs.github.com` non si risolvono da questa sessione (errore DNS), quindi le informazioni Apple sono solo snippet [V snippet] o [NV]. Nessun test pratico.
+
+### Tabella rapida (volume, rischio, fragilità)
+
+| Opzione | Volume sostenibile | Rischio IP / account | Fragilità |
+|---|---|---|---|
+| Mac di casa + yt-dlp + launchd | Pochi reel all'ora, pause tra i download [NV] | IP di casa, anonimo: basso-medio. Si alza con molte richieste [NV] | Media: Mac che dorme, yt-dlp da aggiornare |
+| Mac + instaloader anonimo | Pochi profili, a bassa frequenza [NV] | Limiti anonimi più stretti su IP di cloud; casa meglio [V doc instaloader] | Media |
+| iPhone: Comando che manda solo il link | Quanti link l'utente condivide | Nessuno sul download; il Worker o il Mac scaricano | Bassa per il link; alta se il Comando fa il download |
+| iPhone: Comando che scarica e fa POST | Pochi file, con l'app in primo piano [NV] | Come sopra, più limiti di memoria e timeout | Alta: schermo bloccato, nessun limite documentato |
+| a-Shell + yt-dlp (+ curl_cffi) | Pochi reel al giorno [NV] | IP mobile/Wi-Fi di casa; TikTok 403 senza impersonation [NV] | Alta: yt-dlp cambia spesso, 403 diffusi di recente [NV] |
+| RoutineHub (Instagram Download, R⤓Download, DTikTok) | Dipende dal servizio terzo | Non verificato; i servizi terzi cambiano [NV] | Alta: non verificati su iOS 26 |
+| Raspberry Pi sempre acceso | Come il Mac, senza sonno | Come il Mac | Bassa dopo il setup |
+
+### Dettagli per opzione
+
+**1. Comandi Rapidi.**
+- Prendere il link: sì [V]. Scaricare la pagina dall'IP del telefono: sì, ma Instagram e TikTok spesso mostrano muri di login [NV].
+- Regex sul JSON: possibile, non verificato [NV].
+- POST multipart: Corpo = **Modulo**, campo `file` [V snippet: indieweb, Medium, FileMaker]. Evitare "File" come corpo: spesso non va [V snippet Apple Community].
+- Automazioni a orario senza conferma: sì, con "Chiedi prima di eseguire" disattivato [V snippet Apple]. Overnight con telefono in carica: un aneddoto segnala un'automazione mai partita, poi risolta da sola [NV]. Con schermo bloccato: segnalato che non parte [NV].
+- Memoria e tempo: non documentati [NV]. Un upload grande può far scadere l'intent intorno ai 30 secondi [NV].
+
+**2. a-Shell + yt-dlp.**
+- `curl-cffi` è disponibile in a-Shell [V App Store]. Impersonation su iOS per Instagram e TikTok: non confermata [NV]. TikTok senza impersonation dà 403 (blog), `chrome-131` suggerito [NV].
+- Formato: mp4, perché il default può essere .mkv [V GIGAZINE, giugno 2026].
+- Lanciare da Comando Rapido: sintassi non trovata [NV]. Pythonista e iSH: da scartare (nessun dato recente).
+
+**3. Mac + launchd.**
+- `StartInterval` non recupera le corse perse; `StartCalendarInterval` sì, quando il Mac è di nuovo sveglio [NV, snippet].
+- Il Mac che dorme non esegue i job; `caffeinate` vale solo con alimentatore; `pmset -c sleep 0` è permanente [V snippet; NV su macOS 26].
+- Launchd non carica la shell: usare percorsi completi di yt-dlp e Python [V].
+
+**4. Rischio blocco IP.** Il messaggio "Please wait a few minutes" è un blocco temporaneo dell'IP, di ore o di un giorno [NV, fonte non tecnica]. Il download anonimo non tocca l'account dell'utente; il login con cookie sì, e va evitato [V regole del progetto].
+
+### Ricetta consigliata
+1. Mac di casa, launchd ogni ora, yt-dlp anonimo, mp4, pause di 10-30 secondi, log locale, nessun cookie. Partire con pochi reel al giorno [NV].
+2. Mac sempre in corrente con `pmset -c sleep 0` e `caffeinate` nel job.
+3. iPhone: Comando "Condividi" che manda **solo il link** al Worker in POST (modulo o JSON). Nessun download sul telefono.
+4. Test: 3 reel pubblici; dopo 3-5 giorni contare riusciti, 403, 429 e ritardi, poi decidere il volume.
+5. Se compaiono 429 ripetuti: fermare per 24 ore, non cambiare IP a caso.
+6. Piano B: Raspberry Pi sempre acceso. Non usare RoutineHub né Pythonista nel flusso automatico.

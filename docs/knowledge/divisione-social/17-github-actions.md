@@ -79,3 +79,42 @@ Metodo: ricerca web (6 query riuscite, con snippet dei risultati) e tentativo di
 - Community GitHub, self-hosted su repo pubblici (https://github.community/t/self-hosted-runner-security-with-public-repositories/17860)
 - AnimMouse/setup-yt-dlp (https://awesome.ecosyste.ms/projects/github.com%2Fanimmouse%2Fsetup-yt-dlp) – snippet
 - Socket, action compromesse (https://socket.dev/npm/package/soclip-cli) – snippet, da verificare
+
+## Approfondimento ondata 3-bis (2026-12-04)
+
+**Metodo e limiti.** Usate 11 ricerche web (budget esaurito) più lettura di pagine GitHub. `docs.github.com` non si risolve da questa sessione (errore DNS): le informazioni ufficiali sono solo snippet di ricerca, quindi tutto è [V snippet] o [NV]. Nessun test pratico su runner reale.
+
+### A. Self-hosted runner sul Mac di casa
+- **Installazione.** Il runner si registra con `config.sh`; `--ephemeral` lo fa lavorare su un solo job e poi si rimuove. Come servizio si avvia con `svc.sh`, ma i passaggi specifici per macOS non sono verificati [NV].
+- **Sicurezza.** OWASP sconsiglia i self-hosted su repo pubblici: chiunque apra una PR da un fork può far girare codice sul runner. Fonti concordi: OWASP, Equinor, Palo Alto Cortex, GitHub docs [V snippet]. Su un repo **privato** senza fork e senza collaboratori esterni il rischio scende, ma resta: il runner gira con i permessi dell'utente e può toccare file e rete di casa. Mitigazione: utente macOS separato e nessuna credenziale personale nel job.
+- **Il runner prende i job se il Mac dorme?** No. Il runner deve essere online. Con il Mac in sospensione il job resta in coda, poi scade o non parte [V logica; NV sul tempo di scadenza]. `caffeinate` impedisce il sonno solo con alimentatore collegato. `pmset -c sleep 0` lo rende permanente. Un risveglio programmato con `pmset` può svegliare il Mac prima del job [V snippet; NV su macOS 26].
+- **Minuti gratuiti.** I runner self-hosted non consumano i minuti dei runner GitHub-hosted [V snippet]. L'addebito di 0,002 $/min per i self-hosted, annunciato per il 1 marzo 2026, è stato **rinviato** da GitHub nel changelog [V snippet, data nuova non trovata]. Un blog terzo di novembre 2026 dice che non è ancora in vigore [NV]. Il "pool in dollari" citato da un blog terzo non è verificato.
+- **Cron di GitHub.** Ritardi di 5-30 minuti sono normali; ci sono aneddoti di 8-14 ore di ritardo e di job saltati senza errore [NV, community]. Nei repo pubblici il cron si disattiva dopo 60 giorni senza attività [V, già nel file]. L'orario è UTC.
+- **Confronto con un semplice launchd.** Un launchd sul Mac fa lo stesso lavoro senza GitHub: niente rischio di job esterni, niente cron inaffidabile, nessun limite. Manca solo la cronologia dei job. Per uno script di download è la scelta più semplice e sicura. Il runner Actions ha senso solo se serve la cronologia, e su repo privato dedicato.
+- **Volume sostenibile.** Pochi job al giorno, un runner per repo (prudenziale, [NV]).
+- **Fragilità.** Alta: Mac che dorme, aggiornamenti di macOS che fermano il servizio, runner offline senza avviso, token di registrazione da rinnovare [NV sulla durata].
+
+### B. Comandi Rapidi iOS
+1. **Prendere il link condiviso:** sì, con Condividi → Comando [V].
+2. **Scaricare la pagina dall'IP del telefono:** "Ottieni contenuti dell'URL" fa richieste GET dall'IP del telefono [V logica, snippet Apple]. Instagram e TikTok spesso rispondono con muro di login o pagine JavaScript senza dati utili [NV].
+3. **Estrarre l'mp4 con regex dal JSON:** fattibile con le azioni di testo di Comandi Rapidi, ma non ho trovato un esempio verificato [NV].
+4. **POST multipart al Worker:** si fa con Corpo della richiesta = **Modulo** e un campo `file` [V snippet: indieweb, Medium, blog FileMaker]. Pitfall: scegliere "File" come corpo spesso non funziona per il multipart; l'header Content-Type viene ignorato in alcuni casi [V snippet Apple Community]. Il Worker deve accettare multipart.
+- **Esempi 2025-2026:** esistono downloader su RoutineHub (Instagram Download, R⤓Download, DTikTok) ma non verificati su iOS 26. Esempi di upload multipart trovati: blog e wiki indieweb, non RoutineHub [NV].
+- **Automazioni "Ora del giorno" senza conferma.** Con "Chiedi prima di eseguire" disattivato possono partire da sole [V snippet Apple]. Di notte con l'iPhone in carica: un thread di sviluppatori segnala un'automazione delle 6 che non è mai partita con telefono in carica su Wi-Fi, poi risolta da sola [NV, aneddoto]. Con schermo bloccato: segnalato che non parte; esiste un'opzione "Consenti esecuzione con schermo bloccato" [NV, versione].
+- **Limiti di tempo e memoria.** Non documentati [NV]. Apple dice che i Comandi con molto contenuto o file grandi possono dover restare aperti per finire [V snippet]. Un upload grande può far scadere l'intent intorno ai 30 secondi [NV].
+- **Fragilità.** Alta. Non affidare a un Comando notturno il download di file: il telefono può interrompersi senza errore.
+
+### C. a-Shell + yt-dlp
+- **curl_cffi / impersonate.** a-Shell pubblica `curl-cffi` come pacchetto Python [V, App Store]. Non ho trovato conferme che `--impersonate` funzioni su iOS per Instagram o TikTok [NV]. Per TikTok un blog segnala 403 immediati senza impersonation e suggerisce `chrome-131` [NV]. Per Instagram nessuna fonte yt-dlp specifica [NV].
+- **Formato.** Il download predefinito può salvarsi in .mkv, che l'app File non riproduce: usare mp4 [V, GIGAZINE, giugno 2026].
+- **Lanciare da Comando Rapido.** Non ho trovato una sintassi documentata per lanciare a-Shell da Comandi Rapidi [NV]. L'x-callback `run-shortcut` serve a chiamare un Comando da un'app, non il contrario [V snippet Apple].
+- **Volume sostenibile.** Pochi reel al giorno, pause di 10-30 secondi [NV, prudenziale].
+- **Fragilità.** Alta: yt-dlp cambia spesso; una segnalazione (blog) parla di 403 diffusi dal 17 agosto 2026 senza modifiche da parte degli utenti [NV]. Gli IP datacenter ricevono più 403 [V vendor/blog]; un IP di casa è meglio, ma non testato.
+
+### Ricetta consigliata (Divisione Social)
+1. Mac di casa con **launchd** (non GitHub Actions): job ogni ora, yt-dlp anonimo, mp4, pause tra i download, log locale.
+2. Mac in corrente con `pmset -c sleep 0`, più `caffeinate` nel job. Scrivere su una cartella dedicata.
+3. iPhone: un Comando "Condividi" che manda **solo il link** al Worker in POST. Nessun download sul telefono.
+4. Prova con 3 reel pubblici di creator della lista; annotare esito e codici di errore.
+5. GitHub Actions solo come cronologia opzionale: repo **privato** dedicato, senza fork, action fissate a SHA. **Mai** sul repo pubblico di questo progetto.
+6. Nessun cookie né account reale.

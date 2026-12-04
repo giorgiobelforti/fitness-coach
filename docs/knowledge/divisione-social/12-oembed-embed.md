@@ -13,10 +13,10 @@ Ricerca del 2026-12-04 (ricercatore-social, ondata 3, tema "oEmbed e pagine embe
 ## Strumenti/fonti
 | Strumento | Cosa dà | Senza token? | Limite / costo | Per noi (coach) | Stato |
 |---|---|---|---|---|---|
-| **Instagram oEmbed** `GET https://graph.facebook.com/v25.0/instagram_oembed?url=<link>` | `html` (blockquote + embed.js), altri campi tecnici. Titolo/didascalia: [NV] | **Sì** dal 2026 (changelog 15 mag 2026; blog Meta 15 giu 2026) [V snippet] | 1.000 richieste per endpoint all'ora senza token [V snippet] | Metadati di un link singolo. Non elenca i post di un profilo | Funziona [NV su risposta reale] |
+| **Instagram oEmbed** `GET https://graph.facebook.com/v25.0/instagram_oembed?url=<link>` | `html` (blockquote + embed.js), `version`, `type`, `width`, `provider_name`, `provider_url`. Nessun `title` nell'esempio ufficiale; didascalia probabilmente assente [NV] | **Sì** dal 2026 (changelog 15 mag 2026; blog Meta 15 giu 2026) [V snippet] | 1.000 richieste per endpoint all'ora senza token [V snippet] | Metadati di un link singolo. Non elenca i post di un profilo | Funziona [NV su risposta reale] |
 | **Facebook oEmbed video / post** | `html`, `height`, `width`, `provider_name`, `provider_url`, `type`, `version` | Sì (tokenless) | 1.000/ora per endpoint senza token; con token approvato 5 milioni/giorno [V snippet] | Utile solo se i trainer pubblicano anche su Facebook | Funziona [NV] |
 | **Threads oEmbed** `GET /oembed?url=` (`maxwidth` 320-658) | `html`, `type`, `version`, `provider_name`, `provider_url`, `width`. **Nessun `author_name`** | Sì dal 2026 (changelog Threads 21 apr 2026 per una fonte; blog 15 giu) [NV sulla data] | [NV] | Solo se il trainer è su Threads | Funziona [NV] |
-| **TikTok oEmbed** `GET https://www.tiktok.com/oembed?url=<link>` | `title`, `author_name`, `author_url`, `embed_product_id` (= ID video), `embed_type: video`, `html`, `thumbnail_url` [NV: da esempio di documentazione, non letto] | **Sì**, nessuna autenticazione (lo dice il nostro file 04) | [NV] | Metadati di un link singolo, titolo incluso | Funziona [NV su risposta reale] |
+| **TikTok oEmbed** `GET https://www.tiktok.com/oembed?url=<link>` | `version`, `type`, `html`, `thumbnail_url`, `provider_url`, `provider_name` (esempio video, snippet). `title` e `author_*` NON nell'esempio video; presenti solo nell'esempio profilo. `embed_product_id` non confermato | **Sì**, nessuna autenticazione (lo dice il nostro file 04) | [NV] | Metadati di un link singolo, titolo incluso | Funziona [NV su risposta reale] |
 | **TikTok Embed Player** `https://www.tiktok.com/player/v1/{id}` | Solo visualizzazione (parametri: fullscreen, timestamp, loop, music_info, description) | Sì | – | Non analizzabile | Funziona [NV] |
 | **TikTok `embed/v2/{id}`** (pagina embed) | Dati del video in uno script JSON (`__UNIVERSAL_DATA_FOR_REHYDRATION__`), `playAddr`, `downloadAddr` | Non verificato | – | Scraping: rischio ToS alto | **Incerto**, solo da guide di terzi |
 | **Instagram `/p/{code}/embed/captioned/`** e `/reel/{code}/embed/` | Didascalia? `video_url`? JSON? | Non verificato | – | Scraping: rischio ToS alto | **Non trovato**: nessuna fonte |
@@ -38,7 +38,7 @@ Ricerca del 2026-12-04 (ricercatore-social, ondata 3, tema "oEmbed e pagine embe
 - **Rischio:** scaricare o analizzare il video passando dalla pagina embed è scraping. Viola i termini di Instagram, come già scritto nei file 02 e 03. Non consigliato come fonte primaria.
 
 ### TikTok oEmbed
-- Endpoint `GET https://www.tiktok.com/oembed?url=<link>`, senza autenticazione. Risposta secondo la specifica oembed.com. L'esempio di documentazione (snippet) mostra `title`, `author_name` (es. "Scout & Suki"), `author_url`, `embed_product_id` (ID numerico del video), `embed_type: video`, `html` [NV: da snippet].
+- Endpoint `GET https://www.tiktok.com/oembed?url=<link>`, senza autenticazione. Risposta secondo la specifica oembed.com. L'esempio di documentazione per i video (snippet, ondata 2-bis) mostra `version`, `type`, `html`, `thumbnail_url`, `provider_url`, `provider_name`: niente `title` né `author_*`. Il `title`, `author_name` e `author_url` compaiono solo nell'esempio di profilo creator. `embed_product_id` non confermato in nessuno snippet [NV].
 - **`author_unique_id`:** non trovato come campo di primo livello. Il nome utente compare solo nell'HTML degli embed di profilo (`data-unique-id`) [V snippet]. Per il nostro caso si può ricavare da `author_url` (`https://www.tiktok.com/@handle`).
 - **Limiti e stabilità:** nessun limite pubblico trovato [NV]. La documentazione in cinese dice che "Embed Videos" sarà deprecato e raccomanda Embed Player per le nuove integrazioni [NV, da snippet].
 
@@ -74,7 +74,7 @@ Ricerca del 2026-12-04 (ricercatore-social, ondata 3, tema "oEmbed e pagine embe
 
 ## Cosa consiglio
 1. **Usare oEmbed Instagram senza token per i singoli link** (quando l'utente condivide un reel). È gratis, lecito per la vista front-end, e dà `html` e forse `title`. Costo 0 €. Verificare prima su una risposta vera se `title` contiene la didascalia.
-2. **Usare oEmbed TikTok senza token** per il titolo e l'autore di un link singolo (dal campo `title`, da confermare). Gratis, nessun token.
+2. **Usare oEmbed TikTok senza token** per il link singolo. Titolo e autore per i video non confermati (verifica 2-bis). Gratis, nessun token.
 3. **Non usare le pagine embed né `embed/v2` per estrarre video o didascalie** come fonte primaria. Rischio ToS e tecnico alto, nessuna prova che funzionino. Restano uno scraper a pagamento (file 03), con rischio ToS già scritto.
 4. **Correggere il file 04:** oEmbed Instagram non dà più `author_name` né miniatura (fonti concordi, da confermare).
 5. **Business Discovery (file 04) resta il percorso più pulito** per la lista dei reel recenti. oEmbed non sostituisce la lista, serve solo un link alla volta.
