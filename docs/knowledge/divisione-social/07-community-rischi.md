@@ -251,3 +251,38 @@ Se uno qualsiasi dei segnali riserva il diritto, non recuperare il testo per l'a
 9. **Decisione dell'utente.** Le fonti nuove aumentano il rischio contrattuale (ToS di YouTube, Gemini, Skool, Substack) più che quello penale. Va comunicato come scelta consapevole. Da rivedere prima di qualunque uso pubblico.
 
 **Domande aperte.** Abilitare developers.google.com, youtube.com, skool.com, substack.com, ai.google.dev. Leggere Normattiva (art. 70 e art. 68 L. 633/1941). Verificare la riserva opt-out dell'art. 70-quater nel testo di legge. Sapere se la trascrizione di un video altrui è un "uso" coperto dai termini YouTube.
+
+## Voci dalla community, giugno–dicembre 2026 (ondata 6)
+
+Ricerca del 2026-12-04: 16 ricerche web e 2 pagine (1 letta, 1 non risolta: apify.com non raggiungibile da questa rete). Hacker News: nessun Show HN 2026 su Instagram, TikTok o trascrizioni trovato; una sola pagina HN, vecchia. Reddit, X e Bluesky: non raggiunti (nessun risultato utile). Quasi tutte le voci 2026 vengono da blog di fornitori, quindi sono indicazioni, non prove.
+
+| Data | Fonte | Piattaforma | Cosa dice |
+|---|---|---|---|
+| 29/06 – 26/07/2026 | PR #2706 instaloader | GitHub | [V] doc_id Instagram cambiato (già nel dossier). Fix unito il 26/07 |
+| 2026, data NV | Scrapfly, panoramica scraper open source | Blog (vendor) | Scraper self-hosted si rompono ogni 2–4 settimane per il cambio di doc_id. Instaloader v4.15.3, ultimo commit 26/07/2026 [NV] |
+| Apr 2026 | socialcrawl.dev | Blog (vendor) | Doc_id ruotano ogni 2–4 settimane; librerie HTTP bloccate da fingerprint TLS. Cifra del vendor [NV] |
+| 2026, data NV | Issue Apify instagram-scraper "Request blocked" | Apify | Reels di profili pubblici bloccati; l'attore riprova con nuove sessioni [NV] |
+| 25/11/2026 (da snippet) | Changelog Apify instagram-scraper | Apify | Fix per più attori Instagram, incluso hashtag [NV]: pagina non aperta, apify.com non raggiungibile |
+| 2026, data NV | Docs Apify instagram-scraper | Apify | Con `sessionCookie` di un account loggato la copertura migliora. Non usare: è un account personale [V snippet] |
+| 2026, data NV | Vari (Apify, Scrapfly, Cyberyozh) | Blog | Hashtag pubblici richiedono login; script HTTP semplici non funzionano più [NV] |
+| 11/11/2026, commento 28/11 | Obscura issue #1526 | GitHub | [V] X-Bogus = 1, risposta 200 vuota (già nel dossier). Segnalazione singola |
+| Luglio 2026 | Thunderbit (guida) | Blog (vendor) | La maggior parte degli scraper TikTok su GitHub è morta: 403 e output zero [NV] |
+| Metà 2026 | davidteather/TikTok-Api (release) | GitHub | Progetto ancora mantenuto; avverte che TikTok blocca le richieste, servono proxy o browser [NV] |
+| 11–13/03/2026 | yt-dlp issue #16199 (letta) | GitHub | [V] TikTok "Unable to extract universal data for rehydration". Chiusa come risolta con PR #16223 in due giorni. Fuori finestra, ma mostra che yt-dlp si corregge in fretta |
+| Agosto 2026 | VideoProc (guida) | Blog (vendor) | Errore 403 di yt-dlp, ma su YouTube, non TikTok. Il rimedio è aggiornare [NV] |
+| 2026, data NV | yt-dlp e gallery-dl (issue) | GitHub | Per TikTok 403: impersonare Chrome (`--impersonate`, curl-cffi) o usare i cookie del browser. Fonti singole [NV] |
+| 2026, data NV | Supadata, feedback board | Utente | Una segnalazione: crediti 101/100 e richieste bloccate. Un solo caso [NV] |
+| 2026, data NV | Confronto di un concorrente su Supadata | Blog (concorrente) | Risposta HTTP 206 ("trascrizione non disponibile") addebitata a 1 credito; richieste in timeout contate [NV] |
+| 2026, data NV | G2, ScrapeCreators | G2 | Utenti: facile da automatizzare, ma più caro di alternative. Blog del vendor dichiara il proprio conflitto di interessi |
+| 14/02/2026 (ultimo aggiornamento) | fahimai.com, recensione ScrapeCreators | Blog | Solo intestazione letta: conclusioni non verificate [NV] |
+| 2026, data NV | G2 e Trustpilot, Windsor.ai | G2, Trustpilot | G2 4.4 (88 recensioni) e 4.5 (76). Lamentele ricorrenti su fatturazione, rimborsi e rinnovi; poi supporto e connettori apprezzati [NV] |
+| 28/04/2026 | Resident, articolo su visualizzatori anonimi | Blog | Instagram: profili privati restano bloccati; le storie richiedono login. Nessuna funzione nativa per vedere le storie senza account [NV] |
+| 07/01/2026 (da snippet) | daily.dev | Notizia | Dataset di 17,5 milioni di record Instagram pubblicato su un forum di data breach [NV]. Contesto, non prova di scraping |
+| 2026, data NV | Vari (vendor, TikTok API) | Blog | API ufficiale TikTok: app review richiesta, costo zero dichiarato, token che scadono in 24 ore, Research API solo per ricercatori qualificati [NV] |
+
+### Cinque conclusioni pratiche
+1. **TikTok via yt-dlp: nessuna rottura nuova nel periodo.** L'unico caso datato (marzo) è stato risolto in due giorni. Regola: aggiornare yt-dlp prima di ogni diagnosi, e trattare il 403 come problema da controllare, non come blocco definitivo.
+2. **Instagram: il rischio concreto è il cambio dei doc_id, non il login.** L'ultima rottura documentata è di luglio (PR #2706). Un attore di terzi con fix rapido resta la scelta giusta. Non usare il `sessionCookie` di un account personale.
+3. **Prezzi e recensioni: nessun prezzo nuovo verificato per il 2026.** Windsor, Supadata e ScrapeCreators hanno recensioni miste e spesso sono fonti di parte. Prima di abbonarsi, leggere le condizioni di rinnovo e rimborso (lamentele frequenti su Windsor).
+4. **Login e accesso anonimo: nessuna novità oltre il dossier.** I profili pubblici si leggono in parte senza login; storie, hashtag e paginazione richiedono login. Quindi il recupero va fatto via fornitore, non da account nostri.
+5. **Lacune da chiudere.** Hacker News, Reddit, X e Bluesky non sono stati letti in questo turno. apify.com non si risolve da questa rete: per verificare il changelog del 25/11 serve abilitarlo. Le voci 2026 sono quasi tutte di vendor: ogni dato di rottura va confermato con una run di prova prima di usarlo.

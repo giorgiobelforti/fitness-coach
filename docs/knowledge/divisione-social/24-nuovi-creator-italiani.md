@@ -61,3 +61,64 @@ Data: 2026-12-04. Ricercatore: `ricercatore-social`. Legenda: [V] = verificato s
 - https://dilei.it/esperti/biagio-flavietti/
 - https://it.linkedin.com/in/chiara-tasco
 - https://it.linkedin.com/in/nicolaferri
+
+## Secondo tentativo (ondata 6)
+
+Data: 2026-12-04. Budget usato: 16 WebSearch su 18, poi 1 WebFetch. Il WebFetch sullo studio Scaioli (iris.unito.it) è fallito: il dominio non si risolve da questa sessione. Per questo non ho estratto gli handle dallo studio. Serve aggiungere iris.unito.it alla rete della sessione.
+
+### Sintesi
+- Strategia nuova: podcast, docenti universitari, associazioni, siti istituzionali. Niente classifiche di follower.
+- Trovato un podcast divulgativo italiano solido: "Scienze Motorie" (Giacomo Catalani, con ricercatori universitari come ospiti). Ha anche episodi su YouTube [V].
+- Nessun creator nuovo da attivare. Nessun handle Instagram o TikTok confermato in questa ondata.
+- Il dominio ilfisioterapista.it non è emerso in nessuna ricerca [NV].
+- Nessun collegamento trovato tra Marco Ceriani e Andrea Biasci [NV]. Biasci compare solo come relatore di un programma di Project inVictus [V].
+
+### Tabella candidati (podcast, docenti, associazioni)
+
+| Nome | Piattaforma | URL / handle | Qualifiche | Accesso gratuito | Qualità 1-5 | [V]/[NV] |
+|---|---|---|---|---|---|---|
+| "Scienze Motorie", talk show di Giacomo Catalani | Podcast, YouTube | https://rephonic.com/podcasts/scienze-motorie (ospiti tra cui Sandro Bartolomei, Univ. Bologna) | Conduttore: non dichiarato [NV]. Ospiti: docenti e ricercatori [V] | Sì (podcast, episodi YouTube). Statistiche YouTube a pagamento | 4 | [V] esistenza, 244 episodi, uscita mensile [V]. Qualifiche conduttore [NV] |
+| Maxima Performa (Scienze dello Sport) | Spreaker | https://www.spreaker.com/podcast/maxima-performa--2769027 | Destinato a preparatori e chinesiologi. Contenuti da corsi di una piattaforma di formazione [V] | Sì, ma i corsi della piattaforma sono a pagamento [NV] | 3 | [V] esiste. Vendita corsi [V] |
+| FisioScience (Niccolò Ramponi, fisioterapista veronese) | Sito, social | Dominio non verificato in questa sessione [NV] | Fisioterapista. Fondata nel 2018 da contenuti social basati su studi [V] | Parziale. Vende corsi ECM e libri [V] | 3 | [V] fondazione e vendita. [NV] ampiezza dei contenuti gratuiti |
+| NC Podcast (Nutrizione Clinica) | Podcast | https://rephonic.com/podcasts/nc-podcast-2 | Ospiti dietiste [V snippet]. Qualifiche conduttori non verificate [NV] | Sì | 3 | [V] esiste. [NV] qualifiche |
+| AIFI Channel (Associazione Italiana Fisioterapisti) | YouTube | https://aifi.net (canale: non trovato l'URL esatto) | Associazione professionale di categoria [V] | Sì | 3 | [V] circa 3.700 iscritti nel bilancio 2022. [NV] stato attuale nel 2026 |
+| Anna Tagliabue (presidente SINU 2025-26) | Non trovato | Nessun handle trovato | Professore ordinario di Scienza dell'Alimentazione, Univ. Pavia [V stampa] | n.d. | 4 (potenziale) | [V] ruolo. [NV] attività social |
+| Federico Schena | Non trovato | Nessun handle trovato | Docente di metodologia dell'allenamento, Univ. Verona [V] | n.d. | n.d. | [V] ruolo. Nessuna divulgazione social trovata [NV] |
+| Guido Belli | Non trovato | https://www.unibo.it/sitoweb/guido.belli/cv | Docente a contratto di scienze motorie, Univ. Bologna [V CV] | n.d. | n.d. | [V] ruolo. Nessun social trovato [NV] |
+| Giulia Biondi (Bilanciamo) | IG, libri | Già in riga nel primo tentativo | Biologa nutrizionista e docente [V] | No: vende libri e il metodo Bilanciamo [V] | 3 | [V] ruolo. Iscrizione all'albo Biologi non confermata [NV] |
+| La Scienza in Palestra | Social | Handle non trovato | Progetto di comunicazione scientifica sui social nel fitness [V snippet] | n.d. | 3 | [NV] tutto il resto |
+
+### Fonti istituzionali (contenuti pubblici)
+
+| Fonte | Cosa c'è | Accesso | Qualità 1-5 | [V]/[NV] |
+|---|---|---|---|---|
+| ISS EpiCentro, PASSI (dati 2023-24 su attività fisica) | Dati di sorveglianza sulla popolazione adulta | Libero (pagine e dati pubblici) | 5 | [V] dato pubblicato a giugno 2025 |
+| ISS EpiCentro, materiali di comunicazione attività fisica | Schede, spot video, kit "Forchetta e Scarpetta" | Libero, ma licenza non verificata | 4 | [V] esistenza. [NV] licenza di riuso |
+| Ministero della Salute, Linee di indirizzo sull'attività fisica | Documento di indirizzo nazionale (2021) | Libero | 4 | [V] |
+| CREA, Linee guida per una sana alimentazione (2018) | Linee guida nazionali | Il PDF ufficiale non è stato confermato. Esiste una copia su un sito ATS | 5 | [NV] PDF ufficiale e licenza |
+| Rossi et al., Frontiers in Nutrition 2022 (DOI 10.3389/fnut.2022.861526) | Articolo sulle linee guida italiane, autori CREA | Open access, CC BY | 5 | [V] licenza dal snippet |
+
+### Cosa consiglio
+1. Aggiungere a `worker/src/creators.ts` solo il podcast "Scienze Motorie" come fonte da monitorare. Prima verificare gli episodi YouTube con la YouTube Data API.
+2. Per le fonti istituzionali usare i dati ISS e le linee guida CREA come riferimento per il coach, non come video da far imparare. Verificare la licenza prima di riusarli.
+3. Chiedere all'utente di aprire iris.unito.it nelle impostazioni di rete, poi estrarre gli handle dallo studio Scaioli 2025.
+4. Chiedere a SINU e AIFI se hanno canali social ufficiali con handle. I siti non sono stati verificati.
+5. Usare un profilo dedicato per ogni verifica, mai l'account principale dell'utente.
+
+### Fonti (ondata 6)
+- https://rephonic.com/podcasts/scienze-motorie
+- https://www.spreaker.com/podcast/maxima-performa--2769027
+- https://www.fortuneita.com/?p=156102 (FisioScience)
+- https://www.sanita-digitale.com/riabilitazione/fisioscience-la-formazione-dei-fisioterapisti-passa-dal-digitale
+- https://rephonic.com/podcasts/nc-podcast-2
+- https://aifi.net/wp-content/uploads/2022/12/bilancio_di_missione_2022_ingrafica-6-30-12-min.pdf
+- https://www.epicentro.iss.it/Passi/dati/attivita
+- https://www.epicentro.iss.it/attivita_fisica/documentazione-Italia
+- https://www.salute.gov.it/new/it/news-e-media/notizie/prime-linee-di-indirizzo-nazionali-sullattivita-fisica/
+- https://www.epicentro.iss.it/alimentazione/linee-guida-sana-alimentazione-crea-2018
+- https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2022.861526/pdf
+- https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9594212/ (Scaioli, abstract 2022)
+- https://univrmagazine.it/?p=28028
+- https://www.unibo.it/sitoweb/guido.belli/cv
+- https://www.projectinvictus.it/wp-content/uploads/2020/06/Slide-Acropoli-reset-metabolico-Andrea-Biasci.pdf
+- https://sanita-digitale.com/tendenze/la-scienza-in-palestra-formazione-per-il-mondo-fitness
