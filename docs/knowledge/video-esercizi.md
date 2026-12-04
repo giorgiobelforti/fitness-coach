@@ -36,3 +36,11 @@ A figura intera, abiti da palestra, laterale e a 45° (anche frontale), sfondo n
 - Piano: 3–4 fotogrammi chiave per esercizio (partenza, metà, punto più basso…) generati nell'app con **foto dell'utente + screenshot del trainer nel fotogramma giusto** come riferimento di posa; caricati nell'app; l'app li anima in loop (effetto GIF). ~25 esercizi × 4 = ~100 immagini: 1–2 giorni di limiti gratuiti. Lavoro manuale ma costo zero.
 - Limiti: posizioni chiave e non movimento fluido; ogni immagine va controllata (mani, bilanciere, coerenza del viso).
 - Fonti: https://blog.laozhang.ai/en/posts/nano-banana-api-pricing-free-vs-pro · https://felloai.com/is-nano-banana-free/ · https://support.google.com/gemini/answer/16275805
+
+## Studio immagini (2026-12-04): un'immagine per esercizio
+- Al posto di uno screenshot del trainer per ogni fotogramma, ora c'è **un prompt autonomo per esercizio** (`src/exercises/nanoPrompts.ts`, 77 esercizi). Gli esercizi in movimento usano **una griglia 2×2 con le 4 fasi della ripetizione** in un'unica immagine: lo stesso viso, vestiti e sfondo in tutte le fasi, e un solo download invece di 4. L'app la taglia in 4 (con margine dell'1,2% per eliminare le linee bianche) e la anima in loop 1→2→3→4. Le posizioni statiche usano una sola foto.
+- Abbigliamento e palestra sono fissi in tutti i prompt, così la serie è coerente.
+- Il nome file `<id>.png` permette il caricamento in blocco; dall'iPhone si carica dalla riga dell'esercizio, senza rinominare.
+- Immagini salvate con chiave `ex:<id>` (DO `user_frames` + IndexedDB), mai nel repo.
+- Nell'esercizio: 1) il tuo video, 2) la dimostrazione del trainer incorporata al secondo giusto, 3) la figura. Il link "cerca su YouTube" è stato tolto.
+- Documento con tutti i prompt: `docs/nano-banana-prompts.md`, generato con `node --experimental-strip-types` da uno script di una riga, vedi il commit.

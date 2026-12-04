@@ -51,3 +51,15 @@ TranscriptFetch MCP, Clipscript MCP, SociaVault MCP (servizi a pagamento dietro)
 5. Claude Haiku distilla in JSON: consigli, protocolli, qualità delle prove, tag, autore, URL.
 6. D1 (+ Vectorize free) → il coach recupera i consigli pertinenti con citazione.
 7. Facoltativo: Cron settimanale sui nuovi post dei creator seguiti, con budget mensile massimo.
+
+## Implementazione scelta (2026-12-04): accesso diretto, senza l'utente come filtro
+- **Apify**, nessun account social dell'utente. Il Worker, due volte a settimana (ogni 84 h), lancia **una run asincrona per piattaforma** con tutti i creator: `POST /v2/acts/<attore>/runs?maxTotalChargeUsd=0.5`. Nei tick successivi controlla `GET /v2/actor-runs/<id>`; quando la run è SUCCEEDED legge `GET /v2/datasets/<id>/items`.
+  - Instagram: `apify~instagram-reel-scraper`, input `{username:[…], resultsLimit:4, skipPinnedPosts:true}`; output `shortCode`, `videoUrl` (CDN firmata, scade in ~1 giorno), `caption`, `timestamp`, `videoDuration`, `videoPlayCount`, `ownerUsername`.
+  - TikTok: `clockworks~tiktok-scraper`, input `{profiles:[…], resultsPerPage:4, profileSorting:'latest', shouldDownloadVideos:true}`; l'mp4 finisce nel key-value store di Apify (`mediaUrls[0]`, si scarica con il token). Il `downloadAddr` grezzo di TikTok dà 403 senza cookie.
+- Si tengono al massimo 3 post per creator, video tra 15 s e 10 min, scelti con lo stesso punteggio "tutorial" di YouTube; priorità 6, prima di YouTube, perché i link scadono.
+- Analisi: il Worker scarica l'mp4. Fino a 18 MB lo manda a Gemini **inline in base64**, oltre usa la Files API (upload resumable e attesa dello stato ACTIVE), con `mediaResolution: LOW`. Se il link è scaduto, una run sincrona `run-sync-get-dataset-items` riprende il singolo post (~0,003 $).
+- I link Instagram/TikTok condivisi a mano ora entrano in coda normalmente: prima restavano "in attesa".
+- Costo stimato: ~12 creator IG × 4 post × 8,7 run/mese ≈ 420 risultati × 2,60 $/1000 ≈ 1,1 $; TikTok (2 creator) ≈ 0,3 $. **≈ 1,5 $/mese, dentro i 5 $ gratuiti di Apify.**
+- Handle verificati dall'agente di ricerca (dic 2026). Instagram: jeffnippard, rpstrength, menno.henselmans (non mennohenselmans), drmilowolf_, squat_university, e3rehab, theprehabguys, thebodyweightwarrior, dr.ariele.foster, drandygalpin, adammeakins, rehabscience. TikTok: squatuniversity, theprehabguys.
+- Da verificare alla prima run reale: i nomi dei campi di output (se mancano, i post vengono scartati: guardare i log `instagram: N post trovati`).
+- Limiti free tier di Gemini (segnalati, non verificati): Flash ~20 richieste/giorno, Flash-Lite ~500/giorno. Quando Flash è occupato o esaurito il Worker passa già alle "lite".

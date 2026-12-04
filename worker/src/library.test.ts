@@ -192,3 +192,23 @@ describe('parseJsonLoose', () => {
     expect(() => parseJsonLoose('{nope')).toThrow();
   });
 });
+
+describe('instagram & tiktok via apify', () => {
+  it('normalises actor output and picks tutorials', async () => {
+    const { parseApifyPosts, pickSocial } = await import('./library');
+    const ig = parseApifyPosts('instagram', [
+      { shortCode: 'ABC123', type: 'Video', videoUrl: 'https://cdn/x.mp4', caption: 'How to fix your squat\nmore', ownerUsername: 'squat_university', videoDuration: 45, videoPlayCount: 1000 },
+      { shortCode: 'IMG1', type: 'Image', caption: 'photo' },
+      { error: 'not_found' },
+    ]);
+    expect(ig).toHaveLength(1);
+    expect(ig[0]).toMatchObject({ id: 'ig:ABC123', url: 'https://www.instagram.com/reel/ABC123/', mediaUrl: 'https://cdn/x.mp4', durationSec: 45 });
+    const tt = parseApifyPosts('tiktok', [
+      { id: '7312345678901234567', text: 'Knee pain fix', webVideoUrl: 'https://www.tiktok.com/@squatuniversity/video/7312345678901234567', authorMeta: { name: 'squatuniversity' }, videoMeta: { duration: 30 }, mediaUrls: ['https://api.apify.com/v2/key-value-stores/k/records/video.mp4'], playCount: 5 },
+    ]);
+    expect(tt[0]).toMatchObject({ id: 'tt:7312345678901234567', handle: 'squatuniversity', mediaUrl: 'https://api.apify.com/v2/key-value-stores/k/records/video.mp4' });
+    const many = [5, 700, 40, 40, 40].map((d, i) => ({ ...ig[0], id: `ig:${i}`, durationSec: d, caption: i === 4 ? 'How to deadlift' : 'vlog' }));
+    const picked = pickSocial(many, new Set(['ig:2']), 1);
+    expect(picked.map((p) => p.id)).toEqual(['ig:4']);
+  });
+});

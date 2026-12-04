@@ -4,6 +4,14 @@ import {
   SHEET_PROMPT,
   channelIdFromHtml,
   chooseFlashModel,
+  APIFY_INSTAGRAM,
+  APIFY_TIKTOK,
+  apifyInput,
+  apifySingleInput,
+  bytesToBase64,
+  geminiVideoRequest,
+  parseApifyPosts,
+  pickSocial,
   pickDemo,
   exerciseKey,
   formatSheetForCoach,
@@ -37,6 +45,7 @@ export interface LibraryKeys {
   /** Solo per test locali (mock). */
   geminiBase?: string;
   youtubeBase?: string;
+  apifyBase?: string;
   geminiKey?: string;
   youtubeKey?: string;
   apifyToken?: string;
@@ -78,6 +87,21 @@ export type ItemRow = {
 };
 
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+const APIFY = 'https://api.apify.com/v2';
+/** Ogni quanto controllare i nuovi reel (due volte a settimana) e quanti post chiedere per profilo. */
+const SOCIAL_EVERY_MS = 84 * 3600_000;
+const SOCIAL_PER_PROFILE = 4;
+const SOCIAL_PICK = 3;
+const INLINE_MAX = 18 * 1024 * 1024;
+const VIDEO_MAX = 200 * 1024 * 1024;
+type SocialPlatform = 'instagram' | 'tiktok';
+interface SocialState {
+  next: number;
+  runId?: string;
+  datasetId?: string;
+  startedAt?: number;
+  error?: string;
+}
 const YT_API = 'https://www.googleapis.com/youtube/v3';
 
 export class Library {
@@ -109,6 +133,13 @@ export class Library {
       title TEXT NOT NULL DEFAULT '', published TEXT NOT NULL DEFAULT '', status TEXT NOT NULL,
       priority INTEGER NOT NULL DEFAULT 1, attempts INTEGER NOT NULL DEFAULT 0, error TEXT,
       summary TEXT, note TEXT, added_at INTEGER NOT NULL, processed_at INTEGER, duration_sec INTEGER)`);
+    try {
+      this.sql.exec('ALTER TABLE lib_items ADD COLUMN media TEXT');
+    } catch {
+      /* colonna già presente */
+    }
+    // i link Instagram/TikTok condivisi prima di Apify erano rimasti in attesa
+    this.sql.exec(`UPDATE lib_items SET status = 'queued' WHERE status = 'waiting' AND platform IN ('instagram', 'tiktok')`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_tips (
       id INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT NOT NULL, kind TEXT NOT NULL, area TEXT NOT NULL,
       text TEXT NOT NULL, exercise TEXT, keywords TEXT NOT NULL, ts TEXT, evidence TEXT)`);
@@ -127,7 +158,12 @@ export class Library {
     this.sql.exec('CREATE TABLE IF NOT EXISTS lib_seeded (id TEXT PRIMARY KEY)');
     for (const s of DEFAULT_SOURCES) {
       const done = this.sql.exec('SELECT 1 FROM lib_seeded WHERE id = ?', s.id).toArray().length > 0;
-      if (done) continue;
+      if (done) {
+        // aggiorna gli account Instagram/TikTok dei creator già presenti
+        const cur = this.source(s.id);
+        if (cur && (cur.instagram !== s.instagram || cur.tiktok !== s.tiktok)) this.upsertSource({ ...cur, instagram: s.instagram, tiktok: s.tiktok });
+        continue;
+      }
       this.upsertSource(s);
       this.sql.exec('INSERT INTO lib_seeded (id) VALUES (?)', s.id);
     }
@@ -245,8 +281,8 @@ export class Library {
       if (existing.status === 'error') this.sql.exec(`UPDATE lib_items SET status = 'queued', attempts = 0, priority = 10 WHERE id = ?`, p.id);
       return { ok: true, id: p.id, status: existing.status === 'error' ? 'queued' : existing.status };
     }
-    // Instagram/TikTok/pagine web: servono Apify o altro, per ora restano in attesa.
-    const status: ItemStatus = p.platform === 'youtube' ? 'queued' : 'waiting';
+    // Instagram/TikTok: video presi con Apify; pagine web: per ora restano in attesa.
+    const status: ItemStatus = p.platform === 'web' ? 'waiting' : 'queued';
     this.addItem({ id: p.id, platform: p.platform, url: p.url, sourceId: this.guessSource(rawUrl), title: '', priority: 10, status, note });
     return { ok: true, id: p.id, status };
   }
@@ -376,6 +412,7 @@ export class Library {
       const cfg = await this.config();
       const keys = await this.keys();
       log.push(...(await this.discover(cfg, keys, now)));
+      log.push(...(await this.discoverSocial(keys, now)));
       log.push(...(await this.processNext(cfg, keys, now)));
     } finally {
       await this.storage.put('lib:lock', 0);
@@ -524,7 +561,8 @@ export class Library {
 
     const item = this.sql
       .exec<ItemRow & { duration_sec: number | null }>(
-        `SELECT * FROM lib_items WHERE status = 'queued' AND platform = 'youtube' ORDER BY priority DESC, added_at LIMIT 1`,
+        `SELECT * FROM lib_items WHERE status = 'queued' AND platform IN (${keys.apifyToken ? "'youtube', 'instagram', 'tiktok'" : "'youtube'"})
+         ORDER BY priority DESC, added_at LIMIT 1`,
       )
       .toArray()[0];
     if (!item) return this.buildNextSheet(keys, now);
@@ -537,7 +575,9 @@ export class Library {
     const src = this.source(item.source_id);
     try {
       const lowRes = (item.duration_sec ?? 0) > 20 * 60;
-      const analysis = await this.analyzeYoutube(item.url, keys, { creator: src?.name, title: item.title || undefined, note: item.note ?? undefined }, lowRes);
+      const ctx = { creator: src?.name, title: item.title || undefined, note: item.note ?? undefined };
+      const analysis =
+        item.platform === 'youtube' ? await this.analyzeYoutube(item.url, keys, ctx, lowRes) : await this.analyzeSocial(item as ItemRow & { media?: string | null }, keys, ctx);
       this.saveAnalysis(
         item.id,
         analysis.relevant ? analysis : { ...analysis, tips: [], exercises: [], rankings: [] },
@@ -780,6 +820,166 @@ export class Library {
     this.sql.exec(`UPDATE lib_items SET status = 'queued', attempts = 0, error = NULL WHERE status = 'error' AND error LIKE 'Gemini 404%'`);
     console.log(`library: modello Gemini ${current} non disponibile, passo a ${next}`);
     return next;
+  }
+
+  // ---- Instagram e TikTok (Apify) -----------------------------------------------------
+
+  private async apify(path: string, keys: LibraryKeys, init: RequestInit = {}): Promise<unknown> {
+    const res = await this.fetcher(`${this.envKeys.apifyBase ?? APIFY}${path}`, {
+      ...init,
+      headers: { authorization: `Bearer ${keys.apifyToken}`, 'content-type': 'application/json', ...(init.headers ?? {}) },
+    });
+    const body = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
+    if (!res.ok) throw new Error(`Apify ${res.status}: ${body.error?.message ?? 'errore'}`);
+    return body;
+  }
+
+  /** Due volte a settimana: una run Apify per piattaforma con tutti i creator, poi mette in coda i reel migliori. */
+  private async discoverSocial(keys: LibraryKeys, now: number): Promise<string[]> {
+    if (!keys.apifyToken) return [];
+    const log: string[] = [];
+    for (const platform of ['instagram', 'tiktok'] as SocialPlatform[]) {
+      const key = `lib:social:${platform}`;
+      const st = (await this.storage.get<SocialState>(key)) ?? { next: 0 };
+      try {
+        if (st.runId) {
+          const run = ((await this.apify(`/actor-runs/${st.runId}`, keys)) as { data?: { status?: string; defaultDatasetId?: string } }).data ?? {};
+          if (run.status === 'SUCCEEDED') {
+            const items = (await this.apify(`/datasets/${run.defaultDatasetId ?? st.datasetId}/items?clean=true&format=json`, keys)) as unknown[];
+            const posts = parseApifyPosts(platform, Array.isArray(items) ? items : []);
+            const seen = new Set(this.sql.exec<{ id: string }>('SELECT id FROM lib_items WHERE platform = ?', platform).toArray().map((r) => r.id));
+            const picked = pickSocial(posts, seen, SOCIAL_PICK);
+            for (const p of picked) {
+              this.addItem({
+                id: p.id,
+                platform,
+                url: p.url,
+                sourceId: this.sourceForHandle(platform, p.handle),
+                title: p.caption.split('\n')[0].slice(0, 140) || `Reel di @${p.handle}`,
+                published: p.published,
+                priority: 6, // i link ai video scadono: prima dei video YouTube
+                status: 'queued',
+                durationSec: p.durationSec ?? undefined,
+              });
+              if (p.mediaUrl) this.sql.exec('UPDATE lib_items SET media = ? WHERE id = ?', p.mediaUrl, p.id);
+            }
+            log.push(`${platform}: ${posts.length} post trovati, ${picked.length} in coda`);
+            await this.storage.put(key, { next: now + SOCIAL_EVERY_MS } satisfies SocialState);
+          } else if (run.status && !['READY', 'RUNNING'].includes(run.status)) {
+            await this.storage.put(key, { next: now + 6 * 3600_000, error: `run ${run.status}` } satisfies SocialState);
+            log.push(`${platform}: run Apify ${run.status}, riprovo tra 6 ore`);
+          } else if (now - (st.startedAt ?? now) > 30 * 60_000) {
+            await this.storage.put(key, { next: now + 3600_000, error: 'run troppo lunga' } satisfies SocialState);
+          }
+          continue;
+        }
+        if (st.next > now) continue;
+        const handles = [
+          ...new Set(
+            this.sources()
+              .filter((s) => s.enabled)
+              .map((s) => s[platform])
+              .filter((h): h is string => !!h),
+          ),
+        ];
+        if (!handles.length) {
+          await this.storage.put(key, { next: now + SOCIAL_EVERY_MS } satisfies SocialState);
+          continue;
+        }
+        const actor = platform === 'instagram' ? APIFY_INSTAGRAM : APIFY_TIKTOK;
+        const run = ((await this.apify(`/acts/${actor}/runs?maxTotalChargeUsd=0.5`, keys, {
+          method: 'POST',
+          body: JSON.stringify(apifyInput(platform, handles, SOCIAL_PER_PROFILE)),
+        })) as { data?: { id?: string; defaultDatasetId?: string } }).data;
+        if (!run?.id) throw new Error('Apify: run non avviata');
+        await this.storage.put(key, { next: now + SOCIAL_EVERY_MS, runId: run.id, datasetId: run.defaultDatasetId, startedAt: now } satisfies SocialState);
+        log.push(`${platform}: cerco i nuovi post di ${handles.length} creator`);
+      } catch (e) {
+        await this.storage.put(key, { next: now + 6 * 3600_000, error: (e as Error).message } satisfies SocialState);
+        log.push(`${platform}: ${(e as Error).message}`);
+      }
+    }
+    return log;
+  }
+
+  private sourceForHandle(platform: SocialPlatform, handle: string): string | null {
+    const h = handle.toLowerCase();
+    return this.sources().find((s) => s[platform]?.toLowerCase() === h)?.id ?? null;
+  }
+
+  /** Scarica il video del post (se il link è scaduto lo riprende da Apify) e lo fa analizzare a Gemini. */
+  private async analyzeSocial(item: ItemRow & { media?: string | null }, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string }) {
+    const platform = item.platform as SocialPlatform;
+    let video = item.media ? await this.download(item.media, keys) : null;
+    if (!video) {
+      const actor = platform === 'instagram' ? APIFY_INSTAGRAM : APIFY_TIKTOK;
+      const items = (await this.apify(`/acts/${actor}/run-sync-get-dataset-items?timeout=180&maxTotalChargeUsd=0.05`, keys, {
+        method: 'POST',
+        body: JSON.stringify(apifySingleInput(platform, item.url)),
+      })) as unknown[];
+      const post = parseApifyPosts(platform, Array.isArray(items) ? items : [])[0];
+      if (!post?.mediaUrl) throw new Error('Video non trovato (post privato, rimosso o non è un video)');
+      this.sql.exec(
+        `UPDATE lib_items SET media = ?, title = CASE WHEN title = '' THEN ? ELSE title END, source_id = COALESCE(source_id, ?) WHERE id = ?`,
+        post.mediaUrl,
+        post.caption.split('\n')[0].slice(0, 140),
+        this.sourceForHandle(platform, post.handle),
+        item.id,
+      );
+      if (!ctx.title) ctx.title = post.caption.slice(0, 300);
+      video = await this.download(post.mediaUrl, keys);
+      if (!video) throw new Error('Non riesco a scaricare il video');
+    }
+    const prompt = ANALYSIS_PROMPT({ ...ctx, title: ctx.title });
+    const part = video.byteLength <= INLINE_MAX ? { base64: bytesToBase64(video), mime: 'video/mp4' } : { fileUri: await this.uploadToGemini(video, keys), mime: 'video/mp4' };
+    const body = await this.gemini(keys, geminiVideoRequest(part, prompt));
+    const text = geminiText(body);
+    if (!text) throw new Error('Gemini: risposta vuota');
+    return parseAnalysis(text);
+  }
+
+  private async download(url: string, keys: LibraryKeys): Promise<ArrayBuffer | null> {
+    const headers: Record<string, string> = { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' };
+    if (url.startsWith('https://api.apify.com/')) headers.authorization = `Bearer ${keys.apifyToken}`;
+    const res = await this.fetcher(url, { headers }).catch(() => null);
+    if (!res?.ok) return null;
+    const len = Number(res.headers.get('content-length') ?? 0);
+    if (len > VIDEO_MAX) throw new Error('Video troppo grande');
+    const buf = await res.arrayBuffer();
+    return buf.byteLength > 10_000 ? buf : null;
+  }
+
+  /** Files API di Gemini (video oltre ~18 MB): upload resumable e attesa dello stato ACTIVE. */
+  private async uploadToGemini(video: ArrayBuffer, keys: LibraryKeys): Promise<string> {
+    const base = (this.envKeys.geminiBase ?? GEMINI).replace('/v1beta', '');
+    const start = await this.fetcher(`${base}/upload/v1beta/files`, {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': keys.geminiKey!,
+        'X-Goog-Upload-Protocol': 'resumable',
+        'X-Goog-Upload-Command': 'start',
+        'X-Goog-Upload-Header-Content-Length': String(video.byteLength),
+        'X-Goog-Upload-Header-Content-Type': 'video/mp4',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ file: { display_name: 'reel' } }),
+    });
+    const uploadUrl = start.headers.get('x-goog-upload-url');
+    if (!uploadUrl) throw new Error(`Gemini upload ${start.status}`);
+    const up = await this.fetcher(uploadUrl, {
+      method: 'POST',
+      headers: { 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' },
+      body: video,
+    });
+    let file = ((await up.json().catch(() => ({}))) as { file?: { name: string; uri: string; state?: string } }).file;
+    if (!file) throw new Error(`Gemini upload ${up.status}`);
+    for (let i = 0; i < 20 && file.state === 'PROCESSING'; i++) {
+      await new Promise((r) => setTimeout(r, 3000));
+      const g: Response = await this.fetcher(`${this.envKeys.geminiBase ?? GEMINI}/${file.name}`, { headers: { 'x-goog-api-key': keys.geminiKey! } });
+      file = ((await g.json().catch(() => ({}))) as { name: string; uri: string; state?: string }) ?? file;
+    }
+    if (file.state !== 'ACTIVE') throw new Error(`Gemini: file ${file.state ?? 'sconosciuto'}`);
+    return file.uri;
   }
 
   async analyzeYoutube(url: string, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string }, lowRes = false) {

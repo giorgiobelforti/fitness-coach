@@ -12,3 +12,5 @@
 | fal.ai Wan-Animate (proposto) | video esercizi con l'utente | 0,04–0,08 $/s; ~75–150 $ una tantum per ~80 esercizi |
 | Kling 3.0 Motion Control (riserva) | video con attrezzi difficili | 0,126 $/s |
 | Cloudflare R2 (proposto) | video privati | 0 fino a 10 GB |
+
+- **Apify** (Instagram/TikTok): piano Free con 5 $/mese di credito, senza carta. Uso stimato ≈ 1,5 $/mese (vedi social-instagram-tiktok.md). Tetto per run: `maxTotalChargeUsd=0.5`.

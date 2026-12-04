@@ -618,3 +618,125 @@ export function parseJsonLoose(text: string): unknown {
     }
   }
 }
+
+// ---- Instagram e TikTok via Apify (nessun account dell'utente) ---------------------------
+
+export const APIFY_INSTAGRAM = 'apify~instagram-reel-scraper';
+export const APIFY_TIKTOK = 'clockworks~tiktok-scraper';
+
+export interface SocialPost {
+  id: string; // ig:<shortCode> | tt:<id>
+  platform: 'instagram' | 'tiktok';
+  url: string;
+  handle: string;
+  caption: string;
+  published: string;
+  durationSec: number | null;
+  views: number | null;
+  mediaUrl: string | null;
+}
+
+export function apifyInput(platform: 'instagram' | 'tiktok', handles: string[], perProfile: number) {
+  return platform === 'instagram'
+    ? { username: handles, resultsLimit: perProfile, skipPinnedPosts: true }
+    : {
+        profiles: handles,
+        resultsPerPage: perProfile,
+        profileSorting: 'latest',
+        excludePinnedPosts: true,
+        profileScrapeSections: ['videos'],
+        shouldDownloadVideos: true,
+        shouldDownloadCovers: false,
+        shouldDownloadSubtitles: false,
+      };
+}
+
+/** Input per riprendere UN post (link del video scaduto o link condiviso a mano). */
+export function apifySingleInput(platform: 'instagram' | 'tiktok', url: string) {
+  return platform === 'instagram'
+    ? { username: [url], resultsLimit: 1 }
+    : { postURLs: [url], resultsPerPage: 1, shouldDownloadVideos: true, shouldDownloadCovers: false };
+}
+
+const sv = (v: unknown): string => (typeof v === 'string' ? v : '');
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+
+/** Normalizza l'output degli attori Apify (Instagram Reel Scraper e TikTok Scraper). */
+export function parseApifyPosts(platform: 'instagram' | 'tiktok', items: unknown[]): SocialPost[] {
+  const out: SocialPost[] = [];
+  for (const raw of items) {
+    const r = raw as Record<string, unknown>;
+    if (r.error || r.errorDescription) continue;
+    if (platform === 'instagram') {
+      const code = sv(r.shortCode) || /\/(?:reel|p)\/([\w-]+)/.exec(sv(r.url))?.[1] || '';
+      const video = sv(r.videoUrl);
+      if (!code || (!video && r.type !== 'Video')) continue;
+      out.push({
+        id: `ig:${code}`,
+        platform,
+        url: `https://www.instagram.com/reel/${code}/`,
+        handle: sv(r.ownerUsername),
+        caption: sv(r.caption).slice(0, 1500),
+        published: sv(r.timestamp),
+        durationSec: num(r.videoDuration),
+        views: num(r.videoPlayCount) ?? num(r.videoViewCount),
+        mediaUrl: video || null,
+      });
+    } else {
+      const id = sv(r.id) || /\/video\/(\d+)/.exec(sv(r.webVideoUrl))?.[1] || '';
+      if (!id) continue;
+      const meta = (r.videoMeta ?? {}) as Record<string, unknown>;
+      const author = (r.authorMeta ?? {}) as Record<string, unknown>;
+      const media = (Array.isArray(r.mediaUrls) ? r.mediaUrls : []).map(sv).find((u) => u.startsWith('http')) ?? null;
+      out.push({
+        id: `tt:${id}`,
+        platform,
+        url: sv(r.webVideoUrl) || `https://www.tiktok.com/@${sv(author.name)}/video/${id}`,
+        handle: sv(author.name),
+        caption: sv(r.text).slice(0, 1500),
+        published: sv(r.createTimeISO),
+        durationSec: num(meta.duration),
+        views: num(r.playCount),
+        mediaUrl: media,
+      });
+    }
+  }
+  return out;
+}
+
+/** Sceglie i post da analizzare: video di 15 s – 10 min, non visti, prima quelli che sembrano tutorial. */
+export function pickSocial(posts: SocialPost[], seen: Set<string>, perHandle: number): SocialPost[] {
+  const byHandle = new Map<string, SocialPost[]>();
+  for (const p of posts) {
+    if (seen.has(p.id)) continue;
+    if (p.durationSec != null && (p.durationSec < 15 || p.durationSec > 600)) continue;
+    const k = p.handle.toLowerCase();
+    byHandle.set(k, [...(byHandle.get(k) ?? []), p]);
+  }
+  const out: SocialPost[] = [];
+  for (const list of byHandle.values()) {
+    list.sort(
+      (a, b) =>
+        videoScore({ videoId: b.id, title: b.caption.slice(0, 200), published: b.published, views: b.views ?? undefined, durationSec: b.durationSec ?? undefined }) -
+        videoScore({ videoId: a.id, title: a.caption.slice(0, 200), published: a.published, views: a.views ?? undefined, durationSec: a.durationSec ?? undefined }),
+    );
+    out.push(...list.slice(0, perHandle));
+  }
+  return out;
+}
+
+/** Richiesta Gemini con il video allegato (inline in base64 o già caricato con la Files API). */
+export function geminiVideoRequest(video: { base64: string; mime: string } | { fileUri: string; mime: string }, prompt: string) {
+  const part = 'base64' in video ? { inlineData: { mimeType: video.mime, data: video.base64 } } : { fileData: { fileUri: video.fileUri, mimeType: video.mime } };
+  return {
+    contents: [{ role: 'user', parts: [part, { text: prompt }] }],
+    generationConfig: { responseMimeType: 'application/json', temperature: 0.2, mediaResolution: 'MEDIA_RESOLUTION_LOW' },
+  };
+}
+
+export function bytesToBase64(buf: ArrayBuffer): string {
+  const b = new Uint8Array(buf);
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}

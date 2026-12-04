@@ -34,6 +34,7 @@ export interface Env {
   /** Optional, for local testing against mocks */
   GEMINI_BASE_URL?: string;
   YOUTUBE_BASE_URL?: string;
+  APIFY_BASE_URL?: string;
 }
 
 interface Job {
@@ -78,6 +79,7 @@ export class CoachDO extends DurableObject<Env> {
       geminiModel: this.env.GEMINI_MODEL,
       geminiBase: this.env.GEMINI_BASE_URL,
       youtubeBase: this.env.YOUTUBE_BASE_URL,
+      apifyBase: this.env.APIFY_BASE_URL,
     });
     return this._lib;
   }
