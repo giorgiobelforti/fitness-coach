@@ -86,8 +86,8 @@ Non raggiungibili da questo ambiente: `apify.com`, `smithery.ai`, `www.pulsemcp.
 Le stelle sono quelle lette dalle pagine GitHub al 2026-12-04, salvo dove indicato come "listing" o "directory" (più basse o diverse). Gli ultimi commit non sono visibili sulle pagine lette e sono marcati [NV].
 
 ## Fonti
-- https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp (letto come `TranscriptFetch/mcp-server`, redirect alla pagina del repo)
-- https://mcpservers.org/servers/transcriptfetch/mcp-server
+- https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp (letto; l'URL `TranscriptFetch/mcp-server` della ricerca dava risultati diversi)
+- https://mcpservers.org/servers/transcriptfetch/mcp-server (solo risultato di ricerca)
 - https://github.com/seym0n/tiktok-mcp
 - https://glama.ai/mcp/servers/@Seym0n/tiktok-mcp
 - https://github.com/drashrafsaiyed-cyber/instagram-mcp
@@ -110,7 +110,6 @@ Le stelle sono quelle lette dalle pagine GitHub al 2026-12-04, salvo dove indica
 - https://developers.facebook.com/docs/instagram/oembed
 - https://code.claude.com/docs/en/github-actions
 - https://code.claude.com/docs/en/web-scheduled-tasks
-- https://addons.mozilla.org/firefox/addon/gemini-tools/ (non usato, solo per verificare l'assenza di estensioni TikTok)
 - https://virlo.ai/gemini
 - https://castmagic.io/tools/instagram-reels-transcription
 - https://apify.com/linen_snack/instagram-videos-transcipt-subtitles-and-translate (scheda, non letta)
