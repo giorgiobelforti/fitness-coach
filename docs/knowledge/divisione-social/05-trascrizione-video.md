@@ -173,3 +173,61 @@ Conseguenze per il progetto:
 1. Il piano di codice resta: Gemini sul video, con soglia inline prudente (circa 14 MB di file) fino alla prova con un file reale.
 2. Whisper: il limite di dimensione va provato con un file di 60 s e uno di 10 min; il chunking è già un'opzione.
 3. Prima di fidarsi della quota Gemini, leggere la pagina rate limits dal vivo in AI Studio e registrare il valore nel file costi.
+
+## Free tier Gemini: numeri (ondata 7)
+
+Ricerca del 2026-12-04 (ricercatore-social). Budget: 14 WebSearch, poi WebFetch.
+
+Esito in breve: **nessun numero ufficiale per modello** (RPM, TPM, RPD) è stato letto. Le pagine ufficiali (ai.google.dev, blog.google, discuss.ai.google.dev, archive.org) non si risolvono da questo ambiente: ogni affermazione sotto viene da snippet di ricerca o da pagine di terze parti. Tutto resta [NV]. Per il piano di costi conta la verifica diretta in AI Studio (aistudio.google.com/rate-limit), non questi dati.
+
+### Tabella dei valori trovati
+
+| Tema | Valore trovato | Fonte e tipo | Affidabilità | Stato |
+|---|---|---|---|---|
+| RPM / TPM / RPD free per modello (Gemini 3 Flash, Flash-Lite) | Non trovati | Pagina rate-limits non aperta; snippet senza tabella | — | [NV] |
+| RPD free Flash 3.x | 20 al giorno | Un thread del forum Google con errore 429 "per-project, per-model daily limit" | Bassa (aneddoto) | [NV] |
+| RPD free Flash-Lite | 500 al giorno | Già in ondata 2-bis, fonte non trovata di nuovo | Bassa | [NV] |
+| RPD / RPM / TPM free 2.5 Flash | 1.500 RPD, 15 RPM, 1 M TPM | Snapshot di una pagina prezzi di terze parti (LiteLLM docs non lo riportano) | Bassa-media, può essere vecchio | [NV] |
+| Reset dei limiti giornalieri | Mezzanotte Pacific Time | Snippet concordanti (più copie della pagina rate-limits) | Media | [NV] |
+| Limiti per progetto, non per chiave API | Per progetto | Snippet concordanti | Media | [NV] |
+| Ore di video YouTube al giorno (free) | **8 ore**, a pagamento nessun limite di durata | Snippet della pagina video-understanding, due copie concordanti; un thread forum conferma la voce | Media-alta: è la stessa cifra in più copie | [NV] |
+| Video YouTube: solo pubblici, un video per richiesta | Sì | Snippet della pagina video | Media | [NV] |
+| Limite inline per richiesta | **100 MB** in base64 (PDF 50 MB), passato da 20 MB a 100 MB | Snippet della pagina file-input-methods (copia più volte) e titolo dell'annuncio sul blog Google (gennaio 2026) | Media-alta: il valore è coerente in più fonti, ma non l'ho letto in pagina | [NV] |
+| Limite inline vecchio | 20 MB | Doc Firebase AI Logic (non aggiornata) | Superata | — |
+| Files API: dimensione per file | 2 GB (free e paid) | Snippet della pagina file-input-methods; un thread forum: un upload da 5 GB rifiutato con limite 2 GiB | Media | [NV] |
+| Files API: totale per progetto | 20 GB (un thread lo chiama "paid") | Snippet e forum: interpretazione discorde (per progetto o solo paid) | Bassa | [NV] |
+| Files API: conservazione | 48 ore | Snippet della pagina file-input-methods | Media | [NV] |
+| Dismissione 2.5 Flash | 16 ottobre 2026 in alcune copie; "nessuna data annunciata" in copie più recenti | Snippet della pagina deprecazioni: versioni diverse | Bassa: versioni contraddittorie | [NV] |
+| Dismissione 2.5 Flash-Lite | 16 ottobre 2026 (API), 20 ottobre 2026 (Vertex AI) | Snippet della pagina deprecazioni e del lifecycle Vertex; thread forum | Bassa-media | [NV] |
+| Contraddizione 2.5 | Un thread riporta 404 "NOT_FOUND" su 2.5 Flash e Flash-Lite già dal 9 luglio 2026 | Post di sviluppatore | Bassa, ma utile | [NV] |
+| Modelli successori indicati | 3.1 Flash-Lite, poi 3.5 Flash-Lite e 3.8 Flash | Snippet di pagine deprecazioni più recenti | Bassa: alcuni nomi ("3.8 Flash", "Gemini 4 Argon") non li riconosco e sembrano pagine cache incoerenti | [NV] |
+| Free tier per l'UE/SEE/CH/UK | Termini: in SEE, Svizzera e UK si può usare **solo Paid Services** per i client API rivolti agli utenti. Una FAQ di billing dice invece che il free tier è disponibile in molte regioni, EEA incluso | Termini archiviati (2025) e thread forum con risposta di staff; FAQ billing (snippet) | Media per i termini; FAQ in conflitto | [NV] |
+| Errore di località con billing attivo | 400 "User location is not supported" anche su piano Tier 1 da VPS nei Paesi Bassi | Thread forum (2026) | Media come segnalazione | [NV] |
+| Uso dei dati per migliorare i prodotti (free) | **Sì**: il contenuto inviato e le risposte vengono usati per migliorare i prodotti Google; revisori umani possono leggerli. Il paid no | Termini "Gemini API Additional Terms" (copie archiviate 2025 e anteprima più recente, snippet) | Media-alta: stesso contenuto in più versioni | [NV] |
+
+### Cosa cambia per noi
+
+1. **Dati sanitari sul free tier.** Il free tier usa i nostri input per migliorare Google e può farli leggere a persone. I video dei creator sono pubblici, quindi il rischio è basso. Ma le richieste che contengono dati personali o di salute (peso, dieta, allenamenti dell'utente) non devono passare dal free tier. Le guide Google stesse lo sconsigliano per dati sensibili. Questo vale per la fase di coach, non solo per la trascrizione.
+2. **Utenti in Italia.** Se l'app è usata in UE, i termini dicono di usare solo il piano a pagamento per gli utenti dell'UE. La FAQ dice il contrario. Da chiarire prima di contare sul free tier per il coach. Questa è la priorità più alta: il vincolo è sulle persone, non sui numeri.
+3. **Quota video.** Il dato "8 ore di YouTube al giorno" è utile: per un trainer con circa 40 video da 1 minuto al giorno siamo ben sotto. Il limite che conta davvero è la richiesta al giorno per modello, che non ho trovato. Il valore osservato dal progetto (circa 40 video prima del 429) resta il riferimento.
+4. **Limite inline.** Il 100 MB è probabile. Il codice che usa 14 MB di soglia è prudente. Resta da provare con un file reale.
+5. **2.5 in uscita.** Se il 16 ottobre 2026 vale per il modello del Worker, a oggi (4 dicembre) è già passato. Va controllato subito quale modello risponde davvero. Se il modello è sparito, le chiamate falliscono con 404.
+
+### Cosa fare (prima di chiudere la sessione)
+- Aprire AI Studio, pagina rate-limit, e copiare i valori RPM/TPM/RPD per ogni modello in uso nel file `docs/knowledge/costi.md`. Annotare la data della lettura.
+- Verificare la pagina deprecazioni per il modello usato dal Worker.
+- Verificare con un test di 20 MB e uno di 100 MB il limite inline reale.
+- Leggere la FAQ di billing e i termini attuali per l'UE, prima di decidere il piano a pagamento.
+
+### Fonti (URL citati dagli snippet, non aperti)
+- Rate limits: https://ai.google.dev/gemini-api/docs/rate-limits (copie cache con `?authuser=`)
+- Video understanding (8 ore YouTube, shorts): https://ai.google.dev/gemini-api/docs/video-understanding
+- File input methods (100 MB inline, Files API): https://ai.google.dev/gemini-api/docs/file-input-methods
+- Annuncio limiti file (gennaio 2026): https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-new-file-limits/
+- Deprecazioni: https://ai.google.dev/gemini-api/docs/deprecations
+- Termini archiviati (uso dei dati nel free): https://ai.google.dev/gemini-api/terms-archive/terms_10_07_25
+- Thread forum (EEA, 429, deprecazione): https://discuss.ai.google.dev/t/clarification-on-only-paid-services-for-eea-ch-uk/107860 ; https://discuss.ai.google.dev/t/immediate-429-on-first-flash-3-6-call-while-on-free-tier/189322 ; https://discuss.ai.google.dev/t/gemini-2-5-flash-and-gemini-2-5-flash-lite-returning-404-no-longer-available-today-july-9-contradicts-oct-16-2026-shutdown-date/174267
+- Terze parti (prezzi 2.5 Flash free, snapshot): https://ai.google.dev/pricing (pagina non aperta; snippet)
+
+### Fonti non raggiungibili da questo ambiente
+ai.google.dev (fetch diretto), blog.google, discuss.ai.google.dev (fetch diretto), web.archive.org. LiteLLM `model_prices_and_context_window.json` su GitHub raw: pagina da 5 MB, nei primi 100 KB non ci sono voci Gemini. Non riletta per il resto (prossima ondata: cercare la voce `gemini/gemini-3-flash` con offset).
