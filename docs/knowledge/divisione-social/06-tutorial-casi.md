@@ -15,10 +15,11 @@ Nota metodo: la rete di questo ambiente blocca quasi tutti i siti di terze parti
 
 | # | Strumento / flusso | Tecnica | Costo | Difficoltà | Rilevanza per noi | Stato |
 |---|---|---|---|---|---|---|
-| 1 | **reel-relay** (github.com/siemd2/reel-relay, MCP) | Share sheet iOS / Telegram / webhook DM → yt-dlp (≤720p) → ffmpeg (~30 keyframe) → sottotitoli o Groq whisper-large-v3 → MCP per Claude | 0 (Groq gratuito, tunnel cloudflared/Tailscale gratuito); la VM cloud può essere bloccata da Instagram | Media (Python 3.11+, uv, ffmpeg, tunnel) | **Alta**: è l'architettura che vogliamo, ma su un nostro server | Funziona per l'autore; 14 stelle, 9 commit, nessuna release. MIT |
-| 2 | **Bot Telegram + n8n + Apify + OpenAI → Notion** (template n8n 20912) | Link reel su Telegram → Apify (metadati, trascrizione/sottotitoli) → OpenAI riassunto strutturato → riga Notion | Apify ~0,01 $ per reel dal template, più OpenAI; [NV] | Media (self-host o n8n cloud) | Alta come schema di "inbox" dei consigli | [NV] template e data non aperti |
+| 1 | **reel-relay** (github.com/siemd2/reel-relay, MCP) [V ondata 2] | Share sheet iOS / Telegram / webhook DM → yt-dlp (≤720p) → ffmpeg (~30 keyframe) → sottotitoli o Groq whisper-large-v3 → MCP per Claude | 0 (Groq gratuito, tunnel cloudflared/Tailscale gratuito); la VM cloud può essere bloccata da Instagram | Media (Python 3.11+, uv, ffmpeg, tunnel) | **Alta**: è l'architettura che vogliamo, ma su un nostro server | Funziona per l'autore; 14 stelle, 9 commit (tutti del 16 lug 2026), nessuna release, 1 issue aperta. MIT [V] |
+| 2 | **Bot Telegram + n8n + Apify + OpenAI → risposta su Telegram** (template n8n 20912) | Link reel su Telegram → Apify (trascrizione) → OpenAI analisi strutturata (default gpt-4o-mini) → risposta su Telegram, cache 24 h. **Correzione ondata 2: 20912 NON scrive su Notion**; la versione con Notion è il template 21770 | Apify ~0,01 $ per reel (dichiarato nel template) più OpenAI; fallimenti non addebitati [NV] | Media (self-host o n8n cloud) | Alta come schema di "inbox" dei consigli | Template esiste (snippet n8n.io) [V ondata 2 per la destinazione]; prezzo e data [NV] |
+| 2b | **n8n template 21770: Telegram + Apify + OpenAI → Notion Inbox** (riassunto in italiano) | Reel pubblico via Telegram → Apify (trascrizione e didascalie, actor Instagram Video Transcript Scraper) → OpenAI → riga Notion | Apify + OpenAI [NV] | Media | Alta per l'inbox in Notion | Snippet n8n.io; nessun recupero automatico se il provider fallisce [NV] |
 | 3 | **n8n + Telegram + AssemblyAI + OpenAI/Mistral** (community n8n, thread 159788) | Telegram → download reel → audio → AssemblyAI → LLM | AssemblyAI a consumo [NV] | Media | Media: stesso schema con altro STT | [NV] |
-| 4 | **Peter-SB/n8n-ai-instagram-scraper** (GitHub) | Instaloader (scarica reel e didascalia) → Whisper Python locale → GPT-4.1-mini → Google Sheets | 0 di licenza; costo OpenAI minimo; Instagram blocca IP datacenter | Media-alta | Media: buono come riferimento per la categorizzazione | Dipende da Instaloader, rischio ban account; [NV] stato manutenzione |
+| 4 | **Peter-SB/n8n-ai-instagram-scraper** (GitHub) | Instaloader (scarica reel e didascalia) → Whisper Python locale → GPT-4.1-mini → Google Sheets | 0 di licenza; costo OpenAI minimo; Instagram blocca IP datacenter | Media-alta | Media: buono come riferimento per la categorizzazione | Dipende da Instaloader, rischio ban account; [NV] stato manutenzione. Ondata 2: README con due versioni contrarie su Whisper (openai-whisper o fast-whisper); Whisper è opzionale; Flask; GPT-4.1-mini; "Sheets" e "IP datacenter" non confermati [NV] |
 | 5 | **Make: TikTok link in riga Notion → Apify + OpenAI → bozze** (template 18386) | Riga Notion con stato NEW → Apify → OpenAI → scrive bozze nella stessa riga e imposta DONE | Piano Make a pagamento per gli scenari; Apify; OpenAI [NV] | Media | Media: lo schema "stato NEW/DONE in un DB" è copiabile per la nostra coda | Template supporta TikTok; [NV] se ancora attivo |
 | 6 | **Make: guida TikTok (2023) e guida ottobre 2026** | Guida 2023: HTTP download → estrazione audio → Whisper. Guida 2026: modulo "Generate a Transcription" di OpenAI | Make + OpenAI | Bassa-media | Bassa-media: riferimento dei moduli, nomi da verificare | Guida 2023 vecchia; guida 2026 [NV] |
 | 7 | **Make: GetTranscribe** (integrazione con Notion) | Servizio terzo che trascrive TikTok e salva in Notion | A pagamento [NV] | Bassa | Bassa: dipendenza da terzi | [NV] |
@@ -36,6 +37,9 @@ Nota metodo: la rete di questo ambiente blocca quasi tutti i siti di terze parti
 | 19 | **App consumer: ReelNotes, ChillNote/ChillScript, ReSerch, Simmr, StashR, Instasnatch** | Salvi il reel → trascrizione → riassunto/hook/tag, esportazione Markdown o Notion | ChillNote Pro 12,99 $/mese (dichiarato); altre freemium [NV] | Bassissima | Benchmark: vedere come presentano i "card" di conoscenza | Marketing del fornitore, non verificato |
 | 20 | **Plugin Obsidian: Reel2MD, Instagram Saves Manager; Save (estensione)** | Link reel → Markdown nel vault | Gratuiti o freemium [NV] | Bassa | Media: formato di salvataggio da copiare (frontmatter, autore, URL) | Non verificati |
 | 21 | **Pipeline ColdIQ (Mac, ogni ora, Obsidian)** | Reel salvati → trascrizione → hook, CTA, tag → note Markdown | Stima ~0,05 $/reel (dichiarato, [NV]) | Media-alta | Media: schema di metadati da copiare; guida dietro email | Tutorial a pagamento o con registrazione |
+
+| 22 | **SousVid** (github.com/leshicodes/SousVid) | Link di Reel, TikTok o Shorts → download, frame, trascrizione, LLM → ricetta strutturata. Se la didascalia contiene già la ricetta, salta Whisper | 0 di licenza (MIT), Docker, LLM a carico dell'utente | Media-alta | Media: stessa pipeline per ricette, può ispirare la nostra estrazione da didascalia | Trovato in ondata 2 (snippet); repo non aperto, stato [NV] |
+| 23 | **ClawdBites** (skill repo, raw.githubusercontent.com) | Reel → didascalia prima, poi Whisper locale, poi modello visione per testo a schermo; non richiede login Instagram | 0 (Whisper locale) [NV] | Media | Media: l'ordine "didascalia → audio → immagini" è da copiare | Trovato in ondata 2 (snippet); file SKILL.md non aperto [NV] |
 
 Nota sui costi: i prezzi "per 1000" sono quelli degli snippet e non sono verificati sulle pagine (bloccate). Per il conto mensile fare riferimento a `docs/knowledge/social-instagram-tiktok.md` e `docs/knowledge/costi.md`.
 
@@ -99,6 +103,37 @@ Non ho trovato un video specifico su reel-relay o su browser-use per Instagram.
 6. **Aprire le pagine bloccate** (n8n.io, make.com, apify.com, docs.browser-use.com, hyperbrowser.ai, YouTube) per verificare prezzi, date e stato dei template. Richiede che l'utente le aggiunga alla rete dell'ambiente: fino ad allora sono [NV].
 7. **Non usare il webhook IFTTT "nuovo post"**: scatta alla pubblicazione, non alla condivisione.
 
+## Verifica ondata 2 (2026-12-04)
+
+Esito: 8 ricerche riuscite su 15 richieste. Dopo 6 ricerche web e 2 letture di pagina il budget di ricerca della sessione si è esaurito, e n8n.io non risolve da questo ambiente. Le affermazioni non verificate restano [NV] e vanno riprese con un nuovo giro di ricerca.
+
+| Affermazione | Esito | Fonte | Nota |
+|---|---|---|---|
+| reel-relay è MIT, 14 stelle, 9 commit, nessuna release | confermata | github.com/siemd2/reel-relay (pagina letta) | 9 commit tutti del 16 lug 2026; 1 issue aperta |
+| reel-relay usa yt-dlp fino a 720p, ~30 keyframe con ffmpeg, Groq whisper-large-v3 solo come fallback | confermata | README su GitHub + listing Glama (stessa descrizione) | due fonti indipendenti |
+| "Instagram limita gli IP datacenter"; l'autore dice che una VM cloud gratuita funziona per uso personale | confermata come dichiarazione dell'autore | README su GitHub | non è un test: resta un dato da provare sul nostro Worker |
+| reel-relay supporta cookie di Instagram via `YTDLP_COOKIES_FROM_BROWSER` | confermata | README su GitHub | opzionale; rischio per l'account, da non usare con l'account principale |
+| Template n8n 20912 scrive su Notion | **smentita** | snippet n8n.io 20912 | la destinazione è la risposta su Telegram; Notion è nel template 21770 |
+| Template 20912 costa ~0,01 $ per reel (Apify) | ancora NV | snippet n8n.io | pagina non aperta, prezzo non letto sulla pagina |
+| Template 21770: Telegram + Apify + OpenAI → Notion, riassunto in italiano | confermata (snippet) | snippet n8n.io 21770 | una sola fonte, pagina non aperta |
+| Peter-SB/n8n-ai-instagram-scraper usa Instaloader, Whisper locale, GPT-4.1-mini | parzialmente confermata | repo via snippet | Whisper è opzionale; README contraddittorio su openai-whisper / fast-whisper; Flask |
+| Peter-SB scrive su Google Sheets | ancora NV | — | non compare nei risultati |
+| Peter-SB: Instagram blocca IP datacenter | ancora NV | — | non compare nei risultati |
+| Stato di manutenzione di Peter-SB | ancora NV | — | nessuna data trovata |
+| Template Make 18386 (TikTok → Notion, Apify, OpenAI) ancora attivo | ancora NV | — | ricerca non eseguita (budget) |
+| Guida Make 2026 con modulo OpenAI "Generate a Transcription" | ancora NV | — | ricerca non eseguita (budget) |
+| GetTranscribe: prezzo e integrazione Notion | ancora NV | — | ricerca non eseguita (budget) |
+| Attori Apify TikTok: ~0,009 $ e 1,70 $/1000 | ancora NV | — | ricerca non eseguita (budget); pagine Apify non risolte |
+| Comando Apify MCP per Claude Code | ancora NV | — | ricerca non eseguita (budget) |
+| browser-use: cookie di profilo scadono in ~7 giorni | ancora NV | — | ricerca non eseguita (budget) |
+| Stagehand: Instagram rileva il headless | ancora NV | — | ricerca non eseguita (budget) |
+| Video YouTube: titoli, canali e date | ancora NV | snippet di ricerca | non verificati; la ricerca YouTube ha trovato soprattutto strumenti di marketing (OpusClip, Klap, Kapwing), non i tutorial in tabella |
+| "How to Transcribe Instagram Reels to Text Free" (z3wAG48cHrI) | ancora NV | — | nessuno snippet che lo confermi |
+| Nuove fonti trovate: SousVid (MIT, Docker, ricette da reel) e ClawdBites (skill per ricette da reel) | nuove, da aprire | snippet GitHub | aggiunte alla tabella come voci 22 e 23 |
+| Apify, prodotti "transcript" per Instagram (pikoulas, tubetext, ethereal_wool, fetch_cat, sian.agency) | nuove, non verificate | snippet Apify | candidati per la riserva di attori Instagram |
+
+Domande aperte ancora da chiudere: prezzi reali degli attori Apify (con pagina aperta); data e stato del template 20912 e 21770; se Peter-SB è ancora mantenuto; se SousVid e ClawdBites funzionano con reel recenti.
+
 ## Fonti
 - reel-relay, repo e pagina del connettore: https://github.com/siemd2/reel-relay ; https://glama.ai/mcp/servers/siemd2/reel-relay (letta; MIT, 14 stelle, 9 commit)
 - Template n8n Telegram + Apify + OpenAI + Notion (20912): https://n8n.io/workflows/20912 (snippet di ricerca, pagina non aperta)
@@ -124,3 +159,4 @@ Non ho trovato un video specifico su reel-relay o su browser-use per Instagram.
 - Obsidian, Reel2MD: https://community.obsidian.md/plugins/reel-to-md
 - ColdIQ, reel salvati in Obsidian (guida con registrazione): https://coldiq.com/guides/reels-second-brain
 - Video YouTube: vedi tabella sopra (tutti con data [NV]).
+- Ondata 2 (2026-12-04): https://github.com/siemd2/reel-relay (letto); https://github.com/siemd2/reel-relay/commits/main (letto); https://glama.ai/mcp/servers/siemd2/reel-relay (snippet); https://n8n.io/workflows/20912-turn-instagram-reels-into-content-strategy-insights-with-telegram-apify-and-openai/ (snippet); https://n8n.io/workflows/21770 (snippet); https://github.com/Peter-SB/n8n-ai-instagram-scraper (snippet); https://github.com/leshicodes/SousVid (snippet); https://github.com/MikeCheng1208/BattleTree (skill ClawdBites, snippet)
