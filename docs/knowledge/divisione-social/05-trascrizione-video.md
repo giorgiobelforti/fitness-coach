@@ -48,9 +48,9 @@ Fonti per la tabella: ricerca su Supadata (docs e pagine di prodotto), Apify Sto
   - Gemini 3, risoluzione low: 70 token per fotogramma (circa 70 token/s a 1 fps). Audio circa 25–32 token/s.
   - Modelli precedenti: 66 token per fotogramma a low, 258 a default. Le pagine Google più recenti citano circa 100 token/s a low.
   - Totale per 60 s: circa 6.000–7.800 token. Con `mediaResolution: LOW` il video resta sotto i 10.000 token.
-- **Limiti Files API**: 2 GB per file, 48 ore di conservazione, 20 GB per progetto (documentazione Google citata da più fonti). Un post di terze parti parla di 5 GB per file [NV].
-- **Limiti inline**: la documentazione video di Google parla di 20 MB sulla richiesta totale. Un post di blog Google di circa un anno fa parla di 100 MB in base64 [contraddittorio]. Un'altra fonte consiglia la Files API oltre circa 70 MB.
-- **Free tier**: una fonte parla di circa 20 richieste al giorno per Flash e 500 per Flash-Lite [NV]. Il progetto ha osservato circa 40 video in 24 ore prima dei 429. Il dato del progetto vale più delle fonti esterne.
+- **Limiti Files API**: 2 GB per file, 48 ore di conservazione, 20 GB per progetto (snippet che citano la doc Google; pagina non aperta [NV]). Il post di terze parti che parla di 5 GB per file è contraddetto da questi snippet [NV].
+- **Limiti inline**: la doc Firebase AI Logic parla ancora di 20 MB sulla richiesta totale, ma è indietro. Un annuncio Google di gennaio 2026 porta il limite a 100 MB in base64, con 50 MB per i PDF [NV, da snippet]. Un'altra fonte consiglia la Files API oltre circa 70 MB [NV].
+- **Free tier**: una fonte parla di circa 20 richieste al giorno per Flash e 500 per Flash-Lite [NV]. La doc ufficiale non pubblica una tabella per modello (snippet). Le fonti di terze parti sono in conflitto: 1.500 richieste al giorno per 2.5 Flash in un thread del forum Google, 20 al giorno per un modello 3.x in un altro thread, entrambi aneddotici [NV]. Il numero 20 non è confermato. Il progetto ha osservato circa 40 video in 24 ore prima dei 429. Il dato del progetto vale più delle fonti esterne.
 - **Twelve Labs**: indicizza il video e poi interroga con ricerca semantica. Per il nostro scopo (estrarre consigli da ogni video una volta) è un doppione costoso.
 
 ### 4. Tecniche di estrazione (come lo fanno altri)
@@ -92,7 +92,34 @@ Fonti per la tabella: ricerca su Supadata (docs e pagine di prodotto), Apify Sto
 - Il free tier Gemini per file caricati è davvero circa 20 richieste/giorno per Flash? Il progetto osserva circa 40 video al giorno: da chiarire con AI Studio.
 - Su quali creator i sottotitoli nativi di TikTok esistono davvero? Va misurato su un campione.
 - Il limite di dimensione di Whisper su Workers AI non è confermato.
-- Prezzi ufficiali di Gemini, Cloudflare e Apify: da confermare quando le pagine saranno raggiungibili (vanno aggiunti gli host all'ambiente).
+- Prezzi ufficiali di Gemini, Cloudflare e Apify: da confermare quando le pagine saranno raggiungibili (vanno aggiunti gli host all'ambiente). Cloudflare: il prezzo Whisper è già confermato (vedi sotto).
+- Un snippet dice che alcuni modelli Gemini 2.5 chiudono il 16 ottobre 2026 [NV]. Quale modello usa il Worker del progetto, e resta disponibile?
+- Il limite inline reale (20 o 100 MB) va provato con un file reale di 16–20 MB.
+
+## Verifica ondata 2 (2026-12-04)
+
+Metodo: ricerca di conferma su codice e doc su GitHub (raw), snippet di ricerca e pagine di terze parti. Molti host ufficiali non si risolvono da questo ambiente (ai.google.dev, blog.google, developers.cloudflare.com, groq.com, developers.openai.com, supadata.ai, community.cloudflare.com, firebase.google.com): per quelle affermazioni resta [NV]. Il budget di ricerca web è finito dopo 6 query: non è stato aggirato.
+
+| Affermazione | Esito | Fonte | Nota |
+|---|---|---|---|
+| Whisper large-v3-turbo: 46,63 neuroni al minuto, 0,0005 $ al minuto | confermata [V] | doc Cloudflare pricing (repo cloudflare-docs), snippet della pagina pricing | La pagina modello dà 0,00051 $: differenza trascurabile. Un articolo dice che i neuroni non sarebbero più l'unità di fatturazione: usare la conversione come stima |
+| Whisper: 10.000 neuroni gratuiti al giorno | confermata [V] | doc Cloudflare pricing (repo) | Il nostro uso (circa 470 al giorno) resta sotto: 0 $ |
+| Whisper: limite di richieste | confermata [V] (nuovo) | doc Cloudflare limiti (repo) | 720 richieste al minuto per Automatic Speech Recognition |
+| Whisper: dimensione massima del file 25 MB | ancora NV | segnalazione community | Pagina community non raggiungibile |
+| Gemini: inline 20 MB sulla richiesta | smentita (superata) | doc Firebase AI Logic (indietro), snippet che riporta l'annuncio Google | Il 20 MB è un valore vecchio |
+| Gemini: inline 100 MB per richiesta, 50 MB per PDF, in base64 | probabile, ancora NV | snippet di ricerca che citano blog Google e doc file input | Pagine Google non raggiungibili; i repo SDK su GitHub non riportano numeri |
+| Gemini: Files API 2 GB per file, 20 GB per progetto, 48 ore | ancora NV (probabile) | snippet che citano la doc Google | Pagina non aperta |
+| Files API: 5 GB per file (terze parti) | smentita [NV] | snippet della doc Google (2 GB) | Vedi riga sopra |
+| Gemini free tier: circa 20 richieste al giorno Flash, 500 Flash-Lite | ancora NV, fonti in conflitto | snippet; thread del forum Google (aneddoti) | La doc ufficiale non ha tabella per modello. Un thread indica 1.500 al giorno per 2.5 Flash |
+| Gemini: token per fotogramma (70 a low, 258 a default) e per secondo (circa 100 a low) | ancora NV | cookbook su GitHub senza numeri | Pagine Google non raggiungibili |
+| TikTok: sottotitoli in `subtitleInfos` e `claInfo` | confermata in parte [V] | codice yt-dlp (`yt_dlp/extractor/tiktok.py`, ramo master) | Nel codice il nome è `cla_info`. Le fonti sono tre: `auto_captions` dell'app, `cla_info`, `subtitleInfos` della pagina web |
+| TikTok: l'estrattore non riempie i sottotitoli se non si chiede (non nel ramo principale) | smentita in parte [V] | stesso codice | Il codice è nel ramo principale. Il gate nella classe base (`extract_subtitles`) non è visibile: resta NV |
+| TikTok: sottotitoli presenti nei nostri video | ancora NV | — | Va misurato su un campione di creator |
+| Instagram: nessun sottotitolo scaricabile | confermata per yt-dlp [V] | codice yt-dlp (`instagram.py`, nessun campo `subtitles`) | Graph API: non verificato [NV] |
+| Groq free tier, prezzi Deepgram, AssemblyAI, ElevenLabs, Twelve Labs, Google Vision | ancora NV | — | Siti non raggiungibili o non cercati |
+| OpenAI gpt-4o-mini-transcribe dismesso il 2027-02-26 | ancora NV | — | developers.openai.com non raggiungibile |
+| Supadata: piani e crediti (600 al mese per 2 crediti al minuto generato) | ancora NV | — | supadata.ai non raggiungibile |
+| Gemini 2.5: dismissione il 16 ottobre 2026 | ancora NV | snippet | Va verificato sulla doc del modello usato dal Worker |
 
 ## Fonti (URL)
 - Supadata, Instagram transcript: https://supadata.ai/instagram-transcript

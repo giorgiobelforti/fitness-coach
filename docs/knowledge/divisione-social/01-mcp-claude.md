@@ -85,8 +85,57 @@ Non raggiungibili nell'ondata 2 (2026-12-04): `transcriptfetch.com`, `docs.apify
 
 Le stelle sono quelle lette dalle pagine GitHub al 2026-12-04, salvo dove indicato come "listing" o "directory" (più basse o diverse). Gli ultimi commit non sono visibili sulle pagine lette e sono marcati [NV].
 
+## Verifica ondata 2 (2026-12-04)
+
+Limiti di questa verifica: il budget di ricerca web della sessione (200 per turno, condiviso tra agenti) era esaurito: 11 ricerche riuscite su 16 tentate. Altre pagine non si aprono (vedi sopra). Dove manca una fonte primaria, il dato resta [NV].
+
+| Affermazione | Esito | Fonte | Nota |
+|---|---|---|---|
+| TranscriptFetch: ultimo commit (era [NV]) | confermata: 2026-10-28 | github.com/TranscriptFetch/.../commits/main | commit "0.3.0: the hosted server's seven tools, on the v2 API" |
+| TranscriptFetch: 7 stelle, 2 fork, licenza MIT | confermata | pagina GitHub del repo | - |
+| TranscriptFetch: 50 crediti/mese gratis, nessuna carta | confermata | README su GitHub | sito transcriptfetch.com non raggiungibile |
+| TranscriptFetch: 1 credito per sottotitoli; 1 credito ogni 5 min di audio AI; fallimenti gratis | confermata, con precisazione | README; commit 0.2.8 del 2026-10-02 | la regola è "per ogni 5 minuti iniziati", non "+1 ogni 5 min" |
+| TranscriptFetch: API HTTP documentata | ancora NV | snippet di terzi (base `transcriptfetch.com/api/v2/...`, endpoint `POST /api/v2/transcripts/video`) | docs non raggiungibili: ENOTFOUND |
+| TranscriptFetch: 7 tool | confermata | commit 0.3.0 | - |
+| TranscriptFetch: rilasci taggati | non confermati | pagina releases: "There aren't any releases here" | nessun tag pubblicato |
+| Apify MCP: endpoint ospitato `mcp.apify.com` | confermata, con correzione | docs Apify (snippet) e README del repo | il parametro è `tools=`, non `actors=` (quello è di alcuni wrapper) |
+| Apify MCP: serve token per gli attori | confermata | docs Apify (snippet) | senza token funzionano solo i tool di ricerca/documentazione |
+| Apify: piano gratuito con 5 $/mese | ancora NV | - | apify.com e docs non raggiungibili |
+| Apify MCP: ultima release | conflitto | pagina releases: v0.23.3 del 2026-12-03; snippet di ricerca: v0.15.0 del 2026-08-19; mirror changelog: 0.6.8 | repo rinominato `apify-mcp-server`; SSE dismesso dal 1 aprile 2026 (snippet) [NV] |
+| Seym0n/tiktok-mcp: 210 stelle, MIT, 30 fork | confermata | pagina GitHub | - |
+| Seym0n: serve account TikNeuron e chiave MCP | confermata | pagina GitHub | strumenti: `tiktok_get_subtitle`, `tiktok_get_post_details`, `tiktok_search` |
+| Seym0n: prezzo TikNeuron | ancora NV | directory creati.ai: freemium, da 7,49 $/mese (terzo); Toolmage: tabella a 0 $ | contraddittorio; tikneuron.com/pricing non letto |
+| Seym0n: ultimo commit | ancora NV | pagina commit | la lettura riporta "bump deps" del 2026-08-19, ma i messaggi degli altri commit sembrano di un altro repo: dato inaffidabile |
+| Seym0n: recensioni o discussioni Reddit | nessuna trovata | ricerca | solo schede prodotto; Enterprise DNA non raggiungibile |
+| Smithery: chiusura proxy e identità gestita | confermata: 31 ottobre 2026 | smithery.ai/future (snippet); blog stork.ai | chiusi anche API, Connect, Toolbox, CLI; resta il registro pubblico |
+| social-vision: backend | parzialmente smentita | pagina del plugin su GitHub; claudemarketplaces | nessuna chiave, account o endpoint dichiarati; motore non nominato; sorgente `Shivang0/social-vision` |
+| social-vision: ~1k stelle | ancora NV | - | - |
+| Transcript Magic: 1 credito per chiamata riuscita | confermata | pagina vendor e directory (2 fonti) | fallimenti non addebitati; crediti gratis senza carta; saldo gratis; endpoint `mcp.transcriptmagic.com/mcp` con OAuth; podcast 10 crediti/ora audio |
+| Transcript Magic: prezzi dei piani | ancora NV | - | - |
+| Bulk Transcript: quota giornaliera gratuita | ancora NV | scheda mcpservers.org | numero non trovato; fino a 20 link per richiesta |
+| Social MCP (tunde alao): solo Instagram, chiave AssemblyAI | ancora NV | una scheda | - |
+| Meta oEmbed senza token: data | confermata: 2026-06-15 | blog developers.facebook.com (URL) + 4 siti | la data 2026-05-15 è da scartare; copre solo post pubblici singoli; la doc Instagram mostra ancora i token |
+| Nuovi MCP/strumenti 2026 gratuiti | parziale | ricerca | trovati, ma nessuno gratuito e verificato come sostenibile. Nuovi candidati [NV]: Clipscript MCP (fino a 10 link, cache), socialdl-mcp (metadati, trascrizione, OCR), claude-video-vision (ffmpeg + Gemini/Whisper/OpenAI), attori Apify di trascrizione (fetchmint, seemuapps, social-fetch, amrameng, tictechid, linen_snack con Gemini) |
+| Policy Graph API su reel altrui | ancora NV | - | ricerca non eseguita per esaurimento del budget |
+| Claude Code GitHub Actions, Virlo, Castmagic, Gemini MCP | ancora NV | - | non verificati in questa ondata |
+
+**Cosa cambia nel dossier (sintesi):** (1) TranscriptFetch ha un ultimo commit del 2026-10-28 ed è attivo. (2) Il parametro Apify è `tools=`, e il server ospitato richiede un token per gli attori. (3) Il plugin social-vision è locale, senza chiavi, e la sua sorgente è `Shivang0/social-vision`. (4) Le URL Smithery non funzionano più dal 31 ottobre 2026. (5) La data Meta corretta è 2026-06-15.
+
+**Domande aperte rimaste:** API HTTP e prezzi di TranscriptFetch; piano gratuito di Apify; prezzo reale di TikNeuron; ultimo commit di Seym0n; motore di trascrizione di social-vision; policy Meta sui reel altrui; ripetere la ricerca quando il budget è disponibile.
+
 ## Fonti
 - https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp (letto; l'URL `TranscriptFetch/mcp-server` della ricerca dava risultati diversi)
+- https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp/commits/main (ondata 2)
+- https://github.com/TranscriptFetch/youtube-tiktok-instagram-transcript-mcp/releases (ondata 2)
+- https://github.com/apify/apify-mcp-server/releases (ondata 2)
+- https://github.com/Seym0n/tiktok-mcp/commits/main (ondata 2, lettura incerta)
+- https://github.com/ccplugins/awesome-claude-code-plugins/tree/main/plugins/social-vision (ondata 2)
+- https://smithery.ai/future (snippet, ondata 2)
+- https://developers.facebook.com/blog/post/2026/06/15/tokenless-access-to-meta-oembed-apis/ (snippet, ondata 2)
+- https://mcpservers.org/servers/transcriptfetch-mcp (snippet, ondata 2)
+- https://creati.ai/ja/ai-tools/tikneuron/ (snippet, ondata 2)
+- https://transcriptmagic-web.pages.dev/instagram-transcript-mcp/ (snippet, ondata 2)
+- https://docs.apify.com/integrations/mcp (snippet, ondata 2)
 - https://mcpservers.org/servers/transcriptfetch/mcp-server (solo risultato di ricerca)
 - https://github.com/seym0n/tiktok-mcp
 - https://glama.ai/mcp/servers/@Seym0n/tiktok-mcp

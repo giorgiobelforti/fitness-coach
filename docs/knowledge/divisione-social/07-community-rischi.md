@@ -92,6 +92,43 @@
 - **Testo dell'art. 70 L. 633/1941** non trovato.
 - **Durata esatta URL TikTok**: fonti contraddittorie.
 
+## Verifica ondata 2 (2026-12-04)
+
+Limite incontrato: il budget di ricerca web del turno (200 chiamate, condiviso tra agenti) si è esaurito. Hanno funzionato 9 ricerche web e 2 pagine (GitHub). Non si risolvono da qui: eur-lex.europa.eu, normattiva.it, brocardi.it, help.instagram.com, hn.algolia.com, edpb.europa.eu, opentermsarchive.org, conductatlas.com, techcrunch.com. Quindi sono **circa 11 ricerche effettive, non le 20 richieste**. Reddit non è stato cercato. Non sono un avvocato: le voci legali sono riportate con le fonti, da verificare con un professionista.
+
+| Affermazione | Esito | Fonte | Nota |
+|---|---|---|---|
+| Instaloader PR #2706: doc_id `8845758582119845` deprecato, fix con `27128499623469141` (PolarisPostRootQuery) | Confermata | github.com/instaloader/instaloader/pull/2706 | Aperta 29/06/2026, unita 26/07/2026 |
+| TikTok, issue #1526: X-Bogus diventa `1`, risposta 200 con corpo vuoto | Confermata (segnalazione singola) | github.com/h4ckf0r0day/obscura/issues/1526 | Aperta 11/11/2026, citata il 28/11/2026. Il repo è di un browser di terzi (Obscura), non di un fornitore. Nessuna seconda fonte |
+| Instagram: divieto di raccolta automatica "senza permesso espresso" | Confermata per il testo 2019; versione attuale NV | Copia dei termini in atti giudiziari (lb7.uscourts.gov, 2019); snippet di help.instagram.com | Due fonti indipendenti per il testo storico |
+| Instagram: account limitato e segnalato per scraping | Confermata (una fonte) | Snippet di help.instagram.com | Nessun dato sulla frequenza dei ban |
+| Instagram: "team dedicati" a rilevare lo scraping | Ancora NV | - | Non trovato |
+| TikTok: termini vietano la raccolta automatica senza approvazione scritta | Ancora NV | ConductAtlas e una testata (secondarie), copia del 08/2024 | Testo primario non raggiunto. Le fonti secondarie concordano |
+| Meta, termini: divieto di raccolta automatica (ToS 3.2.3) | Ancora NV | Solo citazione secondaria | Testo ufficiale non raggiunto |
+| Meta v. Bright Data: decisione del giudice Chen il 23/01/2024, N.D. Cal. 3:23-cv-00077 | Confermata | Più fonti di stampa e studi legali (MediaPost, Courthouse News, Bloomberg Law, Quinn Emanuel) | Sentenza su caso specifico |
+| Meta v. Bright Data: i termini valgono per chi è loggato; lo scraping di dati pubblici da non loggati non è coperto | Confermata | Più fonti come sopra | Non dice che ogni scraping pubblico sia lecito |
+| Meta v. Bright Data: clausola di sopravvivenza respinta | Confermata in generale. Distinzione Facebook/Instagram: NV, corretta nel testo | Più fonti come sopra | Il dossier aveva scritto "per Instagram non c'era": non verificato |
+| Meta ritira la causa nel febbraio 2024 | Confermata | Titolo TechCrunch del 26/02/2024 | - |
+| Meta rinuncia all'appello e ritiro "senza pregiudizio" | Ancora NV | Solo un post LinkedIn | - |
+| hiQ v. LinkedIn, 9° Circuito 2022 | Confermata, ma è un'ingiunzione preliminare | Studio legale (ropesdataphiles) | Corretto nel testo |
+| hiQ: accordo da 500.000 dollari, chiusura con LinkedIn su violazione contrattuale | Ancora NV | - | Non trovato |
+| Art. 70-ter L. 633/1941: solo ricerca, senza opt-out | Confermata. **Correzione**: il dossier diceva "salvo opt-out" | Brocardi (snippet), commentari | Testo di legge non letto |
+| Art. 70-quater: estrazione generale, con opt-out | Confermata | Brocardi (snippet), commentari | Testo della Direttiva art. 4(3) non letto (EUR-Lex non raggiungibile) |
+| Art. 70-septies (L. 132/2025, art. 25): stesse regole per l'IA | Confermata | Brocardi, Hogan Lovells, IusLetter (snippet) | Il decreto D.Lgs. 177/2021 non è stato aperto |
+| Art. 70 L. 633/1941, uso personale | Ancora NV | - | Normattiva e Brocardi non raggiungibili |
+| AI Act art. 53(1)(c): i fornitori di modelli GPAI devono rispettare l'opt-out dell'art. 4(3) | Confermata da commenti | Commentari e materiali UE (snippet) | Testo del Regolamento non letto |
+| Opt-out in linguaggio naturale nei termini è "leggibile da macchina" (sentenza tedesca) | Ancora NV | Un solo riassunto | Non è un caso verificato |
+| EDPB, linee guida sullo scraping: stato finale e contenuti | Ancora NV | Link EDPB non raggiungibile | Il nome del file (`v1`, 2026-07) fa pensare a una versione di consultazione [NV] |
+| Hacker News: discussioni su Instagram scraping e TikTok scraper bloccati | Non verificabile | hn.algolia.com non risolve da qui; la ricerca generale non ha trovato discussioni HN | Da rifare |
+| Reddit (r/webscraping, r/ClaudeAI) | Non verificabile | Non cercato: budget esaurito | Da rifare |
+
+**Domande aperte dopo questa verifica**
+- Testo attuale dei termini Instagram e TikTok (help.instagram.com, TikTok legal).
+- Testo di Direttiva 2019/790 art. 4 e D.Lgs. 177/2021 su EUR-Lex e Normattiva.
+- Stato finale delle linee guida EDPB, e se l'uso personale rientra nell'art. 2(2)(c) GDPR.
+- Durata degli URL TikTok e Instagram (resta una questione di fonti contrastanti).
+- Discussioni della community su HN e Reddit.
+
 ## Fonti (URL)
 - Instaloader PR #2706 (doc_id): https://github.com/instaloader/instaloader/pull/2706
 - Issue TikTok X-Bogus (obscura #1526): https://github.com/h4ckf0r0day/obscura/issues/1526
@@ -112,3 +149,11 @@
 - Brocardi, art. 70-septies: https://brocardi.it/legge-diritto-autore/titolo-i/capo-v/sezione-i/art70septies.html
 - Termini Meta, raccolta automatizzata (citazione secondaria): https://conductatlas.com/platform/meta/meta-terms-of-service/provision/CA-P-017687/no-automated-data-collection-without-permission/
 - Vendor (non affidabili da soli, usati solo per indicare tendenze): https://scrapfly.io/blog/posts/how-to-scrape-instagram ; https://dev.to/olams/scraping-instagram-without-getting-banned-what-actually-works-in-2026-3jfh ; https://dev.to/agenthustler/best-tiktok-scrapers-in-2026-which-apify-actor-actually-works-3h01
+- (ondata 2) Instaloader PR #2706, verifica diretta: https://github.com/instaloader/instaloader/pull/2706
+- (ondata 2) Obscura issue #1526, verifica diretta: https://github.com/h4ckf0r0day/obscura/issues/1526
+- (ondata 2) Copia dei termini Instagram 2019 in atti giudiziari: https://www.lb7.uscourts.gov/documents/19-1861URL1Termsofuse.pdf
+- (ondata 2) Meta v. Bright Data, decisione del 23/01/2024 (MediaPost): https://www.mediapost.com/publications/article/392920/judge-sides-against-meta-in-battle-over-scraping-p.html
+- (ondata 2) Meta v. Bright Data, ritiro della causa (TechCrunch, titolo): https://techcrunch.com/2024/02/26/meta-drops-lawsuit-against-web-scraping-firm-bright-data-that-sold-millions-of-instagram-records
+- (ondata 2) Meta v. Bright Data, analisi del giudice Chen (Eric Goldman, guest post): https://blog.ericgoldman.org/archives/2024/01/game-on-bright-data-scores-major-victory-in-web-scraping-dispute-with-meta-guest-blog-post.htm
+- (ondata 2) Hogan Lovells, copyright e nuova legge italiana sull'IA: https://www.hoganlovells.com/en/publications/copyright-provisions-in-the-new-italian-ailaw-reinforcing-human-authorship-and-text-and-data-mining
+- (ondata 2) Confcommercio Milano, estratto L. 633/1941: https://www.confcommerciomilano.it/export/sites/unione/doc/supporto_legale/servizi_argomenti_legali/2025/Allegati/news47_Estratto-Legge-633-del-1941.pdf
