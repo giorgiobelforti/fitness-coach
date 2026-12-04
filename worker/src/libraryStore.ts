@@ -92,7 +92,7 @@ const APIFY = 'https://api.apify.com/v2';
 const SOCIAL_EVERY_MS = 84 * 3600_000;
 const SOCIAL_PER_PROFILE = 4;
 const SOCIAL_PICK = 3;
-const INLINE_MAX = 18 * 1024 * 1024;
+const INLINE_MAX = 14 * 1024 * 1024; // in base64 diventa ~19 MB: sotto il limite di 20 MB per richiesta
 const VIDEO_MAX = 200 * 1024 * 1024;
 type SocialPlatform = 'instagram' | 'tiktok';
 interface SocialState {

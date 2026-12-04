@@ -75,7 +75,7 @@ Test pratici: nessuno. Questo ambiente non può verificare da un IP di datacente
 ## Cosa consiglio
 1. **Non usare instagrapi, né login con l'account dell'utente**, né account secondari per scraping continuo. Va contro la regola del progetto (mai l'account principale) e il rischio è alto anche con un account secondario.
 2. **Per TikTok**: yt-dlp con `--impersonate chrome` (curl_cffi installato), su PC di casa, solo per video pubblici, senza login. Come riserva, gallery-dl per i profili. Eseguire dopo `yt-dlp --update-to master` o nightly.
-3. **Per Instagram**: yt-dlp anonimo per reel pubblici, o instaloader anonimo per profili pubblici, a bassa frequenza. Evitare le storie e i cookie. Tenere Apify (02 e 03) come fonte principale, perché scarica dal suo IP.
+3. **Per Instagram**: yt-dlp anonimo per reel pubblici, o instaloader anonimo per profili pubblici, a bassa frequenza. Evitare le storie e i cookie. Tenere Apify (vedi la sezione "Implementazione scelta" in `../social-instagram-tiktok.md`) come fonte principale, perché scarica dal suo IP.
 4. **Architettura**: il download non può stare nel Worker (Python). Serve un host: il PC di casa con un cron leggero, che scarica i reel e li manda al Worker (`POST`). Testare prima da casa, poi decidere; un VPS sarebbe un IP di datacenter, con rischio di blocco.
 5. **Da fare prima di decidere**: una prova con 3 reel pubblici da PC di casa (yt-dlp con e senza impersonation, instaloader anonimo). Annotare esito, tempi e codici di errore in questo file.
 6. **Costo**: 0 € con il PC di casa. Un VPS costa circa 4–6 €/mese [NV]: da evitare per ora. Aggiungere la voce a `docs/knowledge/costi.md` solo se si sceglie il VPS.
