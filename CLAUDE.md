@@ -20,6 +20,13 @@ L'utente parla italiano: rispondigli in italiano.
 - Architettura, deploy e segreti: vedi `docs/HANDOFF.md`.
 - Indice della conoscenza: `docs/knowledge/wiki/index.md`; registro: `docs/knowledge/wiki/log.md`; schema: `docs/knowledge/CLAUDE.md`.
 
+## Modello operativo (dal 6/12/2026)
+- La sessione principale è il **CEO**: decide priorità, coordina, controlla la qualità finale e parla con l'utente. L'utente deve spendere il minimo tempo: riceve decisioni sì/no, non istruzioni da eseguire.
+- Ogni compito va all'**agente esperto** giusto (`.claude/agents/`): `cto`, `product-designer`, `qa-tester`, `coach-allenamento`, `nutrizionista`, `business-strategist`, `esperto-video-ai`, `capo-divisione-social`. Per compiti nuovi si crea un nuovo esperto con la sua area nella wiki.
+- **Niente consegne non verificate**: test automatici + screenshot a misura di iPhone controllati + verifica in produzione. Se qualcosa non è verificato, si dice.
+- **Prima si studia, poi si costruisce.** L'app sarà commercializzata: si pensa da business owner.
+- Assessment e piano: `docs/azienda/`.
+
 ## Divisione Social (AI × Instagram/TikTok)
 - Per qualsiasi domanda o decisione su Instagram/TikTok usa l'agente **`capo-divisione-social`** (`.claude/agents/`). Lui delega la ricerca ai **`ricercatore-social`** (Haiku, economici).
 - Base di conoscenza: parti da `docs/knowledge/wiki/analisi/strategia-social.md`. I dossier dei ricercatori sono fonti grezze in `docs/knowledge/raw/divisione-social/`; le novità vanno nel registro `wiki/log.md`; le fonti da monitorare sono in `wiki/fonti-da-monitorare.md`.
