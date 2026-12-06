@@ -2,9 +2,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Tab } from '../App';
 import { call, serverReady } from '../server';
-import { NANO_SPECS, nanoFileName, nanoLabels, nanoPrompt, videoPrompt, type NanoSpec } from '../exercises/nanoPrompts';
+import { NANO_SPECS, findSpec, nanoFileName, nanoLabels, nanoPrompt, videoPrompt, videoSpec, type NanoSpec } from '../exercises/nanoPrompts';
 import { deleteVideo, saveVideo, useVideo } from '../exercises/myVideo';
-import { exFramesKey, saveExerciseImage, saveFrame, useFrames } from '../exercises/myFrames';
+import { exFramesKey, fileToDataUrl, saveExerciseImage, saveFrame, useFrames } from '../exercises/myFrames';
 import { FramePlayer } from '../exercises/ExerciseSheet';
 
 // La descrizione dell'avatar resta solo su questo telefono (dato personale: mai nel repo né sul server).
@@ -171,6 +171,152 @@ function Row({ spec, avatar, count, hasVideo, open, onToggle, onSaved }: { spec:
   );
 }
 
+
+interface VideoJob {
+  ex_id: string;
+  stage: string;
+  frame_tries: number;
+  video_tries: number;
+  cost: number;
+  error: string | null;
+  updated_at: number;
+}
+
+const STAGE: Record<string, string> = {
+  frame_a: 'creo il fotogramma di partenza',
+  frame_b: 'creo il fotogramma del punto più basso',
+  frames_qc: 'controllo i fotogrammi',
+  video: 'avvio il video',
+  video_poll: 'genero il video (qualche minuto)',
+  video_qc: 'controllo il video',
+  done: '✓ pronto',
+  review: '⚠️ da rivedere',
+  error: '⚠️ errore',
+};
+
+/** Generazione automatica sul server: foto una volta, poi fa tutto da solo. */
+function AutoVideo({ onChange }: { onChange: () => unknown }) {
+  const doneCount = useRef(-1);
+  const [photos, setPhotos] = useState<number | null>(null);
+  const [jobs, setJobs] = useState<VideoJob[]>([]);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [frames, setFrames] = useState<{ a: string | null; b: string | null } | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  const refresh = useCallback(async () => {
+    if (!serverReady()) return;
+    try {
+      const [p, j] = await Promise.all([call<{ count: number }>('/library/photos'), call<{ jobs: VideoJob[] }>('/library/videojobs')]);
+      setPhotos(p.count);
+      setJobs(j.jobs);
+      const d = j.jobs.filter((x) => x.stage === 'done').length;
+      if (d !== doneCount.current) {
+        if (doneCount.current >= 0) onChange();
+        doneCount.current = d;
+      }
+    } catch {
+      /* offline */
+    }
+  }, [onChange]);
+  useEffect(() => {
+    void refresh();
+    const t = setInterval(() => void refresh(), 20_000);
+    return () => clearInterval(t);
+  }, [refresh]);
+
+  const start = async (id: string) => {
+    const spec = findSpec(id);
+    if (!spec) return;
+    await call('/library/videojobs', { method: 'POST', body: JSON.stringify({ spec: videoSpec(spec) }) });
+    await refresh();
+  };
+
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    setBusy(true);
+    try {
+      const list = Array.from(files).slice(0, 6);
+      for (let i = 0; i < list.length; i++) {
+        setMsg(`Carico la foto ${i + 1}/${list.length}…`);
+        await call('/library/photos', { method: 'PUT', body: JSON.stringify({ idx: i, data: await fileToDataUrl(list[i], 1024) }) });
+      }
+      for (let i = list.length; i < 6; i++) await call('/library/photos', { method: 'PUT', body: JSON.stringify({ idx: i, data: '' }) });
+      setMsg('Foto salvate ✓');
+      if (!jobs.some((j) => j.ex_id === 'back-squat')) {
+        await start('back-squat');
+        setMsg('Foto salvate ✓ – parte la prova con lo squat');
+      }
+      await refresh();
+    } catch (e) {
+      setMsg(`⚠️ ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const showFrames = async (id: string) => {
+    setFrames(await call<{ a: string | null; b: string | null }>(`/library/videojobs/frames?ex=${id}`).catch(() => null));
+  };
+
+  return (
+    <div className="card">
+      <h3>🤖 Video automatici</h3>
+      <p className="small muted">
+        Carica una volta 3–6 tue foto (viso di fronte, corpo intero di fronte, di lato e a 45°, buona luce, senza occhiali da sole). Il server crea il video di ogni esercizio, lo fa controllare
+        all'AI e lo rifà se non va. Le foto restano solo sul tuo server.
+      </p>
+      <div className="row gap wrap">
+        <button type="button" className="btn primary small" disabled={busy || !serverReady()} onClick={() => input.current?.click()}>
+          {busy ? '…' : photos ? `Sostituisci le foto (${photos})` : 'Carica le tue foto'}
+        </button>
+        {!!photos && !jobs.some((j) => j.ex_id === 'back-squat') && (
+          <button type="button" className="btn ghost small" onClick={() => void start('back-squat')}>
+            Prova con lo squat
+          </button>
+        )}
+      </div>
+      {msg && <p className="small">{msg}</p>}
+      {jobs.map((j) => (
+        <div key={j.ex_id} className="small studio-job">
+          <b>{findSpec(j.ex_id)?.name ?? j.ex_id}</b>: {STAGE[j.stage] ?? j.stage}
+          {j.frame_tries > 1 ? ` · fotogrammi rifatti ${j.frame_tries - 1}×` : ''}
+          {j.video_tries > 1 ? ` · video rifatto ${j.video_tries - 1}×` : ''} · ~{j.cost.toFixed(2)} $
+          {j.error && <div className="muted">{j.error.slice(0, 200)}</div>}{' '}
+          <button type="button" className="link small" onClick={() => void showFrames(j.ex_id)}>
+            fotogrammi
+          </button>
+          {['done', 'review', 'error'].includes(j.stage) && (
+            <>
+              {' · '}
+              <button type="button" className="link small" onClick={() => void start(j.ex_id)}>
+                rifai
+              </button>
+            </>
+          )}
+        </div>
+      ))}
+      {frames && (frames.a || frames.b) && (
+        <div className="row gap">
+          {frames.a && <img src={frames.a} alt="partenza" style={{ width: '48%', borderRadius: 8 }} />}
+          {frames.b && <img src={frames.b} alt="punto più basso" style={{ width: '48%', borderRadius: 8 }} />}
+        </div>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          void upload(e.target.files);
+          e.target.value = '';
+        }}
+      />
+    </div>
+  );
+}
+
 export function Studio({ go }: { go: (t: Tab) => void }) {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [videos, setVideos] = useState<Record<string, number>>({});
@@ -291,6 +437,8 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
         />
         {bulkMsg && <p className="small">{bulkMsg}</p>}
       </div>
+
+      <AutoVideo onChange={load} />
 
       <div className="card">
         <h3>🧑 Il tuo avatar</h3>

@@ -154,6 +154,31 @@ export class CoachDO extends DurableObject<Env> {
     if (path === '/library/sheets' && req.method === 'GET') {
       return json({ ok: true, sheets: lib.sheetList(), frames: lib.frameCounts(), videos: lib.videoKeys() });
     }
+    if (path === '/library/photos' && req.method === 'GET') {
+      return json({ ok: true, count: lib.photoCount() });
+    }
+    if (path === '/library/photos' && req.method === 'PUT') {
+      try {
+        lib.setPhoto(Number(body?.idx), String(body?.data ?? ''));
+        return json({ ok: true, count: lib.photoCount() });
+      } catch (e) {
+        return json({ error: (e as Error).message }, 400);
+      }
+    }
+    if (path === '/library/videojobs' && req.method === 'GET') {
+      return json({ ok: true, jobs: lib.videoJobs() });
+    }
+    if (path === '/library/videojobs/frames' && req.method === 'GET') {
+      return json({ ok: true, ...lib.videoJobFrames(url.searchParams.get('ex') ?? '') });
+    }
+    if (path === '/library/videojobs' && req.method === 'POST') {
+      try {
+        lib.startVideoJob(body?.spec as never);
+        return json({ ok: true, jobs: lib.videoJobs() });
+      } catch (e) {
+        return json({ error: (e as Error).message }, 400);
+      }
+    }
     if (path === '/library/video') {
       const key = url.searchParams.get('key') ?? '';
       try {

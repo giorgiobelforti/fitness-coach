@@ -1138,6 +1138,12 @@ export function videoPrompt(s: NanoSpec, avatar = ''): string {
   ].join('\n\n');
 }
 
+/** Dati dell'esercizio per la generazione automatica sul server (worker/src/videoGen.ts). */
+export function videoSpec(s: NanoSpec) {
+  const outfit = s.mat ? `${OUTFIT.replace(', black ankle socks, white flat-soled training shoes', '')}, barefoot` : OUTFIT;
+  return { id: s.id, name: s.name, view: s.view, gear: s.gear, phases: s.phases, form: s.form, avoid: s.avoid, outfit, mat: !!s.mat };
+}
+
 export function findSpec(id: string | undefined | null): NanoSpec | undefined {
   return id ? NANO_SPECS.find((s) => s.id === id) : undefined;
 }

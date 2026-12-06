@@ -43,6 +43,32 @@ import {
   titleMatch,
 } from './library';
 import { DEFAULT_SOURCES } from './creators';
+import {
+  BUDGET_PER_JOB,
+  COST,
+  IMAGE_MODEL,
+  VIDEO_MODEL,
+  dataUrlToImg,
+  findOutput,
+  frameAPrompt,
+  frameBPrompt,
+  framesQcPrompt,
+  getInteraction,
+  imgContent,
+  interact,
+  interactionStatus,
+  parseQc,
+  qcPass,
+  qcScore,
+  summarize,
+  videoPromptOmni,
+  videoQcPrompt,
+  type Img,
+  type Job,
+  type Qc,
+  type Stage,
+  type VideoSpec,
+} from './videoGen';
 
 export interface LibraryKeys {
   /** Solo per test locali (mock). */
@@ -425,6 +451,7 @@ export class Library {
     try {
       const cfg = await this.config();
       const keys = await this.keys();
+      log.push(...(await this.videoTick(keys, now)));
       log.push(...(await this.researchNext(now)));
       log.push(...(await this.discover(cfg, keys, now)));
       log.push(...(await this.discoverSocial(keys, now)));
@@ -758,6 +785,218 @@ export class Library {
       data,
       Date.now(),
     );
+  }
+
+  // ---- generazione automatica dei video (vedi videoGen.ts) ------------------------------------
+
+  private videoGenTables() {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS user_photos (idx INTEGER PRIMARY KEY, data TEXT NOT NULL, updated_at INTEGER NOT NULL)');
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS video_jobs (
+      ex_id TEXT PRIMARY KEY, spec TEXT NOT NULL, stage TEXT NOT NULL, frame_tries INTEGER NOT NULL DEFAULT 0, video_tries INTEGER NOT NULL DEFAULT 0,
+      frame_a TEXT, frame_b TEXT, frame_a_id TEXT, interaction_id TEXT, feedback TEXT NOT NULL DEFAULT '', qc TEXT, cost REAL NOT NULL DEFAULT 0,
+      error TEXT, next_at INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0)`);
+  }
+
+  /** Foto di riferimento dell'utente (data URL JPEG/PNG/WebP, max ~1,5 MB), indici 0–5. Dati personali: solo qui. */
+  setPhoto(idx: number, data: string) {
+    this.videoGenTables();
+    if (!Number.isInteger(idx) || idx < 0 || idx > 5) throw new Error('Foto non valida');
+    if (!data) {
+      this.sql.exec('DELETE FROM user_photos WHERE idx = ?', idx);
+      return;
+    }
+    if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(data) || data.length > 1_500_000) throw new Error('Immagine non valida o troppo grande');
+    this.sql.exec('INSERT OR REPLACE INTO user_photos (idx, data, updated_at) VALUES (?, ?, ?)', idx, data, Date.now());
+  }
+
+  photoCount(): number {
+    this.videoGenTables();
+    return this.sql.exec<{ n: number }>('SELECT COUNT(*) AS n FROM user_photos').one().n;
+  }
+
+  private photos(): Img[] {
+    this.videoGenTables();
+    return this.sql
+      .exec<{ data: string }>('SELECT data FROM user_photos ORDER BY idx')
+      .toArray()
+      .map((r) => dataUrlToImg(r.data))
+      .filter((x): x is Img => !!x);
+  }
+
+  /** Avvia (o riavvia) la generazione del video di un esercizio. */
+  startVideoJob(spec: VideoSpec, now = Date.now()) {
+    this.videoGenTables();
+    if (!/^[a-z0-9-]{1,60}$/.test(spec?.id ?? '') || !Array.isArray(spec.phases) || !spec.phases.length) throw new Error('Esercizio non valido');
+    if (this.photoCount() < 1) throw new Error('Carica prima le tue foto');
+    this.sql.exec(
+      `INSERT OR REPLACE INTO video_jobs (ex_id, spec, stage, frame_tries, video_tries, feedback, cost, next_at, updated_at) VALUES (?, ?, 'frame_a', 0, 0, '', 0, ?, ?)`,
+      spec.id,
+      JSON.stringify(spec),
+      now,
+      now,
+    );
+  }
+
+  videoJobs() {
+    this.videoGenTables();
+    return this.sql
+      .exec<{ ex_id: string; stage: string; frame_tries: number; video_tries: number; qc: string | null; cost: number; error: string | null; updated_at: number }>(
+        'SELECT ex_id, stage, frame_tries, video_tries, qc, cost, error, updated_at FROM video_jobs ORDER BY updated_at DESC',
+      )
+      .toArray()
+      .map((r) => ({ ...r, qc: r.qc ? (JSON.parse(r.qc) as unknown) : null }));
+  }
+
+  /** Fotogrammi chiave di un lavoro (per controllarli nello Studio). */
+  videoJobFrames(exId: string): { a: string | null; b: string | null } {
+    this.videoGenTables();
+    const r = this.sql.exec<{ frame_a: string | null; frame_b: string | null }>('SELECT frame_a, frame_b FROM video_jobs WHERE ex_id = ?', exId).toArray()[0];
+    return { a: r?.frame_a ? `data:image/png;base64,${r.frame_a}` : null, b: r?.frame_b ? `data:image/png;base64,${r.frame_b}` : null };
+  }
+
+  private updJob(exId: string, f: Partial<Job>, now: number) {
+    const keys = Object.keys(f);
+    this.sql.exec(`UPDATE video_jobs SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE ex_id = ?`, ...keys.map((k) => (f as Record<string, unknown>)[k]), now, exId);
+  }
+
+  private async qcImages(keys: LibraryKeys, imgs: Img[], prompt: string): Promise<Qc> {
+    const body = await this.gemini(keys, {
+      contents: [{ role: 'user', parts: [...imgs.map((i) => ({ inlineData: { mimeType: i.mime, data: i.data } })), { text: prompt }] }],
+      generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+    });
+    return parseQc(geminiText(body));
+  }
+
+  /** Un passo della pipeline per il primo lavoro pronto. */
+  async videoTick(keys: LibraryKeys, now = Date.now()): Promise<string[]> {
+    this.videoGenTables();
+    if (!keys.geminiKey) return [];
+    const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
+    if (!job) return [];
+    const spec = JSON.parse(job.spec) as VideoSpec;
+    const key = keys.geminiKey;
+    const tag = `Video ${spec.id}`;
+    if (job.cost > BUDGET_PER_JOB) {
+      this.updJob(spec.id, { stage: 'review', error: `Tetto di spesa raggiunto (${job.cost.toFixed(2)} $)` }, now);
+      return [`${tag}: tetto di spesa raggiunto, da rivedere`];
+    }
+    try {
+      switch (job.stage) {
+        case 'frame_a': {
+          const photos = this.photos();
+          const r = await interact(this.fetcher, key, {
+            model: IMAGE_MODEL,
+            stream: false,
+            input: [...photos.map(imgContent), { type: 'text', text: frameAPrompt(spec, job.feedback) }],
+            response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
+          });
+          const out = findOutput(r, 'image');
+          if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
+          const moving = spec.phases.length > 1;
+          this.updJob(spec.id, { frame_a: out.data, frame_a_id: String(r.id ?? ''), frame_b: moving ? null : out.data, stage: moving ? 'frame_b' : 'frames_qc', cost: job.cost + COST.image, error: null }, now);
+          return [`${tag}: fotogramma di partenza pronto`];
+        }
+        case 'frame_b': {
+          const r = await interact(this.fetcher, key, {
+            model: IMAGE_MODEL,
+            stream: false,
+            ...(job.frame_a_id ? { previous_interaction_id: job.frame_a_id } : {}),
+            input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_a!, mime_type: 'image/png' }]), { type: 'text', text: frameBPrompt(spec, job.feedback) }],
+            response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
+          });
+          const out = findOutput(r, 'image');
+          if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
+          this.updJob(spec.id, { frame_b: out.data, stage: 'frames_qc', cost: job.cost + COST.image, error: null }, now);
+          return [`${tag}: fotogramma del punto più basso pronto`];
+        }
+        case 'frames_qc': {
+          const qc = await this.qcImages(keys, [...this.photos(), { mime: 'image/png', data: job.frame_a! }, { mime: 'image/png', data: job.frame_b! }], framesQcPrompt(spec));
+          const tries = job.frame_tries + 1;
+          if (qcPass(qc) || tries >= 3) {
+            this.updJob(spec.id, { stage: 'video', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: '', cost: job.cost + COST.check }, now);
+            return [`${tag}: fotogrammi ${qcPass(qc) ? 'approvati' : 'accettati dopo 3 tentativi'} (${qcScore(qc).toFixed(2)})`];
+          }
+          this.updJob(spec.id, { stage: 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
+          return [`${tag}: fotogrammi da rifare (${qcScore(qc).toFixed(2)}): ${qc.issues.join('; ')}`];
+        }
+        case 'video': {
+          const a = { type: 'image', data: job.frame_a!, mime_type: 'image/png' };
+          const b = { type: 'image', data: job.frame_b!, mime_type: 'image/png' };
+          const moving = spec.phases.length > 1;
+          const secs = moving ? 6 : 4;
+          const r = await interact(this.fetcher, key, {
+            model: VIDEO_MODEL,
+            background: true,
+            input: [...(moving ? [a, b, a] : [a]), { type: 'text', text: videoPromptOmni(spec, job.feedback) }],
+            response_format: { type: 'video', aspect_ratio: '16:9', duration: `${secs}s`, resolution: '720p', delivery: 'uri' },
+          });
+          if (!r.id) throw new Error(`nessun id: ${summarize(r)}`);
+          this.updJob(spec.id, { stage: 'video_poll', interaction_id: String(r.id), cost: job.cost + secs * COST.videoPerSec, next_at: now + 60_000, error: null }, now);
+          return [`${tag}: video in generazione`];
+        }
+        case 'video_poll': {
+          const r = await getInteraction(this.fetcher, key, job.interaction_id!);
+          const st = interactionStatus(r);
+          if (st === 'queued' || st === 'in_progress' || st === '') {
+            this.updJob(spec.id, { next_at: now + 60_000 }, now);
+            return [`${tag}: ancora in generazione (${st || '?'})`];
+          }
+          if (st !== 'completed') throw new Error(`generazione ${st}: ${summarize(r)}`);
+          const out = findOutput(r, 'video');
+          let bytes: ArrayBuffer | null = null;
+          if (out?.data) bytes = Uint8Array.from(atob(out.data), (c) => c.charCodeAt(0)).buffer;
+          else if (out?.uri) {
+            for (const u of [out.uri, `${out.uri}${out.uri.includes('?') ? '&' : '?'}alt=media`]) {
+              const d = await this.fetcher(u, { headers: { 'x-goog-api-key': key } });
+              const buf = d.ok ? await d.arrayBuffer() : null;
+              if (buf && buf.byteLength > 10_000) {
+                bytes = buf;
+                break;
+              }
+            }
+          }
+          if (!bytes) throw new Error(`video non scaricabile: ${summarize(r)}`);
+          const k = `ex:${spec.id}`;
+          const PART = 1_400_000;
+          for (let i = 0; i * PART < bytes.byteLength; i++) this.putVideoPart(k, i, bytes.slice(i * PART, (i + 1) * PART));
+          this.updJob(spec.id, { stage: 'video_qc', video_tries: job.video_tries + 1, error: null }, now);
+          return [`${tag}: video scaricato (${Math.round(bytes.byteLength / 1024)} KB), lo controllo`];
+        }
+        case 'video_qc': {
+          const v = this.video(`ex:${spec.id}`);
+          if (!v) throw new Error('video mancante');
+          const uri = await this.uploadToGemini(v.buffer as ArrayBuffer, keys);
+          const body = await this.gemini(keys, {
+            contents: [{ role: 'user', parts: [{ fileData: { fileUri: uri, mimeType: 'video/mp4' } }, ...this.photos().slice(0, 2).map((i) => ({ inlineData: { mimeType: i.mime, data: i.data } })), { text: videoQcPrompt(spec) }] }],
+            generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+          });
+          const qc = parseQc(geminiText(body));
+          const prev = job.qc ? (JSON.parse(job.qc) as Record<string, unknown>) : {};
+          const allQc = JSON.stringify({ ...prev, [`video${job.video_tries}`]: qc });
+          if (qcPass(qc)) {
+            this.updJob(spec.id, { stage: 'done', qc: allQc, cost: job.cost + COST.check }, now);
+            console.log(`library: VIDEO PRONTO ${spec.id} ${JSON.stringify(qc)}`);
+            return [`${tag}: PRONTO (${qcScore(qc).toFixed(2)})`];
+          }
+          if (job.video_tries >= 3) {
+            this.updJob(spec.id, { stage: 'review', qc: allQc, cost: job.cost + COST.check, error: qc.issues.join('; ') }, now);
+            return [`${tag}: dopo 3 video non perfetto, da rivedere: ${qc.issues.join('; ')}`];
+          }
+          this.updJob(spec.id, { stage: 'video', qc: allQc, feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
+          return [`${tag}: video da rifare (${qcScore(qc).toFixed(2)}): ${qc.issues.join('; ')}`];
+        }
+        default:
+          return [];
+      }
+    } catch (e) {
+      const err = e as Error & { status?: number };
+      const msg = (err.message ?? String(e)).slice(0, 800);
+      const transient = err.status === 429 || (err.status ?? 0) >= 500;
+      const fails = (job.error?.match(/^\[(\d+)\]/)?.[1] ? Number(job.error.match(/^\[(\d+)\]/)![1]) : 0) + 1;
+      const stop = !transient && fails >= 3;
+      this.updJob(spec.id, { error: `[${fails}] ${msg}`, next_at: now + (transient ? 10 : 2) * 60_000, ...(stop ? { stage: 'error' as Stage } : {}) }, now);
+      return [`${tag}: errore in ${job.stage}${stop ? ' (fermo)' : ''}: ${msg}`];
+    }
   }
 
   // ---- video dell'utente (mp4 a pezzi da ≤1,5 MB: una riga SQLite tiene max 2 MB) ---------
