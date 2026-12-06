@@ -397,7 +397,13 @@ const commands = {
       const pending = await q('SELECT s.* FROM sources s JOIN card_sources cs ON cs.source_id = s.id JOIN cards c ON c.id = cs.card_id WHERE c.slug = ? AND s.checked_at IS NULL', [slug])
       for (const s of pending) {
         if (!s.pmid && !s.doi) continue
-        const check = spawnSync(process.execPath, [join(HERE, 'check-source.mjs'), ...(s.pmid ? ['--pmid', s.pmid] : ['--doi', s.doi]), '--title', s.title], { encoding: 'utf8' })
+        const run = () => spawnSync(process.execPath, [join(HERE, 'check-source.mjs'), ...(s.pmid ? ['--pmid', s.pmid] : ['--doi', s.doi]), '--title', s.title], { encoding: 'utf8' })
+        let check = run()
+        // PubMed senza chiave limita a 3 richieste al secondo: un rifiuto può essere solo temporaneo.
+        if (check.status !== 0) {
+          await new Promise((r) => setTimeout(r, 3000))
+          check = run()
+        }
         if (check.status !== 0) fail(`Fonte non confermata (${s.pmid ? `PMID ${s.pmid}` : `doi:${s.doi}`}), la scheda resta NV:\n${check.stdout}`)
       }
     }
