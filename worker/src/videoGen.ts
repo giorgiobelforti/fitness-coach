@@ -60,9 +60,15 @@ export const dataUrlToImg = (u: string): Img | null => {
 
 const moving = (s: VideoSpec) => s.phases.length > 1;
 
-export function frameAPrompt(s: VideoSpec, feedback = ''): string {
+/** Senza foto dell'utente: un atleta inventato (mai una persona reale o famosa). */
+export const FICTIONAL =
+  'a fictional athletic man in his early 30s, not resembling any real or famous person: short dark curly hair, warm olive skin, clean-shaven, lean muscular build';
+
+export function frameAPrompt(s: VideoSpec, feedback = '', withPhotos = true): string {
   return [
-    `Photorealistic photo of the person in the reference photos: keep exactly the same face, curly hair, skin tone and body build.`,
+    withPhotos
+      ? `Photorealistic photo of the person in the reference photos: keep exactly the same face, curly hair, skin tone and body build.`
+      : `Photorealistic photo of ${FICTIONAL}.`,
     `${moving(s) ? `Start position of the ${s.name}` : `Holding the ${s.name}`}: ${s.phases[0]}`,
     `Equipment: ${s.gear}.`,
     `Camera: ${s.view}, about 3.5 m away, whole body and all equipment visible with a margin, subject centred. Wide 16:9 frame.`,
@@ -107,8 +113,8 @@ export function videoPromptOmni(s: VideoSpec, feedback = ''): string {
 
 const QC_SCHEMA = `{"samePerson": 0-1, "view": 0-1, "technique": 0-1, "anatomy": 0-1, "issues": ["short English description of each problem, as an instruction to fix it"]}`;
 
-export function framesQcPrompt(s: VideoSpec): string {
-  return `You are a strict strength coach and image reviewer. The first images are reference photos of a real person. The last two images are generated: (A) the start position and (B) ${moving(s) ? 'the bottom position' : 'the same hold'} of the exercise "${s.name}".
+export function framesQcPrompt(s: VideoSpec, withPhotos = true): string {
+  return `You are a strict strength coach and image reviewer. ${withPhotos ? 'The first images are reference photos of a real person. The last two images are generated' : 'There are no reference photos: samePerson means A and B clearly show the same person. The two images are generated'}: (A) the start position and (B) ${moving(s) ? 'the bottom position' : 'the same hold'} of the exercise "${s.name}".
 Required camera: ${s.view}. Required A: ${s.phases[0]} Required B: ${s.phases[2] ?? s.phases[0]}
 Required technique: ${s.form.join('; ')}. Mistakes that must NOT appear: ${s.avoid.join('; ')}.
 Score from 0 to 1: samePerson (is it clearly the same person as the reference photos: face, hair, build), view (camera matches), technique (both A and B correct for a qualified coach), anatomy (no deformities, correct equipment, one person, whole body visible).
@@ -116,6 +122,7 @@ Reply ONLY with JSON: ${QC_SCHEMA}`;
 }
 
 export function videoQcPrompt(s: VideoSpec): string {
+  // samePerson = identità stabile nel clip (e uguale alle foto, se allegate)
   return `You are a strict strength coach reviewing an AI-generated demo video of "${s.name}" for an app. It must show exactly ONE ${moving(s) ? 'slow repetition' : 'still hold'} with perfect technique, a fixed camera (${s.view}), and the same person throughout.
 Phases: ${s.phases.join(' | ')}
 Required technique: ${s.form.join('; ')}. Mistakes that must NOT appear: ${s.avoid.join('; ')}.

@@ -70,6 +70,9 @@ import {
   type VideoSpec,
 } from './videoGen';
 
+/** Dati dello squat da src/exercises/nanoPrompts.ts (videoSpec), per la prova automatica. */
+const SQUAT_SPEC: VideoSpec = {"id":"back-squat","name":"Barbell back squat","view":"45-degree front-side view, camera at hip height","gear":"Olympic barbell with one 20 kg plate on each side, resting on my upper back (high-bar, on the upper trapezius, not on the neck), inside a squat rack with safety bars at knee height behind me","phases":["Standing tall with the bar on my upper back, feet shoulder-width, toes turned out 15–30°, knees straight but not locked, chest up, hands gripping the bar just outside shoulders, elbows pointing down.","Quarter of the way down: hips moving back and down at the same time as the knees bend forward over the toes, torso slightly inclined, bar over mid-foot.","Bottom: thighs slightly below parallel (hip crease just below the top of the knee), knees pushed out in line with the toes, heels flat, back neutral, chest up, bar still over mid-foot.","Halfway up: driving up through the whole foot, hips and chest rising together at the same speed, knees still tracking over the toes."],"form":["bar path vertical over mid-foot in every panel","whole foot planted like a tripod (heel, base of the big toe, base of the little toe), heels and big toes never lifting","core braced: belly expanded 360° and ribs stacked over the pelvis (ribs down, no arched lower back)","neutral spine from head to pelvis, no rounding of the lower back","knees pushed out in line with the toes","torso leaning forward slightly (as much as needed to keep the bar over mid-foot), not perfectly vertical","chest and hips rising at the same speed","grip just outside the shoulders, wrists straight, elbows pointing down-back","gaze slightly down-forward, neck neutral"],"avoid":["knees caving inward","big toe or heels lifting off the floor","lower back rounding at the bottom (\"butt wink\")","ribs flared up and lower back over-arched","hips shooting up before the chest (\"good-morning\" squat)","bar on the neck","bent-back wrists"],"outfit":"plain black fitted crew-neck t-shirt, dark grey training shorts above the knee, black ankle socks, white flat-soled training shoes","mat":false};
+
 export interface LibraryKeys {
   /** Solo per test locali (mock). */
   geminiBase?: string;
@@ -827,7 +830,6 @@ export class Library {
   startVideoJob(spec: VideoSpec, now = Date.now()) {
     this.videoGenTables();
     if (!/^[a-z0-9-]{1,60}$/.test(spec?.id ?? '') || !Array.isArray(spec.phases) || !spec.phases.length) throw new Error('Esercizio non valido');
-    if (this.photoCount() < 1) throw new Error('Carica prima le tue foto');
     this.sql.exec(
       `INSERT OR REPLACE INTO video_jobs (ex_id, spec, stage, frame_tries, video_tries, feedback, cost, next_at, updated_at) VALUES (?, ?, 'frame_a', 0, 0, '', 0, ?, ?)`,
       spec.id,
@@ -871,6 +873,11 @@ export class Library {
   async videoTick(keys: LibraryKeys, now = Date.now()): Promise<string[]> {
     this.videoGenTables();
     if (!keys.geminiKey) return [];
+    // prova automatica con lo squat (atleta inventato finché non ci sono le foto dell'utente)
+    if (!(await this.storage.get('vg:seed-squat'))) {
+      await this.storage.put('vg:seed-squat', now);
+      if (!this.sql.exec('SELECT 1 FROM video_jobs WHERE ex_id = ?', 'back-squat').toArray().length) this.startVideoJob(SQUAT_SPEC, now);
+    }
     const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
     if (!job) return [];
     const spec = JSON.parse(job.spec) as VideoSpec;
@@ -887,7 +894,7 @@ export class Library {
           const r = await interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
-            input: [...photos.map(imgContent), { type: 'text', text: frameAPrompt(spec, job.feedback) }],
+            input: [...photos.map(imgContent), { type: 'text', text: frameAPrompt(spec, job.feedback, photos.length > 0) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');
@@ -910,7 +917,7 @@ export class Library {
           return [`${tag}: fotogramma del punto più basso pronto`];
         }
         case 'frames_qc': {
-          const qc = await this.qcImages(keys, [...this.photos(), { mime: 'image/png', data: job.frame_a! }, { mime: 'image/png', data: job.frame_b! }], framesQcPrompt(spec));
+          const qc = await this.qcImages(keys, [...this.photos(), { mime: 'image/png', data: job.frame_a! }, { mime: 'image/png', data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
           const tries = job.frame_tries + 1;
           if (qcPass(qc) || tries >= 3) {
             this.updJob(spec.id, { stage: 'video', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: '', cost: job.cost + COST.check }, now);
