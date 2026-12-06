@@ -31,6 +31,11 @@ Esclusi: Rippetoe (dogmatico), Alan Thrall/Schofield come fonte principale (senz
 Layne Norton (PhD), Eric Helms/3DMJ (PhD), Abbey Sharp (RD), Dr Idz (UK), Scott Baptie (MSc, ricette UK), Project inVictus (IT), Dario Bressanini (IT, chimica degli alimenti), Dott. Raffaele Scarabelli (IT, biologo nutrizionista).
 Riserve: Rhiannon Lambert (UK), Dr Spencer Nadolsky, The Good Bite, Stealth Health, Jalalsamfit (solo ricette), Dott. Giulio Gaudio (TikTok), Federica Amati (legata a ZOE).
 
+## Archivio completo (trascrizioni integrali, repo privato)
+| Creator | Canali | Stato |
+|---|---|---|
+| Dott. Mattia Pieri (biologo nutrizionista e personal trainer) | YouTube [@nutrizionistamattiapieri](https://www.youtube.com/@nutrizionistamattiapieri) (1.184 video), Instagram @nutrizionistamattiapieri | Test dell'utente del 2026-12-06: trascrizione di tutto, poi "rispondi come lui" (skill `parla-come-creator`). Posizioni sulla chetogenica criticate pubblicamente [NV]. Fonte: [raw](../raw/divisione-social/2026-12-06-test-mattia-pieri.md) |
+
 ## Da evitare (motivi)
 - Mike Matthews / Legion: vende integratori.
 - Tim Spector / ZOE: l'ASA ha giudicato ingannevole una pubblicità di integratori, ricorso perso a marzo 2026.

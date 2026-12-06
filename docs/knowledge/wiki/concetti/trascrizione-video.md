@@ -55,3 +55,11 @@ stato: da-verificare
 - Analisi e operativi: [strategia-social](../analisi/strategia-social.md), [costi](../costi.md)
 - Fonti: [05](../fonti/05-trascrizione-video.md), [35](../fonti/35-podcast-coach.md), [41](../fonti/41-sottotitoli-nativi.md), [45](../fonti/45-apify-attori-confronto.md), [49](../fonti/49-workers-ai-video.md), [57](../fonti/57-workers-ai-termini-limiti.md), [63](../fonti/63-revisione-brief-v4.md)
 - Grezzi: [raw/divisione-social/05-trascrizione-video.md](../../raw/divisione-social/05-trascrizione-video.md), [raw/divisione-social/41-sottotitoli-nativi.md](../../raw/divisione-social/41-sottotitoli-nativi.md)
+
+## Aggiornamento 2026-12-06: trascrizione integrale di un creator
+- Nuova coda nel Worker (`worker/src/transcripts.ts`):
+  - YouTube passa a Gemini come URL, a segmenti da 15 minuti;
+  - i reel Instagram vengono scaricati con Apify;
+  - testo letterale con timestamp.
+- Le trascrizioni integrali vanno solo nel repo privato `fitness-coach-creator-data`.
+- Fonte: [test Mattia Pieri](../fonti/2026-12-06-test-mattia-pieri.md).

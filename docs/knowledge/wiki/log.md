@@ -64,3 +64,11 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 
 ## [2026-12-06] decisione | Note di passaggio della Divisione Social
 - Scritte in [handoff-divisione-social](handoff-divisione-social.md); voce corrispondente in `docs/HANDOFF.md` (sezione Sub-chats).
+
+## [2026-12-06] ingest | 2026-12-06-test-mattia-pieri
+- Nuova modalità del Worker: "trascrizione completa di un creator", con YouTube senza chiave tramite la pagina della playlist e Instagram tramite Apify. Le trascrizioni vanno nel repo privato `fitness-coach-creator-data`.
+- Il canale di Mattia Pieri ha 1.184 video. Costo misurato per Short: circa 3.000 token.
+
+## [2026-12-06] decisione | Le chiavi dei servizi sono dell'azienda, non del cliente
+- L'utente: l'app sarà dei clienti, che non devono avere una chiave Apify. Il token Apify (e in prospettiva Gemini e YouTube) va solo nei segreti del Worker.
+
