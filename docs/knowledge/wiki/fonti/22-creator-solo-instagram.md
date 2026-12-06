@@ -34,7 +34,7 @@ stato: attuale
 5. Non usare il profilo principale dell'utente per leggere questi account.
 
 ## Correzioni successive
-Nessuna sezione di verifica successiva nel file. La premessa iniziale è corretta nella sintesi della fonte stessa (ID già presenti per Foster e Helms).
+Nessuna sezione di verifica successiva nel file. La fonte stessa segnala che la premessa della richiesta era in parte sbagliata (vedi In breve).
 
 ## Pagine wiki collegate
 - [Creator](../creator.md)

@@ -37,7 +37,7 @@ stato: attuale
 6. Un profilo social dedicato serve solo per le fonti che richiedono il login. Per YouTube e blog non serve.
 
 ## Correzioni successive
-Nessuna sezione di verifica successiva nel file. Il file dice che la sezione "Crosspost" è in realtà un'ipotesi: la verifica di 21a e 21b (stesso giorno) non ha potuto confermare i reel copiati su Shorts.
+Nessuna sezione di verifica successiva nel file. La verifica dello stesso giorno (21a e 21b) non ha potuto confermare che i reel vengano copiati su Shorts: vedi quelle pagine.
 
 ## Pagine wiki collegate
 - [Strategia social](../analisi/strategia-social.md)
