@@ -54,3 +54,10 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 
 ## [2026-12-06] lint | 130 pagine, 0 link rotti, 0 orfane; 24 contraddizioni raccolte
 - Dettaglio in [contraddizioni-aperte](analisi/contraddizioni-aperte.md). Corretta in `costi.md` la voce "Mac" (l'utente ha un PC Windows).
+
+## [2026-12-06] decisione | Video degli esercizi generati con l'AI
+- L'utente vuole un video vero (non un'immagine) che mostri l'esecuzione corretta, con sé stesso come protagonista.
+- App: caricamento mp4/mov nello Studio (salvato a pezzi da 1,4 MB nel Durable Object, max 28 MB, cache IndexedDB sul telefono); il video ha la precedenza su immagini, trainer YouTube e figura.
+- Prompt video per ogni esercizio (`videoPrompt` in `src/exercises/nanoPrompts.ts`): 8 s, camera fissa, 2 ripetizioni lente, punti chiave ed errori della scheda.
+- Generazione: Gemini app → Video (Veo; serve abbonamento Google AI, 2–5 video/giorno), Google Flow (circa 50 crediti/giorno gratis senza abbonamento, da verificare), oppure API Gemini Veo (a pagamento, vedi costi.md).
+- La descrizione dell'avatar dell'utente resta solo sul telefono (dato personale, mai nel repo).

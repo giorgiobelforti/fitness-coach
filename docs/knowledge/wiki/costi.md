@@ -36,3 +36,9 @@ stato: attuale
   - **Make Free** (1.000 crediti/mese) e **Windsor Free** (1 profilo): 0 €, servono profilo Instagram dedicato e Pagina Facebook.
   - **Cloudflare Media Transformations:** 5.000 operazioni gratis al mese, ma serve un dominio su Cloudflare (≈10 €/anno [NV]).
 - **Gemini API a pagamento** (attivata dall'utente il 2026-12-06): il free tier di `gemini-3.8-flash` ha un limite di **20 richieste/giorno** (errore 429 `generate_content_free_tier_requests`). Il tetto del Worker resta `dailyCap` 40 video/giorno. Stima ≈ 2–3 $/mese (vedi divisione-social/05). La fatturazione risolve anche la clausola "solo Paid Services" per gli utenti SEE/UK.
+
+## Video AI degli esercizi (dicembre 2026, fonti di terze parti da verificare su ai.google.dev/pricing)
+- Veo 3.1 via API Gemini: ~0,40 $/s; Fast ~0,10–0,12 $/s; Lite ~0,05–0,08 $/s (720p–1080p). Un clip da 8 s Lite ≈ 0,40–0,65 $; 77 esercizi ≈ 30–50 $ senza rigenerazioni.
+- Gemini app: niente video sul piano gratuito; abbonamenti Google AI 2–5 video/giorno.
+- Google Flow: segnalati ~50 crediti/giorno gratuiti senza abbonamento.
+- Kling / Hailuo: crediti gratuiti limitati (clip ~5 s), buoni sul movimento umano.
