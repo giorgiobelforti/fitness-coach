@@ -17,17 +17,18 @@ import { setState } from './store';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { MoveBanner } from './components/MoveBanner';
 import { Icon, type IconName } from './components/Icons';
+import { t } from './i18n';
 
 startSync();
 
 export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings' | 'figures' | 'train-mobility' | 'library' | 'studio';
 
 const TABS: { id: Tab; label: string; icon: IconName }[] = [
-  { id: 'today', label: 'Today', icon: 'home' },
-  { id: 'train', label: 'Train', icon: 'dumbbell' },
-  { id: 'eat', label: 'Eat', icon: 'utensils' },
-  { id: 'shop', label: 'Shop', icon: 'cart' },
-  { id: 'coach', label: 'Coach', icon: 'message' },
+  { id: 'today', label: t('tabs.today'), icon: 'home' },
+  { id: 'train', label: t('tabs.train'), icon: 'dumbbell' },
+  { id: 'eat', label: t('tabs.eat'), icon: 'utensils' },
+  { id: 'shop', label: t('tabs.shop'), icon: 'cart' },
+  { id: 'coach', label: t('tabs.coach'), icon: 'message' },
 ];
 
 /** Pagine secondarie: si aprono sopra una scheda e hanno la barra in alto con "Indietro". */
@@ -114,7 +115,7 @@ export default function App() {
         <div className="topbar">
           <button type="button" className="back" onClick={goBack}>
             <Icon name="chevronLeft" />
-            Indietro
+            {t('common.back')}
           </button>
         </div>
       )}

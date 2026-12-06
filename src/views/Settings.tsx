@@ -6,6 +6,7 @@ import { NotificationSettings, ServerPairing } from '../components/NotificationS
 import { sendApiKeyToServer } from '../server';
 import type { Tab } from '../App';
 import { Icon } from '../components/Icons';
+import { t, td } from '../i18n';
 
 let advancedOpen = false; // resta aperto tornando da Biblioteca o Studio
 
@@ -28,15 +29,15 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
   return (
     <div className="view">
       <header className="page-head">
-        <h1>Settings</h1>
+        <h1>{t('settings.title')}</h1>
       </header>
 
       <NotificationSettings />
 
       <div className="card">
-        <h3>⚙️ Preferences</h3>
+        <h3>{t('settings.preferences')}</h3>
         <label className="row between">
-          <span>Weight units</span>
+          <span>{t('settings.units')}</span>
           <div className="seg">
             {(['kg', 'lb'] as const).map((u) => (
               <button type="button" key={u} className={s.units === u ? 'sel' : ''} onClick={() => setState({ units: u })}>
@@ -46,7 +47,7 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
           </div>
         </label>
         <label className="row between">
-          <span>Servings to shop for</span>
+          <span>{t('settings.servings')}</span>
           <div className="seg">
             {[1, 2, 3].map((n) => (
               <button type="button" key={n} className={s.servings === n ? 'sel' : ''} onClick={() => setState({ servings: n })}>
@@ -56,7 +57,7 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
           </div>
         </label>
         <label className="row between">
-          <span>Next check-in</span>
+          <span>{t('settings.nextReview')}</span>
           <input
             type="date"
             value={s.nextCheckIn}
@@ -66,28 +67,28 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
       </div>
 
       <div className="card">
-        <h3>📋 Current plan</h3>
+        <h3>{t('settings.currentPlan')}</h3>
         <p>
-          <b>{s.plan.title}</b> {s.isDefaultPlan ? '(starter)' : `· since ${prettyDate(s.planStart)}`}
+          <b>{td(s.plan.title)}</b> {s.isDefaultPlan ? t('settings.starter') : t('settings.since', { date: prettyDate(s.planStart) })}
         </p>
-        <p className="muted small">{s.plan.athleteProfile}</p>
+        <p className="muted small">{td(s.plan.athleteProfile)}</p>
         {s.planHistory.length > 0 && (
           <details>
-            <summary>Previous plans ({s.planHistory.length})</summary>
+            <summary>{t('settings.previousPlans', { n: s.planHistory.length })}</summary>
             <ul>
               {[...s.planHistory].reverse().map((h, i) => (
                 <li key={i} className="row between">
                   <span>
-                    {h.plan.title} <span className="muted small">({h.savedAt})</span>
+                    {td(h.plan.title)} <span className="muted small">({prettyDate(h.savedAt)})</span>
                   </span>
                   <button
                     type="button"
                     className="btn ghost small"
                     onClick={() => {
-                      if (confirm(`Switch back to "${h.plan.title}"?`)) setState({ plan: h.plan, isDefaultPlan: false });
+                      if (confirm(t('settings.restoreConfirm', { title: td(h.plan.title) }))) setState({ plan: h.plan, isDefaultPlan: false });
                     }}
                   >
-                    Restore
+                    {t('settings.restore')}
                   </button>
                 </li>
               ))}
@@ -97,14 +98,14 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
       </div>
 
       <div className="card">
-        <h3>💾 Backup</h3>
-        <p className="muted small">Your data lives only on this phone. Export a backup now and then.</p>
+        <h3>{t('settings.backup')}</h3>
+        <p className="muted small">{t('settings.backupText')}</p>
         <div className="row gap wrap">
           <button type="button" className="btn" onClick={download}>
-            Export backup
+            {t('settings.exportBackup')}
           </button>
           <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-            Import backup
+            {t('settings.importBackup')}
           </button>
           <input
             ref={fileRef}
@@ -116,9 +117,9 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
               if (!f) return;
               try {
                 importData(await f.text());
-                setBackupMsg('Backup restored ✓');
+                setBackupMsg(t('settings.backupRestored'));
               } catch (err) {
-                setBackupMsg(`Import failed: ${(err as Error).message}`);
+                setBackupMsg(t('settings.importFailed', { message: (err as Error).message }));
               }
             }}
           />
@@ -127,15 +128,15 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
       </div>
 
       <div className="card">
-        <h3>🧨 Reset</h3>
+        <h3>{t('settings.reset')}</h3>
         <button
           type="button"
           className="btn danger"
           onClick={() => {
-            if (confirm('Delete all plans, logs and chat? Your API key is kept.')) resetAll(true);
+            if (confirm(t('settings.resetConfirm'))) resetAll(true);
           }}
         >
-          Reset everything
+          {t('settings.resetAll')}
         </button>
       </div>
 
@@ -147,17 +148,17 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
         }}
       >
         <summary>
-          <h3>Avanzate</h3>
-          <span className="muted small">Collegamento, chiavi e strumenti per lo sviluppo</span>
+          <h3>{t('settings.advanced')}</h3>
+          <span className="muted small">{t('settings.advancedHint')}</span>
         </summary>
         <div className="card">
-          <h3>🔑 Anthropic API key</h3>
-          <p className="muted small">Salvata su questo telefono e sul tuo server. Serve al coach ({MODEL}).</p>
+          <h3>{t('settings.keyTitle')}</h3>
+          <p className="muted small">{t('settings.keyText', { model: MODEL })}</p>
           <details>
-            <summary className="small">Come ottenerla</summary>
+            <summary className="small">{t('settings.keyHow')}</summary>
             <ol className="small">
-              <li>console.anthropic.com → accedi → Billing (aggiungi qualche dollaro di credito).</li>
-              <li>API Keys → Create key → copiala e incollala qui.</li>
+              <li>{t('settings.keyStep1')}</li>
+              <li>{t('settings.keyStep2')}</li>
             </ol>
           </details>
           <input
@@ -174,12 +175,12 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
               onClick={() => {
                 setState({ apiKey: key.trim() });
                 sendApiKeyToServer(key.trim()).then(
-                  () => setMsg('Key saved ✓'),
-                  (e) => setMsg(`Key saved on this phone, but not on the server: ${(e as Error).message}`),
+                  () => setMsg(t('settings.keySaved')),
+                  (e) => setMsg(t('settings.keyNotOnServer', { message: (e as Error).message })),
                 );
               }}
             >
-              Save key
+              {t('settings.saveKey')}
             </button>
             {s.apiKey && (
               <button
@@ -188,10 +189,10 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
                 onClick={() => {
                   setKey('');
                   setState({ apiKey: '' });
-                  setMsg('Key removed');
+                  setMsg(t('settings.keyRemoved'));
                 }}
               >
-                Remove
+                {t('settings.removeKey')}
               </button>
             )}
           </div>
@@ -203,15 +204,15 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
         <div className="card nav-rows">
           <button type="button" className="nav-row" onClick={() => go('library')}>
             <span>
-              <b>Biblioteca</b>
-              <span className="muted small">Cosa ha imparato il coach dai trainer</span>
+              <b>{t('settings.library')}</b>
+              <span className="muted small">{t('settings.libraryHint')}</span>
             </span>
             <Icon name="chevronRight" size={20} />
           </button>
           <button type="button" className="nav-row" onClick={() => go('studio')}>
             <span>
-              <b>Studio video</b>
-              <span className="muted small">I video degli esercizi</span>
+              <b>{t('settings.studio')}</b>
+              <span className="muted small">{t('settings.studioHint')}</span>
             </span>
             <Icon name="chevronRight" size={20} />
           </button>

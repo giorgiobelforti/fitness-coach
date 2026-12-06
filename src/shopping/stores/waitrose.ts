@@ -4,6 +4,8 @@
 // Essential Waitrose / Waitrose ranges as best known — they are marked approximate
 // and can be corrected in the app (Shop → tap the pack size). Corrections are kept.
 
+import { t } from '../../i18n';
+
 export type PackUnit = 'g' | 'ml' | 'pcs';
 
 export interface StoreProduct {
@@ -22,7 +24,7 @@ export interface StoreProduct {
   notSold?: string;
 }
 
-export const WAITROSE_CHECKED = 'approx · typical Waitrose packs (Dec 2026)';
+export const WAITROSE_CHECKED = t('shop.waitroseChecked');
 
 const P = (
   key: string,
@@ -128,6 +130,6 @@ export const WAITROSE: StoreProduct[] = [
 
   // ---- Other ----
   P('whey protein', 'Whey protein powder', [1000], 'g', ['whey', 'whey protein', 'protein powder'], {
-    notSold: 'Not usually stocked at Waitrose – buy online (e.g. 1 kg bag)',
+    notSold: t('shop.notSold'),
   }),
 ];

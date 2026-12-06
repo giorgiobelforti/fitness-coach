@@ -21,7 +21,8 @@ export interface RestStep {
 
 export type Step = WorkStep | RestStep;
 
-const EACH_SIDE = /\b(each|per|every)\s+(side|leg|arm)\b|\beach\b/i;
+// Inglese (piano di partenza) e italiano (piani del coach): "8 each side", "8 per lato", "10 per gamba".
+const EACH_SIDE = /\b(each|per|every)\s+(side|leg|arm)\b|\beach\b|\b(per|ogni)\s+(lato|gamba|braccio)\b/i;
 
 /** "8-10" → 10, "12 each side" → 12, "5-8" → 8, "-" → null */
 export function parseTargetReps(reps: string): number | null {
@@ -35,7 +36,7 @@ export function parseTargetReps(reps: string): number | null {
 
 /** Timed holds done one side at a time are split into left/right halves. */
 export function isPerSide(ex: Exercise): boolean {
-  return EACH_SIDE.test(ex.reps) || /\beach side\b/i.test(ex.cue);
+  return EACH_SIDE.test(ex.reps) || /\beach side\b|\bper lato\b/i.test(ex.cue);
 }
 
 export function buildSteps(exercises: Exercise[]): Step[] {

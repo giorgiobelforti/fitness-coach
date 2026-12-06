@@ -1,4 +1,5 @@
 import { WEEKDAYS, type Weekday } from './planSchema';
+import { fmtDate } from './i18n';
 
 /** Local calendar date as YYYY-MM-DD (not UTC). */
 export function isoDate(d: Date = new Date()): string {
@@ -38,6 +39,7 @@ export function mealDayIndex(planStart: string, date: string, mealDays: number):
   return ((n % mealDays) + mealDays) % mealDays;
 }
 
+/** "dom 13 dic" (it-IT). */
 export function prettyDate(s: string): string {
-  return parseIso(s).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+  return fmtDate(parseIso(s));
 }

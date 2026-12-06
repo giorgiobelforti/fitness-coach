@@ -1,5 +1,6 @@
 // Client for the coach server (Cloudflare Worker). Runs coach requests in the
 // background and sends push notifications / reminders.
+import { td } from './i18n';
 import { addDays, isoDate } from './dates';
 import { getState, setState, subscribe, type NotifPrefs, type Reminder } from './store';
 import { dayFor } from './planEdits';
@@ -55,12 +56,12 @@ function settingsPayload() {
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Rome',
     reminders: s.reminders,
     prefs: s.notifPrefs,
-    week: s.plan.week.map((d) => ({ type: d.type, title: d.title })),
+    week: s.plan.week.map((d) => ({ type: d.type, title: td(d.title) })),
     // one-off session changes for the next two weeks (for the morning workout notification)
     byDate: Object.fromEntries(
       Array.from({ length: 14 }, (_, i) => addDays(today, i))
         .filter((d) => s.sessionOverrides?.[d])
-        .map((d) => [d, { type: dayFor(s, d).type, title: dayFor(s, d).title }]),
+        .map((d) => [d, { type: dayFor(s, d).type, title: td(dayFor(s, d).title) }]),
     ),
     nextCheckIn: s.isDefaultPlan ? '9999-12-31' : s.nextCheckIn,
     mobilityDone,

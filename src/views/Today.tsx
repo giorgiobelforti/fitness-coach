@@ -1,4 +1,4 @@
-import { MealCard } from '../components/MealCard';
+import { MealCard, Targets } from '../components/MealCard';
 import { TYPE_EMOJI, sessionProgress } from '../components/Session';
 import { daysBetween, isoDate, mealDayIndex, prettyDate, weekdayIndex } from '../dates';
 import { setState, useAppState } from '../store';
@@ -8,6 +8,7 @@ import { startWorkout } from '../workout/WorkoutMode';
 import { getDailyMobility } from '../workout/routines';
 import { dayFor } from '../planEdits';
 import { Icon } from '../components/Icons';
+import { t, td, tn } from '../i18n';
 
 export function Today({ go, highlight = null }: { go: (t: Tab) => void; highlight?: string | null }) {
   const s = useAppState();
@@ -26,25 +27,21 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
       <header className="page-head row between">
         <div>
           <p className="muted">{prettyDate(today)}</p>
-          <h1>Today</h1>
+          <h1>{t('today.title')}</h1>
         </div>
-        <button type="button" className="head-action" aria-label="Impostazioni" onClick={() => go('settings')}>
+        <button type="button" className="head-action" aria-label={t('common.settings')} onClick={() => go('settings')}>
           <Icon name="user" size={28} />
         </button>
       </header>
 
       {(s.isDefaultPlan || dueIn <= 0) && (
         <button type="button" className="banner" onClick={() => go('coach')}>
-          <strong>{s.isDefaultPlan ? '👋 Meet your coach' : '📋 Check-in time'}</strong>
-          <span>
-            {s.isDefaultPlan
-              ? 'Chat with your coach to set goals and get a plan built for you.'
-              : 'Review the last block with your coach and adjust goals & schedule.'}
-          </span>
+          <strong>{s.isDefaultPlan ? t('today.meetCoachTitle') : t('today.reviewTitle')}</strong>
+          <span>{s.isDefaultPlan ? t('today.meetCoachText') : t('today.reviewText')}</span>
         </button>
       )}
       {!s.isDefaultPlan && dueIn > 0 && dueIn <= 3 && (
-        <p className="muted small center">Next coach check-in in {dueIn} day{dueIn > 1 ? 's' : ''}.</p>
+        <p className="muted small center">{tn(dueIn, 'today.reviewIn_one', 'today.reviewIn_other')}</p>
       )}
 
       <RemindersCard highlight={highlight} />
@@ -55,11 +52,11 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
             <Icon name="moon" size={26} />
           </span>
           <div>
-            <h2>Oggi recuperi</h2>
-            <p>Il riposo fa parte del piano: è adesso che i muscoli si ricostruiscono più forti.</p>
+            <h2>{t('today.restTitle')}</h2>
+            <p>{t('today.restText')}</p>
             {day.exercises.length > 0 && (
               <button type="button" className="link" onClick={() => go('train')}>
-                Se ti va: camminata e allungamenti leggeri →
+                {t('today.restLink')}
               </button>
             )}
           </div>
@@ -68,27 +65,27 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
         <>
           <button type="button" className="card session-card" onClick={() => go('train')}>
             <div className="row between">
-              <span className="tag">{day.type}</span>
+              <span className="tag">{t(`dayType.${day.type}`)}</span>
               {total > 0 && (
                 <span className="muted small">
-                  {done}/{total} done
+                  {t('today.progress', { done, total })}
                 </span>
               )}
             </div>
             <h2>
-              {TYPE_EMOJI[day.type]} {day.title}
+              {TYPE_EMOJI[day.type]} {td(day.title)}
             </h2>
-            <p className="muted">{day.focus}</p>
+            <p className="muted">{td(day.focus)}</p>
             {total > 0 && (
               <div className="progress">
                 <div style={{ width: `${(done / total) * 100}%` }} />
               </div>
             )}
-            <span className="link">See all exercises →</span>
+            <span className="link">{t('today.seeAll')}</span>
           </button>
           {day.exercises.length > 0 && (
             <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: weekdayIndex(today) }, today)}>
-              ▶ Start {done > 0 ? 'again' : 'workout'}
+              {done > 0 ? t('today.startAgain') : t('today.startWorkout')}
             </button>
           )}
         </>
@@ -96,18 +93,18 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
 
       <div className={`card row between ${mobDone ? 'done' : ''}`}>
         <button type="button" className="mob-open" onClick={() => go('train-mobility')}>
-          <h3>🤸 Daily mobility</h3>
-          <p className="muted small">{getDailyMobility(s.plan).length} moves · ~10 min · see all →</p>
+          <h3>{t('today.mobilityTitle')}</h3>
+          <p className="muted small">{t('today.mobilityInfo', { n: getDailyMobility(s.plan).length })}</p>
         </button>
         <div className="row gap">
           <button type="button" className="btn ghost" onClick={() => startWorkout({ kind: 'mobility' }, today)}>
-            ▶ Start
+            {t('today.mobilityStart')}
           </button>
           <button
             type="button"
             className={`check ${mobDone ? 'on' : ''}`}
             onClick={() => setState((st) => ({ mobilityDone: { ...st.mobilityDone, [mobKey]: !mobDone } }))}
-            aria-label="Mobility done"
+            aria-label={t('today.mobilityDone')}
           >
             {mobDone ? '✓' : ''}
           </button>
@@ -115,17 +112,11 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
       </div>
 
       <div className="card">
-        <h3>🎯 Today’s targets</h3>
-        <div className="targets">
-          <div><b>{n.calories}</b><span>kcal</span></div>
-          <div><b>{n.proteinG}g</b><span>protein</span></div>
-          <div><b>{n.carbsG}g</b><span>carbs</span></div>
-          <div><b>{n.fatG}g</b><span>fat</span></div>
-          <div><b>{n.waterL}L</b><span>water</span></div>
-        </div>
+        <h3>{t('today.targets')}</h3>
+        <Targets n={n} />
       </div>
 
-      <h3 className="section-label">Meals · plan day {md?.day ?? 1}</h3>
+      <h3 className="section-label">{t('today.meals', { n: md?.day ?? 1 })}</h3>
       {md?.meals.map((m, i) => <MealCard key={i} meal={m} />)}
     </div>
   );

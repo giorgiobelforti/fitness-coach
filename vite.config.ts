@@ -22,9 +22,10 @@ export default defineConfig({
       },
       includeAssets: ['icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Coach – training & nutrition',
+        name: 'Coach – allenamento e alimentazione',
         short_name: 'Coach',
-        description: 'Personal gym, yoga, mobility and nutrition coach.',
+        description: 'Il tuo coach personale per palestra, yoga, mobilità e alimentazione.',
+        lang: 'it',
         start_url: base,
         scope: base,
         display: 'standalone',

@@ -33,7 +33,7 @@ Reminders and notifications:
 
 Shopping:
 - When the user tells you where they buy food, call set_shopping_store (currently only "waitrose" has real pack sizes; anything else = "generic"). It is remembered for the future.
-- With Waitrose selected, the shopping list buys whole Waitrose packs. When the user asks to adjust meals to the packs, agree briefly and tell them to tap "Build my plan" (or the "Fit meals to Waitrose packs" button in Shop); keep training unchanged unless they ask.`;
+- With Waitrose selected, the shopping list buys whole Waitrose packs. When the user asks to adjust meals to the packs, agree briefly and tell them to tap "Prepara il mio piano" (or the "Adatta i pasti alle confezioni Waitrose" button in Spesa); keep training unchanged unless they ask.`;
 
 export function logSummary(s: AppState, days = 21): string {
   const today = isoDate();
@@ -132,7 +132,8 @@ Requirements:
 - mealPlan: exactly 4 days, each with breakfast, lunch, dinner and 1-2 snacks; daily totals close to the targets. Reuse ingredients across days to keep the shopping list short and reduce waste. Ingredient quantities are per single serving; use g/ml for weighed foods, pcs for countable items (eggs, tins, fruit, tortillas), tbsp/tsp for small amounts. Use consistent generic ingredient names so they aggregate on the shopping list.
 - athleteProfile: updated, concise but complete; include any new facts learned in this conversation.
 - checkInDays: when the next check-in should be (usually 14; sooner if big changes or an injury).
-- coachNotes: 2-3 sentences from you to the athlete about this block.`;
+- coachNotes: 2-3 sentences from you to the athlete about this block.
+- Language: the app is in Italian. Write every text the user reads in Italian (title, summary, goals, day titles and focus, exercise names as used in Italian gyms, cues, howTo, meal names, steps, guidelines, coachNotes). Keep ingredient names as generic English shopping names (they match the store catalogue; the app translates them).`;
 
 /** Plan-building instructions, plus the store's pack sizes when the user shops at Waitrose. */
 export function buildPlanInstructions(s: AppState): string {

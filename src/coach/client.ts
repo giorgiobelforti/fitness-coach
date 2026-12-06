@@ -1,3 +1,4 @@
+import { t, td } from '../i18n';
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { BetaMessageParam, BetaMessage, BetaToolUnion } from '@anthropic-ai/sdk/resources/beta/messages/messages';
@@ -47,11 +48,11 @@ function textOf(msg: BetaMessage): string {
 export class CoachError extends Error {}
 
 function friendlyError(e: unknown): CoachError {
-  if (e instanceof Anthropic.AuthenticationError) return new CoachError('Your API key was rejected. Check it in Settings.');
-  if (e instanceof Anthropic.PermissionDeniedError) return new CoachError('This API key is not allowed to use the model. Check your Anthropic Console.');
-  if (e instanceof Anthropic.RateLimitError) return new CoachError('Rate limited or out of credits. Wait a minute or check billing in the Anthropic Console.');
-  if (e instanceof Anthropic.APIConnectionError) return new CoachError('No connection to the coach. Are you online?');
-  if (e instanceof Anthropic.APIError) return new CoachError(`Coach error (${e.status ?? '?'}): ${e.message}`);
+  if (e instanceof Anthropic.AuthenticationError) return new CoachError(t('coachErrors.auth'));
+  if (e instanceof Anthropic.PermissionDeniedError) return new CoachError(t('coachErrors.permission'));
+  if (e instanceof Anthropic.RateLimitError) return new CoachError(t('coachErrors.rateLimit'));
+  if (e instanceof Anthropic.APIConnectionError) return new CoachError(t('coachErrors.connection'));
+  if (e instanceof Anthropic.APIError) return new CoachError(t('coachErrors.generic', { status: String(e.status ?? '?'), message: e.message }));
   if (e instanceof CoachError) return e;
   return new CoachError(e instanceof Error ? e.message : String(e));
 }
@@ -107,7 +108,7 @@ async function runDirect(
   onText: (full: string) => void,
   signal?: AbortSignal,
 ): Promise<CoachResult> {
-  if (!apiKey) throw new CoachError('Add your Anthropic API key in Settings to talk to the coach.');
+  if (!apiKey) throw new CoachError(t('coachErrors.noKey'));
   const messages: BetaMessageParam[] = [...params.messages];
   const texts: string[] = [];
   const changes: string[] = [];
@@ -148,22 +149,22 @@ async function runDirect(
 }
 
 export function replyFromResult(r: CoachResult): string {
-  if (r.stopReason === 'refusal') throw new CoachError("The coach couldn't answer that one. Try rephrasing.");
+  if (r.stopReason === 'refusal') throw new CoachError(t('coachErrors.refusalReply'));
   return r.text;
 }
 
 export function planFromResult(r: CoachResult): Plan {
-  if (r.stopReason === 'refusal') throw new CoachError('The coach declined to build this plan. Try adjusting the request.');
-  if (r.stopReason === 'max_tokens') throw new CoachError('The plan was too long and got cut off. Try again.');
+  if (r.stopReason === 'refusal') throw new CoachError(t('coachErrors.refusalPlan'));
+  if (r.stopReason === 'max_tokens') throw new CoachError(t('coachErrors.tooLong'));
   let parsed: Plan;
   try {
     parsed = PlanSchema.parse(JSON.parse(r.text));
   } catch {
-    throw new CoachError('The coach returned a plan in an unexpected format. Please try again.');
+    throw new CoachError(t('coachErrors.badFormat'));
   }
   const plan = normalizePlan(parsed);
   const problems = validatePlan(plan);
-  if (problems.length) throw new CoachError(`Plan check failed: ${problems.join('; ')}`);
+  if (problems.length) throw new CoachError(t('coachErrors.checkFailed', { problems: problems.join('; ') }));
   return plan;
 }
 
@@ -182,15 +183,12 @@ export async function buildPlan(state: AppState, chat: ChatMessage[], onProgress
 export function diffPlans(a: Plan, b: Plan): string[] {
   const out: string[] = [];
   const days = (p: Plan) => p.week.filter((d) => d.type !== 'rest').length;
-  if (days(a) !== days(b)) out.push(`Training days ${days(a)} → ${days(b)}`);
-  const n = (x: number, y: number, label: string, unit = '') => {
-    if (x !== y) out.push(`${label} ${x}${unit} → ${y}${unit}`);
-  };
-  n(a.nutrition.calories, b.nutrition.calories, 'Calories', ' kcal');
-  n(a.nutrition.proteinG, b.nutrition.proteinG, 'Protein', ' g');
+  if (days(a) !== days(b)) out.push(t('coach.diffDays', { a: days(a), b: days(b) }));
+  if (a.nutrition.calories !== b.nutrition.calories) out.push(t('coach.diffKcal', { a: a.nutrition.calories, b: b.nutrition.calories }));
+  if (a.nutrition.proteinG !== b.nutrition.proteinG) out.push(t('coach.diffProtein', { a: a.nutrition.proteinG, b: b.nutrition.proteinG }));
   b.week.forEach((d, i) => {
     const o = a.week[i];
-    if (!o || o.title !== d.title) out.push(`${d.weekday}: ${d.title}`);
+    if (!o || o.title !== d.title) out.push(`${t(`weekdayLong.${d.weekday}`)}: ${td(d.title)}`);
   });
   return out;
 }

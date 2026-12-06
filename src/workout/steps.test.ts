@@ -50,6 +50,9 @@ describe('buildSteps', () => {
   it('keeps rep-based per-side work as one step', () => {
     expect(buildSteps([ex({ reps: '10 each leg', sets: 1 })])).toHaveLength(1);
     expect(isPerSide(ex({ reps: '10 each leg' }))).toBe(true);
+    expect(isPerSide(ex({ reps: '8 per lato' }))).toBe(true);
+    expect(isPerSide(ex({ reps: '10 per gamba' }))).toBe(true);
+    expect(isPerSide(ex({ reps: '8-10' }))).toBe(false);
   });
 
   it('orders warm-up, main, cool-down and keeps original indexes', () => {

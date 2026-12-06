@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { isoDate, weekdayIndex } from '../dates';
 import { ackReminder, getStatus, serverReady, snoozeReminder, type ServerStatus } from '../server';
 import { useAppState } from '../store';
+import { t } from '../i18n';
 
 export function RemindersCard({ highlight }: { highlight: string | null }) {
   const s = useAppState();
@@ -21,7 +22,7 @@ export function RemindersCard({ highlight }: { highlight: string | null }) {
 
   return (
     <div className="card">
-      <h3>⏰ Promemoria di oggi</h3>
+      <h3>{t('reminders.title')}</h3>
       {todays.map((r) => {
         const done = !!s.remindersDone[`${today}|${r.id}`] || !!status?.todayState.acked[`r:${r.id}`];
         const sent = status?.todayState.sent[`r:${r.id}`];

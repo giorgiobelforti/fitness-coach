@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { defaultPlan } from './defaultPlan';
+import { t } from './i18n';
 import { addDays, isoDate } from './dates';
 import type { Plan } from './planSchema';
 import { defaultPrefs, type NotifPrefs, type Reminder } from '../worker/src/schedule';
@@ -178,7 +179,7 @@ export function exportData(): string {
 
 export function importData(json: string) {
   const parsed = JSON.parse(json) as AppState;
-  if (!parsed || parsed.version !== 1 || !parsed.plan) throw new Error('Not a valid backup file');
+  if (!parsed || parsed.version !== 1 || !parsed.plan) throw new Error(t('settings.invalidBackup'));
   state = { ...initialState(), ...parsed };
   persist();
   listeners.forEach((l) => l());

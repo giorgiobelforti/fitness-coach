@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { enablePush, isStandalone, pairServer, pushSupported, serverConfigured, serverReady, testPush } from '../server';
 import { setState, useAppState, type NotifPrefs, type Reminder } from '../store';
+import { t } from '../i18n';
 
 const DAYS = ['L', 'M', 'M', 'G', 'V', 'S', 'D'];
 
@@ -163,7 +164,7 @@ export function NotificationSettings() {
               <Toggle label="Risposta del coach" checked={p.coachReply} onChange={(v) => setPrefs({ coachReply: v })} />
             </div>
             {timed('workout', 'Allenamento del giorno', 'La sessione di oggi, al mattino')}
-            {timed('checkIn', 'Check-in con il coach', 'Quando è il momento del check-in')}
+            {timed('checkIn', t('notif.reviewLabel'), t('notif.reviewHint'))}
             {timed('mobility', 'Mobilità serale', 'Se non hai ancora fatto la mobilità')}
           </div>
 

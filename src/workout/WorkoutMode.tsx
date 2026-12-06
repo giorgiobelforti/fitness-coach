@@ -12,6 +12,8 @@ import { buildSteps, type Step, type WorkStep } from './steps';
 import type { Exercise } from '../planSchema';
 import { getDailyMobility } from './routines';
 import { dayFor } from '../planEdits';
+import { sectionLabel } from '../components/Session';
+import { repsTarget, t, td } from '../i18n';
 
 const LEAD_IN = 3;
 
@@ -22,9 +24,9 @@ export function startWorkout(source: ActiveWorkout['source'], date: string) {
 
 function exercisesFor(aw: ActiveWorkout): { title: string; exercises: Exercise[] } {
   const s = getState();
-  if (aw.source.kind === 'mobility') return { title: 'Daily mobility', exercises: getDailyMobility(s.plan) };
+  if (aw.source.kind === 'mobility') return { title: t('workout.mobilityTitle'), exercises: getDailyMobility(s.plan) };
   const day = dayFor(s, aw.date);
-  return { title: day?.title ?? 'Workout', exercises: day?.exercises ?? [] };
+  return { title: day?.title ?? t('workout.defaultTitle'), exercises: day?.exercises ?? [] };
 }
 
 const logKey = (aw: ActiveWorkout, exIdx: number) => (aw.source.kind === 'mobility' ? `${aw.date}|m${exIdx}` : `${aw.date}|${exIdx}`);
@@ -105,7 +107,7 @@ function Ring({ total, left, label, tone }: { total: number; left: number; label
 }
 
 function sideLabel(step: WorkStep) {
-  return step.side ? (step.side === 'left' ? 'Left side' : 'Right side') : '';
+  return step.side ? (step.side === 'left' ? t('workout.left') : t('workout.right')) : '';
 }
 
 // ---- main component ------------------------------------------------------------
@@ -202,7 +204,7 @@ export function WorkoutMode() {
   if (!aw) return null;
 
   const exit = () => {
-    if (i >= steps.length || confirm('End this workout? Sets you finished are saved.')) setState({ activeWorkout: null });
+    if (i >= steps.length || confirm(t('workout.confirmExit'))) setState({ activeWorkout: null });
   };
 
   // ---- nothing to do (should not happen, but never show an empty "complete" screen) ----
@@ -211,9 +213,9 @@ export function WorkoutMode() {
       <div className="workout">
         <div className="wo-summary">
           <div className="wo-trophy">🤷</div>
-          <h1>No exercises here yet</h1>
-          <p className="muted">This routine is empty. Ask your coach to add some exercises, or pick another day.</p>
-          <button type="button" className="btn primary big" onClick={() => setState({ activeWorkout: null })}>Back</button>
+          <h1>{t('workout.emptyTitle')}</h1>
+          <p className="muted">{t('workout.emptyText')}</p>
+          <button type="button" className="btn primary big" onClick={() => setState({ activeWorkout: null })}>{t('common.back')}</button>
         </div>
       </div>
     );
@@ -234,14 +236,14 @@ export function WorkoutMode() {
       <div className="workout">
         <div className="wo-summary">
           <div className="wo-trophy">🎉</div>
-          <h1>Workout complete</h1>
-          <p className="muted">{title}</p>
+          <h1>{t('workout.completeTitle')}</h1>
+          <p className="muted">{td(title)}</p>
           <div className="targets">
-            <div><b>{mins}</b><span>{mins === 1 ? 'minuto' : 'minuti'}</span></div>
-            <div><b>{new Set(exercises.map((e) => e.name)).size}</b><span>exercises</span></div>
-            <div><b>{doneSets}</b><span>sets</span></div>
+            <div><b>{mins}</b><span>{mins === 1 ? t('workout.minute') : t('workout.minutes')}</span></div>
+            <div><b>{new Set(exercises.map((e) => e.name)).size}</b><span>{t('workout.exercises')}</span></div>
+            <div><b>{doneSets}</b><span>{t('workout.sets')}</span></div>
           </div>
-          <button type="button" className="btn primary big" onClick={finish}>Done</button>
+          <button type="button" className="btn primary big" onClick={finish}>{t('workout.finish')}</button>
         </div>
       </div>
     );
@@ -281,7 +283,7 @@ export function WorkoutMode() {
   return (
     <div className="workout">
       <header className="wo-top">
-        <button type="button" className="wo-icon" onClick={exit} aria-label="End workout">✕</button>
+        <button type="button" className="wo-icon" onClick={exit} aria-label={t('workout.exit')}>✕</button>
         <div className="wo-progress">
           <div style={{ width: `${(i / steps.length) * 100}%` }} />
         </div>
@@ -290,13 +292,13 @@ export function WorkoutMode() {
 
       {step.kind === 'rest' ? (
         <div className="wo-body">
-          <p className="wo-section">Rest</p>
-          <h1 className="wo-name">Breathe & recover</h1>
+          <p className="wo-section">{t('workout.rest')}</p>
+          <h1 className="wo-name">{t('workout.restTitle')}</h1>
           {phase.k === 'run' || phase.k === 'paused' ? (
-            <Ring total={step.seconds} left={phase.k === 'run' ? (phase.endsAt - now) / 1000 : phase.left / 1000} label={phase.k === 'paused' ? 'paused' : 'rest'} tone="rest" />
+            <Ring total={step.seconds} left={phase.k === 'run' ? (phase.endsAt - now) / 1000 : phase.left / 1000} label={phase.k === 'paused' ? t('workout.paused') : t('workout.restRing')} tone="rest" />
           ) : null}
           <div className="wo-row">
-            <button type="button" className="btn" onClick={pause}>{phase.k === 'paused' ? '▶ Resume' : '⏸ Pause'}</button>
+            <button type="button" className="btn" onClick={pause}>{phase.k === 'paused' ? t('workout.resume') : t('workout.pause')}</button>
             <button
               type="button"
               className="btn"
@@ -304,17 +306,17 @@ export function WorkoutMode() {
             >
               +15 s
             </button>
-            <button type="button" className="btn primary" onClick={() => goTo(i + 1)}>Skip rest</button>
+            <button type="button" className="btn primary" onClick={() => goTo(i + 1)}>{t('workout.skipRest')}</button>
           </div>
           {nextStep && (
             <div className="wo-next">
-              <span className="muted small">Next up</span>
+              <span className="muted small">{t('workout.nextUp')}</span>
               <div className="row gap">
                 {info && info.kind !== 'none' && <div className="wo-next-fig"><ExerciseFigure info={info} size="sm" playing={false} /></div>}
                 <div>
-                  <b>{nextStep.ex.name}</b>
+                  <b>{td(nextStep.ex.name)}</b>
                   <div className="muted small">
-                    Set {nextStep.set} of {nextStep.sets} · {nextStep.mode === 'timed' ? fmtSec(nextStep.seconds) : `${nextStep.repsLabel} reps`}
+                    {t('workout.setOf', { set: nextStep.set, sets: nextStep.sets })} · {nextStep.mode === 'timed' ? fmtSec(nextStep.seconds) : repsTarget(nextStep.repsLabel)}
                   </div>
                 </div>
               </div>
@@ -325,14 +327,16 @@ export function WorkoutMode() {
         work && (
           <div className="wo-body">
             <p className="wo-section">
-              {work.ex.section === 'warmup' ? 'Warm-up' : work.ex.section === 'cooldown' ? 'Cool-down' : 'Main'}
-              {work.sets > 1 ? ` · Set ${work.set} of ${work.sets}` : ''}
+              {sectionLabel(work.ex.section)}
+              {work.sets > 1 ? ` · ${t('workout.setOf', { set: work.set, sets: work.sets })}` : ''}
               {sideLabel(work) ? ` · ${sideLabel(work)}` : ''}
             </p>
-            <h1 className="wo-name">{work.ex.name}</h1>
+            <h1 className="wo-name">{td(work.ex.name)}</h1>
             <p className="wo-target">
-              {work.mode === 'timed' ? fmtSec(work.seconds) : `${work.repsLabel} reps`}
-              {work.mode === 'reps' && lastWeight(work.ex.name, aw, work.exIdx) ? ` · last ${lastWeight(work.ex.name, aw, work.exIdx)} ${s.units}` : ''}
+              {work.mode === 'timed' ? fmtSec(work.seconds) : repsTarget(work.repsLabel)}
+              {work.mode === 'reps' && lastWeight(work.ex.name, aw, work.exIdx)
+                ? t('workout.last', { w: lastWeight(work.ex.name, aw, work.exIdx).replace('.', ','), unit: s.units })
+                : ''}
             </p>
 
             {info && info.kind !== 'none' ? (
@@ -347,7 +351,7 @@ export function WorkoutMode() {
               <Ring
                 total={phase.k === 'lead' ? LEAD_IN : phase.k === 'run' ? phase.total : phase.total}
                 left={phase.k === 'paused' ? phase.left / 1000 : (phase.endsAt - now) / 1000}
-                label={phase.k === 'lead' ? 'get ready' : phase.k === 'paused' ? 'paused' : sideLabel(work) || (work.ex.kind === 'cardio' ? 'keep going' : work.repsLabel !== '-' ? work.repsLabel : 'hold')}
+                label={phase.k === 'lead' ? t('workout.getReady') : phase.k === 'paused' ? t('workout.paused') : sideLabel(work) || (work.ex.kind === 'cardio' ? t('workout.keepGoing') : work.repsLabel !== '-' ? repsTarget(work.repsLabel) : t('workout.hold'))}
                 tone={phase.k === 'lead' ? 'lead' : 'work'}
               />
             )}
@@ -364,8 +368,8 @@ export function WorkoutMode() {
                   }}
                 >
                   <span className="rep-num">{count}</span>
-                  <span className="rep-of">{work.targetReps ? `of ${work.targetReps}` : 'reps'}</span>
-                  <span className="rep-hint">{pace ? 'counting for you…' : 'tap for each rep'}</span>
+                  <span className="rep-of">{work.targetReps ? t('workout.of', { n: work.targetReps }) : t('workout.repsWord')}</span>
+                  <span className="rep-hint">{pace ? t('workout.countingForYou') : t('workout.tapEachRep')}</span>
                 </button>
                 <div className="wo-row">
                   <button type="button" className="btn small" onClick={() => setCount((c) => Math.max(0, c - 1))}>−1</button>
@@ -377,58 +381,63 @@ export function WorkoutMode() {
                       setState((st) => ({ workoutPrefs: { ...st.workoutPrefs, pace: !st.workoutPrefs.pace } }));
                     }}
                   >
-                    {pace ? '⏱ Pace on' : '⏱ Pace me'}
+                    {pace ? t('workout.paceOn') : t('workout.paceMe')}
                   </button>
                   {pace && (
                     <div className="seg">
-                      {[2, 3, 4].map((t) => (
-                        <button type="button" key={t} className={tempo === t ? 'sel' : ''} onClick={() => setState((st) => ({ workoutPrefs: { ...st.workoutPrefs, tempo: t } }))}>
-                          {t}s
+                      {[2, 3, 4].map((tp) => (
+                        <button type="button" key={tp} className={tempo === tp ? 'sel' : ''} onClick={() => setState((st) => ({ workoutPrefs: { ...st.workoutPrefs, tempo: tp } }))}>
+                          {tp} s
                         </button>
                       ))}
                     </div>
                   )}
                 </div>
-                <button type="button" className="btn primary big" onClick={openLog}>✓ Set done</button>
+                <button type="button" className="btn primary big" onClick={openLog}>{t('workout.setDone')}</button>
               </>
             )}
 
             {work.mode === 'reps' && phase.k === 'log' && (
               <div className="wo-log card">
-                <h3>Log set {work.set}</h3>
+                <h3>{t('workout.logSet', { n: work.set })}</h3>
                 <div className="row gap">
                   <label className="wo-field">
-                    <span className="muted small">Weight ({s.units})</span>
-                    <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="bodyweight" />
+                    <span className="muted small">{t('workout.weight', { unit: s.units })}</span>
+                    <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder={t('workout.bodyweight')} />
                   </label>
                   <label className="wo-field">
-                    <span className="muted small">Reps</span>
+                    <span className="muted small">{t('workout.reps')}</span>
                     <input inputMode="numeric" value={repsInput} onChange={(e) => setRepsInput(e.target.value)} />
                   </label>
                 </div>
                 <button type="button" className="btn primary big" onClick={saveSet}>
-                  {steps[i + 1]?.kind === 'rest' ? 'Save & rest' : 'Save & next'}
+                  {steps[i + 1]?.kind === 'rest' ? t('workout.saveRest') : t('workout.saveNext')}
                 </button>
-                <button type="button" className="btn ghost small" onClick={() => setPhase({ k: 'reps' })}>Back</button>
+                <button type="button" className="btn ghost small" onClick={() => setPhase({ k: 'reps' })}>{t('common.back')}</button>
               </div>
             )}
 
             {work.mode === 'timed' && (
               <div className="wo-row">
-                <button type="button" className="btn" onClick={pause}>{phase.k === 'paused' ? '▶ Resume' : '⏸ Pause'}</button>
-                <button type="button" className="btn" onClick={() => goTo(i + 1)}>Skip ⏭</button>
+                <button type="button" className="btn" onClick={pause}>{phase.k === 'paused' ? t('workout.resume') : t('workout.pause')}</button>
+                <button type="button" className="btn" onClick={() => goTo(i + 1)}>{t('workout.skip')}</button>
               </div>
             )}
 
             <div className="wo-info">
-              <p className="cue">💡 {work.ex.cue}</p>
+              <p className="cue">💡 {td(work.ex.cue)}</p>
               <button type="button" className="link small" onClick={() => setShowHow(!showHow)}>
-                {showHow ? 'Hide how-to ▴' : 'How to do it ▾'}
+                {showHow ? t('workout.howHide') : t('workout.howShow')}
               </button>
               <WorkSheet ex={work.ex} showHow={showHow} />
               {nextStep && (
                 <p className="muted small">
-                  Next: {nextStep.ex.name === work.ex.name ? `set ${nextStep.set}${nextStep.side ? ` (${nextStep.side})` : ''}` : nextStep.ex.name}
+                  {t('workout.next', {
+                    what:
+                      nextStep.ex.name === work.ex.name
+                        ? `${t('workout.nextSet', { n: nextStep.set })}${nextStep.side ? ` (${nextStep.side === 'left' ? t('workout.leftShort') : t('workout.rightShort')})` : ''}`
+                        : td(nextStep.ex.name),
+                  })}
                 </p>
               )}
             </div>
@@ -437,9 +446,9 @@ export function WorkoutMode() {
       )}
 
       <footer className="wo-nav">
-        <button type="button" className="btn ghost" disabled={i === 0} onClick={() => goTo(i - 1)}>◀ Back</button>
-        <span className="muted small">{title}</span>
-        <button type="button" className="btn ghost" onClick={() => goTo(i + 1)}>Next ▶</button>
+        <button type="button" className="btn ghost" disabled={i === 0} onClick={() => goTo(i - 1)}>{t('workout.navBack')}</button>
+        <span className="muted small">{td(title)}</span>
+        <button type="button" className="btn ghost" onClick={() => goTo(i + 1)}>{t('workout.navNext')}</button>
       </footer>
     </div>
   );
