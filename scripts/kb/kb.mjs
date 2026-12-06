@@ -23,7 +23,7 @@ const HELP = `Lettura (poche centinaia di token per risposta):
   coverage                          conteggi per area e stato
 Scrittura:
   seed                              carica o aggiorna il curriculum da curriculum.md
-  claim <N> <run-id>                prenota i prossimi N argomenti
+  claim <N> <run-id> [--area N]     prenota i prossimi N argomenti (di un'area o di un modulo, es. --area 1 o --area 1.05)
   put-cards <file.json> [--revise "<motivo>"]   inserisce schede (o le rivede, con storico)
   verify <slug> <V|disputed|retired> [--months 12]
   put-page <file.json> [--reason "<motivo>"]
@@ -285,13 +285,14 @@ async function seed() {
 }
 
 async function claim(count, runId) {
-  if (!runId) fail('Uso: claim <N> <run-id>')
+  if (!runId) fail('Uso: claim <N> <run-id> [--area N]')
+  const areaLike = flags.area ? `${String(flags.area).replace(/[^0-9.]/g, '')}.%` : '%'
   await q("UPDATE nodes SET status='todo', claimed_by=NULL, claimed_at=NULL WHERE status='claimed' AND claimed_at < ?", [now() - CLAIM_TTL])
   const rows = await q(
     `UPDATE nodes SET status='claimed', claimed_by=?, claimed_at=?, attempts=attempts+1
-     WHERE id IN (SELECT id FROM nodes WHERE level=3 AND status='todo' ORDER BY priority, ord LIMIT ?) AND status='todo'
+     WHERE id IN (SELECT id FROM nodes WHERE level=3 AND status='todo' AND id LIKE ? ORDER BY priority, ord LIMIT ?) AND status='todo'
      RETURNING id, title, parent_id, ord`,
-    [runId, now(), Math.min(Number(count) || 8, 24)],
+    [runId, now(), areaLike, Math.min(Number(count) || 8, 24)],
   )
   rows.sort((a, b) => a.ord - b.ord)
   const parents = new Map()
@@ -299,7 +300,7 @@ async function claim(count, runId) {
     const [p] = await q('SELECT title FROM nodes WHERE id = ?', [id])
     parents.set(id, p?.title)
   }
-  const [left] = await q("SELECT COUNT(*) AS n FROM nodes WHERE level=3 AND status='todo'")
+  const [left] = await q("SELECT COUNT(*) AS n FROM nodes WHERE level=3 AND status='todo' AND id LIKE ?", [areaLike])
   out({ run: runId, claimed: rows.map((r) => ({ id: r.id, title: r.title, module: parents.get(r.parent_id) })), todoLeft: left.n })
 }
 

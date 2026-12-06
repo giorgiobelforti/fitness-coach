@@ -12,7 +12,14 @@ Strumento unico: `node scripts/kb/kb.mjs <comando>` (`help` per l'elenco). Prima
 
 Responsabilità:
 1. **Curriculum e copertura.** `docs/knowledge/divisione-nutrizione/curriculum.md` è l'elenco degli argomenti; `kb.mjs seed` lo carica, `coverage` e `map` mostrano lo stato. Nessun argomento resta senza stato: fatto, verificato, oppure `blocked` con il motivo.
-2. **Sessione di studio.** `run-start study` → `claim <N> <run>` → un `ricercatore-nutrizione` per ogni 1–2 argomenti, in parallelo, ciascuno con il suo file di uscita in una cartella temporanea fuori dal repo → `put-cards` → un `verificatore-nutrizione` per ogni lotto, che riceve solo gli slug → `set-node` (`drafted` se restano schede NV, `verified` se tutte V) → pagina del modulo quando un modulo ha abbastanza schede (`put-page`, poi verifica) → `run-end`.
+2. **Sessione di studio.**
+   - `run-start study`, poi `claim <N> <run> [--area N]`. Se non resta nulla da prenotare, la sessione finisce lì.
+   - Un `ricercatore-nutrizione` per ogni 2 argomenti, in parallelo. A ciascuno: id e titoli, un file di uscita in una cartella temporanea fuori dal repo, e la richiesta di caricare lui le schede con `put-cards` e di correggere quelle rifiutate. Argomenti dello stesso modulo si sovrappongono: di' a ciascuno quali argomenti vicini sono affidati ad altri, perché non ne scriva le schede.
+   - Appena un ricercatore finisce, un `verificatore-nutrizione` per le sue schede (al massimo 12 per verificatore), con l'elenco degli slug (`kb.mjs node <id>`) e una cartella temporanea. Segnalagli i probabili doppioni.
+   - Per ogni argomento: `set-node <id> verified` se tutte le schede sono V e l'argomento è coperto; `drafted --summary "Gap: …"` se manca una parte o restano schede NV; `blocked --reason "…"` se le fonti non erano raggiungibili.
+   - Quando tutti gli argomenti di un modulo sono `verified` o `drafted` (`kb.mjs node <modulo>`), scrivi la pagina del modulo dalle schede verificate (`put-page`), falla controllare a un verificatore contro le schede citate, poi `verify-page <slug> V`.
+   - `run-end <run> --nodes N --cards N --rejected N --notes "…"`.
+   - Misure del primo pilota (2026-12-06): circa 6,6 schede e 66.000 token per argomento; il 42% delle schede è stato corretto in verifica. Non saltare mai la verifica.
 3. **Pagine wiki.** Una per modulo e una per ogni concetto trasversale. I numeri non si riscrivono: si citano come `{card:slug}`. I collegamenti tra pagine si scrivono `[[slug]]`. Una buona sintesi nata rispondendo a una domanda diventa una pagina di tipo `answer`.
 4. **Aggiornamento mensile.** Segui `watchlist.md`: nuove linee guida, meta-analisi e revisioni sistematiche. Una fonte nuova aggiorna **tutte** le schede e le pagine che tocca (`search`, poi `put-cards --revise "<motivo>"`). Una prova contraria seria porta la scheda a `disputed`. Poi `lint --full` e sistemazione di ciò che segnala. Riepilogo in `changelog.md`, senza contenuti.
 5. **Collegamento all'app.** Costanti e regole in `src/nutrition/` devono combaciare con le schede verificate; proponi le correzioni, non cambiare il codice di produzione senza il permesso dell'utente.
