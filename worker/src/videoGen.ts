@@ -34,6 +34,8 @@ export interface Job {
   stage: Stage;
   frame_tries: number;
   video_tries: number;
+  /** V3: 0 = clip di discesa A→B, 1 = estensione B→A. */
+  video_part?: number;
   frame_a: string | null;
   frame_b: string | null;
   frame_a_id: string | null;
@@ -154,6 +156,31 @@ export function videoPromptOmni(s: VideoSpec, feedback = ''): string {
     .join('\n');
 }
 
+/** V3, clip 1: discesa con B come ULTIMO fotogramma (l'unico modo in cui Omni raggiunge davvero la profondità:
+ * un'immagine "in mezzo" non è un vincolo, vedi raw/video-ai/2026-12-06-profondita-squat.md). */
+export function videoPromptDescent(s: VideoSpec, feedback = ''): string {
+  return [
+    `Use the first image as the starting frame and the second image as the final frame.`,
+    `Single continuous locked-off shot, the camera never moves, no cuts.`,
+    `[0-0.5s] still in the start position. [0.5-3s] one slow, controlled ${s.name} descent all the way down, ending EXACTLY in the position of the second image (same depth).`,
+    `Rigid equipment, realistic body mechanics. No dialogue, no music, no text.`,
+    feedback ? `Fix: ${feedback}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** V3, clip 2: estensione del video generato, la risalita fino alla posizione di partenza (immagine di riferimento). */
+export function videoPromptAscent(s: VideoSpec, feedback = ''): string {
+  return [
+    `Extend this video: from the bottom position he stands back up at the same slow, controlled speed, ${s.phases[3] ?? 'hips and chest rising together'}, and finishes standing still exactly like the reference image (the start position).`,
+    `Same locked-off camera, it never moves, no cuts. Rigid equipment, realistic body mechanics. No dialogue, no music, no text.`,
+    feedback ? `Fix: ${feedback}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 const QC_SCHEMA = `{"samePerson": 0-1, "view": 0-1, "technique": 0-1, "anatomy": 0-1, "redo": "none" | "A" | "B" | "both", "issues": ["short English description of each problem, as an instruction to fix it"]}`;
 const FRAMES_QC_SCHEMA = `{"samePerson": 0-1, "view": 0-1, "technique": 0-1, "anatomy": 0-1, "redo": "none" | "A" | "B" | "both", "issuesA": ["problems of image A only, each as a short English instruction to fix it"], "issuesB": ["problems of image B only, same format"]}`;
 
@@ -162,7 +189,7 @@ export function framesQcPrompt(s: VideoSpec, withPhotos = true): string {
 Required camera: ${s.view}. Required A: ${s.phases[0]} Required B: ${s.phases[2] ?? s.phases[0]}
 Required technique: ${s.form.join('; ')}. Mistakes that must NOT appear: ${s.avoid.join('; ')}.
 Score from 0 to 1: samePerson (is it clearly the same person as the reference photos: face, hair, build), view (camera matches), technique (both A and B correct for a qualified coach), anatomy (no deformities, correct equipment, one person, whole body visible). redo: which generated image must be regenerated (B is made by editing A, so if A is wrong answer "both").
-Be strict on depth: at the bottom the hip crease must be clearly below the top of the knee.
+Depth of B: correct when the hip crease is at or below the top of the knee; judge it from the thigh angle and do not ask for more depth than that.
 Reply ONLY with JSON: ${FRAMES_QC_SCHEMA}`;
 }
 

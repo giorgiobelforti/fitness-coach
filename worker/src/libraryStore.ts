@@ -54,6 +54,8 @@ import {
   frameFeedback,
   frameBottomFirstPrompt,
   frameStandFromBottomPrompt,
+  videoPromptAscent,
+  videoPromptDescent,
   dataUrlToImg,
   findOutput,
   frameAPrompt,
@@ -875,6 +877,11 @@ export class Library {
       ex_id TEXT PRIMARY KEY, spec TEXT NOT NULL, stage TEXT NOT NULL, frame_tries INTEGER NOT NULL DEFAULT 0, video_tries INTEGER NOT NULL DEFAULT 0,
       frame_a TEXT, frame_b TEXT, frame_a_id TEXT, interaction_id TEXT, feedback TEXT NOT NULL DEFAULT '', qc TEXT, cost REAL NOT NULL DEFAULT 0,
       error TEXT, next_at INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL DEFAULT 0)`);
+    try {
+      this.sql.exec('ALTER TABLE video_jobs ADD COLUMN video_part INTEGER NOT NULL DEFAULT 0');
+    } catch {
+      // colonna già presente
+    }
   }
 
   /** Foto di riferimento dell'utente (data URL JPEG/PNG/WebP, max ~1,5 MB), indici 0–5. Dati personali: solo qui. */
@@ -972,6 +979,11 @@ export class Library {
       this.startVideoJob(SQUAT_SPEC, now);
       console.log('library: Video back-squat: pilota riavviato (seed 6, manichino)');
     }
+    if (!(await this.storage.get('vg:v3-squat'))) {
+      await this.storage.put('vg:v3-squat', now);
+      this.sql.exec(`UPDATE video_jobs SET stage = 'video', video_tries = 0, video_part = 0, feedback = '', error = NULL, next_at = 0 WHERE ex_id = 'back-squat' AND frame_a IS NOT NULL AND frame_b IS NOT NULL`);
+      console.log('library: Video back-squat: video rifatto con V3 (discesa + estensione), fotogrammi tenuti');
+    }
     const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
     if (!job) return [];
     const spec = JSON.parse(job.spec) as VideoSpec;
@@ -1066,16 +1078,17 @@ export class Library {
           const a = { type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) };
           const b = { type: 'image', data: job.frame_b!, mime_type: b64Mime(job.frame_b!) };
           const moving = spec.phases.length > 1;
-          const secs = moving ? 6 : 4;
+          // movimento (V3): prima la discesa A→B da 3 s, poi in video_poll l'estensione B→A da 3 s
+          const secs = moving ? 3 : 4;
           const r = await this.paidVideo(secs * COST.videoPerSec, () => interact(this.fetcher, key, {
             model: VIDEO_MODEL,
             background: true,
-            input: [...(moving ? [a, b, a] : [a]), { type: 'text', text: videoPromptOmni(spec, job.feedback) }],
+            input: [...(moving ? [a, b] : [a]), { type: 'text', text: moving ? videoPromptDescent(spec, job.feedback) : videoPromptOmni(spec, job.feedback) }],
             response_format: { type: 'video', aspect_ratio: '16:9', duration: `${secs}s`, resolution: '720p', delivery: 'uri' },
           }));
           if (!r.id) throw new Error(`nessun id: ${summarize(r)}`);
-          this.updJob(spec.id, { stage: 'video_poll', interaction_id: String(r.id), cost: job.cost + secs * COST.videoPerSec, next_at: now + 60_000, error: null }, now);
-          return [`${tag}: video in generazione`];
+          this.updJob(spec.id, { stage: 'video_poll', interaction_id: String(r.id), video_part: 0, cost: job.cost + secs * COST.videoPerSec, next_at: now + 60_000, error: null }, now);
+          return [`${tag}: video in generazione${moving ? ' (discesa)' : ''}`];
         }
         case 'video_poll': {
           const r = await getInteraction(this.fetcher, key, job.interaction_id!);
@@ -1099,6 +1112,21 @@ export class Library {
             }
           }
           if (!bytes) throw new Error(`video non scaricabile: ${summarize(r)}`);
+          if (spec.phases.length > 1 && !job.video_part) {
+            // V3: discesa pronta (copia di revisione), ora l'estensione con la risalita
+            await this.saveReview(`${spec.id}-discesa-${job.video_tries + 1}-${now}.mp4`, bytesToBase64(bytes));
+            const a = { type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) };
+            const ext = await this.paidVideo(3 * COST.videoPerSec, () => interact(this.fetcher, key, {
+              model: VIDEO_MODEL,
+              background: true,
+              previous_interaction_id: job.interaction_id,
+              input: [a, { type: 'text', text: videoPromptAscent(spec, job.feedback) }],
+              response_format: { type: 'video', aspect_ratio: '16:9', duration: '3s', resolution: '720p', delivery: 'uri' },
+            }));
+            if (!ext.id) throw new Error(`estensione senza id: ${summarize(ext)}`);
+            this.updJob(spec.id, { interaction_id: String(ext.id), video_part: 1, cost: job.cost + 3 * COST.videoPerSec, next_at: now + 60_000, error: null }, now);
+            return [`${tag}: discesa pronta (${Math.round(bytes.byteLength / 1024)} KB), estensione con la risalita in generazione`];
+          }
           const k = `ex:${spec.id}`;
           const PART = 1_400_000;
           for (let i = 0; i * PART < bytes.byteLength; i++) this.putVideoPart(k, i, bytes.slice(i * PART, (i + 1) * PART));
@@ -1126,7 +1154,7 @@ export class Library {
             this.updJob(spec.id, { stage: 'review', qc: allQc, cost: job.cost + COST.check, error: qc.issues.join('; ') }, now);
             return [`${tag}: dopo 3 video non perfetto, da rivedere: ${qc.issues.join('; ')}`];
           }
-          this.updJob(spec.id, { stage: 'video', qc: allQc, feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
+          this.updJob(spec.id, { stage: 'video', video_part: 0, qc: allQc, feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
           return [`${tag}: video da rifare (${qcScore(qc).toFixed(2)}): ${qc.issues.join('; ')}`];
         }
         default:
