@@ -103,6 +103,19 @@ export function frameBPrompt(s: VideoSpec, feedback = '', fromImage = false): st
     .join('\n');
 }
 
+/** B guidato da un manichino di posa (worker/src/poses.ts): la prima immagine dà persona e scena, la seconda la posa. */
+export function frameBPosePrompt(s: VideoSpec, feedback = ''): string {
+  return [
+    `Photorealistic photo. Take the person, clothes, equipment, gym, camera angle, framing and light from the FIRST image.`,
+    `Copy EXACTLY the body pose of the grey mannequin in the SECOND image: the same joint angles, the same depth and the same torso lean. Replace the mannequin with the person; the mannequin itself must not appear.`,
+    `The pose: the bottom of the ${s.name}. ${s.phases[2] ?? s.phases[s.phases.length - 1]}`,
+    /squat/i.test(s.name) ? `Full-depth squat: hips sink below the knees, chest leaning forward over the knees, heels flat.` : '',
+    feedback ? `Fix these problems from the previous attempt: ${feedback}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
 export function videoPromptOmni(s: VideoSpec, feedback = ''): string {
   if (!moving(s))
     return [
@@ -116,7 +129,7 @@ export function videoPromptOmni(s: VideoSpec, feedback = ''): string {
   return [
     `Use the first image as the starting frame and the third image as the final frame. The second image is the bottom position, reached at about 3 seconds.`,
     `Single continuous locked-off shot, the camera never moves, no cuts.`,
-    `[0-1s] still in the start position. [1-3s] one slow, controlled ${s.name} down to the position of the second image. [3-3.5s] brief pause. [3.5-5.5s] back up at the same speed, ${s.phases[3] ?? 'hips and chest rising together'}. [5.5-6s] still, exactly like the first image.`,
+    `[0-1s] still in the start position. [1-3s] one slow, controlled ${s.name} all the way down to EXACTLY the depth of the second image (as deep as in that image, not higher). [3-3.5s] brief pause. [3.5-5.5s] back up at the same speed, ${s.phases[3] ?? 'hips and chest rising together'}. [5.5-6s] still, exactly like the first image.`,
     `Exactly one repetition. Rigid equipment, realistic body mechanics. No dialogue, no music, no text.`,
     feedback ? `Fix: ${feedback}` : '',
   ]

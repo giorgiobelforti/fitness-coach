@@ -21,10 +21,13 @@ export interface RestStep {
 
 export type Step = WorkStep | RestStep;
 
-const EACH_SIDE = /\b(each|per|every)\s+(side|leg|arm)\b|\beach\b/i;
+// Inglese (piano di partenza) e italiano (piani del coach): "8 each side", "8 per lato", "10 per gamba".
+const EACH_SIDE = /\b(each|per|every)\s+(side|leg|arm)\b|\beach\b|\b(per|ogni)\s+(lato|gamba|braccio)\b/i;
 
 /** "8-10" → 10, "12 each side" → 12, "5-8" → 8, "-" → null */
 export function parseTargetReps(reps: string): number | null {
+  const times = /^\s*(\d+)\s*[x×]\s*(\d+)/i.exec(reps); // "2 x 15": 2 serie da 15
+  if (times && Number(times[2]) > 0) return Number(times[2]);
   const nums = (reps.match(/\d+/g) ?? []).map(Number).filter((n) => n > 0 && n < 200);
   if (!nums.length) return null;
   const range = /(\d+)\s*[-–]\s*(\d+)/.exec(reps);
@@ -33,7 +36,7 @@ export function parseTargetReps(reps: string): number | null {
 
 /** Timed holds done one side at a time are split into left/right halves. */
 export function isPerSide(ex: Exercise): boolean {
-  return EACH_SIDE.test(ex.reps) || /\beach side\b/i.test(ex.cue);
+  return EACH_SIDE.test(ex.reps) || /\beach side\b|\bper lato\b/i.test(ex.cue);
 }
 
 export function buildSteps(exercises: Exercise[]): Step[] {
@@ -41,7 +44,10 @@ export function buildSteps(exercises: Exercise[]): Step[] {
   const indexed = exercises.map((ex, exIdx) => ({ ex, exIdx })).sort((a, b) => order[a.ex.section] - order[b.ex.section] || a.exIdx - b.exIdx);
   const steps: Step[] = [];
   for (const { ex, exIdx } of indexed) {
-    const sets = Math.max(1, ex.sets || 1);
+    // Piani salvati con "2 x 15" nel campo ripetizioni: serie e ripetizioni vanno separate.
+    const times = /^\s*(\d+)\s*[x×]\s*(\d+)\s*$/i.exec(ex.reps);
+    const sets = Math.max(1, (times && (ex.sets || 1) === 1 ? Number(times[1]) : ex.sets) || 1);
+    const repsLabel = times ? times[2] : ex.reps;
     const timed = ex.holdSec > 0;
     const sides: (WorkStep['side'])[] = timed && isPerSide(ex) ? ['left', 'right'] : [null];
     for (let set = 1; set <= sets; set++) {
@@ -56,7 +62,7 @@ export function buildSteps(exercises: Exercise[]): Step[] {
           mode: timed ? 'timed' : 'reps',
           seconds: timed ? ex.holdSec : 0,
           targetReps: timed ? null : parseTargetReps(ex.reps),
-          repsLabel: ex.reps,
+          repsLabel,
         });
       }
       if (ex.restSec > 0 && set < sets) steps.push({ kind: 'rest', seconds: ex.restSec, exIdx });

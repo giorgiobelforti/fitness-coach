@@ -63,4 +63,33 @@ Tetti proposti: 5 $ per il pilota, 60 $ in totale, 5 $ al giorno.
 - Gemini app: niente video sul piano gratuito; abbonamenti Google AI 2–5 video/giorno.
 - Google Flow: segnalati ~50 crediti/giorno gratuiti senza abbonamento.
 - Kling / Hailuo: crediti gratuiti limitati (clip ~5 s), buoni sul movimento umano.
+
+## Commercializzazione: costo per utente (stima CTO, 2026-12-06)
+- Prezzi Anthropic correnti per milione di token: Opus 5.5 4 $ in entrata, 20 $ in uscita, 0,20 $ in cache; Sonnet 5.5 2 $ / 10 $; Haiku 5.5 0,10 $ / 0,50 $.
+- Ipotesi: 60 messaggi al mese (≈12k token di contesto, ≈80 % in cache, ≈1,5k in uscita) più 4 piani (≈15k in uscita). Risultato: **Opus 5.5 ≈ 3–5 $ per utente al mese**, Sonnet 5.5 ≈ 1,5–2,5 $. Serve un tetto per utente.
+- Infrastruttura proposta: Workers Paid 5 $/mese con le quote incluse [NV]; R2 0 € fino a 10 GB; dominio ≈10 €/anno; pagamenti con merchant of record ≈5 % + 0,50 $ a transazione [NV]. Dettagli in `docs/azienda/audit-tecnico.md`.
+
+## Commercializzazione: costo per utente (business-strategist, 2026-12-06)
+Dettagli in [analisi/business.md](analisi/business.md) e `docs/azienda/audit-business.md`.
+
+| Voce | Costo | Stato |
+|---|---|---|
+| Coach su Opus 5.5 (oggi) | ≈ 5 $/utente attivo/mese (60 messaggi, 2 piani) | stima su listino [V] |
+| Coach su Sonnet 5.5 | ≈ 2,5 $/utente/mese | stima |
+| **Coach mix Haiku 5.5 (chat) + Sonnet 5.5 (piani)** | **≈ 0,65 $/utente/mese** (utente intenso ≈ 2 $) | stima, proposta |
+| Cloudflare Workers Paid (serve per molti utenti) | 5 $/mese fissi + < 0,02 $/utente | [NV] |
+| Stripe UK | 1,5% + 20p + Billing 0,7% (≈ 0,38 £ su 7,99 £) | [NV] |
+| Merchant of record (gestisce l'IVA) | Paddle ≈ 5% + 50¢ [M]; Stripe Managed Payments +0,4% | [NV] |
+| Apple App Store (se si passa all'app) | 15% + 99 $/anno | [V] |
+| Repo privato: GitHub Pro con Pages | 4 $/mese | [NV] |
+| Repo privato: hosting su Cloudflare (raccomandato) | 0 + dominio ≈ 10 £/anno | [NV] |
+| Registrazione ICO | ≈ 52 £/anno | [M] |
+| Revisione legale iniziale | ≈ 1–3k £ una tantum | [M] |
+| Video "con il tuo volto" per utente | 35–50 $ per 77 esercizi; 5–10 $ per i soli esercizi del piano | da costi video sopra |
 - **Trascrizione integrale con Gemini** (misurata il 2026-12-06): uno Short di circa 1 minuto costa circa 3.000 token di input e 150 di output. L'intero canale di Mattia Pieri (1.184 video, in gran parte Shorts) costa pochi dollari; i video lunghi pesano circa 100 token al secondo a bassa risoluzione [NV]. Tetto della coda: 1.000 video al giorno (`tr:dailyCap`). Fonte: `raw/divisione-social/2026-12-06-test-mattia-pieri.md`.
+
+## CI GitHub Actions (CTO, 2026-12-06)
+- `verify.yml`: circa 4 minuti per push o PR su Linux. Repo pubblico: gratis senza limiti [V]. Repo privato (decisione S0): 2.000 minuti al mese gratis sul piano Free, cioè circa 500 corse al mese [NV]; oltre, 0,008 $/minuto [NV].
+
+## Hosting dell'app su Cloudflare (CTO, 2026-12-06)
+- App servita dal Worker `fitness-coach-api` con i file nel bundle: ogni file statico è una richiesta del Worker (100.000 al giorno gratis sul piano Free [V]; un avvio a freddo dell'app ≈ 10 richieste, poi lavora il service worker). Costo aggiunto oggi: 0 €. Con gli static assets veri (deploy da CI con token) i file statici sarebbero gratis e fuori dal conteggio [NV].

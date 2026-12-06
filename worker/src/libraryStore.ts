@@ -43,6 +43,7 @@ import {
   titleMatch,
 } from './library';
 import { DEFAULT_SOURCES } from './creators';
+import { POSES } from './poses';
 import {
   BUDGET_PER_JOB,
   COST,
@@ -50,6 +51,7 @@ import {
   VIDEO_MODEL,
   b64Mime,
   frameFeedback,
+  frameBPosePrompt,
   dataUrlToImg,
   findOutput,
   frameAPrompt,
@@ -76,14 +78,6 @@ import {
 const SQUAT_SPEC: VideoSpec = {"id":"back-squat","name":"Barbell back squat","view":"45-degree front-side view, camera at hip height","gear":"Olympic barbell with one 20 kg plate on each side, resting on my upper back (high-bar, on the upper trapezius, not on the neck), inside a squat rack with safety bars at knee height behind me","phases":["Standing tall with the bar on my upper back, feet shoulder-width, toes turned out 15–30°, knees straight but not locked, chest up, hands gripping the bar just outside shoulders, elbows pointing down.","Quarter of the way down: hips moving back and down at the same time as the knees bend forward over the toes, torso slightly inclined, bar over mid-foot.","Bottom: thighs slightly below parallel (hip crease just below the top of the knee), knees pushed out in line with the toes, heels flat, back neutral, chest up, bar still over mid-foot.","Halfway up: driving up through the whole foot, hips and chest rising together at the same speed, knees still tracking over the toes."],"form":["bar path vertical over mid-foot in every panel","whole foot planted like a tripod (heel, base of the big toe, base of the little toe), heels and big toes never lifting","core braced: belly expanded 360° and ribs stacked over the pelvis (ribs down, no arched lower back)","neutral spine from head to pelvis, no rounding of the lower back","knees pushed out in line with the toes","torso leaning forward slightly (as much as needed to keep the bar over mid-foot), not perfectly vertical","chest and hips rising at the same speed","grip just outside the shoulders, wrists straight, elbows pointing down-back","gaze slightly down-forward, neck neutral"],"avoid":["knees caving inward","big toe or heels lifting off the floor","lower back rounding at the bottom (\"butt wink\")","ribs flared up and lower back over-arched","hips shooting up before the chest (\"good-morning\" squat)","bar on the neck","bent-back wrists"],"outfit":"plain black fitted crew-neck t-shirt, dark grey training shorts above the knee, black ankle socks, white flat-soled training shoes","mat":false};
 import { TRANSCRIPT_PROMPT, cleanTranscript, dupKey, extractJsonAfter, finishReason, parsePlaylistData, segments, transcriptRequest, wordCount, type TranscribeJob } from './transcripts';
 
-/** DIAGNOSTICA TEMPORANEA (pilota video): scrive un file nei log a pezzi, per ricostruirlo e controllarlo fuori dal Worker.
- * Solo per l'atleta inventato: niente foto dell'utente. Da togliere dopo il pilota. */
-function dumpBlob(name: string, b64: string) {
-  const CH = 60_000;
-  const n = Math.ceil(b64.length / CH);
-  for (let i = 0; i < n; i++) console.log(`VGDUMP ${name} ${i + 1}/${n} ${b64.slice(i * CH, (i + 1) * CH)}`);
-}
-
 export interface LibraryKeys {
   /** Solo per test locali (mock). */
   geminiBase?: string;
@@ -107,7 +101,10 @@ export interface LibraryConfig {
 }
 
 export const DEFAULT_CONFIG: LibraryConfig = { backfillPerSource: 6, dailyCap: 40, gapMin: 3, checkEveryH: 12 };
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+/** Modello attuale (dic 2026, in uso in produzione). Se Google lo ritira, gemini() ne sceglie un altro da solo (404 → pickModel). */
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+/** Tempo massimo per una chiamata a Gemini: senza, un servizio bloccato blocca il tick del Durable Object. */
+export const GEMINI_TIMEOUT_MS = 120_000;
 
 type ItemStatus = 'queued' | 'running' | 'done' | 'skipped' | 'error' | 'waiting';
 
@@ -162,12 +159,28 @@ type TrItem = {
         published: string;
       };
 
+/** Aggiunge un timeout a ogni chiamata esterna (Gemini, YouTube, Apify) che non ne ha già uno.
+ * Apify (run-sync) può durare minuti, gli altri servizi no. */
+export function withTimeout(fetcher: typeof fetch, ms = GEMINI_TIMEOUT_MS, slowMs = 300_000): typeof fetch {
+  return (input, init) => {
+    if (init?.signal) return fetcher(input, init);
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    return fetcher(input, { ...init, signal: AbortSignal.timeout(/apify/i.test(url) ? slowMs : ms) });
+  };
+}
+
 export class Library {
+  private fetcher: typeof fetch;
+
+  /** Copia di revisione (D1 privato dell'account) di fotogrammi e video dell'atleta INVENTATO: mai foto o video dell'utente, mai nei log. */
+  reviewDb?: D1Database;
+
   constructor(
     private storage: DurableObjectStorage,
     private envKeys: LibraryKeys,
-    private fetcher: typeof fetch = (input, init) => fetch(input, init),
+    fetcher: typeof fetch = (input, init) => fetch(input, init),
   ) {
+    this.fetcher = withTimeout(fetcher);
     this.migrate();
   }
 
@@ -199,8 +212,6 @@ export class Library {
     this.sql.exec('CREATE TABLE IF NOT EXISTS lib_research (ex_key TEXT PRIMARY KEY, name TEXT NOT NULL, requested_at INTEGER NOT NULL, done_at INTEGER, result TEXT)');
     // prova richiesta dall'utente (dic 2026): la scheda completa dello squat con bilanciere
     this.sql.exec(`INSERT OR IGNORE INTO lib_research (ex_key, name, requested_at) VALUES ('back squat', 'Back squat', 0)`);
-    // la prima scheda dello squat aveva preso anche un video di "Spanish squat": si rifà senza (idempotente)
-    this.sql.exec(`UPDATE lib_sheets SET stale = 1 WHERE ex_key = 'back squat' AND data LIKE '%Spanish Squats%'`);
     try {
       this.sql.exec('ALTER TABLE lib_items ADD COLUMN media TEXT');
     } catch {
@@ -220,6 +231,8 @@ export class Library {
       PRIMARY KEY (ex_key, idx))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_sheets (
       ex_key TEXT PRIMARY KEY, data TEXT, names TEXT NOT NULL DEFAULT '', stale INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL DEFAULT 0)`);
+    // (dopo il CREATE: su un database nuovo la tabella non esiste ancora) la prima scheda dello squat aveva preso anche un video di "Spanish squat": si rifà senza (idempotente)
+    this.sql.exec(`UPDATE lib_sheets SET stale = 1 WHERE ex_key = 'back squat' AND data LIKE '%Spanish Squats%'`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS lib_items_status ON lib_items(status, priority)`);
     // trascrizioni integrali per creator (coda separata dalla Biblioteca)
     this.sql.exec(`CREATE TABLE IF NOT EXISTS tr_jobs (
@@ -898,6 +911,21 @@ export class Library {
     return { a: r?.frame_a ? `data:${b64Mime(r.frame_a)};base64,${r.frame_a}` : null, b: r?.frame_b ? `data:${b64Mime(r.frame_b)};base64,${r.frame_b}` : null };
   }
 
+  /** Salva una copia per il controllo umano/Claude via API D1 (solo senza foto dell'utente). Errori ignorati. */
+  private async saveReview(name: string, b64: string) {
+    if (!this.reviewDb || this.photoCount()) return;
+    try {
+      const db = this.reviewDb;
+      await db.exec('CREATE TABLE IF NOT EXISTS review_files (name TEXT NOT NULL, part INTEGER NOT NULL, data TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (name, part))');
+      const CH = 900_000;
+      const stmts = [db.prepare('DELETE FROM review_files WHERE name = ?').bind(name)];
+      for (let i = 0; i * CH < b64.length; i++) stmts.push(db.prepare('INSERT INTO review_files (name, part, data, created_at) VALUES (?, ?, ?, ?)').bind(name, i, b64.slice(i * CH, (i + 1) * CH), Date.now()));
+      await db.batch(stmts);
+    } catch (e) {
+      console.log('review copy failed', String(e).slice(0, 200));
+    }
+  }
+
   private updJob(exId: string, f: Partial<Job>, now: number) {
     const keys = Object.keys(f);
     this.sql.exec(`UPDATE video_jobs SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE ex_id = ?`, ...keys.map((k) => (f as Record<string, unknown>)[k]), now, exId);
@@ -916,25 +944,10 @@ export class Library {
     this.videoGenTables();
     if (!keys.geminiKey) return [];
     // prova automatica con lo squat (atleta inventato finché non ci sono le foto dell'utente)
-    // vg:seed-squat-2: riparte da zero (il primo deploy era stato sovrascritto prima di girare)
-    if (!(await this.storage.get('vg:dump-once-1'))) {
-      await this.storage.put('vg:dump-once-1', now);
-      if (this.video('ex:back-squat')) await this.storage.put('vg:dumpq', { name: 'back-squat-video-1.mp4', key: 'ex:back-squat', next: 0 });
-    }
-    if (!(await this.storage.get('vg:seed-squat-3'))) {
-      await this.storage.put('vg:seed-squat-3', now);
+    // vg:seed-squat-N: riparte da zero a ogni nuova versione della pipeline (4 = manichino di posa per B)
+    if (!(await this.storage.get('vg:seed-squat-4'))) {
+      await this.storage.put('vg:seed-squat-4', now);
       this.startVideoJob(SQUAT_SPEC, now);
-    }
-    // diagnostica: il video va nei log a pezzi, ~0,9 MB per giro (un giro solo con tutto il video viene scartato)
-    const dq = await this.storage.get<{ name: string; key: string; next: number }>('vg:dumpq');
-    if (dq) {
-      const v = this.video(dq.key);
-      const b64 = v ? bytesToBase64(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) as ArrayBuffer) : '';
-      const CH = 60_000;
-      const n = Math.ceil(b64.length / CH);
-      for (let i = dq.next; i < Math.min(n, dq.next + 15); i++) console.log(`VGDUMP ${dq.name} ${i + 1}/${n} ${b64.slice(i * CH, (i + 1) * CH)}`);
-      if (dq.next + 15 >= n) await this.storage.delete('vg:dumpq');
-      else await this.storage.put('vg:dumpq', { ...dq, next: dq.next + 15 });
     }
     const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
     if (!job) return [];
@@ -962,14 +975,20 @@ export class Library {
           return [`${tag}: fotogramma di partenza pronto`];
         }
         case 'frame_b': {
-          // primo tentativo: modifica di A nella stessa conversazione; nei rifacimenti una foto nuova con A come riferimento
-          // (la modifica cambia troppo poco la posa: lo squat restava al parallelo)
-          const edit = !!job.frame_a_id && job.frame_tries === 0;
+          // con un manichino di posa: foto nuova da A (persona e scena) + manichino (posa). Senza: come prima.
+          // (modificare A lasciava lo squat al parallelo, vedi raw/video-ai/2026-12-06-profondita-squat.md)
+          const pose = POSES[`${spec.id}-bottom`];
+          const edit = !pose && !!job.frame_a_id && job.frame_tries === 0;
+          const fb = frameFeedback(job.feedback, 'b');
           const r = await interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
             ...(edit ? { previous_interaction_id: job.frame_a_id } : {}),
-            input: [...(edit ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, frameFeedback(job.feedback, 'b'), !edit) }],
+            input: [
+              ...(edit ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]),
+              ...(pose ? [{ type: 'image', data: pose, mime_type: 'image/png' }] : []),
+              { type: 'text', text: pose ? frameBPosePrompt(spec, fb) : frameBPrompt(spec, fb, !edit) },
+            ],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');
@@ -978,8 +997,8 @@ export class Library {
           return [`${tag}: fotogramma del punto più basso pronto`];
         }
         case 'frames_qc': {
-          if (!this.photoCount()) dumpBlob(`${spec.id}-A-${job.frame_tries}.png`, job.frame_a!);
-          if (!this.photoCount() && job.frame_b !== job.frame_a) dumpBlob(`${spec.id}-B-${job.frame_tries}.png`, job.frame_b!);
+          await this.saveReview(`${spec.id}-A-${job.frame_tries}.jpg`, job.frame_a!);
+          if (job.frame_b !== job.frame_a) await this.saveReview(`${spec.id}-B-${job.frame_tries}.jpg`, job.frame_b!);
           const qc = await this.qcImages(keys, [...this.photos(), { mime: b64Mime(job.frame_a!), data: job.frame_a! }, { mime: b64Mime(job.frame_b!), data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
           const tries = job.frame_tries + 1;
           if (qcPass(qc) || tries >= 5) {
@@ -1031,7 +1050,7 @@ export class Library {
           const k = `ex:${spec.id}`;
           const PART = 1_400_000;
           for (let i = 0; i * PART < bytes.byteLength; i++) this.putVideoPart(k, i, bytes.slice(i * PART, (i + 1) * PART));
-          if (!this.photoCount()) await this.storage.put('vg:dumpq', { name: `${spec.id}-video-${job.video_tries + 1}.mp4`, key: k, next: 0 });
+          await this.saveReview(`${spec.id}-video-${job.video_tries + 1}-${now}.mp4`, bytesToBase64(bytes));
           this.updJob(spec.id, { stage: 'video_qc', video_tries: job.video_tries + 1, error: null }, now);
           return [`${tag}: video scaricato (${Math.round(bytes.byteLength / 1024)} KB), lo controllo`];
         }

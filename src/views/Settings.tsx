@@ -2,13 +2,19 @@ import { useRef, useState } from 'react';
 import { prettyDate } from '../dates';
 import { exportData, importData, resetAll, setState, useAppState } from '../store';
 import { MODEL } from '../coach/client';
-import { NotificationSettings } from '../components/NotificationSettings';
+import { NotificationSettings, ServerPairing } from '../components/NotificationSettings';
 import { sendApiKeyToServer } from '../server';
+import type { Tab } from '../App';
+import { Icon } from '../components/Icons';
+import { t, td } from '../i18n';
 
-export function Settings() {
+let advancedOpen = false; // resta aperto tornando da Biblioteca o Studio
+
+export function Settings({ go }: { go: (t: Tab) => void }) {
   const s = useAppState();
   const [key, setKey] = useState(s.apiKey);
   const [msg, setMsg] = useState('');
+  const [backupMsg, setBackupMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const download = () => {
@@ -23,56 +29,15 @@ export function Settings() {
   return (
     <div className="view">
       <header className="page-head">
-        <h1>Settings</h1>
+        <h1>{t('settings.title')}</h1>
       </header>
-
-      <div className="card">
-        <h3>🔑 Anthropic API key</h3>
-        <p className="muted small">Stored only on this device. Used to talk to your coach ({MODEL}).</p>
-        <input
-          type="password"
-          autoComplete="off"
-          placeholder="sk-ant-…"
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-        />
-        <div className="row gap">
-          <button
-            type="button"
-            className="btn primary"
-            onClick={() => {
-              setState({ apiKey: key.trim() });
-              sendApiKeyToServer(key.trim()).then(
-                () => setMsg('Key saved ✓'),
-                (e) => setMsg(`Key saved on this phone, but not on the server: ${(e as Error).message}`),
-              );
-            }}
-          >
-            Save key
-          </button>
-          {s.apiKey && (
-            <button
-              type="button"
-              className="btn ghost"
-              onClick={() => {
-                setKey('');
-                setState({ apiKey: '' });
-                setMsg('Key removed');
-              }}
-            >
-              Remove
-            </button>
-          )}
-        </div>
-        {msg && <p className="small">{msg}</p>}
-      </div>
 
       <NotificationSettings />
 
       <div className="card">
-        <h3>⚙️ Preferences</h3>
+        <h3>{t('settings.preferences')}</h3>
         <label className="row between">
-          <span>Weight units</span>
+          <span>{t('settings.units')}</span>
           <div className="seg">
             {(['kg', 'lb'] as const).map((u) => (
               <button type="button" key={u} className={s.units === u ? 'sel' : ''} onClick={() => setState({ units: u })}>
@@ -82,7 +47,7 @@ export function Settings() {
           </div>
         </label>
         <label className="row between">
-          <span>Servings to shop for</span>
+          <span>{t('settings.servings')}</span>
           <div className="seg">
             {[1, 2, 3].map((n) => (
               <button type="button" key={n} className={s.servings === n ? 'sel' : ''} onClick={() => setState({ servings: n })}>
@@ -92,7 +57,7 @@ export function Settings() {
           </div>
         </label>
         <label className="row between">
-          <span>Next check-in</span>
+          <span>{t('settings.nextReview')}</span>
           <input
             type="date"
             value={s.nextCheckIn}
@@ -102,28 +67,28 @@ export function Settings() {
       </div>
 
       <div className="card">
-        <h3>📋 Current plan</h3>
+        <h3>{t('settings.currentPlan')}</h3>
         <p>
-          <b>{s.plan.title}</b> {s.isDefaultPlan ? '(starter)' : `· since ${prettyDate(s.planStart)}`}
+          <b>{td(s.plan.title)}</b> {s.isDefaultPlan ? t('settings.starter') : t('settings.since', { date: prettyDate(s.planStart) })}
         </p>
-        <p className="muted small">{s.plan.athleteProfile}</p>
+        <p className="muted small">{td(s.plan.athleteProfile)}</p>
         {s.planHistory.length > 0 && (
           <details>
-            <summary>Previous plans ({s.planHistory.length})</summary>
+            <summary>{t('settings.previousPlans', { n: s.planHistory.length })}</summary>
             <ul>
               {[...s.planHistory].reverse().map((h, i) => (
                 <li key={i} className="row between">
                   <span>
-                    {h.plan.title} <span className="muted small">({h.savedAt})</span>
+                    {td(h.plan.title)} <span className="muted small">({prettyDate(h.savedAt)})</span>
                   </span>
                   <button
                     type="button"
                     className="btn ghost small"
                     onClick={() => {
-                      if (confirm(`Switch back to "${h.plan.title}"?`)) setState({ plan: h.plan, isDefaultPlan: false });
+                      if (confirm(t('settings.restoreConfirm', { title: td(h.plan.title) }))) setState({ plan: h.plan, isDefaultPlan: false });
                     }}
                   >
-                    Restore
+                    {t('settings.restore')}
                   </button>
                 </li>
               ))}
@@ -133,14 +98,14 @@ export function Settings() {
       </div>
 
       <div className="card">
-        <h3>💾 Backup</h3>
-        <p className="muted small">Your data lives only on this phone. Export a backup now and then.</p>
+        <h3>{t('settings.backup')}</h3>
+        <p className="muted small">{t('settings.backupText')}</p>
         <div className="row gap wrap">
           <button type="button" className="btn" onClick={download}>
-            Export backup
+            {t('settings.exportBackup')}
           </button>
           <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-            Import backup
+            {t('settings.importBackup')}
           </button>
           <input
             ref={fileRef}
@@ -152,27 +117,107 @@ export function Settings() {
               if (!f) return;
               try {
                 importData(await f.text());
-                setMsg('Backup restored ✓');
+                setBackupMsg(t('settings.backupRestored'));
               } catch (err) {
-                setMsg(`Import failed: ${(err as Error).message}`);
+                setBackupMsg(t('settings.importFailed', { message: (err as Error).message }));
               }
             }}
           />
         </div>
+        {backupMsg && <p className="small">{backupMsg}</p>}
       </div>
 
       <div className="card">
-        <h3>🧨 Reset</h3>
+        <h3>{t('settings.reset')}</h3>
         <button
           type="button"
           className="btn danger"
           onClick={() => {
-            if (confirm('Delete all plans, logs and chat? Your API key is kept.')) resetAll(true);
+            if (confirm(t('settings.resetConfirm'))) resetAll(true);
           }}
         >
-          Reset everything
+          {t('settings.resetAll')}
         </button>
       </div>
+
+      <details
+        className="card advanced"
+        open={advancedOpen}
+        onToggle={(e) => {
+          advancedOpen = (e.currentTarget as HTMLDetailsElement).open;
+        }}
+      >
+        <summary>
+          <h3>{t('settings.advanced')}</h3>
+          <span className="muted small">{t('settings.advancedHint')}</span>
+        </summary>
+        <div className="card">
+          <h3>{t('settings.keyTitle')}</h3>
+          <p className="muted small">{t('settings.keyText', { model: MODEL })}</p>
+          <details>
+            <summary className="small">{t('settings.keyHow')}</summary>
+            <ol className="small">
+              <li>{t('settings.keyStep1')}</li>
+              <li>{t('settings.keyStep2')}</li>
+            </ol>
+          </details>
+          <input
+            type="password"
+            autoComplete="off"
+            placeholder="sk-ant-…"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+          />
+          <div className="row gap">
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => {
+                setState({ apiKey: key.trim() });
+                sendApiKeyToServer(key.trim()).then(
+                  () => setMsg(t('settings.keySaved')),
+                  (e) => setMsg(t('settings.keyNotOnServer', { message: (e as Error).message })),
+                );
+              }}
+            >
+              {t('settings.saveKey')}
+            </button>
+            {s.apiKey && (
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setKey('');
+                  setState({ apiKey: '' });
+                  setMsg(t('settings.keyRemoved'));
+                }}
+              >
+                {t('settings.removeKey')}
+              </button>
+            )}
+          </div>
+          {msg && <p className="small">{msg}</p>}
+        </div>
+
+        <ServerPairing />
+
+        <div className="card nav-rows">
+          <button type="button" className="nav-row" onClick={() => go('library')}>
+            <span>
+              <b>{t('settings.library')}</b>
+              <span className="muted small">{t('settings.libraryHint')}</span>
+            </span>
+            <Icon name="chevronRight" size={20} />
+          </button>
+          <button type="button" className="nav-row" onClick={() => go('studio')}>
+            <span>
+              <b>{t('settings.studio')}</b>
+              <span className="muted small">{t('settings.studioHint')}</span>
+            </span>
+            <Icon name="chevronRight" size={20} />
+          </button>
+        </div>
+      </details>
     </div>
   );
 }

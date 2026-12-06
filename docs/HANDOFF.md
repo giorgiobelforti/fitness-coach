@@ -16,7 +16,8 @@ The user speaks Italian. The UI is mostly English (Notifications/Reminders are i
 ## Where things run
 | Part | Where | Notes |
 |---|---|---|
-| App (static PWA) | https://giorgiobelforti.github.io/fitness-coach/ | GitHub Pages, deployed by `.github/workflows/deploy.yml` on every push to `main` (tests + build). |
+| App (static PWA) – **nuovo indirizzo** | https://fitness-coach-api.pmaraldij1.workers.dev/ | Servita dallo stesso Worker del server: `wrangler deploy` lancia da solo `npm run build:cf` (`[build]` in `worker/wrangler.toml`, serve `npm ci` anche nella radice), che impacchetta `dist-cf/` in `dist-cf/app-files.json` incluso nel bundle (`worker/src/appHost.ts`). Stesso indirizzo dell'API, niente CORS. Niente "static assets" di Cloudflare: il loro upload riceve 401 attraverso il proxy delle sessioni. `/manifest.webmanifest` porta il codice del trasloco. |
+| App – vecchio indirizzo | https://giorgiobelforti.github.io/fitness-coach/ | GitHub Pages (`deploy.yml`), resta attivo finché l'utente non conferma il nuovo indirizzo; mostra il banner "Coach ha un nuovo indirizzo" (S0, `src/move.ts`, `worker/src/transfer.ts`). |
 | Server | https://fitness-coach-api.pmaraldij1.workers.dev | Cloudflare Worker `fitness-coach-api` + Durable Object `CoachDO` (SQLite), cron every minute. Code in `worker/`. Account id `672676e0339f7cf91eb0d8006c2c6ab1`. |
 | Repo | https://github.com/giorgiobelforti/fitness-coach | Commit as `giorgiobelforti <363134694+giorgiobelforti@users.noreply.github.com>` (never the user's personal email). |
 | Cloud environment | Claude Code env "fitness-coach" | Allowed hosts: api.cloudflare.com, the workers.dev host, www.waitrose.com (Waitrose blocks it anyway, see below). It holds the Cloudflare API token as a network secret. |
@@ -52,6 +53,8 @@ npm install && npm test && npm run build          # app (tests: vitest)
 cd worker && npm install && npm test && npx tsc   # server
 CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8006c2c6ab1 npx wrangler deploy   # from worker/
 ```
+- CI: `.github/workflows/verify.yml` esegue `npm run verify` a ogni push/PR su `main`. In locale usa `E2E_PORT=<porta libera> npm run verify` (più sessioni condividono la porta 4173).
+- Il deploy del Worker pubblica anche l'app (build automatica): va fatto solo da `main` aggiornato.
 - Deploy the Worker when anything in `worker/` changes, since the app imports `worker/src/*.ts` too. Then push `main` and check the Pages run with `gh run list`.
 - Local end-to-end testing has worked well this way:
   - `wrangler dev` with `.dev.vars` (`APP_TOKEN`, `VAPID_PRIVATE_KEY`, `ANTHROPIC_BASE_URL=http://localhost:8788`) plus a small SSE mock of the Messages API;

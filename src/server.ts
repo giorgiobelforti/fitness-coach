@@ -1,9 +1,10 @@
 // Client for the coach server (Cloudflare Worker). Runs coach requests in the
 // background and sends push notifications / reminders.
+import { td } from './i18n';
 import { addDays, isoDate } from './dates';
 import { getState, setState, subscribe, type NotifPrefs, type Reminder } from './store';
-import type { PlanEdit } from '../worker/src/reminderTools';
 import { dayFor } from './planEdits';
+import { parseJob, type JobStatus } from './apiSchemas';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 const VAPID = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? '';
@@ -55,12 +56,12 @@ function settingsPayload() {
     tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Rome',
     reminders: s.reminders,
     prefs: s.notifPrefs,
-    week: s.plan.week.map((d) => ({ type: d.type, title: d.title })),
+    week: s.plan.week.map((d) => ({ type: d.type, title: td(d.title) })),
     // one-off session changes for the next two weeks (for the morning workout notification)
     byDate: Object.fromEntries(
       Array.from({ length: 14 }, (_, i) => addDays(today, i))
         .filter((d) => s.sessionOverrides?.[d])
-        .map((d) => [d, { type: dayFor(s, d).type, title: dayFor(s, d).title }]),
+        .map((d) => [d, { type: dayFor(s, d).type, title: td(dayFor(s, d).title) }]),
     ),
     nextCheckIn: s.isDefaultPlan ? '9999-12-31' : s.nextCheckIn,
     mobilityDone,
@@ -188,23 +189,10 @@ export async function snoozeReminder(id: string, date = isoDate()) {
 
 // ---- background coach jobs -------------------------------------------------
 
-export interface JobStatus {
-  id: string;
-  kind: 'reply' | 'build';
-  status: 'queued' | 'running' | 'done' | 'error';
-  text: string;
-  stopReason: string | null;
-  error: string | null;
-  changes?: string[];
-  reminders?: Reminder[] | null;
-  prefs?: NotifPrefs | null;
-  remindersUpdatedAt?: number | null;
-  store?: 'waitrose' | 'generic' | null;
-  planEdits?: PlanEdit[];
-}
+export type { JobStatus } from './apiSchemas';
 
 export const submitJob = (id: string, kind: 'reply' | 'build', params: unknown) => post('/jobs', { id, kind, params });
-export const getJob = (id: string) => call<JobStatus>(`/jobs/${id}`);
+export const getJob = async (id: string): Promise<JobStatus> => parseJob(await call<unknown>(`/jobs/${id}`));
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

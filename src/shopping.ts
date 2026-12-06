@@ -1,5 +1,6 @@
 import { AISLES, type Ingredient, type Plan } from './planSchema';
-import { addDays, mealDayIndex } from './dates';
+import { addDays, mealDayIndex, prettyDate } from './dates';
+import { fmtNum, t, td } from './i18n';
 
 export interface ShoppingItem {
   key: string;
@@ -7,7 +8,7 @@ export interface ShoppingItem {
   qty: number;
   unit: Ingredient['unit'];
   aisle: Ingredient['aisle'];
-  /** Human readable amount, e.g. "1.2 kg", "3", "750 ml" */
+  /** Human readable amount, e.g. "1,2 kg", "3", "750 ml" */
   amount: string;
   usedIn: string[];
 }
@@ -26,19 +27,19 @@ const normName = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
 export function formatAmount(qty: number, unit: Ingredient['unit']): string {
   switch (unit) {
     case 'g':
-      return qty >= 1000 ? `${round(qty / 1000, 2)} kg` : `${roundUp(qty, 10)} g`;
+      return qty >= 1000 ? `${fmtNum(round(qty / 1000, 2))} kg` : `${roundUp(qty, 10)} g`;
     case 'ml':
-      return qty >= 1000 ? `${round(qty / 1000, 2)} L` : `${roundUp(qty, 10)} ml`;
+      return qty >= 1000 ? `${fmtNum(round(qty / 1000, 2))} L` : `${roundUp(qty, 10)} ml`;
     case 'pcs':
       return `${Math.ceil(qty - 1e-9)}`;
     case 'tbsp':
-      return `${round(qty, 1)} tbsp`;
+      return `${fmtNum(round(qty, 1))} ${round(qty, 1) === 1 ? t('unit.tbsp_one') : t('unit.tbsp')}`;
     case 'tsp':
-      return `${round(qty, 1)} tsp`;
+      return `${fmtNum(round(qty, 1))} ${round(qty, 1) === 1 ? t('unit.tsp_one') : t('unit.tsp')}`;
   }
 }
 
-const round = (n: number, dp: number) => Number(n.toFixed(dp)).toString();
+const round = (n: number, dp: number) => Number(n.toFixed(dp));
 const roundUp = (n: number, step: number) => Math.max(step, Math.ceil(n / step) * step);
 
 /**
@@ -89,7 +90,7 @@ export function buildShoppingList(
   const items = [...map.values()].map((it) => ({ ...it, amount: formatAmount(it.qty, it.unit) }));
   const aisles = AISLES.map((aisle) => ({
     aisle,
-    items: items.filter((it) => it.aisle === aisle).sort((a, b) => a.name.localeCompare(b.name)),
+    items: items.filter((it) => it.aisle === aisle).sort((a, b) => td(a.name).localeCompare(td(b.name), 'it')),
   })).filter((a) => a.items.length > 0);
 
   return {
@@ -102,10 +103,10 @@ export function buildShoppingList(
 }
 
 export function shoppingListToText(list: ShoppingList): string {
-  const lines = [`Shopping list ${list.startDate} → ${list.endDate}`];
+  const lines = [`${t('shop.listTitle')} ${prettyDate(list.startDate)} → ${prettyDate(list.endDate)}`];
   for (const a of list.aisles) {
-    lines.push('', a.aisle.toUpperCase());
-    for (const it of a.items) lines.push(`☐ ${it.name} – ${it.amount}`);
+    lines.push('', td(a.aisle).toUpperCase());
+    for (const it of a.items) lines.push(`☐ ${td(it.name)} – ${it.amount}`);
   }
   return lines.join('\n');
 }

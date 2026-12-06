@@ -1,11 +1,8 @@
 import type { Day, Exercise } from '../planSchema';
 import { ExerciseCard } from './ExerciseCard';
+import { t, td } from '../i18n';
 
-const SECTION_LABEL: Record<Exercise['section'], string> = {
-  warmup: 'Warm-up',
-  main: 'Main',
-  cooldown: 'Cool-down',
-};
+export const sectionLabel = (sec: Exercise['section']) => t(`section.${sec}`);
 
 export const TYPE_EMOJI: Record<Day['type'], string> = {
   gym: '🏋️',
@@ -24,22 +21,22 @@ export function Session({ day, date }: { day: Day; date: string }) {
     <div className="session">
       <div className="session-head">
         <h2>
-          {TYPE_EMOJI[day.type]} {day.title}
+          {TYPE_EMOJI[day.type]} {td(day.title)}
         </h2>
         <p className="muted">
-          {day.focus}
+          {td(day.focus)}
           {day.durationMin ? ` · ~${day.durationMin} min` : ''}
         </p>
       </div>
       {sections.map(({ sec, items }) => (
         <section key={sec}>
-          <h3 className="section-label">{SECTION_LABEL[sec]}</h3>
+          <h3 className="section-label">{sectionLabel(sec)}</h3>
           {items.map(({ ex, idx }) => (
             <ExerciseCard key={`${date}-${idx}`} ex={ex} logKey={`${date}|${idx}`} date={date} dayTitle={day.title} />
           ))}
         </section>
       ))}
-      {day.exercises.length === 0 && <p className="muted">Nothing scheduled – enjoy the rest.</p>}
+      {day.exercises.length === 0 && <p className="muted">{t('train.nothing')}</p>}
     </div>
   );
 }

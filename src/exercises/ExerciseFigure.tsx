@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { VIEW_H, VIEW_TOP, VIEW_W, draw, ease, interpolate, type Pose, type Shape } from './rig';
 import type { ExerciseInfo } from './library';
+import { td } from '../i18n';
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -81,7 +82,7 @@ export function ExerciseFigure({ info, size = 'md', playing = true }: { info: Ex
   if (!info.frames?.length) return null;
   const pose = animated ? poseAt(info, t) : (info.frames[info.still ?? 0] ?? info.frames[0]);
   return (
-    <svg ref={ref} className={`figure figure-${size}`} viewBox={`0 ${VIEW_TOP} ${VIEW_W} ${VIEW_H}`} role="img" aria-label={info.name}>
+    <svg ref={ref} className={`figure figure-${size}`} viewBox={`0 ${VIEW_TOP} ${VIEW_W} ${VIEW_H}`} role="img" aria-label={td(info.name)}>
       <Shapes shapes={draw(pose)} />
     </svg>
   );

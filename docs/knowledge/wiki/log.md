@@ -77,6 +77,21 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 - Piano B: Kling v3 Motion Control su fal con un clip con diritti, high-bar e a 45°. Il clip Squat University proposto (low-bar, laterale) non corrisponde alla scheda.
 - Per l'implementazione serve il permesso dell'utente a modificare il Worker (tabella `video_jobs`, endpoint per le foto).
 
+## [2026-12-06] decisione | Audit tecnico del CTO: voto 3/10, piano verso il 9/10 entro il 20/12
+- Documento: `docs/azienda/audit-tecnico.md` (voti per area, problemi P0–P3, piano in 14 passi con sforzo, rischio e criterio di "fatto").
+- Misure: 33 + 53 test unitari verdi; `tsc --noEmit -p .` della radice non controlla nessun file (serve `tsc -b`); bundle da 944 kB; `libraryStore.ts` (1.421 righe) senza test; 19 deploy del Worker il 6/12 da sessioni diverse.
+- Critici: la produzione gira su codice non in `main` (rami `claude/trascrizioni-creator`, `claude/jolly-mendel-mgqi1d`); immagini in base64 nei log (`VGDUMP`); `Library.migrate()` fallisce su un database nuovo (`UPDATE lib_sheets` prima del `CREATE`); `ADMIN_TOKEN` copre anche foto, video e chiavi sotto `/library`.
+- Storia git (tutti i rami): nessun segreto né dato personale trovato.
+- Proposte da approvare: `/diag` con `SMOKE_TOKEN`, Worker di staging, deploy solo da GitHub Actions, protezione di `main`, chiave Anthropic aziendale con tetto, un Durable Object per utente in UE.
+
+## [2026-12-06] ingest | business/2026-12-06-mercato (strategia per commercializzare l'app)
+- Concorrenti, prezzi, costo AI per utente (Opus ≈5 $, mix Haiku + Sonnet ≈0,65 $/mese), requisiti UE/UK (dati sanitari, Usage Policy Anthropic, AI Act art. 50, contenuti dei creator, deepfake), App Store contro PWA, repo privato.
+- Nuove pagine: [fonte](fonti/business-mercato-2026-12-06.md), [analisi/business](analisi/business.md); sintesi e decisioni per l'utente in `docs/azienda/audit-business.md`; aggiornato `costi.md`.
+
+## [2026-12-06] ingest | Design: benchmark di 10+ app e audit UX/UI dell'app reale
+- Fonti in `raw/design/2026-12-06-benchmark.md` (Fitbod, Hevy, Strong, Future, Ladder, MacroFactor, Yazio, Noom, Whoop, Apple Workout Buddy, coach Gemini di Fitbit, streak). Sintesi in [analisi/design.md](analisi/design.md); audit e backlog D1–D25 in `docs/azienda/audit-design.md`.
+- Trovati con screenshot 390×844: schermo bianco in modalità allenamento se `/library/frames` risponde senza `frames` (nessun error boundary); "2 x 15" letto come 2 ripetizioni in una sola serie.
+- macrofactor.com non è raggiungibile da questo container: le pagine MacroFactor sono citate dai risultati di ricerca.
 ## [2026-12-06] ingest | 2026-12-06-test-mattia-pieri
 - Nuova modalità del Worker: "trascrizione completa di un creator", con YouTube senza chiave tramite la pagina della playlist e Instagram tramite Apify. Le trascrizioni vanno nel repo privato `fitness-coach-creator-data`.
 - Il canale di Mattia Pieri ha 1.184 video. Costo misurato per Short: circa 3.000 token.
@@ -84,3 +99,19 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 ## [2026-12-06] decisione | Le chiavi dei servizi sono dell'azienda, non del cliente
 - L'utente: l'app sarà dei clienti, che non devono avere una chiave Apify. Il token Apify (e in prospettiva Gemini e YouTube) va solo nei segreti del Worker.
 
+
+## [2026-12-06] decisione | S1–S3 del CTO: rete di sicurezza, Worker riallineato a main, CI
+- Produzione riallineata: uniti in `main` i rami `claude/jolly-mendel-mgqi1d` e `claude/trascrizioni-creator` (già pubblicati), poi deploy da `main` (`0a1a343`). Tolta da `CLAUDE.md` la regola "unisci i rami claude/* prima del deploy", in contrasto con "deploy solo da main".
+- App: `ErrorBoundary` (schermate, allenamento, radice) e validazione scritta a mano delle risposte del server in `src/apiSchemas.ts` (zod scartato: ~50 kB in più nel bundle). `e2e/robustness.spec.ts` fallisce sul codice precedente e passa sul nuovo.
+- Worker: `UPDATE lib_sheets` spostato dopo il `CREATE` (test su database nuovo con `node:sqlite`, che richiede Node ≥ 22.13); via `VGDUMP`; modello di default `gemini-3.8-flash` (quello già scelto in produzione); timeout su tutte le fetch esterne della Biblioteca (120 s, Apify 300 s).
+- CI: `.github/workflows/verify.yml` (`npm ci` + `npm run verify`, ~4 minuti). Nei test e2e locali usare `E2E_PORT` diverso per sessione: con `reuseExistingServer` si rischia di provare il server di un'altra sessione.
+
+## [2026-12-06] decisione | S0: l'app si sposta sul Worker Cloudflare (static assets), trasloco dei dati via server
+- Scelta: **l'app servita dallo stesso Worker** `fitness-coach-api`, con i file **dentro il bundle** (`dist-cf/app-files.json`, `worker/src/appHost.ts`). Motivi: stesso indirizzo dell'API (niente CORS), il manifest con il codice del trasloco lo genera il Worker, un solo deploy da `main`, nessuna risorsa nuova. Prove fallite: creare un progetto Pages è stato bloccato dai permessi della sessione; gli "static assets" dei Workers ricevono 401 sull'upload (`/workers/assets/upload`): il proxy sostituisce il token temporaneo dell'upload. Bundle: 2,4 MB, 530 kB gzip (limite Free 3 MB). Contro: ogni file statico conta come richiesta del Worker (100.000/giorno gratis) e l'indirizzo contiene "api" e l'identificativo dell'account. Quando ci sarà un deploy da GitHub Actions con un token vero, passare agli static assets e a un dominio proprio (≈10 €/anno).
+- Trasloco: il vecchio indirizzo carica il localStorage (`fitness-coach*`) con `POST /transfer` (token del server) e riceve un codice casuale da 128 bit valido 24 ore; il nuovo lo scarica con `GET /transfer?code=` **prima** di avviare lo store. Su iPhone l'app della schermata Home ha uno spazio dati separato da Safari: il codice finisce anche nello `start_url` del manifest, così la nuova icona ripete il trasloco al primo avvio. Immagini e video non si spostano: sono già sul server.
+- Limiti: le notifiche vanno riattivate con un tocco sulla nuova icona (permesso per origine); finché la vecchia icona esiste le notifiche possono arrivare doppie.
+- Verifica in produzione (18:40 UTC, deploy `c4d5aa3`): `/` serve l'app (screenshot 390×844 con la schermata Oggi, zero errori JS), `/manifest.webmanifest?c=…` ha il codice nello `start_url`, `GET /transfer` con codice inesistente → 404, `POST /transfer` senza token → 401. GitHub Pages non è raggiungibile da questa sessione (proxy): il banner sul vecchio indirizzo è provato solo con l'e2e.
+- **Conflitto di deploy:** alle 18:32 la sessione VIDEO SQUAT ha pubblicato dal ramo `claude/jolly-mendel-mgqi1d` (commit `83d834b`, che rimette il video nei log con `VGDUMP`), cancellando il deploy di `main` delle 18:29. Ripubblicato `main`. Il video si può già scaricare con `GET /library/video?key=ex:back-squat` (con token): i log non servono. Quel ramo va unito a `main` senza la diagnostica nei log prima di ogni nuovo deploy.
+
+## [2026-12-06] query | Profondita dello squat in B e nel video Omni
+Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTIMO fotogramma (clip A->B + B->A), riferimento di posa (manichino) per Nano Banana senza modificare A, prompt geometrico senza "parallel"; vista 30 gradi dal profilo come ripiego. Da ingerire in strategia-video-ai.md.

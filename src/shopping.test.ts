@@ -80,7 +80,7 @@ describe('shopping list', () => {
   it('groups by aisle in a fixed order and scales servings', () => {
     const list = buildShoppingList(tiny, '2026-11-30', '2026-11-30', 4, 2);
     expect(list.aisles.map((a) => a.aisle)).toEqual(['Meat & Fish', 'Dairy & Eggs', 'Tins & Jars']);
-    expect(list.aisles[0].items[0].amount).toBe('1.8 kg');
+    expect(list.aisles[0].items[0].amount).toBe('1,8 kg');
   });
 
   it('covers every ingredient of the default plan', () => {
@@ -92,10 +92,10 @@ describe('shopping list', () => {
 
 describe('formatAmount', () => {
   it('rounds sensibly', () => {
-    expect(formatAmount(1234, 'g')).toBe('1.23 kg');
+    expect(formatAmount(1234, 'g')).toBe('1,23 kg');
     expect(formatAmount(83, 'g')).toBe('90 g');
     expect(formatAmount(2.25, 'pcs')).toBe('3');
-    expect(formatAmount(3, 'tbsp')).toBe('3 tbsp');
+    expect(formatAmount(3, 'tbsp')).toBe('3 cucchiai');
   });
 });
 

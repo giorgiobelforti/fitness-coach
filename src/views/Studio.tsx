@@ -1,7 +1,7 @@
 // Studio immagini: un prompt Nano Banana per ogni esercizio, caricamento singolo o in blocco.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Tab } from '../App';
 import { call, serverReady } from '../server';
+import { parseSheetsIndex, parseVideoJobs, type VideoJob } from '../apiSchemas';
 import { NANO_SPECS, findSpec, nanoFileName, nanoLabels, nanoPrompt, videoPrompt, videoSpec, type NanoSpec } from '../exercises/nanoPrompts';
 import { deleteVideo, saveVideo, useVideo } from '../exercises/myVideo';
 import { exFramesKey, fileToDataUrl, saveExerciseImage, saveFrame, useFrames } from '../exercises/myFrames';
@@ -172,15 +172,6 @@ function Row({ spec, avatar, count, hasVideo, open, onToggle, onSaved }: { spec:
 }
 
 
-interface VideoJob {
-  ex_id: string;
-  stage: string;
-  frame_tries: number;
-  video_tries: number;
-  cost: number;
-  error: string | null;
-  updated_at: number;
-}
 
 const STAGE: Record<string, string> = {
   frame_a: 'creo il fotogramma di partenza',
@@ -207,8 +198,9 @@ function AutoVideo({ onChange }: { onChange: () => unknown }) {
   const refresh = useCallback(async () => {
     if (!serverReady()) return;
     try {
-      const [p, j] = await Promise.all([call<{ count: number }>('/library/photos'), call<{ jobs: VideoJob[] }>('/library/videojobs')]);
-      setPhotos(p.count);
+      const [p, raw] = await Promise.all([call<{ count?: unknown }>('/library/photos'), call<unknown>('/library/videojobs')]);
+      const j = { jobs: parseVideoJobs(raw) };
+      setPhotos(typeof p?.count === 'number' ? p.count : 0);
       setJobs(j.jobs);
       const d = j.jobs.filter((x) => x.stage === 'done').length;
       if (d !== doneCount.current) {
@@ -256,7 +248,11 @@ function AutoVideo({ onChange }: { onChange: () => unknown }) {
   };
 
   const showFrames = async (id: string) => {
-    setFrames(await call<{ a: string | null; b: string | null }>(`/library/videojobs/frames?ex=${id}`).catch(() => null));
+    setFrames(
+      await call<{ a?: unknown; b?: unknown }>(`/library/videojobs/frames?ex=${id}`)
+        .then((r) => ({ a: typeof r?.a === 'string' ? r.a : null, b: typeof r?.b === 'string' ? r.b : null }))
+        .catch(() => null),
+    );
   };
 
   return (
@@ -317,7 +313,7 @@ function AutoVideo({ onChange }: { onChange: () => unknown }) {
   );
 }
 
-export function Studio({ go }: { go: (t: Tab) => void }) {
+export function Studio() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [videos, setVideos] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<string | null>(() => location.hash.split('/')[1] ?? null);
@@ -337,7 +333,7 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
   const load = useCallback(async () => {
     if (!serverReady()) return;
     try {
-      const r = await call<{ frames: Record<string, number>; videos?: Record<string, number> }>('/library/sheets');
+      const r = parseSheetsIndex(await call<unknown>('/library/sheets'));
       setVideos(Object.fromEntries(Object.entries(r.videos ?? {}).map(([k, n]) => [k.slice(3), n])));
       setCounts(Object.fromEntries(Object.entries(r.frames).filter(([k]) => k.startsWith('ex:')).map(([k, n]) => [k.slice(3), n])));
     } catch {
@@ -386,16 +382,11 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
 
   return (
     <div className="view">
-      <header className="page-head row between">
-        <div>
-          <p className="muted">
-            I tuoi video degli esercizi · {done}/{total}
-          </p>
-          <h1>🎬 Studio video</h1>
-        </div>
-        <button type="button" className="btn ghost small" onClick={() => go('library')}>
-          ← Biblioteca
-        </button>
+      <header className="page-head">
+        <p className="muted">
+          I tuoi video degli esercizi · {done}/{total}
+        </p>
+        <h1>🎬 Studio video</h1>
       </header>
 
       {!serverReady() && <p className="error">Collega prima il server nelle Impostazioni.</p>}

@@ -4,6 +4,8 @@ import { updateLog, useAppState, type ExerciseLog } from '../store';
 import { Timer, fmtSec } from './Timer';
 import { findExercise, howToFor } from '../exercises/match';
 import { ExerciseMedia, SheetBody, useSheet } from '../exercises/ExerciseSheet';
+import { prettyDate } from '../dates';
+import { t, td, tdReps } from '../i18n';
 
 function emptyLog(ex: Exercise, date: string, dayTitle: string): ExerciseLog {
   return {
@@ -31,12 +33,12 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
 
   const dose = [
     ex.reps !== '-'
-      ? `${ex.sets > 1 ? `${ex.sets} × ` : ''}${ex.reps}`
+      ? `${ex.sets > 1 ? `${ex.sets} × ` : ''}${tdReps(ex.reps)}`
       : ex.holdSec > 0
         ? `${ex.sets > 1 ? `${ex.sets} × ` : ''}${fmtSec(ex.holdSec)}`
         : '',
     ex.reps !== '-' && ex.holdSec > 0 ? fmtSec(ex.holdSec) : '',
-    ex.restSec > 0 ? `rest ${fmtSec(ex.restSec)}` : '',
+    ex.restSec > 0 ? t('exercise.rest', { t: fmtSec(ex.restSec) }) : '',
   ]
     .filter(Boolean)
     .join(' · ');
@@ -44,18 +46,18 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
   return (
     <div className={`ex-card ${done ? 'done' : ''}`}>
       <div className="ex-head">
-        <button type="button" className={`check ${done ? 'on' : ''}`} onClick={toggleDone} aria-label="Mark done">
+        <button type="button" className={`check ${done ? 'on' : ''}`} onClick={toggleDone} aria-label={t('exercise.markDone')}>
           {done ? '✓' : ''}
         </button>
         <button type="button" className="ex-title" onClick={() => setOpen(!open)}>
-          <span className="ex-name">{ex.name}</span>
+          <span className="ex-name">{td(ex.name)}</span>
           <span className="ex-dose">{dose}</span>
         </button>
       </div>
       {open && (
         <div className="ex-body">
           <ExerciseMedia info={info ?? null} sheet={sheet} />
-          <p className="cue">💡 {ex.cue}</p>
+          <p className="cue">💡 {td(ex.cue)}</p>
           {sheet ? (
             <SheetBody sheet={sheet} />
           ) : (
@@ -71,8 +73,8 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
           )}
           {ex.holdSec > 0 && (
             <div className="row gap">
-              <Timer seconds={ex.holdSec} label={ex.kind === 'cardio' ? 'Go' : 'Hold'} />
-              {ex.restSec > 0 && <Timer seconds={ex.restSec} label="Rest" />}
+              <Timer seconds={ex.holdSec} label={ex.kind === 'cardio' ? t('exercise.go') : t('exercise.hold')} />
+              {ex.restSec > 0 && <Timer seconds={ex.restSec} label={t('exercise.restTimer')} />}
             </div>
           )}
           {isStrength && (
@@ -80,7 +82,7 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
               <div className="sets">
                 {(log?.sets ?? emptyLog(ex, date, dayTitle).sets).map((set, i) => (
                   <div className="set-row" key={i}>
-                    <span className="set-n">Set {i + 1}</span>
+                    <span className="set-n">{t('exercise.set', { n: i + 1 })}</span>
                     <input
                       inputMode="decimal"
                       placeholder={s.units}
@@ -91,7 +93,7 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
                     />
                     <input
                       inputMode="numeric"
-                      placeholder="reps"
+                      placeholder={t('exercise.repsPlaceholder')}
                       value={set.reps}
                       onChange={(e) =>
                         setLog((l) => ({ ...l, sets: l.sets.map((x, j) => (j === i ? { ...x, reps: e.target.value } : x)) }))
@@ -112,7 +114,7 @@ export function ExerciseCard({ ex, logKey, date, dayTitle }: { ex: Exercise; log
                   </div>
                 ))}
               </div>
-              {ex.restSec > 0 && <Timer seconds={ex.restSec} label="Rest" />}
+              {ex.restSec > 0 && <Timer seconds={ex.restSec} label={t('exercise.restTimer')} />}
               <LastTime name={ex.name} before={date} />
             </>
           )}
@@ -130,7 +132,13 @@ function LastTime({ name, before }: { name: string; before: string }) {
   if (!prev) return null;
   return (
     <p className="muted small">
-      Last time ({prev.date}): {prev.sets.filter((x) => x.weight || x.reps).map((x) => `${x.weight || 'bw'}×${x.reps || '?'}`).join(', ')}
+      {t('exercise.lastTime', {
+        date: prettyDate(prev.date),
+        sets: prev.sets
+          .filter((x) => x.weight || x.reps)
+          .map((x) => `${x.weight ? x.weight.replace('.', ',') : t('exercise.bodyweightShort')}×${x.reps || '?'}`)
+          .join(', '),
+      })}
     </p>
   );
 }

@@ -1,5 +1,6 @@
 import type { Ingredient } from '../planSchema';
 import type { PackUnit, StoreProduct } from './stores/waitrose';
+import { fmtNum, t } from '../i18n';
 
 export interface PackOverride {
   sizes: number[];
@@ -97,7 +98,7 @@ export function packFor(
 }
 
 export function fmtQty(v: number, unit: PackUnit): string {
-  const r = (n: number) => Number(n.toFixed(n < 10 ? 1 : 0)).toString();
+  const r = (n: number) => fmtNum(Number(n.toFixed(n < 10 ? 1 : 0)));
   if (unit === 'g') return v >= 1000 ? `${r(v / 1000)} kg` : `${Math.round(v)} g`;
   if (unit === 'ml') return v >= 1000 ? `${r(v / 1000)} L` : `${Math.round(v)} ml`;
   return r(v);
@@ -105,5 +106,5 @@ export function fmtQty(v: number, unit: PackUnit): string {
 
 export function describePacks(c: PackChoice): string {
   if (c.product.loose) return `× ${c.packs.reduce((a, p) => a + p.count, 0)}`;
-  return c.packs.map((p) => `${p.count} × ${fmtQty(p.size, c.unit)}${c.unit === 'pcs' ? ' pack' : ''}`).join(' + ');
+  return c.packs.map((p) => `${p.count} × ${fmtQty(p.size, c.unit)}${c.unit === 'pcs' ? ` ${t('unit.pack')}` : ''}`).join(' + ');
 }

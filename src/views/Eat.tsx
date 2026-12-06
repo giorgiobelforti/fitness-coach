@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { MealCard } from '../components/MealCard';
+import { MealCard, Targets, macrosLine } from '../components/MealCard';
 import { addDays, isoDate, mealDayIndex, prettyDate } from '../dates';
 import { useAppState } from '../store';
+import { t, td } from '../i18n';
 
 export function Eat() {
   const s = useAppState();
@@ -19,21 +20,15 @@ export function Eat() {
   return (
     <div className="view">
       <header className="page-head">
-        <p className="muted">4-day rotating plan</p>
-        <h1>Nutrition</h1>
+        <p className="muted">{t('eat.subtitle', { n: len })}</p>
+        <h1>{t('eat.title')}</h1>
       </header>
 
       <div className="card">
-        <div className="targets">
-          <div><b>{n.calories}</b><span>kcal</span></div>
-          <div><b>{n.proteinG}g</b><span>protein</span></div>
-          <div><b>{n.carbsG}g</b><span>carbs</span></div>
-          <div><b>{n.fatG}g</b><span>fat</span></div>
-          <div><b>{n.waterL}L</b><span>water</span></div>
-        </div>
+        <Targets n={n} />
         <ul className="guidelines">
           {n.guidelines.map((g, i) => (
-            <li key={i}>{g}</li>
+            <li key={i}>{td(g)}</li>
           ))}
         </ul>
       </div>
@@ -41,15 +36,15 @@ export function Eat() {
       <div className="week-strip">
         {[0, 1, 2, 3].map((o) => (
           <button type="button" key={o} className={`week-day wide ${offset === o ? 'sel' : ''}`} onClick={() => setOffset(o)}>
-            <span>{o === 0 ? 'Today' : o === 1 ? 'Tomorrow' : prettyDate(addDays(today, o)).split(',')[0]}</span>
-            <span className="small muted">Day {s.plan.mealPlan[mealDayIndex(s.planStart, addDays(today, o), len)]?.day}</span>
+            <span>{o === 0 ? t('tabs.today') : o === 1 ? t('eat.tomorrow') : prettyDate(addDays(today, o)).split(' ').slice(0, 2).join(' ')}</span>
+            <span className="small muted">{t('eat.day', { n: s.plan.mealPlan[mealDayIndex(s.planStart, addDays(today, o), len)]?.day ?? 1 })}</span>
           </button>
         ))}
       </div>
 
       {totals && (
         <p className="muted small center">
-          Day total: {totals.kcal} kcal · P{totals.p} C{totals.c} F{totals.f}
+          {t('eat.dayTotal', { kcal: totals.kcal, macros: macrosLine(totals.p, totals.c, totals.f) })}
         </p>
       )}
       {md?.meals.map((m, i) => <MealCard key={`${offset}-${i}`} meal={m} />)}

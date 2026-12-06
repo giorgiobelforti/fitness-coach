@@ -7,6 +7,7 @@ import { setState, useAppState } from '../store';
 import { dayFor, isOverridden } from '../planEdits';
 import { startWorkout } from '../workout/WorkoutMode';
 import { getDailyMobility } from '../workout/routines';
+import { t, td } from '../i18n';
 
 export function Train({ initial = null }: { initial?: 'mobility' | null }) {
   const s = useAppState();
@@ -22,14 +23,14 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
   return (
     <div className="view">
       <header className="page-head">
-        <p className="muted">{s.plan.title}</p>
-        <h1>Training</h1>
+        <p className="muted">{td(s.plan.title)}</p>
+        <h1>{t('train.title')}</h1>
       </header>
 
       <div className="row between week-nav">
-        <button type="button" className="btn ghost small" onClick={() => setWeekOffset((w) => w - 1)} aria-label="Previous week">‹</button>
-        <span className="muted small">{weekOffset === 0 ? 'This week' : weekOffset === 1 ? 'Next week' : weekOffset === -1 ? 'Last week' : prettyDate(monday)}</span>
-        <button type="button" className="btn ghost small" onClick={() => setWeekOffset((w) => w + 1)} aria-label="Next week">›</button>
+        <button type="button" className="btn ghost small" onClick={() => setWeekOffset((w) => w - 1)} aria-label={t('train.prevWeek')}>‹</button>
+        <span className="muted small">{weekOffset === 0 ? t('train.thisWeek') : weekOffset === 1 ? t('train.nextWeekLabel') : weekOffset === -1 ? t('train.lastWeek') : t('train.weekOf', { date: prettyDate(monday) })}</span>
+        <button type="button" className="btn ghost small" onClick={() => setWeekOffset((w) => w + 1)} aria-label={t('train.nextWeek')}>›</button>
       </div>
 
       <div className="week-strip">
@@ -43,13 +44,13 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
               className={`week-day ${sel === i ? 'sel' : ''} ${date === today ? 'today' : ''} ${isOverridden(s, date) ? 'changed' : ''}`}
               onClick={() => setSel(i)}
             >
-              <span>{d}</span>
+              <span>{t(`weekday.${d}`)}</span>
               <span className="emoji">{TYPE_EMOJI[day.type]}</span>
             </button>
           );
         })}
         <button type="button" className={`week-day ${sel === 'mobility' ? 'sel' : ''}`} onClick={() => setSel('mobility')}>
-          <span>Daily</span>
+          <span>{t('train.daily')}</span>
           <span className="emoji">🤸</span>
         </button>
       </div>
@@ -57,22 +58,22 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
       {sel === 'mobility' ? (
         <div className="session">
           <div className="session-head">
-            <h2>🤸 Daily mobility</h2>
-            <p className="muted">Do this every day – morning or before bed. ~10 min.</p>
+            <h2>{t('train.mobilityTitle')}</h2>
+            <p className="muted">{t('train.mobilityText')}</p>
           </div>
           <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'mobility' }, today)}>
-            ▶ Start mobility
+            {t('train.startMobility')}
           </button>
           {getDailyMobility(s.plan).map((ex, i) => (
-            <ExerciseCard key={`${today}-m${i}`} ex={ex} logKey={`${today}|m${i}`} date={today} dayTitle="Daily mobility" />
+            <ExerciseCard key={`${today}-m${i}`} ex={ex} logKey={`${today}|m${i}`} date={today} dayTitle={t('workout.mobilityTitle')} />
           ))}
         </div>
       ) : (
         <>
-          <p className="muted small center">{prettyDate(selDate)}{selDate === today ? ' · today' : ''}</p>
+          <p className="muted small center">{prettyDate(selDate)}{selDate === today ? t('train.todaySuffix') : ''}</p>
           {changed && (
             <div className="card changed-note row between">
-              <span className="small">📅 Changed for this date only (by your coach)</span>
+              <span className="small">{t('train.changedNote')}</span>
               <button
                 type="button"
                 className="btn ghost small"
@@ -84,13 +85,17 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
                   })
                 }
               >
-                Undo
+                {t('common.undo')}
               </button>
             </div>
           )}
           {selDay!.exercises.length > 0 && (
-            <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: sel }, selDate)}>
-              ▶ Start workout
+            <button
+              type="button"
+              className={selDay!.type === 'rest' ? 'btn big' : 'btn primary big'}
+              onClick={() => startWorkout({ kind: 'day', weekday: sel }, selDate)}
+            >
+              {selDay!.type === 'rest' ? t('train.guidedRecovery') : t('train.startWorkout')}
             </button>
           )}
           <Session day={selDay!} date={selDate} />
@@ -98,13 +103,13 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
       )}
 
       <details className="card">
-        <summary>🎯 Goals for this block</summary>
+        <summary>{t('train.goals')}</summary>
         <ul>
           {s.plan.goals.map((g, i) => (
-            <li key={i}>{g}</li>
+            <li key={i}>{td(g)}</li>
           ))}
         </ul>
-        <p className="muted small">{s.plan.coachNotes}</p>
+        <p className="muted small">{td(s.plan.coachNotes)}</p>
       </details>
     </div>
   );

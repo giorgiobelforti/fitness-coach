@@ -1,6 +1,7 @@
 // Scheda esercizio dalla Biblioteca: video dimostrativo, come si fa, errori comuni, consigli dei trainer.
 import { useEffect, useState } from 'react';
 import { call, serverReady } from '../server';
+import { parseSheet, parseSheetResponse } from '../apiSchemas';
 import { exFramesKey, useFrames, type Frame } from './myFrames';
 import { useVideo } from './myVideo';
 import { ExerciseFigure } from './ExerciseFigure';
@@ -13,7 +14,14 @@ type Cache = Record<string, { at: number; sheet: Sheet | null }>;
 
 function readCache(): Cache {
   try {
-    return JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}') as Cache;
+    const raw: unknown = JSON.parse(localStorage.getItem(CACHE_KEY) ?? '{}');
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return {};
+    // cache scritta da versioni precedenti o rovinata: si tengono solo le voci valide
+    const out: Cache = {};
+    for (const [k, v] of Object.entries(raw as Record<string, { at?: unknown; sheet?: unknown }>)) {
+      if (v && typeof v === 'object' && typeof v.at === 'number') out[k] = { at: v.at, sheet: parseSheet(v.sheet) };
+    }
+    return out;
   } catch {
     return {};
   }
@@ -43,12 +51,13 @@ export function useSheet(names: string[]): Sheet | null {
       .map((n) => `name=${encodeURIComponent(n)}`)
       .join('&');
     let alive = true;
-    call<{ sheet: Sheet | null }>(`/library/sheet?${qs}`)
-      .then((r) => {
+    call<unknown>(`/library/sheet?${qs}`)
+      .then((raw) => {
+        const sheet = parseSheetResponse(raw);
         const c = readCache();
-        c[id] = { at: Date.now(), sheet: r.sheet };
+        c[id] = { at: Date.now(), sheet };
         writeCache(c);
-        if (alive) setSheet(r.sheet);
+        if (alive) setSheet(sheet);
       })
       .catch(() => {});
     return () => {

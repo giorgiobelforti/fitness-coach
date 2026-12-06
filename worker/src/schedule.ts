@@ -159,7 +159,7 @@ function candidates(s: ServerSettings, date: string, weekday: number): Candidate
     out.push({
       id: 'checkin',
       time: p.checkIn.time,
-      title: 'Check-in con il coach',
+      title: 'Revisione con il coach',
       body: 'È ora di fare il punto e aggiornare il piano.',
       url: './#coach',
       repeat: false,

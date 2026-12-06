@@ -20,10 +20,12 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Panoramica](panoramica.md) | Lo stato delle cose in una pagina. Dettagli nelle pagine collegate; elenco completo in index.md. | attuale |
 | [Roadmap – 2026-12-03](roadmap.md) | 1. Worker: tabella fonti (creator seguiti) + coda contenuti + archivio consigli distillati (D1 o SQLite del Durable Object). | attuale |
 
-## Analisi e decisioni (6)
+## Analisi e decisioni (8)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
+| [Strategia di business](analisi/business.md) | Proposta (in attesa della decisione dell'utente): posizionamento **"settimana pronta"** per il Regno Unito, cioè allenamento, pasti e spesa in un unico… | da-verificare |
+| [Design dell'app: principi, benchmark e stato (2026-12-06)](analisi/design.md) | Voto design attuale **3/10**; obiettivo 9/10 il 20/12/2026. Audit, flussi, design system e backlog in `docs/azienda/audit-design.md`. | attuale |
 | [Classifica delle strade di accesso (stato al 2026-12-06)](analisi/classifica-strade-accesso.md) | Il piano A è **YouTube (Data API) + Gemini a pagamento** per i creator attivi, e **Apify Free** per Instagram e TikTok. Il tetto per run è già in codice… | attuale |
 | [Contraddizioni aperte (lint del 2026-12-06)](analisi/contraddizioni-aperte.md) | Raccolta dei punti in cui le fonti non concordano, emersi durante la compilazione della wiki. Si chiude un punto quando una fonte nuova o una prova lo… | attuale |
 | [Piano di test per l'utente (aggiornato al 2026-12-06)](analisi/piano-test-utente.md) | La Fase 1 ha un passo già chiuso (Gemini) e due aperti (token Apify, permessi per le prove dal vivo). | attuale |
@@ -158,6 +160,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Verifica del brief v5 (dossier 64)](fonti/64-verifica-brief-v5.md) | Verifica dei 23 punti di gravità alta: 11 da dossier 61 e 12 da dossier 63. | attuale |
 | [Piano di test per l'utente (dossier 65)](fonti/65-piano-test-utente.md) | Piano in quattro fasi per passare dalla ricerca all'app. Nessun test richiede l'account Instagram o TikTok principale. | attuale |
 | [README della base di conoscenza (2026-12-04): lezioni apprese](fonti/README-knowledge-2026-12-04.md) | Indice delle ricerche di dicembre 2026 (YouTube, social, nutrizione, Claude, video esercizi). Va letto prima di ogni nuova ricerca. | attuale |
+| [Business: mercato, concorrenti, costi e requisiti legali (ricerca del 2026-12-06)](fonti/business-mercato-2026-12-06.md) | Concorrenti principali: Google Health Coach (9,99 $/mese), MyFitnessPal Premium+ (99,99 $/anno, lista spesa solo con servizi USA), Fitbod (15,99 $/mese),… | attuale |
 | [Changelog della Divisione Social (2026-12-04)](fonti/changelog-2026-12-04.md) | Registro delle ondate di ricerca del 4 dicembre 2026, in ordine dalla più recente. Sono state fatte dodici ondate, dal brief v2 al brief v5. | attuale |
 | [Ecosistema Claude, costi AI e MCP (ricerca del 2026-12-03)](fonti/claude-costi-ecosistema.md) | Prezzi di Claude API per tre modelli, con cache e Batch API. Opus 5.5 ha effort predefinito `medium`. | attuale |
 | [Indice dei dossier della Divisione Social (2026-12-04)](fonti/indice-dossier-2026-12-04.md) | Mappa di tutti i dossier della Divisione Social: brief, dossier 01–65 (con 21a e 21b), watchlist e changelog. | attuale |

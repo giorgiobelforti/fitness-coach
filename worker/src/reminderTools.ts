@@ -159,7 +159,7 @@ export const COACH_TOOLS = [
 const DAY_NAMES = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
 const PREF_NAMES: Record<string, string> = {
   workout: 'Allenamento del giorno',
-  checkIn: 'Check-in con il coach',
+  checkIn: 'Revisione con il coach',
   mobility: 'Mobilità serale',
   coachReply: 'Risposta del coach',
 };

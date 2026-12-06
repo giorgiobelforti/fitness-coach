@@ -6,6 +6,7 @@ import { WAITROSE, WAITROSE_CHECKED } from '../shopping/stores/waitrose';
 import { getState, setState, useAppState } from '../store';
 import { fitMealsToStorePacks } from './Coach';
 import type { Tab } from '../App';
+import { t, td, tn } from '../i18n';
 
 type Row = ShoppingItem & { pack: PackChoice | null };
 
@@ -23,18 +24,21 @@ function isWasteRisk(r: Row): boolean {
 
 function leftoverLabel(r: Row): string {
   const p = r.pack!;
-  if (p.unit === 'pcs' && /\(tin\)/.test(p.product.key)) return `${p.leftover >= 0.75 ? 'most of a' : p.leftover >= 0.4 ? 'half a' : 'a bit of a'} tin of ${p.product.key.replace(' (tin)', '')}`;
-  if (p.unit === 'pcs') return `${Math.round(p.leftover)} × ${r.name}`;
-  return `${fmtQty(p.leftover, p.unit)} ${r.name}`;
+  if (p.unit === 'pcs' && /\(tin\)/.test(p.product.key)) {
+    const what = td(r.name).replace(/\s*\((scatola|scatoletta)\)/, '');
+    return t(p.leftover >= 0.75 ? 'shop.leftTinMost' : p.leftover >= 0.4 ? 'shop.leftTinHalf' : 'shop.leftTinBit', { what });
+  }
+  if (p.unit === 'pcs') return `${Math.round(p.leftover)} × ${td(r.name)}`;
+  return `${fmtQty(p.leftover, p.unit)} ${td(r.name)}`;
 }
 
 function listToText(list: ShoppingList, rows: Row[], waitrose: boolean): string {
-  const lines = [`Shopping list ${list.startDate} → ${list.endDate}${waitrose ? ' (Waitrose)' : ''}`];
+  const lines = [`${t('shop.listTitle')} ${prettyDate(list.startDate)} → ${prettyDate(list.endDate)}${waitrose ? ' (Waitrose)' : ''}`];
   for (const a of list.aisles) {
-    lines.push('', a.aisle.toUpperCase());
+    lines.push('', td(a.aisle).toUpperCase());
     for (const it of a.items) {
       const r = rows.find((x) => x.key === it.key)!;
-      lines.push(r.pack && !r.pack.product.notSold ? `☐ ${r.pack.product.product} – ${describePacks(r.pack)}` : `☐ ${it.name} – ${it.amount}`);
+      lines.push(r.pack && !r.pack.product.notSold ? `☐ ${r.pack.product.product} – ${describePacks(r.pack)}` : `☐ ${td(it.name)} – ${it.amount}`);
     }
   }
   return lines.join('\n');
@@ -65,7 +69,7 @@ export function Shop({ go }: { go: (t: Tab) => void }) {
     if (!r.pack) return;
     const p = r.pack.product;
     const answer = prompt(
-      `Pack size(s) for "${p.product}" in ${p.unit}.\nSeparate several sizes with commas (e.g. 250, 500).`,
+      t('shop.packPrompt', { product: p.product, unit: p.unit === 'pcs' ? 'pezzi' : p.unit }),
       p.sizes.join(', '),
     );
     if (answer === null) return;
@@ -85,7 +89,7 @@ export function Shop({ go }: { go: (t: Tab) => void }) {
     const text = listToText(list, rows, waitrose);
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Shopping list', text });
+        await navigator.share({ title: t('shop.listTitle'), text });
         return;
       }
     } catch {
@@ -115,17 +119,17 @@ export function Shop({ go }: { go: (t: Tab) => void }) {
         <p className="muted">
           {prettyDate(list.startDate)} → {prettyDate(list.endDate)}
         </p>
-        <h1>Shopping</h1>
+        <h1>{t('shop.title')}</h1>
       </header>
 
       <div className="card store-card row between">
         <div>
-          <b>{waitrose ? '🛒 Waitrose' : '🛒 Any shop'}</b>
-          <div className="muted small">{waitrose ? 'Whole packs · tap a size to correct it' : 'Plain quantities'}</div>
+          <b>{waitrose ? '🛒 Waitrose' : t('shop.anyShop')}</b>
+          <div className="muted small">{waitrose ? t('shop.waitroseHint') : t('shop.plainHint')}</div>
         </div>
         <div className="seg">
           <button type="button" className={!waitrose ? 'sel' : ''} onClick={() => setState({ shoppingStore: 'generic' })}>
-            Any
+            {t('shop.any')}
           </button>
           <button type="button" className={waitrose ? 'sel' : ''} onClick={() => setState({ shoppingStore: 'waitrose' })}>
             Waitrose
@@ -136,47 +140,51 @@ export function Shop({ go }: { go: (t: Tab) => void }) {
       <div className="row gap wrap">
         <div className="seg">
           <button type="button" className={startOffset === 0 ? 'sel' : ''} onClick={() => setStartOffset(0)}>
-            From today
+            {t('shop.fromToday')}
           </button>
           <button type="button" className={startOffset === 1 ? 'sel' : ''} onClick={() => setStartOffset(1)}>
-            From tomorrow
+            {t('shop.fromTomorrow')}
           </button>
         </div>
         <button type="button" className="btn" onClick={share}>
-          {copied ? 'Copied ✓' : 'Share / copy'}
+          {copied ? t('shop.copied') : t('shop.share')}
         </button>
       </div>
 
       <p className="muted small">
-        Everything for 4 days of meals (plan days {list.days.map((d) => s.plan.mealPlan[d.mealDay]?.day).join(', ')})
-        {s.servings > 1 ? `, ×${s.servings} servings` : ''}. {checkedCount}/{list.totalItems} in the basket.
+        {t('shop.summary', {
+          days: list.days.map((d) => s.plan.mealPlan[d.mealDay]?.day).join(', '),
+          servings: s.servings > 1 ? t('shop.servings', { n: s.servings }) : '',
+          checked: checkedCount,
+          total: list.totalItems,
+        })}
       </p>
 
       {waitrose && leftovers.length > 0 && (
         <div className="card leftovers">
-          <h3>♻️ Leftovers with whole packs</h3>
+          <h3>{t('shop.leftoversTitle')}</h3>
           <ul>
             {leftovers.map((r) => (
               <li key={r.key}>{leftoverLabel(r)}</li>
             ))}
           </ul>
-          <p className="muted small">Freeze what keeps, or let the coach rework the meals so these packs are used up.</p>
+          <p className="muted small">{t('shop.leftoversText')}</p>
           <button type="button" className="btn primary" onClick={fitMeals}>
-            🛠️ Fit meals to Waitrose packs
+            {t('shop.fitMeals')}
           </button>
         </div>
       )}
 
       {list.aisles.map((a) => (
         <section key={a.aisle} className="card aisle">
-          <h3>{a.aisle}</h3>
+          <h3>{td(a.aisle)}</h3>
           {a.items.map((it) => {
             const r = rows.find((x) => x.key === it.key)!;
             const on = !!s.shopChecked[ck(it.key)];
             const p = r.pack;
             return (
               <div key={it.key} className={`shop-item ${on ? 'on' : ''}`}>
-                <button type="button" className={`check small ${on ? 'on' : ''}`} onClick={() => toggle(it.key)} aria-label="In basket">
+                <button type="button" className={`check small ${on ? 'on' : ''}`} onClick={() => toggle(it.key)} aria-label={t('shop.inBasket')}>
                   {on ? '✓' : ''}
                 </button>
                 <button type="button" className="shop-name" onClick={() => toggle(it.key)}>
@@ -185,24 +193,24 @@ export function Shop({ go }: { go: (t: Tab) => void }) {
                       <span className="shop-product">{p.product.product}</span>
                       <span className="muted small">
                         {' '}
-                        need {fmtQty(p.need, p.unit)}
-                        {p.leftover > 0.01 && !p.product.loose ? ` · ${fmtQty(p.leftover, p.unit)} left` : ''}
-                        {PANTRY_AISLES.has(it.aisle) ? ' · pantry, lasts longer' : ''}
+                        {t('shop.need', { q: fmtQty(p.need, p.unit) })}
+                        {p.leftover > 0.01 && !p.product.loose ? t('shop.left', { q: fmtQty(p.leftover, p.unit) }) : ''}
+                        {PANTRY_AISLES.has(it.aisle) ? t('shop.pantry') : ''}
                       </span>
                     </>
                   ) : (
                     <>
-                      {it.name}
+                      {td(it.name)}
                       <span className="muted small">
                         {' '}
-                        · {it.usedIn.length} meal{it.usedIn.length > 1 ? 's' : ''}
-                        {p?.product.notSold ? ` · ${p.product.notSold}` : waitrose ? ' · check size in store' : ''}
+                        · {tn(it.usedIn.length, 'shop.meals_one', 'shop.meals_other')}
+                        {p?.product.notSold ? ` · ${p.product.notSold}` : waitrose ? t('shop.checkInStore') : ''}
                       </span>
                     </>
                   )}
                 </button>
                 {p && !p.product.notSold ? (
-                  <button type="button" className="shop-amt pack" onClick={() => editPack(r)} title="Correct the pack size">
+                  <button type="button" className="shop-amt pack" onClick={() => editPack(r)} title={t('shop.correctPack')}>
                     {describePacks(p)}
                   </button>
                 ) : (
@@ -214,7 +222,7 @@ export function Shop({ go }: { go: (t: Tab) => void }) {
         </section>
       ))}
       <p className="muted small center">
-        {waitrose ? `Pack sizes: ${WAITROSE_CHECKED}. Tap a size to correct it — your corrections are kept.` : 'Tip: tins (pcs) and fruit are rounded up to whole items.'}
+        {waitrose ? t('shop.footerWaitrose', { checked: WAITROSE_CHECKED }) : t('shop.footerPlain')}
       </p>
     </div>
   );

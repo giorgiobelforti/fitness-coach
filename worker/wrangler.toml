@@ -3,12 +3,23 @@ main = "src/index.ts"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 
+# L'app (PWA) è servita dallo stesso Worker: stesso indirizzo del server, niente CORS.
+# La build parte da sola a ogni deploy e finisce nel bundle (dist-cf/app-files.json, vedi worker/src/appHost.ts).
+[build]
+command = "npm --prefix .. run build:cf"
+
 [triggers]
 crons = ["* * * * *"]
 
 [[durable_objects.bindings]]
 name = "COACH"
 class_name = "CoachDO"
+
+# Copie di revisione dei video generati (solo atleta inventato), lette con l'API D1 dell'account.
+[[d1_databases]]
+binding = "REVIEW"
+database_name = "fitness-coach-review"
+database_id = "fdd1e4c1-6332-4a31-a260-b90c79d40c30"
 
 [[migrations]]
 tag = "v1"

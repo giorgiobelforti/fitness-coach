@@ -16,6 +16,7 @@ import { logSummary } from '../coach/prompts';
 import { daysBetween, isoDate } from '../dates';
 import { getState, savePlan, setState, useAppState, type ChatMessage } from '../store';
 import type { Tab } from '../App';
+import { t, td } from '../i18n';
 
 // ---- coach session state that survives tab switches -----------------------
 interface CoachUI {
@@ -50,7 +51,12 @@ function savePlanEvent(plan: Plan) {
     role: 'assistant',
     event: true,
     at: now(),
-    content: `✅ **New plan saved: ${plan.title}**\n${plan.coachNotes}\n${changes.slice(0, 8).map((c) => `- ${c}`).join('\n')}\nNext check-in in ${plan.checkInDays} days. Your shopping list has been updated.`,
+    content: t('coach.planSaved', {
+      title: td(plan.title),
+      notes: td(plan.coachNotes),
+      changes: changes.slice(0, 8).map((c) => `- ${c}`).join('\n'),
+      days: plan.checkInDays,
+    }),
   });
 }
 
@@ -61,7 +67,7 @@ function savePlanEvent(plan: Plan) {
  */
 function pushChanges(changes: string[] | undefined) {
   if (!changes?.length) return;
-  const hint = getState().pushEnabled ? '' : '\nAttiva le notifiche in ⚙️ → Notifiche per riceverli su questo iPhone.';
+  const hint = getState().pushEnabled ? '' : t('coach.notifHint');
   push({ role: 'assistant', event: true, at: now(), content: changes.map((c) => `- ${c}`).join('\n') + hint });
 }
 
@@ -80,7 +86,7 @@ export async function resumePendingJob() {
     if (r.planEdits?.length) setState((cur) => applyPlanEdits(cur, r.planEdits!));
     if (r.status === 'error') {
       pushChanges(r.changes);
-      throw new CoachError(r.error ?? 'Coach error');
+      throw new CoachError(r.error ?? t('coach.error'));
     }
     const result = { text: r.text, stopReason: r.stopReason };
     if (job.kind === 'reply') {
@@ -136,8 +142,7 @@ export async function fitMealsToStorePacks() {
   if (ui.busy !== 'idle' || getState().pendingJob) return;
   push({
     role: 'user',
-    content:
-      'I shop at Waitrose. Please adjust my 4-day meal plan so every ingredient uses whole Waitrose packs, with no small leftovers. Keep my training, mobility, goals and calorie/macro targets the same.',
+    content: t('coach.waitroseMessage'),
     at: now(),
   });
   await build();
@@ -199,9 +204,7 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
 
   const startCheckIn = () =>
     send(
-      s.isDefaultPlan
-        ? "Hi Coach! I'm new here. Let's set up my goals and build my training, yoga/mobility and nutrition plan."
-        : `Hi Coach, time for my check-in.\n\n${logSummary(s)}`,
+      s.isDefaultPlan ? t('coach.firstMessage') : t('coach.reviewMessage', { summary: logSummary(s) }),
     );
 
   const userTurns = s.chat.filter((m) => m.role === 'user' && !m.event).length;
@@ -210,22 +213,14 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
     return (
       <div className="view">
         <header className="page-head">
-          <h1>Coach</h1>
+          <h1>{t('coach.title')}</h1>
         </header>
         <div className="card">
-          <h3>🔑 Connect your coach</h3>
-          <p>
-            Your coach runs on Claude. To chat, add your own Anthropic API key – it’s stored only on this phone and
-            used only to talk to Anthropic.
-          </p>
-          <ol>
-            <li>Go to console.anthropic.com → sign in → Billing (add a few dollars of credit).</li>
-            <li>API Keys → Create key → copy it.</li>
-            <li>Paste it in Settings here.</li>
-          </ol>
-          <p className="muted small">A typical check-in costs a few cents. Until then you can use the starter plan.</p>
+          <h3>{t('coach.inactiveTitle')}</h3>
+          <p>{t('coach.inactiveText')}</p>
+          <p className="muted small">{t('coach.inactiveHint')}</p>
           <button type="button" className="btn primary" onClick={() => go('settings')}>
-            Open Settings
+            {t('coach.openSettings')}
           </button>
         </div>
       </div>
@@ -236,22 +231,19 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
     <div className="view coach">
       <header className="page-head row between">
         <div>
-          <p className="muted">{s.isDefaultPlan ? 'Onboarding' : dueIn <= 0 ? 'Check-in due' : `Next check-in in ${dueIn}d`}</p>
-          <h1>Coach</h1>
+          <p className="muted">{s.isDefaultPlan ? t('coach.onboarding') : dueIn <= 0 ? t('coach.reviewDue') : t('coach.reviewIn', { n: dueIn })}</p>
+          <h1>{t('coach.title')}</h1>
         </div>
         <div className="row gap">
-        <button type="button" className="btn ghost small" onClick={() => go('library')}>
-          📚 Biblioteca
-        </button>
         {s.chat.length > 0 && (
           <button
             type="button"
             className="btn ghost small"
             onClick={() => {
-              if (confirm('Clear the chat history? (Your plan and profile are kept.)')) setState({ chat: [] });
+              if (confirm(t('coach.clearConfirm'))) setState({ chat: [] });
             }}
           >
-            Clear
+            {t('coach.clear')}
           </button>
         )}
         </div>
@@ -261,7 +253,7 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
         {s.chat.length === 0 && (
           <div className="bubble assistant">
             <p>
-              Hey! I’m your coach. {s.isDefaultPlan ? 'Let’s get to know each other so I can build your plan – training, yoga & mobility, and food.' : 'Ready for a check-in, or got a question?'}
+              {t('coach.hello')} {s.isDefaultPlan ? t('coach.helloNew') : t('coach.helloBack')}
             </p>
           </div>
         )}
@@ -276,11 +268,11 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
         {u.busy === 'build' && (
           <div className="bubble assistant event">
             <p>
-              🛠️ Building your plan… {u.buildChars > 0 ? `${Math.round(u.buildChars / 1000)}k characters written` : 'thinking it through'}
+              {t('coach.building', { what: u.buildChars > 0 ? t('coach.buildingChars', { n: Math.round(u.buildChars / 1000) }) : t('coach.buildingThinking') })}
             </p>
             <p className="muted small">
-              This takes 1–3 minutes.{' '}
-              {serverReady() ? 'You can lock your phone – you’ll get a notification when it’s ready.' : 'Keep the app open.'}
+              {t('coach.buildingTime')}{' '}
+              {serverReady() ? t('coach.buildingLock') : t('coach.buildingKeepOpen')}
             </p>
           </div>
         )}
@@ -291,12 +283,12 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
       <div className="chat-actions">
         {s.chat.length === 0 || (dueIn <= 0 && userTurns === 0) ? (
           <button type="button" className="btn primary" disabled={u.busy !== 'idle' || !!s.pendingJob} onClick={startCheckIn}>
-            {s.isDefaultPlan ? 'Start onboarding' : 'Start check-in'}
+            {s.isDefaultPlan ? t('coach.startOnboarding') : t('coach.startReview')}
           </button>
         ) : null}
         {userTurns >= 2 && (
           <button type="button" className="btn accent" disabled={u.busy !== 'idle' || !!s.pendingJob} onClick={build}>
-            🛠️ Build my plan
+            {t('coach.buildPlan')}
           </button>
         )}
       </div>
@@ -311,7 +303,7 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
       >
         <textarea
           rows={1}
-          placeholder="Message your coach…"
+          placeholder={t('coach.placeholder')}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
@@ -322,7 +314,7 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
             }
           }}
         />
-        <button type="submit" className="btn primary" disabled={!draft.trim() || u.busy !== 'idle' || !!s.pendingJob}>
+        <button type="submit" className="btn primary" aria-label={t('coach.send')} disabled={!draft.trim() || u.busy !== 'idle' || !!s.pendingJob}>
           ↑
         </button>
       </form>

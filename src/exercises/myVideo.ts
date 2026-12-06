@@ -2,6 +2,7 @@
 // a pezzi e in IndexedDB sul telefono, così si vede anche offline.
 import { useEffect, useState } from 'react';
 import { call, rawFetch, serverReady } from '../server';
+import { parseSheetsIndex } from '../apiSchemas';
 
 const DB = 'fitness-coach-videos';
 const STORE = 'videos';
@@ -40,8 +41,8 @@ let index: Promise<Record<string, number> | null> | null = null;
 function serverIndex(): Promise<Record<string, number> | null> {
   if (!index)
     index = serverReady()
-      ? call<{ videos?: Record<string, number> }>('/library/sheets')
-          .then((r) => r.videos ?? {})
+      ? call<unknown>('/library/sheets')
+          .then((r) => parseSheetsIndex(r).videos)
           .catch(() => {
             index = null;
             return null;

@@ -2,13 +2,10 @@
 // Salvate sul server (backup) e in IndexedDB sul telefono (per l'uso offline).
 import { useEffect, useState } from 'react';
 import { call, serverReady } from '../server';
+import { parseFrames, type Frame } from '../apiSchemas';
 
-export interface Frame {
-  idx: number;
-  label: string;
-  data: string; // data URL
-  updatedAt: number;
-}
+export type { Frame };
+
 
 const DB = 'fitness-coach-frames';
 const STORE = 'frames';
@@ -53,12 +50,12 @@ export function useFrames(key: string | null): Frame[] {
     let alive = true;
     const load = async (fromServer: boolean) => {
       const local = await idbGet(key);
-      if (alive && local) setFrames(local);
+      if (alive && Array.isArray(local)) setFrames(parseFrames({ frames: local }));
       if (!fromServer || !serverReady()) return;
       try {
-        const r = await call<{ frames: Frame[] }>(`/library/frames?key=${encodeURIComponent(key)}`);
-        await idbSet(key, r.frames);
-        if (alive) setFrames(r.frames);
+        const frames = parseFrames(await call<unknown>(`/library/frames?key=${encodeURIComponent(key)}`));
+        await idbSet(key, frames);
+        if (alive) setFrames(frames);
       } catch {
         /* offline */
       }

@@ -1,4 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
+import { getTransfer, putTransfer } from './transfer';
+import { serveApp, type AppFiles } from './appHost';
+// La build dell'app (npm run build:cf, lanciata da wrangler prima di ogni deploy: vedi [build] in wrangler.toml).
+// @ts-ignore: il file esiste solo dopo la build, non nei test e nel typecheck
+import appFilesJson from '../../dist-cf/app-files.json';
+const APP_FILES = appFilesJson as unknown as AppFiles;
 import Anthropic from '@anthropic-ai/sdk';
 import type { BetaMessageParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { buildPushPayload, type PushSubscription } from '@block65/webcrypto-web-push';
@@ -39,6 +45,8 @@ export interface Env {
   GEMINI_BASE_URL?: string;
   YOUTUBE_BASE_URL?: string;
   APIFY_BASE_URL?: string;
+  /** D1 privato: copie di revisione dei video generati con l'atleta inventato (vedi libraryStore.saveReview). */
+  REVIEW?: D1Database;
 }
 
 interface Job {
@@ -85,6 +93,7 @@ export class CoachDO extends DurableObject<Env> {
       youtubeBase: this.env.YOUTUBE_BASE_URL,
       apifyBase: this.env.APIFY_BASE_URL,
     });
+    this._lib.reviewDb = this.env.REVIEW;
     return this._lib;
   }
 
@@ -272,6 +281,16 @@ export class CoachDO extends DurableObject<Env> {
     if (path.startsWith('/library')) {
       const r = await this.libraryRoute(path, req, url, body);
       if (r) return r;
+    }
+
+    // Trasloco dei dati del telefono dal vecchio indirizzo dell'app (vedi transfer.ts)
+    if (path === '/transfer' && req.method === 'POST') {
+      const r = putTransfer(this.ctx.storage.sql, body?.items);
+      return 'code' in r ? json(r) : json(r, 400);
+    }
+    if (path === '/transfer' && req.method === 'GET') {
+      const items = getTransfer(this.ctx.storage.sql, url.searchParams.get('code') ?? '');
+      return items ? json({ items }) : json({ error: 'codice scaduto o non valido' }, 404);
     }
 
     if (path === '/settings' && req.method === 'PUT') {
@@ -604,9 +623,15 @@ export default {
     const cors = corsHeaders(req, env);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(req.url);
+    const app = serveApp(req, APP_FILES); // file dell'app (PWA) dal bundle del Worker
     let res: Response;
-    if (url.pathname === '/health') {
+    if (app) {
+      res = app;
+    } else if (url.pathname === '/health') {
       res = json({ ok: true });
+    } else if (url.pathname === '/transfer' && req.method === 'GET') {
+      // senza token: il codice casuale (128 bit, 24 ore) è la chiave
+      res = await env.COACH.get(env.COACH.idFromName('main')).fetch(req);
     } else {
       const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
       // ADMIN_TOKEN (facoltativo) vale solo per la Biblioteca: niente accesso ai dati personali
