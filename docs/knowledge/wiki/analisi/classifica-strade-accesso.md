@@ -80,3 +80,6 @@ Il costo è 0 € salvo dove indicato. Le cifre con [NV] sono da verificare. La 
 - Concetti: [opt-out TDM](../concetti/opt-out-tdm.md), [termini e rischi legali](../concetti/termini-e-rischi-legali.md), [via del consenso](../concetti/via-del-consenso.md), [profilo dedicato](../concetti/profilo-dedicato.md), [blocco IP datacenter](../concetti/blocco-ip-datacenter.md)
 - Entità: [Gemini](../entita/gemini.md), [Apify](../entita/apify.md), [Workers AI](../entita/workers-ai.md), [Make](../entita/make.md), [Windsor.ai](../entita/windsor-ai.md), [YouTube](../entita/youtube.md), [Instagram](../entita/instagram.md), [TikTok](../entita/tiktok.md), [PC Windows](../entita/pc-windows.md), [comando rapido iOS](../entita/comando-rapido-ios.md)
 - Fonti wiki: [61](../fonti/61-revisione-brief-v3.md), [63](../fonti/63-revisione-brief-v4.md), [64](../fonti/64-verifica-brief-v5.md), [65](../fonti/65-piano-test-utente.md), [58](../fonti/58-gemini-a-pagamento-guida.md), [45](../fonti/45-apify-attori-confronto.md), [28](../fonti/28-windows-piano-b.md), [55](../fonti/55-profilo-dedicato-guida.md)
+
+## Altre strade esaminate e scartate
+Archivi pubblici ([51](../fonti/51-archivi-pubblici.md)), altre piattaforme video ([52](../fonti/52-altre-piattaforme-video.md)), Rumble e Dailymotion ([53](../fonti/53-rumble-dailymotion.md)).

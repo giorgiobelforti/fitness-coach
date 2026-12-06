@@ -6,7 +6,7 @@ stato: attuale
 ---
 # Strategia social – AI × Instagram/TikTok (ex brief del capo divisione, v5)
 
-> I riferimenti a due cifre (es. `05`, `21a`) indicano i dossier: sintesi in [../fonti/](../fonti/), originali in [../../raw/divisione-social/](../../raw/divisione-social/). Dal 2026-12-06 questa pagina è la versione viva del brief: si aggiorna con ogni ingest.
+> I riferimenti a due cifre (es. `05`, `21a`) indicano i dossier: sintesi in [../fonti/](../fonti/), originali in [../../raw/divisione-social/](../../raw/divisione-social/). Dal 2026-12-06 questa pagina è la versione viva del brief: si aggiorna con ogni ingest. Sintesi generale in [panoramica](../panoramica.md); elenco dei dossier originali in [indice-dossier](../fonti/indice-dossier-2026-12-04.md); dubbi aperti in [contraddizioni-aperte](contraddizioni-aperte.md).
 
 Aggiornato il **2026-12-04**, v2. Lavoro svolto:
 - ondate 1, 2, 2-bis, 3 e 3-bis: 39 incarichi a ricercatori Haiku;

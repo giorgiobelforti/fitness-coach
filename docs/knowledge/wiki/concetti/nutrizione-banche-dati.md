@@ -59,3 +59,5 @@ stato: da-verificare
 - Analisi e operativi: [Creator](../creator.md), [Costi](../costi.md), [Roadmap](../roadmap.md), [Strategia social](../analisi/strategia-social.md)
 - Pagine fonte: [43](../fonti/43-fonti-nutrizione-ricette.md), [59](../fonti/59-qualita-consigli-griglia.md), [61](../fonti/61-revisione-brief-v3.md)
 - Grezze: [nutrizione-spesa.md](../../raw/ricerche-2026-12/nutrizione-spesa.md), [43-fonti-nutrizione-ricette.md](../../raw/divisione-social/43-fonti-nutrizione-ricette.md)
+
+Vedi anche la sintesi della ricerca del 3 dicembre: [nutrizione-spesa](../fonti/nutrizione-spesa.md).

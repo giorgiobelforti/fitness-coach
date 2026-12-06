@@ -38,3 +38,11 @@ Riserve: Rhiannon Lambert (UK), Dr Spencer Nadolsky, The Good Bite, Stealth Heal
 - Nicola Sorrentino: kit dieta sponsorizzato criticato da ANSISA.
 - Remington James, Will Tennyson: intrattenimento o swap ultra-processati.
 - Daniele Esposito: programma a pagamento, credenziali non verificate.
+
+## Fonti sui creator (wiki)
+- Scoperta e watchlist: [08](fonti/08-scoperta-watchlist.md)
+- Creator solo Instagram: [22](fonti/22-creator-solo-instagram.md)
+- Nuovi creator internazionali: [23](fonti/23-nuovi-creator-internazionali.md); coach YouTube internazionali: [29](fonti/29-coach-youtube-internazionali.md)
+- Creator e coach italiani: [24](fonti/24-nuovi-creator-italiani.md), [30](fonti/30-coach-youtube-italiani.md)
+- Nutrizione: [43](fonti/43-fonti-nutrizione-ricette.md); siti ufficiali: [54](fonti/54-siti-ufficiali-creator.md)
+- Qualità dei consigli: [qualita-dei-consigli](concetti/qualita-dei-consigli.md)

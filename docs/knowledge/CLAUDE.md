@@ -60,7 +60,7 @@ Questo file è lo **schema**: lo leggono tutte le sessioni e gli agenti che lavo
 2. Leggila e scrivi `wiki/fonti/<nome>.md`: sintesi, dati chiave, [V]/[NV].
 3. Aggiorna **tutte** le pagine di entità, concetti e analisi toccate (spesso 5–15). Aggiorna `aggiornato:` e `fonti:`. Dove la nuova fonte contraddice una pagina, scrivilo nella sezione "Contraddizioni".
 4. Crea le pagine mancanti per le entità e i concetti nuovi.
-5. Aggiorna `wiki/index.md`. Se cambiano costi, creator o decisioni, aggiorna anche `costi.md`, `creator.md`, `roadmap.md` e `panoramica.md`.
+5. Rigenera `wiki/index.md` con `python3 tools/genera_indice.py`. Se cambiano costi, creator o decisioni, aggiorna anche `costi.md`, `creator.md`, `roadmap.md` e `panoramica.md`.
 6. Aggiungi in fondo a `wiki/log.md`: `## [AAAA-MM-GG] ingest | <titolo fonte>` con 1–3 righe su cosa è cambiato.
 7. Fai il commit.
 
@@ -79,7 +79,7 @@ Controlla e correggi:
 - [NV] vecchi che una ricerca potrebbe chiudere;
 - `index.md` non allineato ai file.
 
-Registra `## [data] lint | <esito>` e proponi nuove domande o fonti.
+Strumento: `python3 tools/genera_indice.py` (da `docs/knowledge/`) rigenera `wiki/index.md` e segnala link rotti e pagine orfane. Le contraddizioni aperte si tengono in `wiki/analisi/contraddizioni-aperte.md`. Registra `## [data] lint | <esito>` e proponi nuove domande o fonti.
 
 ### Formato del log
 ```

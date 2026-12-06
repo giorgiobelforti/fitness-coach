@@ -48,3 +48,9 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 
 ## [2026-12-06] decisione | L'utente attiva Gemini API a pagamento
 - Motivi: il free tier di `gemini-3.8-flash` è limitato a 20 richieste/giorno (errore 429 `generate_content_free_tier_requests`) e la clausola "solo Paid Services" vale per SEE/UK. Stima ≈2–3 $/mese. Vedi `costi.md`, [`gemini-free-tier-ue`](concetti/gemini-free-tier-ue.md) e [`gemini`](entita/gemini.md).
+
+## [2026-12-06] ingest | Compilazione iniziale della wiki da tutte le fonti grezze
+- 74 pagine in `fonti/` (una per fonte), 26 pagine in `entita/`, 19 in `concetti/`, 6 in `analisi/` + [panoramica](panoramica.md) e indice generato da `tools/genera_indice.py`.
+
+## [2026-12-06] lint | 130 pagine, 0 link rotti, 0 orfane; 24 contraddizioni raccolte
+- Dettaglio in [contraddizioni-aperte](analisi/contraddizioni-aperte.md). Corretta in `costi.md` la voce "Mac" (l'utente ha un PC Windows).
