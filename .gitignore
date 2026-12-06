@@ -33,3 +33,6 @@ dist-e2e
 e2e/screenshots/
 e2e/test-results/
 .claude/worktrees/
+
+# Build dell app per Cloudflare (servita dal Worker)
+dist-cf

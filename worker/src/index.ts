@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
+import { codeFromManifestRequest, getTransfer, manifestWithCode, putTransfer } from './transfer';
 import Anthropic from '@anthropic-ai/sdk';
 import type { BetaMessageParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 import { buildPushPayload, type PushSubscription } from '@block65/webcrypto-web-push';
@@ -28,6 +29,8 @@ export interface Env {
   VAPID_PRIVATE_KEY: string;
   VAPID_SUBJECT: string;
   ALLOWED_ORIGINS: string;
+  /** I file dell'app (PWA) serviti dallo stesso Worker: vedi [assets] in wrangler.toml. */
+  ASSETS?: Fetcher;
   /** Optional, for local testing against a mock API */
   ANTHROPIC_BASE_URL?: string;
   /** Optional: library keys can also be set from the app (stored in the Durable Object). */
@@ -272,6 +275,16 @@ export class CoachDO extends DurableObject<Env> {
     if (path.startsWith('/library')) {
       const r = await this.libraryRoute(path, req, url, body);
       if (r) return r;
+    }
+
+    // Trasloco dei dati del telefono dal vecchio indirizzo dell'app (vedi transfer.ts)
+    if (path === '/transfer' && req.method === 'POST') {
+      const r = putTransfer(this.ctx.storage.sql, body?.items);
+      return 'code' in r ? json(r) : json(r, 400);
+    }
+    if (path === '/transfer' && req.method === 'GET') {
+      const items = getTransfer(this.ctx.storage.sql, url.searchParams.get('code') ?? '');
+      return items ? json({ items }) : json({ error: 'codice scaduto o non valido' }, 404);
     }
 
     if (path === '/settings' && req.method === 'PUT') {
@@ -607,6 +620,18 @@ export default {
     let res: Response;
     if (url.pathname === '/health') {
       res = json({ ok: true });
+    } else if (url.pathname === '/manifest.webmanifest' && env.ASSETS) {
+      // manifest della PWA con il codice del trasloco nello start_url (vedi transfer.ts)
+      const asset = await env.ASSETS.fetch(new Request(new URL('/manifest.webmanifest', url)));
+      const manifest = (await asset.json().catch(() => null)) as Record<string, unknown> | null;
+      res = manifest
+        ? new Response(JSON.stringify(manifestWithCode(manifest, codeFromManifestRequest(req))), {
+            headers: { 'content-type': 'application/manifest+json', 'cache-control': 'no-store' },
+          })
+        : asset;
+    } else if (url.pathname === '/transfer' && req.method === 'GET') {
+      // senza token: il codice casuale (128 bit, 24 ore) è la chiave
+      res = await env.COACH.get(env.COACH.idFromName('main')).fetch(req);
     } else {
       const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
       // ADMIN_TOKEN (facoltativo) vale solo per la Biblioteca: niente accesso ai dati personali

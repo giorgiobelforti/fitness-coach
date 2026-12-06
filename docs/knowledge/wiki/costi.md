@@ -87,3 +87,9 @@ Dettagli in [analisi/business.md](analisi/business.md) e `docs/azienda/audit-bus
 | Revisione legale iniziale | ≈ 1–3k £ una tantum | [M] |
 | Video "con il tuo volto" per utente | 35–50 $ per 77 esercizi; 5–10 $ per i soli esercizi del piano | da costi video sopra |
 - **Trascrizione integrale con Gemini** (misurata il 2026-12-06): uno Short di circa 1 minuto costa circa 3.000 token di input e 150 di output. L'intero canale di Mattia Pieri (1.184 video, in gran parte Shorts) costa pochi dollari; i video lunghi pesano circa 100 token al secondo a bassa risoluzione [NV]. Tetto della coda: 1.000 video al giorno (`tr:dailyCap`). Fonte: `raw/divisione-social/2026-12-06-test-mattia-pieri.md`.
+
+## CI GitHub Actions (CTO, 2026-12-06)
+- `verify.yml`: circa 4 minuti per push o PR su Linux. Repo pubblico: gratis senza limiti [V]. Repo privato (decisione S0): 2.000 minuti al mese gratis sul piano Free, cioè circa 500 corse al mese [NV]; oltre, 0,008 $/minuto [NV].
+
+## Hosting dell'app su Cloudflare (CTO, 2026-12-06)
+- App servita come static assets del Worker `fitness-coach-api`: le richieste ai file statici sono gratuite e illimitate, non contano nelle 100.000 richieste al giorno del piano Free [NV]. Solo `/manifest.webmanifest` e `/transfer` passano dal Worker. Costo aggiunto: 0 €.

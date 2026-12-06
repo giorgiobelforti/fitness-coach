@@ -99,3 +99,14 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 ## [2026-12-06] decisione | Le chiavi dei servizi sono dell'azienda, non del cliente
 - L'utente: l'app sarà dei clienti, che non devono avere una chiave Apify. Il token Apify (e in prospettiva Gemini e YouTube) va solo nei segreti del Worker.
 
+
+## [2026-12-06] decisione | S1–S3 del CTO: rete di sicurezza, Worker riallineato a main, CI
+- Produzione riallineata: uniti in `main` i rami `claude/jolly-mendel-mgqi1d` e `claude/trascrizioni-creator` (già pubblicati), poi deploy da `main` (`0a1a343`). Tolta da `CLAUDE.md` la regola "unisci i rami claude/* prima del deploy", in contrasto con "deploy solo da main".
+- App: `ErrorBoundary` (schermate, allenamento, radice) e validazione scritta a mano delle risposte del server in `src/apiSchemas.ts` (zod scartato: ~50 kB in più nel bundle). `e2e/robustness.spec.ts` fallisce sul codice precedente e passa sul nuovo.
+- Worker: `UPDATE lib_sheets` spostato dopo il `CREATE` (test su database nuovo con `node:sqlite`, che richiede Node ≥ 22.13); via `VGDUMP`; modello di default `gemini-3.8-flash` (quello già scelto in produzione); timeout su tutte le fetch esterne della Biblioteca (120 s, Apify 300 s).
+- CI: `.github/workflows/verify.yml` (`npm ci` + `npm run verify`, ~4 minuti). Nei test e2e locali usare `E2E_PORT` diverso per sessione: con `reuseExistingServer` si rischia di provare il server di un'altra sessione.
+
+## [2026-12-06] decisione | S0: l'app si sposta sul Worker Cloudflare (static assets), trasloco dei dati via server
+- Scelta: **static assets dello stesso Worker** `fitness-coach-api` invece di Cloudflare Pages. Motivi: stesso indirizzo dell'API (niente CORS), il manifest con il codice del trasloco lo genera il Worker, un solo deploy da `main`, file statici gratis; Cloudflare indica i Workers static assets come strada consigliata per i nuovi progetti. La creazione di un progetto Pages è stata anche bloccata dai permessi di questa sessione. Contro: l'indirizzo contiene "api" e l'identificativo dell'account; con un dominio proprio (≈10 €/anno) si risolve.
+- Trasloco: il vecchio indirizzo carica il localStorage (`fitness-coach*`) con `POST /transfer` (token del server) e riceve un codice casuale da 128 bit valido 24 ore; il nuovo lo scarica con `GET /transfer?code=` **prima** di avviare lo store. Su iPhone l'app della schermata Home ha uno spazio dati separato da Safari: il codice finisce anche nello `start_url` del manifest, così la nuova icona ripete il trasloco al primo avvio. Immagini e video non si spostano: sono già sul server.
+- Limiti: le notifiche vanno riattivate con un tocco sulla nuova icona (permesso per origine); finché la vecchia icona esiste le notifiche possono arrivare doppie.

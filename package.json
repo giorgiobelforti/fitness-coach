@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:cf": "BASE_PATH=/ vite build --base / --outDir dist-cf",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",

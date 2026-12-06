@@ -15,6 +15,7 @@ import { resumePendingJob } from './views/Coach';
 import { startSync } from './server';
 import { setState } from './store';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { MoveBanner } from './components/MoveBanner';
 import { Icon, type IconName } from './components/Icons';
 
 startSync();
@@ -119,6 +120,7 @@ export default function App() {
       )}
       <main>
         <ErrorBoundary key={tab} onHome={() => go('today')}>
+        {tab === 'today' && <MoveBanner />}
         {tab === 'today' && <Today go={go} highlight={ack} />}
         {tab === 'train' && <Train />}
         {tab === 'train-mobility' && <Train initial="mobility" />}
