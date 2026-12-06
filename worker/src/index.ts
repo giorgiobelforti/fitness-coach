@@ -20,6 +20,7 @@ import { AREAS, SEARCH_LIBRARY_TOOL, libraryPromptNote, type Area } from './libr
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
   APP_TOKEN: string;
+  ADMIN_TOKEN?: string;
   VAPID_PUBLIC_KEY: string;
   VAPID_PRIVATE_KEY: string;
   VAPID_SUBJECT: string;
@@ -139,7 +140,16 @@ export class CoachDO extends DurableObject<Env> {
     }
     if (path === '/library/sheet' && req.method === 'GET') {
       const names = url.searchParams.getAll('name').filter(Boolean).slice(0, 10);
-      return json({ ok: true, sheet: lib.sheet(names) });
+      const sheet = lib.sheet(names);
+      // nessuna scheda: il server cerca da solo i video di tecnica dei trainer (nome della libreria, se c'è)
+      const research = sheet ? null : lib.requestResearch(names[1] || names[0] || '');
+      if (research?.queued) this.ctx.waitUntil(this.libraryTick());
+      return json({ ok: true, sheet, research: sheet ? null : lib.researchStatus(names[1] || names[0] || '') });
+    }
+    if (path === '/library/research' && req.method === 'POST') {
+      const r = lib.requestResearch(String(body?.name ?? ''), Date.now(), body?.force === true);
+      if (r.queued) this.ctx.waitUntil(this.libraryTick());
+      return json({ ok: true, ...r, status: lib.researchStatus(String(body?.name ?? '')) });
     }
     if (path === '/library/sheets' && req.method === 'GET') {
       return json({ ok: true, sheets: lib.sheetList(), frames: lib.frameCounts() });
@@ -522,7 +532,9 @@ export default {
       res = json({ ok: true });
     } else {
       const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-      if (!timingSafeEqual(token, env.APP_TOKEN ?? '')) {
+      // ADMIN_TOKEN (facoltativo) vale solo per la Biblioteca: niente accesso ai dati personali
+      const admin = !!env.ADMIN_TOKEN && url.pathname.startsWith('/library') && timingSafeEqual(token, env.ADMIN_TOKEN);
+      if (!admin && !timingSafeEqual(token, env.APP_TOKEN ?? '')) {
         res = json({ error: 'unauthorized' }, 401);
       } else {
         const stub = env.COACH.get(env.COACH.idFromName('main'));

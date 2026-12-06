@@ -4,6 +4,8 @@ import {
   SHEET_PROMPT,
   channelIdFromHtml,
   chooseFlashModel,
+  parseYoutubeSearch,
+  pickResearch,
   APIFY_INSTAGRAM,
   APIFY_TIKTOK,
   apifyInput,
@@ -83,6 +85,7 @@ export type ItemRow = {
   note: string | null;
   added_at: number;
   processed_at: number | null;
+  target?: string | null;
   tips?: number;
 };
 
@@ -133,6 +136,14 @@ export class Library {
       title TEXT NOT NULL DEFAULT '', published TEXT NOT NULL DEFAULT '', status TEXT NOT NULL,
       priority INTEGER NOT NULL DEFAULT 1, attempts INTEGER NOT NULL DEFAULT 0, error TEXT,
       summary TEXT, note TEXT, added_at INTEGER NOT NULL, processed_at INTEGER, duration_sec INTEGER)`);
+    try {
+      this.sql.exec('ALTER TABLE lib_items ADD COLUMN target TEXT');
+    } catch {
+      /* colonna già presente */
+    }
+    this.sql.exec('CREATE TABLE IF NOT EXISTS lib_research (ex_key TEXT PRIMARY KEY, name TEXT NOT NULL, requested_at INTEGER NOT NULL, done_at INTEGER, result TEXT)');
+    // prova richiesta dall'utente (dic 2026): la scheda completa dello squat con bilanciere
+    this.sql.exec(`INSERT OR IGNORE INTO lib_research (ex_key, name, requested_at) VALUES ('back squat', 'Back squat', 0)`);
     try {
       this.sql.exec('ALTER TABLE lib_items ADD COLUMN media TEXT');
     } catch {
@@ -411,6 +422,7 @@ export class Library {
     try {
       const cfg = await this.config();
       const keys = await this.keys();
+      log.push(...(await this.researchNext(now)));
       log.push(...(await this.discover(cfg, keys, now)));
       log.push(...(await this.discoverSocial(keys, now)));
       log.push(...(await this.processNext(cfg, keys, now)));
@@ -575,7 +587,7 @@ export class Library {
     const src = this.source(item.source_id);
     try {
       const lowRes = (item.duration_sec ?? 0) > 20 * 60;
-      const ctx = { creator: src?.name, title: item.title || undefined, note: item.note ?? undefined };
+      const ctx = { creator: src?.name, title: item.title || undefined, note: item.note ?? undefined, target: item.target ?? undefined };
       const analysis =
         item.platform === 'youtube' ? await this.analyzeYoutube(item.url, keys, ctx, lowRes) : await this.analyzeSocial(item as ItemRow & { media?: string | null }, keys, ctx);
       this.saveAnalysis(
@@ -676,6 +688,8 @@ export class Library {
       now,
       row.ex_key,
     );
+    // schede chieste con la ricerca mirata: il testo finisce nei log per controllarne la qualità (sono conoscenze pubbliche dei trainer)
+    if (this.sql.exec('SELECT 1 FROM lib_research WHERE ex_key = ?', row.ex_key).toArray().length) console.log(`library: SCHEDA COMPLETA ${row.ex_key}\n${JSON.stringify(sheet)}`);
     return [`Scheda ${sheet.nameIt}: ${entries.length} trainer`];
   }
 
@@ -822,6 +836,75 @@ export class Library {
     return next;
   }
 
+  // ---- ricerca mirata: i video di tecnica di un esercizio ---------------------------------
+
+  /** Chiede di preparare la scheda di un esercizio che non ce l'ha (al massimo una volta a settimana). */
+  requestResearch(name: string, now = Date.now(), force = false): { queued: boolean; status: string } {
+    const clean = name.replace(/\s+/g, ' ').trim().slice(0, 80);
+    const key = exerciseKey(clean);
+    if (key.length < 3) return { queued: false, status: 'nome non valido' };
+    const r = this.sql.exec<{ requested_at: number; done_at: number | null }>('SELECT requested_at, done_at FROM lib_research WHERE ex_key = ?', key).toArray()[0];
+    if (r && !force && now - r.requested_at < 7 * 24 * 3600_000) return { queued: false, status: r.done_at ? 'già cercato' : 'in coda' };
+    this.sql.exec(
+      `INSERT INTO lib_research (ex_key, name, requested_at) VALUES (?, ?, ?)
+       ON CONFLICT(ex_key) DO UPDATE SET name = excluded.name, requested_at = excluded.requested_at, done_at = NULL, result = NULL`,
+      key,
+      clean,
+      now,
+    );
+    return { queued: true, status: 'in coda' };
+  }
+
+  researchStatus(name: string): { name: string; requestedAt: number; doneAt: number | null; result: unknown } | null {
+    const r = this.sql
+      .exec<{ name: string; requested_at: number; done_at: number | null; result: string | null }>('SELECT * FROM lib_research WHERE ex_key = ?', exerciseKey(name))
+      .toArray()[0];
+    return r ? { name: r.name, requestedAt: r.requested_at, doneAt: r.done_at, result: r.result ? JSON.parse(r.result) : null } : null;
+  }
+
+  /** Cerca su YouTube i video di tecnica dei creator fidati e li mette in coda con priorità alta. */
+  private async researchNext(now: number): Promise<string[]> {
+    const job = this.sql
+      .exec<{ ex_key: string; name: string }>('SELECT ex_key, name FROM lib_research WHERE done_at IS NULL ORDER BY requested_at LIMIT 1')
+      .toArray()[0];
+    if (!job) return [];
+    const sources = this.sources().filter((s) => s.enabled && s.youtubeChannelId);
+    const trusted = new Map(sources.map((s) => [s.youtubeChannelId!, s]));
+    // una ricerca generica + una per i creator più adatti (forza/riabilitazione prima)
+    const queries = [`${job.name} technique how to`, ...sources.slice(0, 7).map((s) => `${s.name.replace(/\(.*?\)/g, '')} ${job.name}`)];
+    const found: ReturnType<typeof parseYoutubeSearch> = [];
+    let failures = 0;
+    for (const q of queries) {
+      const res = await this.fetcher(`${this.envKeys.youtubeBase ? `${this.envKeys.youtubeBase}/search` : 'https://www.youtube.com/results'}?search_query=${encodeURIComponent(q)}&hl=en&gl=US`, {
+        headers: { 'accept-language': 'en-US,en;q=0.9', cookie: 'CONSENT=YES+1; SOCS=CAI', 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' },
+      }).catch(() => null);
+      if (!res?.ok) {
+        failures++;
+        continue;
+      }
+      found.push(...parseYoutubeSearch(await res.text()));
+    }
+    const seen = new Set(this.sql.exec<{ id: string }>('SELECT id FROM lib_items').toArray().map((r) => r.id));
+    const picked = pickResearch(found, new Set(trusted.keys()), job.name, seen, 4);
+    // video già analizzati sullo stesso esercizio: tornano in coda solo se servono per il target
+    for (const v of picked) {
+      this.addItem({
+        id: `yt:${v.videoId}`,
+        platform: 'youtube',
+        url: `https://www.youtube.com/watch?v=${v.videoId}`,
+        sourceId: trusted.get(v.channelId)?.id ?? null,
+        title: v.title,
+        priority: 9,
+        status: 'queued',
+        durationSec: v.durationSec,
+      });
+      this.sql.exec('UPDATE lib_items SET target = ? WHERE id = ?', job.name, `yt:${v.videoId}`);
+    }
+    const result = { searched: queries.length, failures, results: found.length, picked: picked.map((v) => ({ id: v.videoId, title: v.title, creator: trusted.get(v.channelId)?.name })) };
+    this.sql.exec('UPDATE lib_research SET done_at = ?, result = ? WHERE ex_key = ?', now, JSON.stringify(result), job.ex_key);
+    return [`Ricerca "${job.name}": ${found.length} risultati, ${picked.length} video in coda (${picked.map((v) => trusted.get(v.channelId)?.name).join(', ')})${failures ? `, ${failures} ricerche fallite` : ''}`];
+  }
+
   // ---- Instagram e TikTok (Apify) -----------------------------------------------------
 
   private async apify(path: string, keys: LibraryKeys, init: RequestInit = {}): Promise<unknown> {
@@ -908,7 +991,7 @@ export class Library {
   }
 
   /** Scarica il video del post (se il link è scaduto lo riprende da Apify) e lo fa analizzare a Gemini. */
-  private async analyzeSocial(item: ItemRow & { media?: string | null }, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string }) {
+  private async analyzeSocial(item: ItemRow & { media?: string | null }, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string; target?: string }) {
     const platform = item.platform as SocialPlatform;
     let video = item.media ? await this.download(item.media, keys) : null;
     if (!video) {
@@ -982,7 +1065,7 @@ export class Library {
     return file.uri;
   }
 
-  async analyzeYoutube(url: string, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string }, lowRes = false) {
+  async analyzeYoutube(url: string, keys: LibraryKeys, ctx: { creator?: string; title?: string; note?: string; target?: string }, lowRes = false) {
     const body = await this.gemini(keys, geminiRequest(url, ANALYSIS_PROMPT(ctx), { lowRes }));
     const text = geminiText(body);
     if (!text) throw new Error('Gemini: risposta vuota (video privato, troppo lungo o bloccato?)');

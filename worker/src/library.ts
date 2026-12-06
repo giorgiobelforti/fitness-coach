@@ -201,8 +201,8 @@ export function pickVideos(videos: VideoInfo[], seen: Set<string>, n: number, ma
 
 // ---- Gemini ------------------------------------------------------------------------
 
-export const ANALYSIS_PROMPT = (ctx: { creator?: string; title?: string; note?: string }) => `You are building a knowledge base for a personal AI coach (strength training, mobility, yoga, nutrition).
-Watch this video${ctx.creator ? ` by ${ctx.creator}` : ''}${ctx.title ? ` titled "${ctx.title}"` : ''} and extract its practical, actionable knowledge, as a top coach would teach it.${ctx.note ? `\nThe user saved it with this note: "${ctx.note}".` : ''}
+export const ANALYSIS_PROMPT = (ctx: { creator?: string; title?: string; note?: string; target?: string }) => `You are building a knowledge base for a personal AI coach (strength training, mobility, yoga, nutrition).
+Watch this video${ctx.creator ? ` by ${ctx.creator}` : ''}${ctx.title ? ` titled "${ctx.title}"` : ''} and extract its practical, actionable knowledge, as a top coach would teach it.${ctx.note ? `\nThe user saved it with this note: "${ctx.note}".` : ''}${ctx.target ? `\nTARGET EXERCISE: this video was chosen to learn the technique of "${ctx.target}". Be exhaustive on it (setup, every step, cues, range of motion/depth, ALL the common mistakes with their fix, safety, a clean demo clip). If the video teaches it under a variant name (e.g. high-bar/low-bar), use EXACTLY "${ctx.target}" as the exercise name and put the variant name in aliases.` : ''}
 
 Return ONLY JSON with this shape:
 {
@@ -739,4 +739,88 @@ export function bytesToBase64(buf: ArrayBuffer): string {
   let s = '';
   for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
   return btoa(s);
+}
+
+// ---- ricerca dei video di tecnica per un esercizio --------------------------------------
+
+export interface SearchVideo extends VideoInfo {
+  channelId: string;
+  channelName: string;
+}
+
+/** Legge i risultati della pagina di ricerca YouTube (ytInitialData). */
+export function parseYoutubeSearch(html: string): SearchVideo[] {
+  const m = /var ytInitialData\s*=\s*(\{.+?\});\s*<\/script>/s.exec(html) ?? /ytInitialData"\]\s*=\s*(\{.+?\});/s.exec(html);
+  if (!m) return [];
+  let data: unknown;
+  try {
+    data = JSON.parse(m[1]);
+  } catch {
+    return [];
+  }
+  const out: SearchVideo[] = [];
+  const text = (t: unknown): string => {
+    const o = t as { simpleText?: string; runs?: { text?: string }[] } | undefined;
+    return o?.simpleText ?? (o?.runs ?? []).map((r) => r.text ?? '').join('');
+  };
+  const walk = (o: unknown, depth: number) => {
+    if (!o || typeof o !== 'object' || depth > 40) return;
+    if (Array.isArray(o)) {
+      for (const x of o) walk(x, depth + 1);
+      return;
+    }
+    const r = (o as Record<string, unknown>).videoRenderer as Record<string, unknown> | undefined;
+    if (r && typeof r.videoId === 'string') {
+      const owner = (r.ownerText ?? r.longBylineText) as { runs?: { text?: string; navigationEndpoint?: { browseEndpoint?: { browseId?: string } } }[] } | undefined;
+      const len = text(r.lengthText);
+      const parts = len.split(':').map(Number);
+      out.push({
+        videoId: r.videoId,
+        title: text(r.title),
+        published: text(r.publishedTimeText),
+        durationSec: len && parts.every((n) => Number.isFinite(n)) ? parts.reduce((a, n) => a * 60 + n, 0) : undefined,
+        views: Number(text(r.viewCountText).replace(/[^0-9]/g, '')) || undefined,
+        channelId: owner?.runs?.[0]?.navigationEndpoint?.browseEndpoint?.browseId ?? '',
+        channelName: owner?.runs?.[0]?.text ?? '',
+      });
+      return;
+    }
+    for (const v of Object.values(o)) walk(v, depth + 1);
+  };
+  walk(data, 0);
+  return out;
+}
+
+/** Quanto il titolo parla dell'esercizio cercato (0 = per niente). */
+export function titleMatch(title: string, exercise: string): number {
+  const t = ` ${normalize(title)} `;
+  const words = normalize(exercise)
+    .split(' ')
+    .filter((w) => w.length > 2 && !['with', 'the', 'and', 'con'].includes(w));
+  const core = words.filter((w) => !['barbell', 'dumbbell', 'cable', 'machine', 'bilanciere', 'manubri'].includes(w));
+  const hit = (w: string) => t.includes(` ${w} `) || t.includes(` ${w}s `) || t.includes(` ${w}ing `);
+  if (core.length && !core.some(hit)) return 0;
+  return words.filter(hit).length / Math.max(1, words.length);
+}
+
+/** Sceglie i video da analizzare: solo canali fidati, max 2 per creator, prima i tutorial. */
+export function pickResearch(videos: SearchVideo[], trusted: Set<string>, exercise: string, seen: Set<string>, n = 4): SearchVideo[] {
+  const uniq = new Map<string, SearchVideo>();
+  for (const v of videos) if (!uniq.has(v.videoId)) uniq.set(v.videoId, v);
+  const cands = [...uniq.values()]
+    .filter((v) => trusted.has(v.channelId) && !seen.has(`yt:${v.videoId}`))
+    .filter((v) => v.durationSec == null || (v.durationSec >= 20 && v.durationSec <= 25 * 60))
+    .map((v) => ({ v, m: titleMatch(v.title, exercise) }))
+    .filter((x) => x.m > 0)
+    .map((x) => ({ ...x, s: x.m * 10 + videoScore(x.v) }))
+    .sort((a, b) => b.s - a.s);
+  const per = new Map<string, number>();
+  const out: SearchVideo[] = [];
+  for (const { v } of cands) {
+    if ((per.get(v.channelId) ?? 0) >= 2) continue;
+    per.set(v.channelId, (per.get(v.channelId) ?? 0) + 1);
+    out.push(v);
+    if (out.length >= n) break;
+  }
+  return out;
 }

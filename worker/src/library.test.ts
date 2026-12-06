@@ -212,3 +212,20 @@ describe('instagram & tiktok via apify', () => {
     expect(picked.map((p) => p.id)).toEqual(['ig:4']);
   });
 });
+
+describe('exercise research on YouTube', () => {
+  it('parses search results and keeps trusted tutorials', async () => {
+    const { parseYoutubeSearch, pickResearch, titleMatch } = await import('./library');
+    const vr = (id: string, title: string, ch: string, len: string) => ({
+      videoRenderer: { videoId: id, title: { runs: [{ text: title }] }, lengthText: { simpleText: len }, ownerText: { runs: [{ text: ch, navigationEndpoint: { browseEndpoint: { browseId: ch } } }] } },
+    });
+    const data = { contents: { list: [vr('aaaaaaaaaaa', 'How To Squat With Perfect Form', 'UCtrust', '12:30'), vr('bbbbbbbbbbb', 'Squat tips', 'UCrandom', '5:00'), vr('ccccccccccc', 'Best bench press', 'UCtrust', '8:00'), vr('ddddddddddd', 'High bar back squat fix', 'UCtrust', '1:05:00')] } };
+    const html = `<script>var ytInitialData = ${JSON.stringify(data)};</script>`;
+    const v = parseYoutubeSearch(html);
+    expect(v).toHaveLength(4);
+    expect(v[0]).toMatchObject({ videoId: 'aaaaaaaaaaa', channelId: 'UCtrust', durationSec: 750 });
+    expect(titleMatch('Best bench press', 'Back squat')).toBe(0);
+    expect(titleMatch('How To Squat With Perfect Form', 'Back squat')).toBeGreaterThan(0);
+    expect(pickResearch(v, new Set(['UCtrust']), 'Back squat', new Set()).map((x) => x.videoId)).toEqual(['aaaaaaaaaaa']);
+  });
+});
