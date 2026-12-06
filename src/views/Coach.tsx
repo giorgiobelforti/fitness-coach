@@ -10,7 +10,8 @@ import {
   replyFromResult,
 } from '../coach/client';
 import { ServerError, adoptServerReminders, newJobId, serverReady, submitJob, waitForJob } from '../server';
-import type { Plan } from '../planSchema';
+import { planWarnings, type Plan } from '../planSchema';
+import { profileNutrition, targetDeviationWarnings } from '../nutrition/profile';
 import { applyPlanEdits } from '../planEdits';
 import { logSummary } from '../coach/prompts';
 import { daysBetween, isoDate } from '../dates';
@@ -46,11 +47,14 @@ function savePlanEvent(plan: Plan) {
   const before = getState().plan;
   savePlan(plan);
   const changes = diffPlans(before, plan);
+  const { targets } = profileNutrition(getState().body, getState().health);
+  const warnings = [...(targets ? targetDeviationWarnings(plan.nutrition, targets) : []), ...planWarnings(plan, { health: getState().health })];
+  const checks = warnings.length ? `\n\n⚠️ Automatic nutrition checks – ask the coach to fix these:\n${warnings.slice(0, 10).map((w) => `- ${w}`).join('\n')}` : '';
   push({
     role: 'assistant',
     event: true,
     at: now(),
-    content: `✅ **New plan saved: ${plan.title}**\n${plan.coachNotes}\n${changes.slice(0, 8).map((c) => `- ${c}`).join('\n')}\nNext check-in in ${plan.checkInDays} days. Your shopping list has been updated.`,
+    content: `✅ **New plan saved: ${plan.title}**\n${plan.coachNotes}\n${changes.slice(0, 8).map((c) => `- ${c}`).join('\n')}\nNext check-in in ${plan.checkInDays} days. Your shopping list has been updated.${checks}`,
   });
 }
 

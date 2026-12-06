@@ -1,5 +1,6 @@
 import { z } from 'zod/v4';
 import { MEDIA_IDS } from './exercises/library';
+import { assessHealth, ingredientMatchesAllergen, type HealthProfile } from './nutrition/safety';
 
 // Keep this schema structured-outputs friendly: plain types and enums,
 // every field required, no numeric/length constraints (validated in code instead).
@@ -97,8 +98,65 @@ export type Meal = z.infer<typeof MealSchema>;
 export type Plan = z.infer<typeof PlanSchema>;
 export type Weekday = (typeof WEEKDAYS)[number];
 
-/** Extra sanity checks the JSON schema can't express. Returns a list of problems. */
-export function validatePlan(plan: Plan): string[] {
+/** Tolerances of the nutrition consistency checks (fractions). Warnings only. */
+export const PLAN_CHECK_TOLERANCE = {
+  /** plan.nutrition.calories vs 4P+4C+9F */
+  targetMacroKcal: 0.07,
+  /** sum of a day's meals vs the daily target (kcal and protein) */
+  dayVsTarget: 0.1,
+  /** a meal's declared kcal vs 4P+4C+9F of its own macros */
+  mealMacroKcal: 0.1,
+} as const;
+
+export interface PlanCheckOptions {
+  /** When given, meal ingredients are checked against allergies/intolerances (and gluten for celiac disease). */
+  health?: HealthProfile;
+}
+
+export interface PlanCheck {
+  /** Structural errors: the plan is rejected. */
+  problems: string[];
+  /** Nutrition/allergen inconsistencies: the plan is kept, the user is told. */
+  warnings: string[];
+}
+
+const macroKcal = (x: { proteinG: number; carbsG: number; fatG: number }) => 4 * x.proteinG + 4 * x.carbsG + 9 * x.fatG;
+const off = (actual: number, expected: number, tol: number) => expected > 0 && Math.abs(actual - expected) / expected > tol;
+const pct = (actual: number, expected: number) => `${actual >= expected ? '+' : ''}${Math.round(((actual - expected) / expected) * 100)}%`;
+
+/** Non-blocking nutrition checks: energy/macro arithmetic, meals vs targets, allergens. */
+export function planWarnings(plan: Plan, opts: PlanCheckOptions = {}): string[] {
+  const T = PLAN_CHECK_TOLERANCE;
+  const warnings: string[] = [];
+  const n = plan.nutrition;
+  const fromMacros = macroKcal(n);
+  if (n.calories <= 0) warnings.push('nutrition target has no calories');
+  else if (off(fromMacros, n.calories, T.targetMacroKcal)) {
+    warnings.push(`target ${n.calories} kcal does not match its macros (4P+4C+9F = ${fromMacros} kcal, ${pct(fromMacros, n.calories)})`);
+  }
+  const avoid = opts.health ? assessHealth(opts.health).avoid : [];
+  for (const md of plan.mealPlan) {
+    if (md.meals.length === 0) continue;
+    const kcal = md.meals.reduce((a, m) => a + m.kcal, 0);
+    const protein = md.meals.reduce((a, m) => a + m.proteinG, 0);
+    if (off(kcal, n.calories, T.dayVsTarget)) warnings.push(`meal day ${md.day}: meals total ${kcal} kcal vs target ${n.calories} (${pct(kcal, n.calories)})`);
+    if (off(protein, n.proteinG, T.dayVsTarget)) warnings.push(`meal day ${md.day}: meals total ${protein} g protein vs target ${n.proteinG} (${pct(protein, n.proteinG)})`);
+    for (const m of md.meals) {
+      const mk = macroKcal(m);
+      // only when the meal declares macros at all
+      if (mk > 0 && m.kcal > 0 && off(m.kcal, mk, T.mealMacroKcal)) {
+        warnings.push(`meal day ${md.day} "${m.name}": ${m.kcal} kcal declared but its macros give ${mk} kcal (${pct(m.kcal, mk)})`);
+      }
+      for (const ing of m.ingredients) {
+        const hit = avoid.find((a) => ingredientMatchesAllergen(ing.name, a));
+        if (hit) warnings.push(`ALLERGEN: meal day ${md.day} "${m.name}" contains "${ing.name}" (declared: ${hit})`);
+      }
+    }
+  }
+  return warnings;
+}
+
+function planProblems(plan: Plan): string[] {
   const problems: string[] = [];
   if (plan.week.length !== 7) problems.push(`week has ${plan.week.length} days, expected 7`);
   WEEKDAYS.forEach((d, i) => {
@@ -109,6 +167,19 @@ export function validatePlan(plan: Plan): string[] {
     if (md.meals.length === 0) problems.push(`meal day ${md.day} has no meals`);
   }
   return problems;
+}
+
+/** Blocking problems + non-blocking warnings in one call. */
+export function checkPlan(plan: Plan, opts: PlanCheckOptions = {}): PlanCheck {
+  return { problems: planProblems(plan), warnings: planWarnings(plan, opts) };
+}
+
+/**
+ * Extra sanity checks the JSON schema can't express. Returns the list of blocking
+ * problems (unchanged contract); nutrition warnings come from checkPlan/planWarnings.
+ */
+export function validatePlan(plan: Plan): string[] {
+  return planProblems(plan);
 }
 
 /** Sort/patch week into Mon..Sun order, filling missing days with rest. */

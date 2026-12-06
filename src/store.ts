@@ -2,9 +2,11 @@ import { useSyncExternalStore } from 'react';
 import { defaultPlan } from './defaultPlan';
 import { addDays, isoDate } from './dates';
 import type { Plan } from './planSchema';
+import { normalizeBodyProfile, type BodyProfile } from './nutrition/profile';
+import { normalizeHealthProfile, type HealthProfile } from './nutrition/safety';
 import { defaultPrefs, type NotifPrefs, type Reminder } from '../worker/src/schedule';
 
-export type { NotifPrefs, Reminder };
+export type { BodyProfile, HealthProfile, NotifPrefs, Reminder };
 
 export interface ActiveWorkout {
   source: { kind: 'day'; weekday: number } | { kind: 'mobility' };
@@ -76,6 +78,10 @@ export interface AppState {
   packOverrides: Record<string, { sizes: number[]; unit: 'g' | 'ml' | 'pcs' }>;
   /** one-off session changes by date (YYYY-MM-DD), e.g. "back & arms today instead of rest" */
   sessionOverrides: Record<string, Plan['week'][number]>;
+  /** structured body data for the calorie/macro calculation (optional; absent in older saves) */
+  body?: BodyProfile;
+  /** allergies, conditions, medications... used for nutrition guard-rails (optional; absent in older saves) */
+  health?: HealthProfile;
 }
 
 const KEY = 'fitness-coach:v1';
@@ -111,12 +117,22 @@ export function initialState(): AppState {
   };
 }
 
+/** Merge saved/imported data over the defaults; optional profile fields are sanitised, or left out when absent. */
+function hydrate(parsed: Partial<AppState>): AppState {
+  const next: AppState = { ...initialState(), ...parsed };
+  if (parsed.body == null) delete next.body;
+  else next.body = normalizeBodyProfile(parsed.body);
+  if (parsed.health == null) delete next.health;
+  else next.health = normalizeHealthProfile(parsed.health);
+  return next;
+}
+
 function load(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return initialState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
-    return { ...initialState(), ...parsed };
+    return hydrate(parsed);
   } catch {
     return initialState();
   }
@@ -179,7 +195,7 @@ export function exportData(): string {
 export function importData(json: string) {
   const parsed = JSON.parse(json) as AppState;
   if (!parsed || parsed.version !== 1 || !parsed.plan) throw new Error('Not a valid backup file');
-  state = { ...initialState(), ...parsed };
+  state = hydrate(parsed);
   persist();
   listeners.forEach((l) => l());
 }

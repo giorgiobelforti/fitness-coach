@@ -12,6 +12,8 @@ Leggi questi file **prima** di fare nuove ricerche. Aggiungi qui ogni nuova scop
 | [video-esercizi.md](video-esercizi.md) | Video degli esercizi con l'utente (trasferimento di movimento, costi, controllo qualità) |
 | [costi.md](costi.md) | Costo mensile di ogni servizio usato |
 | [roadmap.md](roadmap.md) | Piano di lavoro e decisioni prese |
+| [divisione-social/](divisione-social/README.md) | AI × Instagram/TikTok: brief, dossier, fonti da monitorare |
+| [divisione-nutrizione/](divisione-nutrizione/README.md) | Nutrizione basata su prove: metodo, curriculum, fonti da monitorare. I contenuti stanno su Cloudflare D1, non qui |
 
 ## Lezioni apprese
 - Questo ambiente cloud ha rete limitata: YouTube, Instagram, TikTok, apify.com, supadata.ai, ai.google.dev sono bloccati. Per verificare prezzi o fare prove servono host aggiunti all'ambiente.

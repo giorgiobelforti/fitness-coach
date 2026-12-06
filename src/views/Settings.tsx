@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { prettyDate } from '../dates';
 import { exportData, importData, resetAll, setState, useAppState } from '../store';
 import { MODEL } from '../coach/client';
+import { HealthSettings } from '../components/HealthSettings';
 import { NotificationSettings } from '../components/NotificationSettings';
 import { sendApiKeyToServer } from '../server';
 
@@ -100,6 +101,8 @@ export function Settings() {
           />
         </label>
       </div>
+
+      <HealthSettings />
 
       <div className="card">
         <h3>📋 Current plan</h3>

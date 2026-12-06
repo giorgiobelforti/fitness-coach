@@ -24,3 +24,10 @@ L'utente parla italiano: rispondigli in italiano.
 - Per qualsiasi domanda o decisione su Instagram/TikTok usa l'agente **`capo-divisione-social`** (`.claude/agents/`). Lui delega la ricerca ai **`ricercatore-social`** (Haiku, economici).
 - Base di conoscenza: `docs/knowledge/divisione-social/`. Parti sempre da `00-brief-capo-divisione.md`. Novità in `changelog.md`, fonti da monitorare in `watchlist.md`.
 - Ogni settimana una sessione programmata aggiorna i dossier.
+
+## Divisione Nutrizione (nutrizione basata su prove)
+- Per qualsiasi domanda di nutrizione che richieda numeri o prove usa l'agente **`capo-divisione-nutrizione`**. Lui delega ai **`ricercatore-nutrizione`** (Sonnet) e fa controllare ogni scheda ai **`verificatore-nutrizione`** (Opus).
+- Metodo e regole: `docs/knowledge/divisione-nutrizione/00-metodo.md`. Curriculum in `curriculum.md`, fonti da monitorare in `watchlist.md`, novità in `changelog.md`.
+- **I contenuti (schede, pagine wiki, citazioni) stanno solo su Cloudflare D1** (`fitness-coach-kb`) e si leggono con `node scripts/kb/kb.mjs` (`help`, `search`, `card`, `page`, `coverage`). Mai scriverli in file del repo.
+- Nessun numero di nutrizione a memoria: prima `kb.mjs search`; se manca, dillo e proponi di studiarlo.
+- Aggiornamento sulla ricerca: una sessione programmata al mese.

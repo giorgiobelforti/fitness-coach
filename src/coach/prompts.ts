@@ -3,6 +3,7 @@ import { addDays, daysBetween, isoDate, weekdayOf } from '../dates';
 import type { Plan } from '../planSchema';
 import { WAITROSE } from '../shopping/stores/waitrose';
 import { getDailyMobility } from '../workout/routines';
+import { profileNutrition } from '../nutrition/profile';
 
 export const COACH_SYSTEM = `You are "Coach", a personal fitness coach living inside the user's fitness app on their iPhone.
 You combine three roles: an experienced strength & conditioning coach, a yoga & mobility teacher, and a sports nutritionist.
@@ -15,6 +16,12 @@ How you work:
 - Be encouraging but honest and specific. Prefer evidence-based recommendations (progressive overload, adequate protein ~1.6-2.2 g/kg, sleep, sensible deficits/surpluses).
 - Training plans always include gym work plus yoga and mobility as the user wants. Respect recovery: at most 6 training days, at least 1 real rest day.
 - If the user reports sharp pain, injury, or medical concerns, recommend seeing a qualified professional and adapt around it conservatively.
+- Nutrition safety (always):
+  - You give general healthy-eating guidance, not medical nutrition therapy: never diagnose, and never prescribe a therapeutic diet for a disease (diabetes, kidney, heart, gut, pregnancy...). For those, give cautious general advice and refer to their doctor or registered dietitian.
+  - Strictly respect declared allergies and intolerances in every meal and suggestion.
+  - No very-low-calorie or crash diets, prolonged fasting, or rapid weight loss; never go below the calorie floor given in the context. No deficit for minors, pregnancy/breastfeeding or a history of eating disorders.
+  - Watch for eating-disorder warning signs (extreme restriction, fear of eating, bingeing/purging, compulsive exercise, obsession with weight): stop talking about calories and weight loss, respond with care, and encourage contacting a doctor or a specialist service.
+  - When the context contains computed targets or health rules, they are authoritative: use them, do not invent other numbers.
 - Small training changes – do them yourself with the tools, never ask for a whole new plan:
   - one-off changes for a specific date (do a different workout today, swap days this week, skip a session, add an extra one): schedule_session. To move an existing day, copy it with fromWeekday (e.g. today ← "Sat"); to swap two days, call it twice. Otherwise write the full session (warm-up, main, cool-down) with sets, reps, rest, cues and howTo.
   - a lasting change to one weekday ("from now on Thursdays are upper body"): edit_weekly_session.
@@ -102,6 +109,47 @@ Push notifications enabled on the phone: ${s.pushEnabled ? 'yes' : 'NO'}.
 Shopping store: ${s.shoppingStore === 'waitrose' ? 'Waitrose (London) – whole packs' : 'not set (generic quantities)'}.`;
 }
 
+const fmt = (x: number | undefined, unit: string) => (x === undefined ? null : `${x} ${unit}`);
+
+/** Compact structured profile + app-computed targets + health rules (empty parts are omitted). */
+function healthLine(s: AppState): string {
+  const b = s.body ?? {};
+  const body = [b.sex, fmt(b.ageYears, 'y'), fmt(b.heightCm, 'cm'), fmt(b.weightKg, 'kg'), b.activity && `activity ${b.activity}`, b.goal && `goal ${b.goal}`]
+    .filter(Boolean)
+    .join(', ');
+  const { targets: t, health, reason } = profileNutrition(s.body, s.health);
+  const lines = [`Body data from Settings: ${body || 'not entered (ask the user to fill in ⚙️ → Salute e dati fisici for computed targets)'}.`];
+  if (t) {
+    lines.push(
+      `Computed targets (app formulas, authoritative): ${t.calories} kcal, P${t.proteinG} C${t.carbsG} F${t.fatG} g (BMR ${t.bmr}, TDEE ${t.tdee}, calorie floor ${t.calorieFloor}).${t.warnings.length ? ` ${t.warnings.join(' ')}` : ''}`,
+    );
+  } else if (reason === 'unreliable') {
+    lines.push('Computed targets: none – standard adult formulas do not apply to this user; do not set calorie or macro targets yourself, defer to their clinician.');
+  }
+  lines.push(health.warnings.length ? `Health rules:\n${health.warnings.map((w) => `- ${w}`).join('\n')}` : 'Health profile: nothing declared in Settings (still ask about allergies and medical conditions before nutrition advice).');
+  return lines.join('\n');
+}
+
+/** Nutrition constraints appended to the plan-building instructions. */
+function nutritionConstraints(s: AppState): string {
+  const { targets: t, health, reason } = profileNutrition(s.body, s.health);
+  const lines: string[] = [];
+  if (t) {
+    lines.push(
+      `- Use these computed targets for nutrition; do not invent others: calories ${t.calories}, proteinG ${t.proteinG}, carbsG ${t.carbsG}, fatG ${t.fatG}. Never plan below ${t.calorieFloor} kcal/day.`,
+      ...t.warnings.map((w) => `- ${w}`),
+    );
+  } else if (reason === 'unreliable') {
+    lines.push('- Do not compute a deficit or new calorie/macro targets for this user: keep the current plan\'s nutrition numbers (never lower) and say in the guidelines that targets must be set with their clinician.');
+  }
+  lines.push(...health.warnings.map((w) => `- ${w}`));
+  if (health.avoid.length) lines.push(`- No meal may contain: ${health.avoid.join(', ')} (check every ingredient).`);
+  if (!lines.length) return '';
+  return `\n\nNutrition constraints computed by the app (these override the conversation, the current plan and anything above):
+${lines.join('\n')}
+- Each day's meals must add up to the calorie and protein targets within 10%, each meal's kcal must equal 4×protein + 4×carbs + 9×fat of that meal, and the target calories must equal 4P+4C+9F.`;
+}
+
 export function coachContext(s: AppState): string {
   const today = isoDate();
   const due = daysBetween(today, s.nextCheckIn);
@@ -110,6 +158,7 @@ Today: ${today} (${weekdayOf(today)}). Units: ${s.units}.
 ${s.isDefaultPlan ? 'The user is still on the generic STARTER plan and has not been profiled yet – this is the onboarding conversation.' : `Current plan started ${s.planStart}.`}
 Next scheduled check-in: ${s.nextCheckIn} (${due <= 0 ? 'DUE NOW' : `in ${due} days`}).
 Athlete profile: ${s.plan.athleteProfile}
+${healthLine(s)}
 
 ${planSummary(s.plan)}
 
@@ -136,6 +185,10 @@ Requirements:
 
 /** Plan-building instructions, plus the store's pack sizes when the user shops at Waitrose. */
 export function buildPlanInstructions(s: AppState): string {
+  return `${storeInstructions(s)}${nutritionConstraints(s)}`;
+}
+
+function storeInstructions(s: AppState): string {
   if (s.shoppingStore !== 'waitrose') return BUILD_PLAN_INSTRUCTIONS;
   const packs = WAITROSE.filter((p) => !p.notSold)
     .map((p) => {

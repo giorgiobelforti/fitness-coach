@@ -12,6 +12,8 @@
 | fal.ai Wan-Animate (proposto) | video esercizi con l'utente | 0,04–0,08 $/s; ~75–150 $ una tantum per ~80 esercizi |
 | Kling 3.0 Motion Control (riserva) | video con attrezzi difficili | 0,126 $/s |
 | Cloudflare R2 (proposto) | video privati | 0 fino a 10 GB |
+| Cloudflare D1 free (Divisione Nutrizione) | base di conoscenza di nutrizione `fitness-coach-kb` | 0 (limiti gratuiti: 5 GB, 5 milioni di righe lette e 100.000 scritte al giorno [NV, da ricontrollare alla creazione]) |
+| PubMed E-utilities, Europe PMC, Crossref | ricerca e controllo delle fonti | 0, senza registrazione (PubMed: 3 richieste al secondo senza chiave) |
 
 - **Apify** (Instagram/TikTok): piano Free con 5 $/mese di credito, senza carta. Uso stimato ≈ 1,5 $/mese (vedi social-instagram-tiktok.md). Tetto per run: `maxTotalChargeUsd=0.5`.
 
@@ -29,3 +31,5 @@
   - **oEmbed:** NON usarlo nella pipeline (termini Meta).
   - **Make Free** (1.000 crediti/mese) e **Windsor Free** (1 profilo): 0 €, servono profilo Instagram dedicato e Pagina Facebook.
   - **Cloudflare Media Transformations:** 5.000 operazioni gratis al mese, ma serve un dominio su Cloudflare (≈10 €/anno [NV]).
+
+- **Divisione Nutrizione (2026-12-06):** nessuna nuova spesa in denaro. Il costo vero è il consumo dell'abbonamento Claude: la settimana di studio prevede circa 84 sessioni programmate (una ogni 2 ore) con ricercatori Sonnet e verificatori Opus; il consumo per sessione va misurato con il pilota prima di avviarla. Aggiornamento mensile: 1 sessione al mese.
