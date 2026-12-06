@@ -24,7 +24,7 @@ stato: attuale
 - **Accesso gratuito a Instagram/TikTok** (Divisione Social, 2026-12-04). Nessuna nuova spesa adottata. Riferimenti per il piano B e il piano C:
   - Instagram oEmbed e Business Discovery: 0 €;
   - Workers AI Whisper: 0 € fino a ≈214 min/giorno;
-  - Mac di casa con yt-dlp: 0 €;
+  - PC Windows di casa con yt-dlp: 0 € (l'utente ha Windows, non un Mac);
   - ScrapeCreators: 100 crediti gratis, poi 47 $ per 25.000 crediti senza scadenza (riserva);
   - Supadata: 100 crediti/mese gratis.
 
