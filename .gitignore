@@ -27,3 +27,8 @@ dist-ssr
 tools/ricerca-trainer.zip
 tools/ricerca-trainer/risultati/
 tools/ricerca-trainer/risultati-trainer.zip
+
+# Banco di prova e2e
+dist-e2e
+e2e/screenshots/
+e2e/test-results/

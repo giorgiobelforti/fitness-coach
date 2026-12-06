@@ -8,7 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc -b && tsc -p worker/tsconfig.json",
+    "build:e2e": "VITE_API_URL=https://api.example.test BASE_PATH=/ vite build --base / --outDir dist-e2e",
+    "test:worker": "npm --prefix worker test",
+    "test:e2e": "npm run build:e2e && playwright test -c e2e/playwright.config.ts",
+    "test:e2e:only": "playwright test -c e2e/playwright.config.ts",
+    "verify": "npm run typecheck && npm test && npm run test:worker && npm run build && npm run test:e2e"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -17,6 +23,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
