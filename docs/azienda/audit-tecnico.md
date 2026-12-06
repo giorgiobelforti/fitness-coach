@@ -220,7 +220,11 @@ I passi 1–3 bloccano tutto il resto.
 
 1. **Sessioni parallele che si sovrascrivono** in produzione finché non esiste un solo percorso di deploy (sta già succedendo).
 2. **Spostamento dei dati** dal Durable Object `main` a quello per utente (e in UE): non si può "spostare" un Durable Object, bisogna copiarlo. Si fa dopo un backup e con un test di ripristino.
-3. **Costo AI senza tetto** quando la chiave diventa dell'azienda.
+3. **Costo AI senza tetto** quando la chiave diventa dell'azienda. *Aggiornamento 6/12 sera:* c'è un tetto unico di 25 $/mese per tutte le chiamate AI a pagamento (`worker/src/spend.ts`), visibile in Impostazioni › Avanzate. Restano: stime di listino (non la fattura) per Gemini, immagini e video; la spesa del coach prima del 6/12 non è nel registro; un errore a metà di una risposta del coach si registra come 0 $.
+7. **`/onboarding/plan` (piano del primo avvio, spende con la chiave Anthropic).** Era aperta senza autenticazione dal deploy di S9 fino al 6/12 sera. Ora richiede il codice dell'app (`APP_TOKEN`); senza codice l'app usa il piano costruito sul telefono.
+   - Perché questa scelta: con un solo utente è la barriera più semplice e robusta. Il limite per IP resta come seconda difesa, ma si aggira cambiando IP. L'origine si falsifica. Un gettone monouso senza account si può chiedere da chiunque.
+   - Rischio residuo: `APP_TOKEN` è un segreto condiviso salvato sul telefono. Se viene rubato (telefono, backup, log), chi lo ha può spendere fino ai tetti: 1 $/giorno e 10 $/mese per i piani, 25 $/mese in totale. Può anche leggere i dati del server, come prima. Rimedio: ruotare il segreto con `wrangler secret put APP_TOKEN` e ricollegare l'app.
+   - Per gli utenti nuovi (multi-utente, S19): account con token per utente, tetto di spesa per utente e limite per account invece che per IP. Finché non ci sono, un utente nuovo riceve solo il piano locale.
 4. **Dati sanitari e foto del viso:** obblighi GDPR (art. 9); serve una revisione legale prima del lancio pubblico.
 5. **Fornitori che cambiano** (modelli Gemini ritirati, quote, YouTube che blocca gli IP dei data center): servono configurazione senza deploy e allarmi.
 6. **Due settimane sono poche** per multi-utente più pagamenti: il 9/10 tecnico è realistico sull'affidabilità; la prontezza commerciale al 20/12 è realistica a 6/10, come indica la scorecard.

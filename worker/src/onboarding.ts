@@ -1,13 +1,16 @@
 // Piano del primo avvio generato sul server con la chiave Anthropic già salvata qui (l'utente non ne ha una).
-// Rotta aperta (chi installa l'app non ha ancora il codice del server), quindi:
+// Rotta protetta dal codice dell'app (APP_TOKEN, controllato in index.ts): senza codice l'app usa il piano del telefono.
+// In più:
 // - accetta SOLO le risposte validate (AnswersSchema): il prompt lo costruisce il server;
 // - tetto di spesa giornaliero e mensile + limite di richieste per indirizzo IP al giorno;
 // - il piano del modello passa la validazione dello schema (PlanSchema) e i controlli sulle risposte (checkPlan),
-//   altrimenti l'app usa il piano costruito sul telefono.
+//   altrimenti l'app usa il piano costruito sul telefono;
+// - la spesa entra nel registro unico del mese (spend.ts), che ferma la chiamata prima del tetto di 25 $.
 import { PlanSchema, normalizePlan, type Plan } from '../../src/planSchema';
 import { parseAnswers } from '../../src/onboarding/answers';
 import { checkPlan } from '../../src/onboarding/localPlan';
 import { targetsFor } from '../../src/onboarding/nutrition';
+import { BudgetError, type Reservation, type SpendLedger } from './spend';
 import { ONBOARDING_MAX_TOKENS, ONBOARDING_MODEL, costUsd, onboardingRequest } from '../../src/onboarding/serverRequest';
 
 export interface Caps {
@@ -52,6 +55,8 @@ export interface Deps {
   now?: number;
   caps?: Caps;
   timeoutMs?: number;
+  /** registro unico della spesa AI del mese (tutte le chiamate a pagamento) */
+  ledger?: SpendLedger;
 }
 
 export interface Result {
@@ -93,6 +98,13 @@ export async function generateOnboardingPlan(body: unknown, deps: Deps): Promise
     return { status: 429, body: { error: 'cap' } };
   }
   if ((st.ips[ik] ?? 0) >= caps.perIpPerDay) return { status: 429, body: { error: 'too-many' } };
+  let reservation: Reservation | undefined;
+  try {
+    reservation = deps.ledger?.charge('onboarding', WORST_CASE_USD);
+  } catch (e) {
+    if (e instanceof BudgetError) return { status: 429, body: { error: 'cap' } };
+    throw e;
+  }
 
   // prenota il caso peggiore (richieste in parallelo non sforano il tetto), poi si corregge col costo reale
   st.dayUsd += WORST_CASE_USD;
@@ -100,6 +112,7 @@ export async function generateOnboardingPlan(body: unknown, deps: Deps): Promise
   st.ips[ik] = (st.ips[ik] ?? 0) + 1;
   await deps.storage.put(SPEND_KEY, st);
   const settle = async (actual: number, ok: boolean) => {
+    if (reservation) deps.ledger!.settle(reservation, actual);
     const cur = (await deps.storage.get<SpendState>(SPEND_KEY)) ?? st;
     const delta = actual - WORST_CASE_USD;
     await deps.storage.put(SPEND_KEY, {

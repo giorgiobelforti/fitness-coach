@@ -115,3 +115,23 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 
 ## [2026-12-06] query | Profondita dello squat in B e nel video Omni
 Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTIMO fotogramma (clip A->B + B->A), riferimento di posa (manichino) per Nano Banana senza modificare A, prompt geometrico senza "parallel"; vista 30 gradi dal profilo come ripiego. Da ingerire in strategia-video-ai.md.
+
+## [2026-12-06] decisione | S9: primo avvio con 7 domande e piano generato dal server
+- Rotta aperta `POST /onboarding/plan` con tetto di spesa (1 $/giorno, 10 $/mese, 5/IP/giorno), prompt costruito dal server, validazione `PlanSchema` + `checkPlan`; riserva: piano da regole sul telefono. Regole e flusso in [analisi/primo-avvio.md](analisi/primo-avvio.md).
+- Costo misurato: 0,157 $ e 58 s per piano (Sonnet 5.5). Tetto in uscita portato a 20.000 token (12.029 usati per 4 giorni).
+- Deploy: dopo il primo `wrangler deploy` il Durable Object ha continuato a rispondere con il codice vecchio (404 sulla rotta nuova, mentre l'ingresso era nuovo); un secondo deploy identico l'ha riallineato. `wrangler tail` dà 403 dal proxy: i log si leggono con l'API `workers/observability/telemetry/query`.
+- I sotto-agenti coach-allenamento e nutrizionista non erano avviabili da questa sessione: regole da far rivedere.
+
+## [2026-12-06] ingest | allenamento/2026-12-06-evidenze-programmazione
+- Nuova pagina [analisi/allenamento.md](analisi/allenamento.md): regole del coach-allenamento su sicurezza (screening, segnali d'allarme, regola del dolore 3/10), frequenza, volume (serie per muscolo), RIR, recuperi, esercizi, limiti e obiettivi. Fonti: ACSM 2009 e 2026, WHO 2020, Schoenfeld, Refalo, Singer, NICE NG226 e NG59, Crossley 2016.
+- Revisione del primo avvio: 15 correzioni e 13 casi di test in [analisi/primo-avvio.md](analisi/primo-avvio.md), sezione "Revisione coach-allenamento". Le più gravi: con le ginocchia viene tolto tutto il lavoro sui quadricipiti; `checkPlan` non controlla gli esercizi del piano del modello; manca lo screening di salute.
+
+## [2026-12-06] ingest | 2026-12-06-revisione-primo-avvio (nutrizione)
+- Nuova pagina [analisi/nutrizione.md](analisi/nutrizione.md) con le regole S/E/M/V/P/L (ISSN, EFSA, SACN, NHS, FSA); sezione "Revisione nutrizionista" in [primo-avvio](analisi/primo-avvio.md) con 12 correzioni (D1-D12) e 13 casi di test.
+- Più urgenti: niente deficit a minorenni e sottopeso, domanda "Salute" unica con il coach; pasti che rispettano le proteine (oggi 57 % per un profilo vegano); vincoli (parmigiano ai vegetariani, miele ai vegani); spesa su 7 giorni in confezioni UK.
+
+## [2026-12-06] decisione | S9 correzioni: /onboarding/plan protetta dal codice dell'app, registro unico della spesa AI (25 $/mese), piano locale subito
+- **Protezione scelta: il codice dell'app (`APP_TOKEN`) obbligatorio** su `/onboarding/plan`; senza codice l'app non chiama il server e mostra il piano locale. Scartati: limite per IP (già presente ma aggirabile con IP diversi), controllo dell'origine (l'header `Origin` si falsifica con curl), gettone monouso (senza account chiunque può chiederne uno: sposta il problema). Con un solo utente il codice è la barriera più semplice e robusta. Rischio residuo in `docs/azienda/audit-tecnico.md` §9.
+- **Registro unico della spesa AI** (`worker/src/spend.ts`, tabella SQL `ai_spend` del Durable Object): coach Anthropic, piani del primo avvio, Gemini (Biblioteca, trascrizioni, controlli), immagini e video. Prima di ogni chiamata si prenota il caso peggiore; se il totale del mese supererebbe 25 $ (`AI_MONTHLY_USD`) la chiamata non parte. Dopo, si registra il costo reale (token) o la stima di listino (immagini/video). Visibile in Impostazioni › Avanzate (`GET /spend`). Al primo avvio il registro importa la spesa di dicembre già nota: video (`video_jobs.cost`), trascrizioni (token di `tr_items`), piani (`onboarding:spend`); la spesa del coach precedente non era registrata.
+- **Velocità:** piano locale visibile in ≈1,4 s (e2e, prima: quanto il server, 58 s in produzione), stato onesto "Il coach sta rifinendo il tuo piano…", sostituzione quando arriva il piano del server. Il tempo del modello (58 s) non cambia: ridurlo (uscita solo delle parti che cambiano) resta una proposta.
+- Verifica in produzione (deploy `9071a25`, 19:17 UTC): `POST /onboarding/plan` senza token, con token sbagliato o vuoto → 401; `GET /spend` senza token → 401; `/health` 200. Log: "spesa AI: registro avviato con video 0,09 $, Gemini 0,25 $, piani 0,16 $". I costi dei piloti video precedenti al riavvio (seed 6) non sono recuperabili: il registro di dicembre parte sottostimato di qualche dollaro.

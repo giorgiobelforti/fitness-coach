@@ -56,7 +56,7 @@ stato: da-verificare
 ## Collegamenti
 - Pagine wiki: [Gemini](../entita/gemini.md), [YouTube](../entita/youtube.md), [Instagram](../entita/instagram.md), [TikTok](../entita/tiktok.md), [Claude](../entita/claude.md), [Comando rapido iOS](../entita/comando-rapido-ios.md)
 - Concetti: [Qualità dei consigli](qualita-dei-consigli.md), [Blocco IP datacenter](blocco-ip-datacenter.md), [Termini e rischi legali](termini-e-rischi-legali.md), [Crediti gratuiti](crediti-gratuiti.md)
-- Analisi e operativi: [Creator](../creator.md), [Costi](../costi.md), [Roadmap](../roadmap.md), [Strategia social](../analisi/strategia-social.md)
+- Analisi e operativi: [Creator](../creator.md), [Costi](../costi.md), [Roadmap](../roadmap.md), [Strategia social](../analisi/strategia-social.md), [Nutrizione: regole del nutrizionista](../analisi/nutrizione.md)
 - Pagine fonte: [43](../fonti/43-fonti-nutrizione-ricette.md), [59](../fonti/59-qualita-consigli-griglia.md), [61](../fonti/61-revisione-brief-v3.md)
 - Grezze: [nutrizione-spesa.md](../../raw/ricerche-2026-12/nutrizione-spesa.md), [43-fonti-nutrizione-ricette.md](../../raw/divisione-social/43-fonti-nutrizione-ricette.md)
 

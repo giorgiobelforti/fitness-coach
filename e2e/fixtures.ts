@@ -56,6 +56,9 @@ export const LIBRARY = {
 
 export const TIP = { id: 1, kind: 'tip', area: 'strength', text: 'Spingi i piedi nel pavimento durante la panca.', exercise: 'Barbell bench press', timestamp: '1:02', evidence: null, sourceName: 'Test Trainer', title: 'Come fare la panca piana', url: 'https://www.youtube.com/watch?v=abc123DEF45' };
 
+/** Spesa AI del mese (GET /spend, registro unico del Worker). */
+export const SPEND = { month: '2026-12', totalUsd: 21.4, capUsd: 25, remainingUsd: 3.6, byKind: { coach: 3.12, onboarding: 0.31, gemini: 1.97, video: 16 }, calls: 220, blocked: 2 };
+
 const cors = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': '*',
@@ -86,6 +89,7 @@ export async function mockServer(page: Page, requests: string[] = []) {
     if (path === '/library/search') return json({ tips: url.searchParams.get('q') ? [TIP] : [] });
     if (path === '/library') return json(LIBRARY);
     if (path === '/onboarding/plan') return json({ error: 'no-key' }, 503); // sostituibile nei test del primo avvio
+    if (path === '/spend') return json({ ok: true, ...SPEND });
     if (path.startsWith('/library')) return json({ ok: true, status: 'queued' });
     return json({ error: `non simulato: ${path}` }, 404);
   });

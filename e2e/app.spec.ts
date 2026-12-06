@@ -307,6 +307,24 @@ test('il riepilogo allenamento conta le serie previste, non quelle fatte, e scri
   await expect(page.locator('.wo-summary .targets div').first().locator('span')).toHaveText('minuto');
 });
 
+test('Impostazioni › Avanzate mostra la spesa AI del mese (tutte le fonti) rispetto al tetto di 25 $', async ({ page, open, shot, requests }) => {
+  await open(WITH_KEY, 'settings');
+  await page.getByText('Avanzate', { exact: true }).click();
+  const card = page.locator('.card.spend');
+  await expect(card.getByRole('heading', { name: 'Spesa AI del mese' })).toBeVisible();
+  await expect(card).toContainText('21,40 $ su 25 $');
+  await expect(card).toContainText('Coach');
+  await expect(card).toContainText('3,12 $');
+  await expect(card).toContainText('Immagini e video');
+  await expect(card).toContainText('16,00 $');
+  await expect(card).toContainText('2 chiamate fermate dal tetto questo mese');
+  await expect(card.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '21.4');
+  await expect(card.locator('.spend-bar.warn')).toHaveCount(1); // oltre l'80 %
+  expect(requests).toContain('GET /spend');
+  await card.scrollIntoViewIfNeeded();
+  await shot('26-avanzate-spesa');
+});
+
 test('Impostazioni › Avanzate porta a Biblioteca e Studio, con "Indietro" e nessuna sovrapposizione', async ({ page, open, shot }) => {
   await open(WITH_KEY);
   await expect(page.locator('.gear')).toHaveCount(0);

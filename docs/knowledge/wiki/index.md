@@ -20,15 +20,18 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Panoramica](panoramica.md) | Lo stato delle cose in una pagina. Dettagli nelle pagine collegate; elenco completo in index.md. | attuale |
 | [Roadmap – 2026-12-03](roadmap.md) | 1. Worker: tabella fonti (creator seguiti) + coda contenuti + archivio consigli distillati (D1 o SQLite del Durable Object). | attuale |
 
-## Analisi e decisioni (8)
+## Analisi e decisioni (11)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
+| [Allenamento: regole del coach (responsabile allenamento)](analisi/allenamento.md) | Queste sono le regole di riferimento per tutti i piani di allenamento dell'app: il primo avvio, il piano generato dal server e le modifiche del coach. | attuale |
 | [Strategia di business](analisi/business.md) | Proposta (in attesa della decisione dell'utente): posizionamento **"settimana pronta"** per il Regno Unito, cioè allenamento, pasti e spesa in un unico… | da-verificare |
-| [Design dell'app: principi, benchmark e stato (2026-12-06)](analisi/design.md) | Voto design attuale **3/10**; obiettivo 9/10 il 20/12/2026. Audit, flussi, design system e backlog in `docs/azienda/audit-design.md`. | attuale |
 | [Classifica delle strade di accesso (stato al 2026-12-06)](analisi/classifica-strade-accesso.md) | Il piano A è **YouTube (Data API) + Gemini a pagamento** per i creator attivi, e **Apify Free** per Instagram e TikTok. Il tetto per run è già in codice… | attuale |
 | [Contraddizioni aperte (lint del 2026-12-06)](analisi/contraddizioni-aperte.md) | Raccolta dei punti in cui le fonti non concordano, emersi durante la compilazione della wiki. Si chiude un punto quando una fonte nuova o una prova lo… | attuale |
+| [Design dell'app: principi, benchmark e stato (2026-12-06)](analisi/design.md) | Voto design attuale **3/10**; obiettivo 9/10 il 20/12/2026. Audit completo, flussi ridisegnati, design system e backlog D1–D25 in… | attuale |
+| [Nutrizione e spesa: regole del nutrizionista (2026-12-06)](analisi/nutrizione.md) | Regole brevi e verificabili per calorie, macro, vincoli, pasti e lista della spesa, pensate per la "settimana pronta" nel Regno Unito (Tesco, Waitrose). | attuale |
 | [Piano di test per l'utente (aggiornato al 2026-12-06)](analisi/piano-test-utente.md) | La Fase 1 ha un passo già chiuso (Gemini) e due aperti (token Apify, permessi per le prove dal vivo). | attuale |
+| [Primo avvio e piano personalizzato (S9, 2026-12-06)](analisi/primo-avvio.md) | Codice: `src/onboarding/`, `src/views/Onboarding.tsx`, `worker/src/onboarding.ts`. | attuale |
 | [Proposte di modifica all'app (Worker)](analisi/proposte-app.md) | Il Worker oggi fa già: Apify con tetto per run (`maxTotalChargeUsd`, 0,5 $ in `libraryStore.ts`), Gemini con modello scelto da `chooseFlashModel`… | attuale |
 | [Strategia social – AI × Instagram/TikTok (ex brief del capo divisione, v5)](analisi/strategia-social.md) | Aggiornato il **2026-12-04**, v2. Lavoro svolto: | attuale |
 | [Strategia video AI: l'utente che esegue ogni esercizio (2026-12-06)](analisi/strategia-video-ai.md) | Obiettivo: per ognuno dei 77 esercizi di `NANO_SPECS`, un video di 4–8 s in cui l'utente fa **una** ripetizione perfetta, riprodotto in loop. Tutto… | attuale |
@@ -88,7 +91,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [La via del consenso: chiedere ai creator il permesso](concetti/via-del-consenso.md) | Chiedere per iscritto un permesso limitato è l'unico modo per avere un "sì" chiaro. **Il silenzio non è un sì**: i video di chi dice no o non risponde non… | da-verificare |
 | [Video degli esercizi con l'utente](concetti/video-esercizi.md) | Obiettivo: per ogni esercizio, una scheda con il video dell'utente che fa il movimento bene, gli errori comuni e i consigli dei trainer. La persona nei… | da-verificare |
 
-## Fonti (una pagina per fonte grezza) (80)
+## Fonti (una pagina per fonte grezza) (82)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
@@ -165,6 +168,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Ecosistema Claude, costi AI e MCP (ricerca del 2026-12-03)](fonti/claude-costi-ecosistema.md) | Prezzi di Claude API per tre modelli, con cache e Batch API. Opus 5.5 ha effort predefinito `medium`. | attuale |
 | [Indice dei dossier della Divisione Social (2026-12-04)](fonti/indice-dossier-2026-12-04.md) | Mappa di tutti i dossier della Divisione Social: brief, dossier 01–65 (con 21a e 21b), watchlist e changelog. | attuale |
 | [Nutrizione, spesa e Apple Health (ricerca del 2026-12-03)](fonti/nutrizione-spesa.md) | Waitrose blocca gli IP dei datacenter: dal Worker aspettarsi 403. Opzioni: script sul PC di casa, attore Apify, Claude in Chrome. | attuale |
+| [Revisione nutrizionista del primo avvio: fonti e prove (2026-12-06)](fonti/revisione-nutrizione-primo-avvio.md) | 23 fonti (ISSN, EFSA, SACN, NHS, FSA, Coeliac UK, Vegetarian Society, IOC, Tesco) e una prova del codice su 9 profili inventati. | attuale |
 | [Instagram e TikTok per la conoscenza del coach (ricerca del 2026-12-03)](fonti/social-instagram-tiktok.md) | Classifica delle vie: 1) Comando Rapido iOS + Apify (credito gratuito) + Whisper su Workers AI, circa 0 $ al mese; 2) Supadata; 3) ScrapeCreators; 4)… | attuale |
 | [Controllo qualità automatico dei video (2026-12-06)](fonti/video-ai-controllo-qualita.md) | I modelli visione-linguaggio trovano circa metà degli errori di tecnica (FormCoach, accuratezza 58,2 per il migliore) [NV]. Tendono a descrivere la forma… | attuale |
 | [Video con l'API Gemini: Veo chiuso, Gemini Omni Flash (2026-12-06)](fonti/video-ai-google-omni-veo.md) | Veo 3.1 preview è chiuso nell'API Gemini dal 22/10/2026 [NV]. Nell'elenco ufficiale dei modelli (gemini-skills, 3/12/2026) c'è solo `gemini-omni-1.2-flash`… | attuale |

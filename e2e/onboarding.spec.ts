@@ -7,14 +7,24 @@ import type { Answers } from '../src/onboarding/answers';
 
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
 
-/** Il server simulato risponde con un piano costruito dalle risposte ricevute (e le registra). */
-async function serverPlan(page: Page, received: Answers[]) {
+/** Telefono nuovo ma con il codice dell'app (l'unico utente di oggi): il server può rifinire il piano. */
+const FRESH_PAIRED = { onboardingDone: false, serverToken: 'test-token' };
+
+/**
+ * Il server simulato risponde (dopo `delayMs`, come il modello vero) con un piano costruito dalle risposte ricevute,
+ * con "(coach)" nel titolo del primo allenamento per riconoscerlo. Senza codice dell'app risponde 401, come in produzione.
+ */
+async function serverPlan(page: Page, received: Answers[], delayMs = 0) {
   await page.route(`${API}/onboarding/plan`, async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (route.request().headers()['authorization'] !== 'Bearer test-token') return route.fulfill({ status: 401, headers: cors, body: '{"error":"unauthorized"}' });
     const { answers } = route.request().postDataJSON() as { answers: Answers };
     received.push(answers);
-    const plan = { ...buildLocalPlan(answers), title: 'Piano del coach' };
-    await route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ plan, meta: { costUsd: 0.07 } }) });
+    const base = buildLocalPlan(answers);
+    const first = base.week.findIndex((d) => d.type === 'gym');
+    const plan = { ...base, title: 'Piano del coach', week: base.week.map((d, i) => (i === first ? { ...d, title: `${d.title} (coach)` } : d)) };
+    if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
+    await route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ plan, meta: { costUsd: 0.07 } }) }).catch(() => {});
   });
 }
 
@@ -32,7 +42,7 @@ const rows = (page: Page) => page.locator('.ob-week li:not(.rest) .ob-wd').allTe
 
 test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero, vegana, ginocchia): piani diversi in ≤ 10 tocchi', async ({ page, open, shot }) => {
   const received: Answers[] = [];
-  await open('fresh');
+  await open(FRESH_PAIRED);
   await serverPlan(page, received);
 
   // ---- profilo A ----
@@ -67,7 +77,8 @@ test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero
   await expect(page.locator('.ob-week')).toContainText('Panca piana con bilanciere');
   await expect(page.locator('.ob-meals')).toContainText('Porridge proteico con frutti di bosco');
   await expect(page.getByText(/prodotti per 4 giorni/)).toBeVisible();
-  await expect(page.getByText(/Piano preparato sul telefono/)).toHaveCount(0); // è quello del server
+  await expect(page.getByText('✓ Piano rifinito dal coach')).toBeVisible(); // è quello del server
+  await expect(page.getByText(/Piano preparato sul telefono/)).toHaveCount(0);
   expect(received[0]).toMatchObject({ goal: 'muscle', level: 'novice', days: 4, minutes: 60, equipment: 'gym', limits: [], sex: 'm', diet: 'omnivore', avoid: [] });
   const weekA = await page.locator('.ob-week').innerText();
 
@@ -114,7 +125,7 @@ test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero
 });
 
 test('senza server (rete assente): piano costruito sul telefono, mai una schermata vuota', async ({ page, open, shot }) => {
-  await open('fresh');
+  await open(FRESH_PAIRED);
   await page.route(`${API}/onboarding/plan`, (route) => route.abort('internetdisconnected'));
   const { tap, count } = tapper(page);
   await tap('Iniziamo');
@@ -140,7 +151,7 @@ test('senza server (rete assente): piano costruito sul telefono, mai una scherma
 });
 
 test('server con piano non valido (vegano con il pollo): si usa il piano del telefono', async ({ page, open }) => {
-  await open('fresh');
+  await open(FRESH_PAIRED);
   await page.route(`${API}/onboarding/plan`, async (route) => {
     const { answers } = route.request().postDataJSON() as { answers: Answers };
     const plan = buildLocalPlan({ ...answers, diet: 'omnivore' }); // contiene carne e pesce
@@ -162,4 +173,53 @@ test('utente esistente: niente primo avvio all’improvviso; "Rifai il piano" ne
   await shot('ob-11-rifai');
   await page.getByRole('button', { name: 'Annulla' }).click();
   await expect(page.locator('nav.tabbar')).toBeVisible();
+});
+
+test('velocità: il piano del telefono appare subito, quello del coach lo sostituisce quando arriva', async ({ page, open, shot }) => {
+  const received: Answers[] = [];
+  await open(FRESH_PAIRED);
+  await serverPlan(page, received, 5000); // il modello vero impiega ~58 s: qui 5 s
+  const { tap } = tapper(page);
+  for (const b of ['Iniziamo', /^Mettere muscoli/, /^Da meno di un anno/, '4', '60 min', /^Palestra completa/, 'Nessun limite', 'Uomo'] as const) await tap(b);
+  const t0 = Date.now();
+  await tap('Mangio di tutto');
+  await expect(page.getByRole('heading', { name: 'Il tuo piano' })).toBeVisible();
+  const visibleMs = Date.now() - t0;
+  await expect(page.getByRole('status').filter({ hasText: 'Il coach sta rifinendo il tuo piano…' })).toBeVisible();
+  await expect(page.locator('.ob-week')).not.toContainText('(coach)');
+  await expect(page.getByText(/Piano preparato sul telefono/)).toHaveCount(0); // niente messaggio "di riserva" mentre rifinisce
+  await shot('ob-12-piano-in-rifinitura');
+  await expect(page.getByText('✓ Piano rifinito dal coach')).toBeVisible({ timeout: 15_000 });
+  const refinedMs = Date.now() - t0;
+  await expect(page.locator('.ob-week')).toContainText('(coach)');
+  await expect(page.getByText('Il coach sta rifinendo il tuo piano…')).toHaveCount(0);
+  await shot('ob-13-piano-rifinito');
+  console.log(`primo avvio: piano visibile dopo ${visibleMs} ms, rifinito dopo ${refinedMs} ms (server simulato a 5000 ms)`);
+  expect(visibleMs).toBeLessThan(3000); // prima: quanto il server (58 s in produzione)
+  expect(refinedMs).toBeGreaterThanOrEqual(4500);
+  expect(received).toHaveLength(1);
+});
+
+test('"Va bene" prima della rifinitura: si parte col piano del telefono e il piano del coach lo sostituisce appena arriva', async ({ page, open }) => {
+  await open(FRESH_PAIRED);
+  await serverPlan(page, [], 3000);
+  const { tap } = tapper(page);
+  for (const b of ['Iniziamo', /^Mettere muscoli/, /^Da meno di un anno/, '4', '60 min', /^Palestra completa/, 'Nessun limite', 'Uomo', 'Mangio di tutto'] as const) await tap(b);
+  await expect(page.getByText('Il coach sta rifinendo il tuo piano…')).toBeVisible();
+  await page.getByRole('button', { name: 'Va bene, iniziamo' }).click();
+  await expect(page.locator('nav.tabbar')).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('(coach)');
+  await expect(page.locator('main')).toContainText('(coach)', { timeout: 15_000 }); // lunedì = primo allenamento
+  await page.reload();
+  await expect(page.locator('main')).toContainText('(coach)'); // salvato
+});
+
+test('senza il codice dell’app il server non viene chiamato (la rotta spende con la chiave): piano del telefono subito', async ({ page, open, requests }) => {
+  await open('fresh');
+  const { tap } = tapper(page);
+  for (const b of ['Iniziamo', /^Stare in forma/, /^Sono all’inizio/, '3', '45 min', /^Corpo libero/, 'Nessun limite', 'Donna', 'Mangio di tutto'] as const) await tap(b);
+  await expect(page.getByRole('heading', { name: 'Il tuo piano' })).toBeVisible();
+  await expect(page.getByText(/Piano preparato sul telefono/)).toBeVisible();
+  await expect(page.getByText('Il coach sta rifinendo il tuo piano…')).toHaveCount(0);
+  expect(requests.filter((r) => r.includes('/onboarding/plan'))).toEqual([]);
 });

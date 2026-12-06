@@ -3,6 +3,7 @@ import { prettyDate } from '../dates';
 import { exportData, importData, resetAll, setState, useAppState } from '../store';
 import { MODEL } from '../coach/client';
 import { NotificationSettings, ServerPairing } from '../components/NotificationSettings';
+import { SpendCard } from '../components/SpendCard';
 import { sendApiKeyToServer } from '../server';
 import type { Tab } from '../App';
 import { Icon } from '../components/Icons';
@@ -208,6 +209,8 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
         </div>
 
         <ServerPairing />
+
+        <SpendCard />
 
         <div className="card nav-rows">
           <button type="button" className="nav-row" onClick={() => go('library')}>
