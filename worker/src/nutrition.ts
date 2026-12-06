@@ -175,7 +175,7 @@ export class NutritionKb {
     const values = await this.values(ids);
     const sources = groupBy(
       await this.db.all<SourceRow>(
-        `SELECT cs.card_id, s.pmid, s.doi, s.url, s.title, s.year, s.kind, s.org
+        `SELECT DISTINCT cs.card_id, s.pmid, s.doi, s.url, s.title, s.year, s.kind, s.org
          FROM card_sources cs JOIN sources s ON s.id = cs.source_id WHERE cs.card_id IN (${placeholders(ids.length)})`,
         ids,
       ),

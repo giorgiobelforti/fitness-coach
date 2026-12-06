@@ -70,7 +70,7 @@ async function fullCard(slug) {
   const values = await q('SELECT name, low, high, unit, basis FROM card_values WHERE card_id = ?', [c.id])
   const sources = await q(
     `SELECT s.pmid, s.doi, s.url, s.title, s.year, s.kind, s.org, s.checked_at, cs.locator, cs.quote
-     FROM card_sources cs JOIN sources s ON s.id = cs.source_id WHERE cs.card_id = ?`,
+     FROM card_sources cs JOIN sources s ON s.id = cs.source_id WHERE cs.card_id = ? ORDER BY cs.source_id, cs.seq`,
     [c.id],
   )
   return { ...c, values, sources }
@@ -119,9 +119,13 @@ async function writeCardParts(cardId, card) {
   for (const v of card.values ?? []) {
     await q('INSERT INTO card_values (card_id, name, low, high, unit, basis) VALUES (?,?,?,?,?,?)', [cardId, v.name, v.low ?? null, v.high ?? null, v.unit, v.basis ?? null])
   }
+  // Più citazioni della stessa fonte restano tutte: il progressivo le distingue.
+  const seen = new Map()
   for (const s of card.sources) {
     const sourceId = await upsertSource(s)
-    await q('INSERT OR REPLACE INTO card_sources (card_id, source_id, locator, quote) VALUES (?,?,?,?)', [cardId, sourceId, s.locator ?? null, s.quote])
+    const seq = seen.get(sourceId) ?? 0
+    seen.set(sourceId, seq + 1)
+    await q('INSERT INTO card_sources (card_id, source_id, seq, locator, quote) VALUES (?,?,?,?,?)', [cardId, sourceId, seq, s.locator ?? null, s.quote])
   }
 }
 
@@ -350,9 +354,9 @@ async function exportAll(file) {
 const commands = {
   help: async () => out(HELP),
   migrate: async () => {
-    if (!process.env.KB_LOCAL) fail('migrate funziona solo con KB_LOCAL; in remoto: npx wrangler d1 execute fitness-coach-kb --remote --file migrations/kb/0001_init.sql')
+    if (!process.env.KB_LOCAL) fail('migrate funziona solo con KB_LOCAL; in remoto: npx wrangler d1 execute fitness-coach-kb --remote --file migrations/kb/<file>.sql')
     await migrateLocal()
-    out('Schema applicato.')
+    out('Migrazioni applicate.')
   },
   seed,
   claim: () => claim(args[0], args[1]),

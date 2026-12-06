@@ -4,13 +4,13 @@ import { DatabaseSync } from 'node:sqlite';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { NutritionKb, cardLine, formatValue, ftsQuery, runNutritionTool, tagPhrase, type CardRow, type KbDb } from './nutrition';
 
-const SCHEMA = new URL('../migrations/kb/0001_init.sql', import.meta.url);
+const MIGRATIONS = ['0001_init.sql', '0002_card_sources_seq.sql'].map((f) => new URL(`../migrations/kb/${f}`, import.meta.url));
 
 type Sqlite = { exec(sql: string): void; prepare(sql: string): { all(...params: unknown[]): unknown[] } };
 
 function localKb(): { db: Sqlite; kb: KbDb } {
   const db: Sqlite = new DatabaseSync(':memory:');
-  db.exec(readFileSync(SCHEMA, 'utf8'));
+  for (const file of MIGRATIONS) db.exec(readFileSync(file, 'utf8'));
   return { db, kb: { all: async <T>(sql: string, params: unknown[] = []) => db.prepare(sql).all(...params) as T[] } };
 }
 
@@ -28,7 +28,7 @@ function seed(db: Sqlite) {
       (5, 'example-disputed', '1.01.01', 'A disputed example nutrient statement.', NULL, 'healthy adults', 'low', NULL, 0, NULL, 'nutrient:example goal:gain', 'disputed', 'h5');
     INSERT INTO card_values (card_id, name, low, high, unit, basis) VALUES (1, 'intake', 1, 2, 'g/kg/d', 'body weight');
     INSERT INTO sources (id, pmid, title, year, kind, org) VALUES (1, '1', 'Example source title', 2020, 'meta', NULL);
-    INSERT INTO card_sources (card_id, source_id, locator, quote) VALUES (1, 1, 'abstract', 'an example quote with 1 and 2');
+    INSERT INTO card_sources (card_id, source_id, seq, locator, quote) VALUES (1, 1, 0, 'abstract', 'an example quote with 1'), (1, 1, 1, 'abstract', 'and a second quote with 2');
     INSERT INTO pages (slug, node_id, title, summary, body, status) VALUES
       ('example-page', '1.01', 'Example page', 'How the example nutrient works.', 'Use {card:example-verified}; never {card:example-disputed}.', 'V'),
       ('draft-page', '1.01', 'Draft page', 'Not checked.', 'Example nutrient draft.', 'NV');

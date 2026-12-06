@@ -3,13 +3,13 @@
 // oppure un file SQLite locale se KB_LOCAL è impostata (prove e test).
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const REPO = join(HERE, '..', '..')
-export const SCHEMA = join(REPO, 'worker', 'migrations', 'kb', '0001_init.sql')
+export const MIGRATIONS = join(REPO, 'worker', 'migrations', 'kb')
 export const CURRICULUM = process.env.KB_CURRICULUM || join(REPO, 'docs', 'knowledge', 'divisione-nutrizione', 'curriculum.md')
 
 export const LIMITS = { claim: 280, detail: 700, quote: 200, summary: 200, nodeSummary: 900, pageWords: 700 }
@@ -69,10 +69,16 @@ export async function q(sql, params = []) {
   return json.result?.[0]?.results ?? []
 }
 
-/** Solo locale: applica lo schema (in remoto si usa `wrangler d1 execute --file`). */
+/** Solo locale: applica le migrazioni mancanti (in remoto si usa `wrangler d1 execute --file`, un file alla volta). */
 export async function migrateLocal() {
   const db = await localDb()
-  db.exec(readFileSync(SCHEMA, 'utf8'))
+  db.exec('CREATE TABLE IF NOT EXISTS _migrations (name TEXT PRIMARY KEY)')
+  const done = new Set(db.prepare('SELECT name FROM _migrations').all().map((r) => r.name))
+  for (const name of readdirSync(MIGRATIONS).filter((f) => f.endsWith('.sql')).sort()) {
+    if (done.has(name)) continue
+    db.exec(readFileSync(join(MIGRATIONS, name), 'utf8'))
+    db.prepare('INSERT INTO _migrations (name) VALUES (?)').run(name)
+  }
 }
 
 export function normalize(text) {
