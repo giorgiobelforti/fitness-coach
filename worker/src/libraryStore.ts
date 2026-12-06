@@ -147,6 +147,20 @@ interface SocialState {
   error?: string;
 }
 const YT_API = 'https://www.googleapis.com/youtube/v3';
+type TrItem = {
+        creator: string;
+        id: string;
+        platform: string;
+        url: string;
+        title: string;
+        caption: string;
+        duration_sec: number | null;
+        media: string | null;
+        attempts: number;
+        parts: string;
+        next_seg: number;
+        published: string;
+      };
 
 export class Library {
   constructor(
@@ -1682,7 +1696,7 @@ export class Library {
     if (used.day !== day) Object.assign(used, { day, n: 0 });
     const cap = (await this.storage.get<number>('tr:dailyCap')) ?? 1000;
     if (used.n >= cap) return [];
-    const item = this.sql
+    const batch = this.sql
       .exec<{
         creator: string;
         id: string;
@@ -1698,15 +1712,21 @@ export class Library {
         published: string;
       }>(
         `SELECT * FROM tr_items WHERE status IN ('queued', 'running') ${keys.apifyToken ? '' : "AND platform = 'youtube'"}
-         ORDER BY CASE platform WHEN 'instagram' THEN 0 ELSE 1 END, published DESC LIMIT 1`,
+         ORDER BY CASE platform WHEN 'instagram' THEN 0 ELSE 1 END, published DESC LIMIT 4`,
       )
-      .toArray()[0];
-    if (!item) return [];
+      .toArray()
+      .slice(0, cap - used.n);
+    if (!batch.length) return [];
+    used.n += batch.length;
+    await this.storage.put('tr:usage', used);
+    for (const it of batch) this.sql.exec(`UPDATE tr_items SET status = 'running' WHERE creator = ? AND id = ?`, it.creator, it.id);
+    // 4 video in parallelo (quasi tutti Shorts): le chiamate a Gemini si sovrappongono
+    return (await Promise.all(batch.map((it) => this.transcribeItem(keys, now, it)))).flat();
+  }
+
+  private async transcribeItem(keys: LibraryKeys, now: number, item: TrItem): Promise<string[]> {
     const jobRow = this.sql.exec<{ data: string }>('SELECT data FROM tr_jobs WHERE id = ?', item.creator).toArray()[0];
     const creator = jobRow ? (JSON.parse(jobRow.data) as TranscribeJob).name : item.creator;
-    used.n++;
-    await this.storage.put('tr:usage', used);
-    this.sql.exec(`UPDATE tr_items SET status = 'running' WHERE creator = ? AND id = ?`, item.creator, item.id);
     if (item.platform === 'youtube' && item.next_seg === 0 && (!item.duration_sec || !item.published)) {
       // durata e data dalla pagina del video (la pagina della playlist non le dà sempre)
       const meta = await this.ytWatchMeta(item.url);
