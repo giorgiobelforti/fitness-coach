@@ -125,3 +125,7 @@ Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTI
 ## [2026-12-06] ingest | allenamento/2026-12-06-evidenze-programmazione
 - Nuova pagina [analisi/allenamento.md](analisi/allenamento.md): regole del coach-allenamento su sicurezza (screening, segnali d'allarme, regola del dolore 3/10), frequenza, volume (serie per muscolo), RIR, recuperi, esercizi, limiti e obiettivi. Fonti: ACSM 2009 e 2026, WHO 2020, Schoenfeld, Refalo, Singer, NICE NG226 e NG59, Crossley 2016.
 - Revisione del primo avvio: 15 correzioni e 13 casi di test in [analisi/primo-avvio.md](analisi/primo-avvio.md), sezione "Revisione coach-allenamento". Le più gravi: con le ginocchia viene tolto tutto il lavoro sui quadricipiti; `checkPlan` non controlla gli esercizi del piano del modello; manca lo screening di salute.
+
+## [2026-12-06] ingest | 2026-12-06-revisione-primo-avvio (nutrizione)
+- Nuova pagina [analisi/nutrizione.md](analisi/nutrizione.md) con le regole S/E/M/V/P/L (ISSN, EFSA, SACN, NHS, FSA); sezione "Revisione nutrizionista" in [primo-avvio](analisi/primo-avvio.md) con 12 correzioni (D1-D12) e 13 casi di test.
+- Più urgenti: niente deficit a minorenni e sottopeso, domanda "Salute" unica con il coach; pasti che rispettano le proteine (oggi 57 % per un profilo vegano); vincoli (parmigiano ai vegetariani, miele ai vegani); spesa su 7 giorni in confezioni UK.

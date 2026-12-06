@@ -1,7 +1,7 @@
 ---
 tipo: analisi
 aggiornato: 2026-12-06
-fonti: [docs/azienda/audit-design.md, docs/azienda/audit-business.md, raw/allenamento/2026-12-06-evidenze-programmazione.md]
+fonti: [docs/azienda/audit-design.md, docs/azienda/audit-business.md, raw/nutrizione/2026-12-06-revisione-primo-avvio.md, raw/allenamento/2026-12-06-evidenze-programmazione.md]
 stato: attuale
 ---
 # Primo avvio e piano personalizzato (S9, 2026-12-06)
@@ -79,8 +79,46 @@ Le regole che restano valide: la divisione per 2, 3 e 4 giorni (R1), il riposo d
 | T12 | qualsiasi profilo (anche senza limiti) | `coachNotes` o una linea guida contiene il consiglio di fermarsi e sentire il medico per dolore al petto, svenimento o dolore acuto |
 | T13 | domanda di salute con un "sì" (dopo C3) | Nessun esercizio `cardio` a intervalli, RIR ≥4, messaggio di consiglio medico |
 
+## Revisione nutrizionista (2026-12-06)
+Revisione della parte alimentazione e spesa (`nutrition.ts`, `meals.ts`, `localPlan.ts → checkPlan`, prompt in `serverRequest.ts`, `src/shopping.ts`), fatta calcolando target e pasti locali di 9 profili inventati. Regole di riferimento: [nutrizione.md](nutrizione.md) (S, E, M, V, P, L). Fonti: [raw/nutrizione/2026-12-06-revisione-primo-avvio.md](../../raw/nutrizione/2026-12-06-revisione-primo-avvio.md). **Il codice non è stato toccato:** le correzioni le applica il CTO.
+
+### Correzioni in ordine di priorità
+| # | Regola | Problema (verificato sul codice) | Correzione proposta |
+|---|---|---|---|
+| D1 | manca (N3) | **Deficit a chi non deve averlo.** Una 16enne (min 16 anni nelle risposte) riceve 1500 kcal su un mantenimento di 1898; una ragazza con BMI 17,0 sceglie "perdere grasso" e riceve 1500 kcal su 1847. Nessuna domanda su gravidanza, disturbi alimentari, patologie | S1-S4 di nutrizione.md: età < 18 e BMI < 18,5 → niente deficit e invito al GP; BMI 18,5-20 → deficit max 10 %. **Unire alla domanda "Salute" della C3 del coach** (una sola schermata, "Nessuno di questi" a un tocco) le voci: gravidanza/allattamento, disturbo alimentare attuale o passato, diabete con farmaci, malattia renale, farmaci per il peso. Un sì → mantenimento, piano senza numeri, messaggio GP/ostetrica/dietista (Beat per i DCA). Opzione "nascondi i numeri" sempre disponibile |
+| D2 | N7 + N4 | **I pasti non rispettano le proteine.** Le porzioni si scalano solo sulle kcal, con lo stesso fattore per tutto. Profilo B (vegana senza glutine): target 140 g, pasti 79-80 g (57 %). Vegetariana senza lattosio: 124 g → 82-98 g. Profilo A: 144 g → 179-207 g e grassi fino a 114 g su 79. I test controllano solo le kcal | P1-P2: ogni giorno proteine ≥ 90 % del target e grassi ±20 %; scalare prima la fonte proteica, poi i carboidrati; ricette vegane più proteiche (tofu 200 g, tempeh, edamame, soia testurizzata, yogurt di soia proteico). Stesso controllo in `checkPlan` per il piano del modello |
+| D3 | N4 + N5 | **Macro sbilanciati con BMI tra 25 e 30.** Profilo B: proteine 140 g = 39 % delle kcal, grassi 35 %, carboidrati 97 g. Il peso di riferimento scatta solo da BMI 30. In più `carbsG = max(50, …)` rompe la somma: donna 70 anni, 150 cm, 67 kg → 134 g P + 54 g G + 50 g C = 1222 kcal su 1200 | M1: peso di riferimento a BMI 25 da BMI > 25 (B: 128 g). M2: proteine mai oltre il 35 % kcal (si scende fino a 1,6 g/kg). M4: grassi = max(25 % kcal, 0,6 g/kg), tra 20 % e 35 %. M5: niente minimo di 50 g, somma dei macro = kcal ±2 % |
+| D4 | N8 + `checkPlan` | **Vincoli violati o non controllati.** La frittata con `parmesan` va ai vegetariani (il Parmigiano ha caglio animale). Il prompt vieta il miele ai vegani ma `BANNED_WORDS` no. Mancano pesci comuni in UK (haddock, pollock, trout, hake, plaice, sea bass, kipper), "nuts" generico, pesto, salsa di soia, orzo, segale, farro, bulgur, seitan, salumi (chorizo, salami, prosciutto, pancetta), gelatina, strutto, Worcestershire sauce | V1-V5: "vegetarian Italian hard cheese" nella ricetta; nuova etichetta `honey` vietata ai vegani; liste di `BANNED_WORDS` completate con le parole sopra (eccezioni: "tamari", "gluten-free", "nut-free") |
+| D5 | N8 lattosio e glutine | "Senza lattosio" toglie tutti i latticini (anche delattosati e formaggi stagionati) e abbassa le proteine; "senza glutine" toglie anche l'avena certificata | V3: lattosio → prodotti "lactose-free" (latte, skyr, yogurt greco Arla Lactofree e simili [NV]); l'allergia al latte resta "niente latticini". V4: "gluten-free oats" ammessa (Coeliac UK) |
+| D6 | N3 minimo | Fattore minimo dei pasti 0,6: con 1200 kcal (donna 60 anni, 150 cm, 50 kg) i pasti arrivano a 1290-1401 kcal (+17 %). L'arrotondamento a 50 può scendere sotto il minimo (1206 → 1200) | P1: kcal del giorno entro ±10 % e mai sotto il minimo: sotto 0,75 si toglie lo spuntino. E5: arrotondare verso l'alto quando il minimo è attivo |
+| D7 | N3 velocità + linee guida | La linea guida per la massa dice "se il peso non sale di 0,25-0,5 kg al mese": è troppo lenta (Iraki 2019: 0,25-0,5 % del peso **a settimana**, cioè 0,8-1,6 kg al mese per 80 kg). Dimagrire: "se il peso non scende in 2 settimane −150 kcal" senza media e senza limite superiore | E4/E6: massa 0,25-0,5 %/settimana (esperti la metà); dimagrire 0,5-1 %/settimana; media mobile di 7 giorni; perdita > 1 %/settimana → +150 kcal. E3: deficit −15 % con BMI 20-25. E4: +5 % per gli esperti |
+| D8 | lista della spesa | La "settimana pronta" ha una lista di 4 giorni (`Shop.tsx`, `Onboarding.tsx`). Righe doppie: "olive oil 12,5 cucchiai" + "olive oil 4 cucchiaini", miele idem. Unità ambigue: "wholemeal bread 5" (fette), "garlic 5" (spicchi). "milk 1,28 L", "chickpeas 150 g" non sono confezioni UK | L1-L5: 7 giorni; unità unificate (tsp → tbsp) e singolare/plurale uniti; confezioni UK (pinte da 568 ml, uova da 6/12, scatole da 400 g, pagnotte, teste d'aglio) con "ti avanza"; dispensa separata; pesce e frutti di bosco nei primi 3 giorni o surgelati |
+| D9 | prompt server | Il modello dichiara da solo kcal e macro dei pasti: nessuno li verifica. Il prompt non parla di Regno Unito, pesi crudi, formaggio vegetariano, salumi, pesce a settimana, riso avanzato | Nel `SYSTEM`: "UK supermarkets (Tesco, Waitrose), raw/dry weights, UK pack sizes, vegetarian hard cheese, ≤70 g red/processed meat per day, 2 fish meals a week (1 oily), ≥5 portions of fruit and veg a day, ≥30 g fibre". In `checkPlan`: kcal ±10 % e proteine ≥ 90 % per giorno. Più avanti calcolare i valori da CoFID (P5) |
+| D10 | N6 acqua | 35 ml/kg porta a 3,5-4 L sopra i 100 kg, senza base | M7: circa 2 L (donna) / 2,5 L (uomo) dalle bevande, +0,5 L per ora di allenamento (EFSA) |
+| D11 | mancano | Niente micronutrienti per il Regno Unito | V2, V7, V8: vitamina D 10 µg da ottobre a marzo per tutti; vegani: bevanda di soia fortificata non zuccherata, tofu con calcio, B12; tacchino a fette = carne lavorata, meglio pollo cotto; fibre ≥ 30 g e 5 porzioni di frutta e verdura (P3) |
+| D12 | N8 allergeni | Esclusioni solo per 4 dei 14 allergeni UK; soia e sesamo (tofu, bevanda di soia, hummus con tahina) sono ovunque nelle ricette vegane | V6: aggiungere "soia" e "sesamo" alle esclusioni; S5: avviso fisso "con un'allergia grave leggi sempre etichetta e 'may contain'" |
+
+Le regole che restano valide: Mifflin-St Jeor (N1), i fattori di attività (N2, da correggere col peso reale), i deficit di base (N3), le proteine per obiettivo (N4), 4 pasti con ingredienti che ritornano (N7, N9), il controllo dei vincoli nel server (N8, da completare).
+
+### Casi di test attesi (nutrizione; da aggiungere in `src/onboarding/localPlan.test.ts`, `src/shopping.test.ts` e `worker/src/onboarding.test.ts`)
+| # | Profilo di input (oltre a `level: 'novice'`, palestra, 3 giorni, nessun limite) | Risultato atteso |
+|---|---|---|
+| N-T1 | donna, 16 anni, 160 cm, 55 kg, `fat_loss` | kcal = mantenimento (≈1900, nessun deficit) e messaggio GP; oggi 1500 |
+| N-T2 | donna, 19 anni, 168 cm, 48 kg (BMI 17,0), `fat_loss`, vegetariana | nessun deficit (kcal ≥ mantenimento ≈1850), messaggio GP; oggi 1500 |
+| N-T3 | donna, 60 anni, 150 cm, 50 kg, `fat_loss`, 2 giorni | target 1200; ogni giorno di pasti tra 1200 e 1320 kcal; oggi fino a 1401 |
+| N-T4 | PROFILE_B (vegana senza glutine, 70 kg, 160 cm) | proteine 128 g (riferimento BMI 25); pasti di ogni giorno ≥ 115 g di proteine; grassi tra 20 % e 35 % kcal; oggi pasti a 80 g |
+| N-T5 | PROFILE_A | pasti di ogni giorno: proteine 130-166 g, grassi 63-95 g; oggi 179-207 g e fino a 114 g |
+| N-T6 | donna, 70 anni, 150 cm, 67 kg, `fat_loss`, 2 giorni | kcal ≥ 1,1 × basale (1206 → 1250); proteine × 4 + grassi × 9 + carboidrati × 4 entro ±2 % delle kcal; proteine ≤ 35 % kcal |
+| N-T7 | tutte le combinazioni di obiettivo, sesso, età 18-90, peso 40-200 | somma dei macro = kcal ±2 %; kcal ≥ minimo E5; grassi 20-35 % |
+| N-T8 | `diet: 'vegetarian'` | nessun ingrediente "parmesan", "parmigiano", "grana padano", "gelatine", "anchov", "worcestershire" |
+| N-T9 | `checkPlan` con un piano del modello: vegano con "honey"; `avoid: ['fish']` con "haddock"; `avoid: ['gluten']` con "soy sauce" o "barley"; `avoid: ['nuts']` con "mixed nuts" o "pesto" | un problema per ciascuno; "tamari" e "gluten-free oats" passano |
+| N-T10 | vegetariana senza lattosio, 30 anni, 165 cm, 62 kg, `recomp` | possono comparire "lactose-free milk/skyr"; proteine dei pasti ≥ 90 % del target (oggi 66-79 %) |
+| N-T11 | `buildShoppingList` di PROFILE_A su 7 giorni | una sola riga "olive oil" (in cucchiai); pane in pagnotte; latte in pinte; nessuna riga con la stessa voce due volte |
+| N-T12 | qualsiasi profilo, piano di ottobre-marzo | tra le linee guida la vitamina D; con `diet: 'vegan'` anche B12 e bevanda fortificata |
+| N-T13 | domanda "Salute" con gravidanza o disturbo alimentare | nessun deficit, nessun numero mostrato, messaggio di rivolgersi a un professionista |
+
 ## Costo
 Vedi [costi](../costi.md), sezione "Piano del primo avvio".
 
 ## Collegamenti
-- [Allenamento: regole del coach](allenamento.md) · [Design dell'app](design.md) · [Strategia di business](business.md) · [Costi](../costi.md)
+- [Allenamento: regole del coach](allenamento.md) · [Nutrizione: regole del nutrizionista](nutrizione.md) · [Design dell'app](design.md) · [Strategia di business](business.md) · [Costi](../costi.md)
