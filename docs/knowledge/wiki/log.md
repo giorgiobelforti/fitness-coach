@@ -87,3 +87,8 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 ## [2026-12-06] ingest | business/2026-12-06-mercato (strategia per commercializzare l'app)
 - Concorrenti, prezzi, costo AI per utente (Opus ≈5 $, mix Haiku + Sonnet ≈0,65 $/mese), requisiti UE/UK (dati sanitari, Usage Policy Anthropic, AI Act art. 50, contenuti dei creator, deepfake), App Store contro PWA, repo privato.
 - Nuove pagine: [fonte](fonti/business-mercato-2026-12-06.md), [analisi/business](analisi/business.md); sintesi e decisioni per l'utente in `docs/azienda/audit-business.md`; aggiornato `costi.md`.
+
+## [2026-12-06] ingest | Design: benchmark di 10+ app e audit UX/UI dell'app reale
+- Fonti in `raw/design/2026-12-06-benchmark.md` (Fitbod, Hevy, Strong, Future, Ladder, MacroFactor, Yazio, Noom, Whoop, Apple Workout Buddy, coach Gemini di Fitbit, streak). Sintesi in [analisi/design.md](analisi/design.md); audit e backlog D1–D25 in `docs/azienda/audit-design.md`.
+- Trovati con screenshot 390×844: schermo bianco in modalità allenamento se `/library/frames` risponde senza `frames` (nessun error boundary); "2 x 15" letto come 2 ripetizioni in una sola serie.
+- macrofactor.com non è raggiungibile da questo container: le pagine MacroFactor sono citate dai risultati di ricerca.
