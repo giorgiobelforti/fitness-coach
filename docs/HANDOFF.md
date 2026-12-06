@@ -82,26 +82,14 @@ CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8
 
 Method and rules: `docs/knowledge/divisione-nutrizione/00-metodo.md`. Content lives only in Cloudflare D1, never in this public repo.
 
-State on 2026-12-06: everything is built and tested locally, but **the D1 database does not exist yet**. The Cloudflare API token can list D1 databases but creating one returns "Authentication error" (code 10000): the user must add **Account → D1 → Edit** to the existing token in the Cloudflare dashboard (the token value does not change).
+State on 2026-12-06 (evening): the D1 database `fitness-coach-kb` exists (id in `scripts/kb/config.json`), both migrations in `worker/migrations/kb/` are applied, the curriculum is loaded and a first pilot ran (see `docs/knowledge/divisione-nutrizione/changelog.md`). The token needed **Account → D1 → Edit**, which the user added.
 
-Once the permission is there:
+New migrations are applied one file at a time, from `worker/`:
 ```
-# from worker/
-CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8006c2c6ab1 npx wrangler d1 create fitness-coach-kb --location weur
-CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8006c2c6ab1 npx wrangler d1 execute fitness-coach-kb --remote --file migrations/kb/0001_init.sql
+CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8006c2c6ab1 npx wrangler d1 execute fitness-coach-kb --remote --yes --file migrations/kb/<file>.sql
 ```
-Then:
-1. Write `scripts/kb/config.json` with `{"accountId": "672676e0339f7cf91eb0d8006c2c6ab1", "databaseId": "<id printed by d1 create>"}` (neither is a secret) and commit it.
-2. `node scripts/kb/kb.mjs seed` loads the curriculum (971 topics); `node scripts/kb/kb.mjs coverage` shows the queue.
-3. Add to `worker/wrangler.toml` and deploy:
-   ```
-   [[d1_databases]]
-   binding = "KB"
-   database_name = "fitness-coach-kb"
-   database_id = "<id>"
-   ```
-   The Worker code (`worker/src/nutrition.ts`, `withNutrition()` in `worker/src/index.ts`) is inert without the binding and without usable cards.
-4. Pilot: 3 manual study sessions of 8 topics following `.claude/agents/capo-divisione-nutrizione.md`, to measure usage and rejection rate; then create the study scheduled task (every 2 hours, fresh session each time, with an end date) and the monthly update task (`CRON_TZ=Europe/Rome 23 4 2 * *`).
+
+Still to do: deploy the Worker (the `KB` binding is already in `worker/wrangler.toml`; `worker/src/nutrition.ts` and `withNutrition()` in `worker/src/index.ts` are inert until deployed), then the study and monthly scheduled tasks. A study session follows `.claude/agents/capo-divisione-nutrizione.md`.
 
 Scripts: `node scripts/kb/kb.mjs help`. Local trial without Cloudflare: `KB_LOCAL=/tmp/kb.sqlite node scripts/kb/kb.mjs migrate`. Tests: `node --test scripts/kb/lib.test.mjs`, and `worker/src/nutrition.test.ts` in the worker suite.
 

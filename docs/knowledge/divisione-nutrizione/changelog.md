@@ -2,6 +2,33 @@
 
 Voci più recenti in alto. Qui vanno conteggi, decisioni e titoli delle fonti nuove; i contenuti della base stanno solo nel database.
 
+## 2026-12-06 (sera) – Database creato e primo pilota
+
+- **Database**: `fitness-coach-kb` creato su D1 (Europa occidentale) dopo che l'utente ha aggiunto il permesso D1 al token; schema applicato, curriculum caricato (971 argomenti).
+- **Pilota 1**: 8 argomenti del modulo 1.01 (metodo scientifico), 4 ricercatori Sonnet in parallelo e 5 verificatori Opus.
+
+| Misura | Valore |
+|---|---|
+| Schede scritte | 53 (6,6 per argomento) |
+| Rifiutate dallo script come doppioni | 1 |
+| Ritirate dai verificatori come doppioni "a parole diverse" | 3 |
+| Verificate senza modifiche | 27 |
+| Corrette dal verificatore sulla fonte, poi verificate | 22 (42%) |
+| Verificate in totale | 49, da 30 fonti tutte controllate su PubMed |
+| Rimaste non verificate o contestate | 0 |
+| Tempo per ricercatore | da 2 a 28 minuti (il più lento per testi completi non raggiungibili) |
+| Tempo per verificatore | da 2 a 5 minuti |
+| Consumo dei soli agenti | circa 530.000 token per 8 argomenti (ricercatori 246.000, verificatori 287.000): circa 66.000 per argomento |
+
+- **Stima per l'intero curriculum** (da questo solo pilota, quindi grossolana): 971 argomenti × 66.000 ≈ 64 milioni di token di agenti, più il coordinamento. Gli argomenti con numeri e linee guida potrebbero costare di più o di meno di quelli di metodo.
+- **Il verificatore è indispensabile**: quasi metà delle schede aveva qualcosa da correggere. Errori tipici: formulazioni più forti della fonte, frasi del ricercatore presentate come della fonte, numeri validi solo per un sottoinsieme, grado troppo alto, numeri di seconda mano non dichiarati, posizione nella fonte imprecisa. Tutti aggiunti alle istruzioni del ricercatore.
+- **Difetto trovato e corretto**: con due citazioni della stessa fonte lo script salvava solo l'ultima, e un numero poteva restare senza la citazione che lo regge (migrazione `0002_card_sources_seq.sql`).
+- **Altre modifiche nate dal pilota**: grado `opinion` per le posizioni di un singolo gruppo; comando `kb.mjs source <pmid|doi>` per vedere le schede che citano già una fonte; secondo tentativo automatico quando PubMed rifiuta per limite di richieste.
+- **Rete**: il testo completo si legge da PubMed Central con `efetch.fcgi?db=pmc`; Europe PMC `fullTextXML` dà errore 500; `pmc.ncbi.nlm.nih.gov`, `training.cochrane.org` (Cochrane Handbook), `cmaj.ca` non sono raggiungibili. Il Cochrane Handbook servirebbe: host da aggiungere.
+- **Argomenti lasciati `drafted` con la lacuna annotata nel database**: 1.01.03 (aderenza negli studi), 1.01.04 (criteri di Bradford Hill), 1.01.07 (RoB 2, ROBINS-I, NutriGrade).
+- **Prova di lettura sul database vero**: la ricerca in italiano ("rischio relativo e assoluto", "carne rossa raccomandazione") restituisce le schede giuste, circa 420 caratteri per scheda.
+- **Non ancora fatto**: pagina wiki del modulo 1.01 (mancano 2 argomenti), deploy del Worker con il binding `KB`, attività pianificate di studio e mensile.
+
 ## 2026-12-06 – Divisione creata
 
 - **Metodo** definito in `00-metodo.md`: schede atomiche verificate + pagine wiki collegate (approccio "LLM Wiki" in forma ibrida), archivio unico su Cloudflare D1.
@@ -11,4 +38,4 @@ Voci più recenti in alto. Qui vanno conteggi, decisioni e titoli delle fonti nu
 - **Worker**: `worker/src/nutrition.ts` con gli strumenti `search_nutrition`, `get_nutrition_cards`, `get_nutrition_page` e le schede scelte per tag nella generazione del piano. Provato su SQLite locale; **non ancora in produzione**: si attiva solo quando esiste il binding D1 `KB`, e senza binding il coach funziona come prima.
 - **App**: calcoli deterministici di calorie e macro, controlli sul piano e profilo di salute in `src/nutrition/` (vedi `../roadmap.md`).
 - **Rete**: aggiunti all'ambiente cloud gli host di PubMed, Europe PMC, Crossref, EFSA, OMS, CREA, SINU, ESPEN. PubMed e Crossref provati e funzionanti.
-- **In sospeso**: il token Cloudflare non ha il permesso D1 (la creazione del database risponde "Authentication error"; l'elenco funziona). Finché l'utente non aggiunge **Account → D1 → Edit** al token, il database non esiste e la settimana di studio non può partire.
+- **In sospeso (risolto la sera stessa)**: il token Cloudflare non aveva il permesso D1.
