@@ -1025,9 +1025,11 @@ export class Library {
           if (job.frame_b !== job.frame_a) await this.saveReview(`${spec.id}-B-${job.frame_tries}.jpg`, job.frame_b!);
           const qc = await this.qcImages(keys, [...this.photos(), { mime: b64Mime(job.frame_a!), data: job.frame_a! }, { mime: b64Mime(job.frame_b!), data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
           const tries = job.frame_tries + 1;
-          if (qcPass(qc) || tries >= 5) {
+          // redo "none": il revisore non vuole rifare nulla (i punteggi restano spesso ~0,7 anche su fotogrammi buoni)
+          const ok = qcPass(qc) || (qc.redo === 'none' && qcScore(qc) >= 0.65);
+          if (ok || tries >= 5) {
             this.updJob(spec.id, { stage: 'video', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: '', cost: job.cost + COST.check }, now);
-            return [`${tag}: fotogrammi ${qcPass(qc) ? 'approvati' : 'accettati dopo 5 tentativi'} (${qcScore(qc).toFixed(2)})`];
+            return [`${tag}: fotogrammi ${ok ? 'approvati' : 'accettati dopo 5 tentativi'} (${qcScore(qc).toFixed(2)})`];
           }
           // si rifà solo il fotogramma sbagliato (B parte da A, quindi se A è sbagliato si rifanno entrambi)
           const poseFirst = !!POSES[`${spec.id}-bottom`] && spec.phases.length > 1;
