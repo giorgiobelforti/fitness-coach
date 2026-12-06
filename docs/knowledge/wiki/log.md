@@ -76,3 +76,11 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 - Pagina [analisi/strategia-video-ai.md](analisi/strategia-video-ai.md). Pilota sul solo back squat (< 2 $), poi gli altri 76 dopo l'ok dell'utente (≈ 35–50 $).
 - Piano B: Kling v3 Motion Control su fal con un clip con diritti, high-bar e a 45°. Il clip Squat University proposto (low-bar, laterale) non corrisponde alla scheda.
 - Per l'implementazione serve il permesso dell'utente a modificare il Worker (tabella `video_jobs`, endpoint per le foto).
+
+## [2026-12-06] ingest | 2026-12-06-test-mattia-pieri
+- Nuova modalità del Worker: "trascrizione completa di un creator", con YouTube senza chiave tramite la pagina della playlist e Instagram tramite Apify. Le trascrizioni vanno nel repo privato `fitness-coach-creator-data`.
+- Il canale di Mattia Pieri ha 1.184 video. Costo misurato per Short: circa 3.000 token.
+
+## [2026-12-06] decisione | Le chiavi dei servizi sono dell'azienda, non del cliente
+- L'utente: l'app sarà dei clienti, che non devono avere una chiave Apify. Il token Apify (e in prospettiva Gemini e YouTube) va solo nei segreti del Worker.
+

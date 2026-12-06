@@ -15,12 +15,15 @@ import {
 } from './schedule';
 import { COACH_TOOLS, applyToolCall, clientWins, type PlanEdit, type ToolState } from './reminderTools';
 import { Library } from './libraryStore';
+import { normalizeJob } from './transcripts';
 import { AREAS, SEARCH_LIBRARY_TOOL, libraryPromptNote, type Area } from './library';
 
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
   APP_TOKEN: string;
   ADMIN_TOKEN?: string;
+  /** Optional: read/write access to the transcription routes only (/library/transcri*). */
+  EXPORT_TOKEN?: string;
   VAPID_PUBLIC_KEY: string;
   VAPID_PRIVATE_KEY: string;
   VAPID_SUBJECT: string;
@@ -88,6 +91,8 @@ export class CoachDO extends DurableObject<Env> {
   /** Called every minute by the cron trigger. */
   async libraryTick(): Promise<string[]> {
     try {
+      const tr = await this.lib.transcribeTick().catch((e) => [`trascrizioni: ${String(e)}`]);
+      if (tr.length) console.log('transcripts:', tr.join(' | '));
       const log = await this.lib.tick();
       if (log.length && !(log.length === 1 && log[0] === 'busy')) console.log('library:', log.join(' | '));
       return log;
@@ -109,6 +114,34 @@ export class CoachDO extends DurableObject<Env> {
         config: await lib.config(),
         keys: { gemini: !!k.geminiKey, youtube: !!k.youtubeKey, apify: !!k.apifyToken, geminiModel: k.geminiModel },
       });
+    }
+    if (path === '/library/transcribe-creator' && req.method === 'POST') {
+      try {
+        const job = normalizeJob(body);
+        return json({ ok: true, status: lib.transcribeCreator(job, { igLimit: Number(body?.igLimit) || undefined }) });
+      } catch (e) {
+        return json({ error: (e as Error).message }, 400);
+      }
+    }
+    if (path === '/library/transcribe-status' && req.method === 'GET') {
+      const k = await lib.keys();
+      return json({
+        ok: true,
+        keys: { gemini: !!k.geminiKey, youtube: !!k.youtubeKey, apify: !!k.apifyToken, geminiModel: k.geminiModel },
+        usage: await this.ctx.storage.get('tr:usage'),
+        pausedUntil: await this.ctx.storage.get('tr:nextAt'),
+        lock: await this.ctx.storage.get('tr:lock'),
+        last: await this.ctx.storage.get('tr:last'),
+        jobs: lib.transcribeStatus(url.searchParams.get('creator') ?? undefined),
+      });
+    }
+    if (path === '/library/transcribe-retry' && req.method === 'POST') {
+      return json({ ok: true, jobs: lib.transcribeRetry(String(body?.creator ?? ''), body?.all === true) });
+    }
+    if (path === '/library/transcripts' && req.method === 'GET') {
+      const creator = url.searchParams.get('creator') ?? '';
+      const items = lib.transcripts(creator, Number(url.searchParams.get('offset') ?? 0), Number(url.searchParams.get('limit') ?? 50));
+      return json({ ok: true, creator, items });
     }
     if (path === '/library/keys' && req.method === 'PUT') {
       await lib.setKeys(body ?? {});
@@ -578,7 +611,9 @@ export default {
       const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
       // ADMIN_TOKEN (facoltativo) vale solo per la Biblioteca: niente accesso ai dati personali
       const admin = !!env.ADMIN_TOKEN && url.pathname.startsWith('/library') && timingSafeEqual(token, env.ADMIN_TOKEN);
-      if (!admin && !timingSafeEqual(token, env.APP_TOKEN ?? '')) {
+      // EXPORT_TOKEN (facoltativo) vale solo per le trascrizioni dei creator
+      const exporter = !!env.EXPORT_TOKEN && url.pathname.startsWith('/library/transcri') && timingSafeEqual(token, env.EXPORT_TOKEN);
+      if (!admin && !exporter && !timingSafeEqual(token, env.APP_TOKEN ?? '')) {
         res = json({ error: 'unauthorized' }, 401);
       } else {
         const stub = env.COACH.get(env.COACH.idFromName('main'));

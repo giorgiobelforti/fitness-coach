@@ -63,3 +63,4 @@ Tetti proposti: 5 $ per il pilota, 60 $ in totale, 5 $ al giorno.
 - Gemini app: niente video sul piano gratuito; abbonamenti Google AI 2–5 video/giorno.
 - Google Flow: segnalati ~50 crediti/giorno gratuiti senza abbonamento.
 - Kling / Hailuo: crediti gratuiti limitati (clip ~5 s), buoni sul movimento umano.
+- **Trascrizione integrale con Gemini** (misurata il 2026-12-06): uno Short di circa 1 minuto costa circa 3.000 token di input e 150 di output. L'intero canale di Mattia Pieri (1.184 video, in gran parte Shorts) costa pochi dollari; i video lunghi pesano circa 100 token al secondo a bassa risoluzione [NV]. Tetto della coda: 1.000 video al giorno (`tr:dailyCap`). Fonte: `raw/divisione-social/2026-12-06-test-mattia-pieri.md`.

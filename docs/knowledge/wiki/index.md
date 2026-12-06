@@ -86,7 +86,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [La via del consenso: chiedere ai creator il permesso](concetti/via-del-consenso.md) | Chiedere per iscritto un permesso limitato è l'unico modo per avere un "sì" chiaro. **Il silenzio non è un sì**: i video di chi dice no o non risponde non… | da-verificare |
 | [Video degli esercizi con l'utente](concetti/video-esercizi.md) | Obiettivo: per ogni esercizio, una scheda con il video dell'utente che fa il movimento bene, gli errori comuni e i consigli dei trainer. La persona nei… | da-verificare |
 
-## Fonti (una pagina per fonte grezza) (79)
+## Fonti (una pagina per fonte grezza) (80)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
@@ -110,6 +110,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [IP residenziale: iPhone o computer di casa per scaricare i reel](fonti/18-ip-residenziale-iphone-mac.md) | Obiettivo: far scaricare i reel e i video TikTok di creator pubblici da un IP di casa, non da un datacenter. | attuale |
 | [Crediti gratuiti dei fornitori (Instagram e TikTok)](fonti/19-crediti-gratuiti.md) | Per circa 300 video al mese (Instagram e TikTok, con URL), l'unico credito gratuito ricorrente adatto ai video è **Apify**: 5 $ al mese, senza carta. | attuale |
 | [Strategie ibride a costo zero (ondata 3)](fonti/20-strategie-ibride.md) | Il canale YouTube dei creator conta più del previsto: Nippard, RP (rpstrength) e Squat University pubblicano Shorts. Per questi si può usare YouTube Data… | attuale |
+| [Test: archivio completo di Mattia Pieri (2026-12-06)](fonti/2026-12-06-test-mattia-pieri.md) | Il Worker ora trascrive per intero **tutti** i video di un creator. YouTube si legge senza chiave dalla pagina della playlist, Instagram tramite Apify. | attuale |
 | [Crosspost da Instagram a YouTube Shorts: verifica (versione a)](fonti/21a-crosspost-youtube.md) | Esito: **non verificato**. Nessun reel Instagram è stato confrontato con uno Short. | da-verificare |
 | [Crosspost da reel a YouTube Shorts: verifica (versione b)](fonti/21b-crosspost-youtube.md) | Esito: **nessun crosspost verificato**. YouTube non è raggiungibile dalla sessione, quindi non si sono lette né le pagine Shorts né i feed dei canali. | da-verificare |
 | [Creator solo su Instagram: quanto perdiamo senza Instagram](fonti/22-creator-solo-instagram.md) | La premessa era in parte sbagliata: Dr. Ariele Foster ed Eric Helms (3DMJ) hanno già un canale YouTube in `worker/src/creators.ts`. | attuale |
