@@ -76,3 +76,10 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 - Pagina [analisi/strategia-video-ai.md](analisi/strategia-video-ai.md). Pilota sul solo back squat (< 2 $), poi gli altri 76 dopo l'ok dell'utente (≈ 35–50 $).
 - Piano B: Kling v3 Motion Control su fal con un clip con diritti, high-bar e a 45°. Il clip Squat University proposto (low-bar, laterale) non corrisponde alla scheda.
 - Per l'implementazione serve il permesso dell'utente a modificare il Worker (tabella `video_jobs`, endpoint per le foto).
+
+## [2026-12-06] decisione | Audit tecnico del CTO: voto 3/10, piano verso il 9/10 entro il 20/12
+- Documento: `docs/azienda/audit-tecnico.md` (voti per area, problemi P0–P3, piano in 14 passi con sforzo, rischio e criterio di "fatto").
+- Misure: 33 + 53 test unitari verdi; `tsc --noEmit -p .` della radice non controlla nessun file (serve `tsc -b`); bundle da 944 kB; `libraryStore.ts` (1.421 righe) senza test; 19 deploy del Worker il 6/12 da sessioni diverse.
+- Critici: la produzione gira su codice non in `main` (rami `claude/trascrizioni-creator`, `claude/jolly-mendel-mgqi1d`); immagini in base64 nei log (`VGDUMP`); `Library.migrate()` fallisce su un database nuovo (`UPDATE lib_sheets` prima del `CREATE`); `ADMIN_TOKEN` copre anche foto, video e chiavi sotto `/library`.
+- Storia git (tutti i rami): nessun segreto né dato personale trovato.
+- Proposte da approvare: `/diag` con `SMOKE_TOKEN`, Worker di staging, deploy solo da GitHub Actions, protezione di `main`, chiave Anthropic aziendale con tetto, un Durable Object per utente in UE.

@@ -63,3 +63,8 @@ Tetti proposti: 5 $ per il pilota, 60 $ in totale, 5 $ al giorno.
 - Gemini app: niente video sul piano gratuito; abbonamenti Google AI 2–5 video/giorno.
 - Google Flow: segnalati ~50 crediti/giorno gratuiti senza abbonamento.
 - Kling / Hailuo: crediti gratuiti limitati (clip ~5 s), buoni sul movimento umano.
+
+## Commercializzazione: costo per utente (stima CTO, 2026-12-06)
+- Prezzi Anthropic correnti per milione di token: Opus 5.5 4 $ in entrata, 20 $ in uscita, 0,20 $ in cache; Sonnet 5.5 2 $ / 10 $; Haiku 5.5 0,10 $ / 0,50 $.
+- Ipotesi: 60 messaggi al mese (≈12k token di contesto, ≈80 % in cache, ≈1,5k in uscita) più 4 piani (≈15k in uscita). Risultato: **Opus 5.5 ≈ 3–5 $ per utente al mese**, Sonnet 5.5 ≈ 1,5–2,5 $. Serve un tetto per utente.
+- Infrastruttura proposta: Workers Paid 5 $/mese con le quote incluse [NV]; R2 0 € fino a 10 GB; dominio ≈10 €/anno; pagamenti con merchant of record ≈5 % + 0,50 $ a transazione [NV]. Dettagli in `docs/azienda/audit-tecnico.md`.
