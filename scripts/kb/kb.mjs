@@ -19,6 +19,7 @@ const HELP = `Lettura (poche centinaia di token per risposta):
   card <slug> [<slug>…]             schede complete con cautele e fonti
   page <slug>                       pagina wiki con i numeri risolti dalle schede
   node <id>                         un nodo del curriculum, con le sue schede
+  source <pmid|doi>                 schede che citano già una fonte (per non rifarle)
   coverage                          conteggi per area e stato
 Scrittura:
   seed                              carica o aggiorna il curriculum da curriculum.md
@@ -438,6 +439,16 @@ const commands = {
   fail: async () => {
     await q('INSERT INTO fetch_failures (host, url, node_id, at) VALUES (?,?,?,?)', [args[0], args[1] ?? null, args[2] ?? null, now()])
     out({ recorded: args[0] })
+  },
+  source: async () => {
+    const id = String(args[0] ?? '').toLowerCase()
+    const cards = await q(
+      `SELECT DISTINCT c.* FROM cards c JOIN card_sources cs ON cs.card_id = c.id JOIN sources s ON s.id = cs.source_id
+       WHERE (s.pmid = ? OR s.doi = ?) AND c.status != 'retired' ORDER BY c.id`,
+      [id, id],
+    )
+    const values = await valuesFor(cards.map((c) => c.id))
+    out(cards.length ? cards.map((c) => `${c.node_id} ${cardLine(c, values.get(c.id))}`).join('\n') : 'Nessuna scheda cita questa fonte.')
   },
   sql: async () => {
     if (!/^\s*(select|with|pragma table_info)/i.test(args[0] ?? '')) fail('Solo SELECT.')

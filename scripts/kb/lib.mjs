@@ -13,7 +13,7 @@ export const MIGRATIONS = join(REPO, 'worker', 'migrations', 'kb')
 export const CURRICULUM = process.env.KB_CURRICULUM || join(REPO, 'docs', 'knowledge', 'divisione-nutrizione', 'curriculum.md')
 
 export const LIMITS = { claim: 280, detail: 700, quote: 200, summary: 200, nodeSummary: 900, pageWords: 700 }
-export const GRADES = ['high', 'moderate', 'low', 'very_low', 'consensus']
+export const GRADES = ['high', 'moderate', 'low', 'very_low', 'consensus', 'opinion']
 export const KINDS = ['guideline', 'meta', 'sr', 'rct', 'cohort', 'position', 'db', 'textbook', 'other']
 export const CARD_STATUS = ['NV', 'V', 'disputed', 'retired']
 export const NODE_STATUS = ['todo', 'claimed', 'drafted', 'verified', 'blocked']

@@ -41,7 +41,7 @@ Lettura a basso consumo, dal generale al particolare: `map` (aree e moduli) → 
 2. **Ogni numero deve comparire nella citazione.** Lo controlla lo script: la scheda è rifiutata altrimenti.
 3. **Verifica indipendente.** Una scheda nasce `NV` (non verificata). Diventa `V` solo se un verificatore, che non conosce il ragionamento del ricercatore, riapre la fonte e conferma affermazione, numeri, unità, base e popolazione. Lo script controlla anche che PMID o DOI esistano e che il titolo combaci.
 4. **Gerarchia delle fonti:** valori di riferimento e linee guida ufficiali → position stand e consensus → meta-analisi e revisioni sistematiche → singoli studi controllati. Niente blog né siti commerciali.
-5. **Forza della prova** (`grade`): `high`, `moderate`, `low`, `very_low`, `consensus`.
+5. **Forza della prova** (`grade`): `high`, `moderate`, `low`, `very_low`; `consensus` (documento di consenso, valore di riferimento, definizione condivisa); `opinion` (posizione di un singolo gruppo di autori).
 6. **Niente doppioni:** slug unico, impronta dell'affermazione unica, ricerca prima di scrivere.
 7. **Fonte non raggiungibile:** si registra (`kb.mjs fail`), si prova un'altra via, altrimenti l'argomento va a `blocked` con il motivo. Non si indovina.
 8. **Disaccordo tra fonti:** una scheda per posizione; una prova contraria seria porta la scheda a `disputed`.
