@@ -48,7 +48,7 @@ stato: da-verificare
 Nessuna sezione di verifica o ondata successiva in questa fonte.
 
 ## Pagine wiki collegate
-- [YouTube](../entita/youtube.md), [Gemini](../entita/gemini.md), [Gemini free tier UE](../concetti/gemini-free-tier-ue.md), [Gemini a pagamento](../concetti/crediti-gratuiti.md)
+- [YouTube](../entita/youtube.md), [Gemini](../entita/gemini.md), [Gemini free tier UE](../concetti/gemini-free-tier-ue.md), [Crediti gratuiti](../concetti/crediti-gratuiti.md)
 - [Supadata](../entita/supadata.md), [yt-dlp](../entita/yt-dlp.md), [GitHub Actions](../entita/github-actions.md), [Cloudflare Workers AI](../entita/workers-ai.md)
 - [Sottotitoli nativi](../concetti/sottotitoli-nativi.md), [Trascrizione video](../concetti/trascrizione-video.md), [Blocco IP datacenter](../concetti/blocco-ip-datacenter.md)
 - [Costi](../costi.md), [Strategia social](../analisi/strategia-social.md)

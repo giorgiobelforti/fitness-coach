@@ -45,3 +45,6 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 - Ristrutturazione in `raw/` (fonti immutabili: i dossier 01–65 e le ricerche del 3–4 dicembre), `wiki/` (pagine compilate) e schema in `../CLAUDE.md`.
 - Il brief diventa `wiki/analisi/strategia-social.md`; la watchlist diventa `wiki/fonti-da-monitorare.md`; costi, creator e roadmap si spostano in `wiki/`.
 - Aggiornati `CLAUDE.md`, gli agenti della divisione, HANDOFF e il prompt dell'attività settimanale.
+
+## [2026-12-06] decisione | L'utente attiva Gemini API a pagamento
+- Motivi: il free tier di `gemini-3.8-flash` è limitato a 20 richieste/giorno (errore 429 `generate_content_free_tier_requests`) e la clausola "solo Paid Services" vale per SEE/UK. Stima ≈2–3 $/mese. Vedi `costi.md`, [`gemini-free-tier-ue`](concetti/gemini-free-tier-ue.md) e [`gemini`](entita/gemini.md).

@@ -47,7 +47,7 @@ Nessuna sezione di verifica o ondata successiva in questa fonte.
 ## Pagine wiki collegate
 - [YouTube](../entita/youtube.md), [TikTok](../entita/tiktok.md), [Instagram](../entita/instagram.md)
 - [yt-dlp](../entita/yt-dlp.md), [Instaloader](../entita/instaloader.md), [RSSHub](../entita/rsshub.md), [Cloudflare Workers AI](../entita/workers-ai.md)
-- [PC Windows](../entita/pc-windows.md), [PC proxy on demand](../concetti/blocco-ip-datacenter.md)
+- [PC Windows](../entita/pc-windows.md)
 - [Blocco IP datacenter](../concetti/blocco-ip-datacenter.md), [Termini e rischi legali](../concetti/termini-e-rischi-legali.md)
 - [Costi](../costi.md), [Roadmap](../roadmap.md)
 
