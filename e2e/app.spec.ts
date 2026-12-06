@@ -1,4 +1,4 @@
-import { test, expect, PAIRED, WITH_KEY, SHEET, API } from './fixtures';
+import { test, expect, PAIRED, WITH_KEY, SHEET, API, SHOTS } from './fixtures';
 
 const nav = (page: import('@playwright/test').Page, label: string) => page.locator('.tabbar').getByRole('button', { name: label });
 
@@ -128,6 +128,19 @@ test.describe('Allenamento', () => {
     await expect(timer).toHaveText('↻ Again');
   });
 
+  test('Band pull-aparts: 2 serie da 15 e contatore "0 di 15"', async ({ page, open, shot }) => {
+    await open(PAIRED, 'train');
+    await page.getByRole('button', { name: '▶ Start workout' }).click();
+    const titolo = page.getByRole('heading', { name: 'Band pull-aparts', level: 1 });
+    for (let n = 0; n < 40 && !(await titolo.count()); n++) {
+      await page.getByRole('button', { name: 'Next ▶' }).click();
+    }
+    await expect(titolo).toBeVisible();
+    await expect(page.getByText('Set 1 of 2').first()).toBeVisible();
+    await expect(page.locator('.rep-of')).toHaveText('of 15');
+    await shot('s4-pull-aparts');
+  });
+
   test('mobilità giornaliera', async ({ page, open, shot }) => {
     await open(PAIRED, 'train-mobility');
     await expect(page.getByRole('heading', { name: /Daily mobility/ }).first()).toBeVisible();
@@ -180,17 +193,17 @@ test.describe('Coach', () => {
   test('senza chiave: spiega come collegarla e porta alle impostazioni', async ({ page, open, shot }) => {
     await open(PAIRED, 'coach');
     await expect(page.getByRole('heading', { name: 'Coach', level: 1 })).toBeVisible();
-    await expect(page.getByText('Connect your coach')).toBeVisible();
-    await expect(page.getByText(/console\.anthropic\.com/)).toBeVisible();
+    await expect(page.getByText('Il coach non è ancora attivo')).toBeVisible();
+    await expect(page.locator('main')).not.toContainText(/API|anthropic/i);
     await shot('16-coach-senza-chiave');
-    await page.getByRole('button', { name: 'Open Settings' }).click();
+    await page.getByRole('button', { name: 'Apri Impostazioni' }).click();
     await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   });
 
   test('con chiave: chat vuota con pulsanti di partenza', async ({ page, open, shot }) => {
     await open(WITH_KEY, 'coach');
     await expect(page.getByPlaceholder('Message your coach…')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Biblioteca/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Biblioteca/ })).toHaveCount(0); // ora in Impostazioni › Avanzate
     await shot('17-coach-con-chiave');
   });
 });
@@ -199,6 +212,9 @@ test.describe('Impostazioni', () => {
   test('chiave, unità, porzioni, piano, backup', async ({ page, open, shot }) => {
     await open(PAIRED, 'settings');
     await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+    // la chiave sta in Avanzate, chiusa di default
+    await expect(page.getByPlaceholder('sk-ant-…')).toBeHidden();
+    await page.getByText('Avanzate', { exact: true }).click();
     await expect(page.getByPlaceholder('sk-ant-…')).toBeVisible();
     await page.getByPlaceholder('sk-ant-…').fill('sk-ant-test-123');
     await page.getByRole('button', { name: /Save/ }).first().click();
@@ -253,8 +269,9 @@ test.describe('Studio', () => {
     await page.getByPlaceholder("Descrizione dell'avatar…").fill('Uomo, 35 anni, atletico');
     await expect(page.getByPlaceholder("Descrizione dell'avatar…")).toHaveValue('Uomo, 35 anni, atletico');
     await shot('23-studio');
-    await page.getByRole('button', { name: '← Biblioteca' }).click();
-    await expect(page.getByRole('heading', { name: /Biblioteca/ })).toBeVisible();
+    // aperto da link diretto: "Indietro" porta alle Impostazioni
+    await page.getByRole('button', { name: 'Indietro' }).click();
+    await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
   });
 });
 
@@ -265,29 +282,70 @@ test('navigazione: le 5 schede della barra portano alla vista giusta', async ({ 
     await nav(page, tab).click();
     await expect(page.getByRole('heading', { name: h1, level: 1 })).toBeVisible();
   }
-  await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  // impostazioni dall'intestazione di Oggi, "Indietro" riporta a Oggi
+  await page.getByRole('button', { name: 'Impostazioni', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
   void SHEET;
   void API;
 });
 
 // ---- Bug reali trovati (vedi docs/azienda/audit-qa.md): test.fixme finché non sono corretti ----------
 
-test.fixme('BUG: il riepilogo allenamento conta le serie previste, non quelle fatte, e scrive "1 minutes"', async ({ page, open }) => {
+test('il riepilogo allenamento conta le serie previste, non quelle fatte, e scrive "1 minuto"', async ({ page, open }) => {
   await open(PAIRED, 'train');
   await page.getByRole('button', { name: '▶ Start workout' }).click();
   for (let n = 0; n < 80 && !(await page.getByText('Workout complete').count()); n++) {
     await page.getByRole('button', { name: 'Next ▶' }).click();
   }
+  await page.screenshot({ path: `${SHOTS}/s4-riepilogo.png` });
   // nessuna serie è stata fatta: dovrebbe dire 0 serie e "1 minuto"
   await expect(page.locator('.wo-summary .targets div').nth(2).locator('b')).toHaveText('0');
-  await expect(page.locator('.wo-summary .targets div').first().locator('span')).not.toHaveText('minutes');
+  await expect(page.locator('.wo-summary .targets div').first().locator('span')).toHaveText('minuto');
 });
 
-test.fixme('BUG: l’ingranaggio ⚙️ si sovrappone ai pulsanti in alto a destra (Biblioteca, Studio)', async ({ page, open }) => {
-  await open(WITH_KEY, 'library');
-  const gear = await page.locator('.gear').boundingBox();
-  const back = await page.getByRole('button', { name: '← Coach' }).boundingBox();
-  const overlap = !!gear && !!back && gear.x < back.x + back.width && gear.x + gear.width > back.x && gear.y < back.y + back.height && gear.y + gear.height > back.y;
-  expect(overlap, 'ingranaggio e "← Coach" non devono sovrapporsi').toBe(false);
+test('Impostazioni › Avanzate porta a Biblioteca e Studio, con "Indietro" e nessuna sovrapposizione', async ({ page, open, shot }) => {
+  await open(WITH_KEY);
+  await expect(page.locator('.gear')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Impostazioni', exact: true }).click();
+  await page.getByText('Avanzate', { exact: true }).click();
+  await page.getByRole('button', { name: /Biblioteca/ }).click();
+  await expect(page.getByRole('heading', { name: /Biblioteca/, level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await expect(page.getByPlaceholder('sk-ant-…')).toBeVisible(); // Avanzate resta aperta
+  await page.getByRole('button', { name: /Studio video/ }).click();
+  await expect(page.getByRole('heading', { name: /Studio video/, level: 1 })).toBeVisible();
+  // la barra in alto non copre nulla: il titolo sta sotto la barra
+  const bar = (await page.locator('.topbar').boundingBox())!;
+  const h1 = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+  expect(h1.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Indietro' }).click();
+  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await shot('24-oggi-intestazione');
+});
+
+test('nessun testo tecnico per l’utente normale (Oggi, Coach, Impostazioni senza Avanzate)', async ({ page, open }) => {
+  await open(PAIRED);
+  for (const hash of ['today', 'coach', 'settings']) {
+    await page.evaluate((h) => (location.hash = h), hash);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const text = await page.locator('main').innerText();
+    expect(text, `testo tecnico in ${hash}`).not.toMatch(/\bAPI\b|server|prompt|modello|sk-ant/i);
+  }
+});
+
+test('giorno di riposo: presentato come un successo, senza "Start workout" né contatori', async ({ page, open, shot }) => {
+  await page.clock.setSystemTime(new Date('2026-12-13T09:00:00')); // domenica
+  await open(PAIRED);
+  await expect(page.getByRole('heading', { name: 'Oggi recuperi' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Start/ }).filter({ hasText: 'workout' })).toHaveCount(0);
+  await expect(page.locator('main')).not.toContainText(/\d+\/\d+ done/);
+  await expect(page.locator('main .session-card')).toHaveCount(0);
+  await shot('25-oggi-riposo');
+  await page.getByRole('button', { name: /camminata e allungamenti/ }).click();
+  await expect(page.getByRole('button', { name: /Recupero guidato/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: '▶ Start workout' })).toHaveCount(0);
 });

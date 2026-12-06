@@ -7,6 +7,7 @@ import { RemindersCard } from '../components/RemindersCard';
 import { startWorkout } from '../workout/WorkoutMode';
 import { getDailyMobility } from '../workout/routines';
 import { dayFor } from '../planEdits';
+import { Icon } from '../components/Icons';
 
 export function Today({ go, highlight = null }: { go: (t: Tab) => void; highlight?: string | null }) {
   const s = useAppState();
@@ -18,12 +19,18 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
   const mobDone = !!s.mobilityDone[mobKey];
   const dueIn = daysBetween(today, s.nextCheckIn);
   const n = s.plan.nutrition;
+  const rest = day.type === 'rest'; // giorno di riposo: presentato come un successo, senza pulsante né contatori
 
   return (
     <div className="view">
-      <header className="page-head">
-        <p className="muted">{prettyDate(today)}</p>
-        <h1>Today</h1>
+      <header className="page-head row between">
+        <div>
+          <p className="muted">{prettyDate(today)}</p>
+          <h1>Today</h1>
+        </div>
+        <button type="button" className="head-action" aria-label="Impostazioni" onClick={() => go('settings')}>
+          <Icon name="user" size={28} />
+        </button>
       </header>
 
       {(s.isDefaultPlan || dueIn <= 0) && (
@@ -42,30 +49,49 @@ export function Today({ go, highlight = null }: { go: (t: Tab) => void; highligh
 
       <RemindersCard highlight={highlight} />
 
-      <button type="button" className="card session-card" onClick={() => go('train')}>
-        <div className="row between">
-          <span className="tag">{day.type}</span>
-          {total > 0 && (
-            <span className="muted small">
-              {done}/{total} done
-            </span>
-          )}
-        </div>
-        <h2>
-          {TYPE_EMOJI[day.type]} {day.title}
-        </h2>
-        <p className="muted">{day.focus}</p>
-        {total > 0 && (
-          <div className="progress">
-            <div style={{ width: `${(done / total) * 100}%` }} />
+      {rest ? (
+        <div className="card rest-card">
+          <span className="rest-icon">
+            <Icon name="moon" size={26} />
+          </span>
+          <div>
+            <h2>Oggi recuperi</h2>
+            <p>Il riposo fa parte del piano: è adesso che i muscoli si ricostruiscono più forti.</p>
+            {day.exercises.length > 0 && (
+              <button type="button" className="link" onClick={() => go('train')}>
+                Se ti va: camminata e allungamenti leggeri →
+              </button>
+            )}
           </div>
-        )}
-        <span className="link">See all exercises →</span>
-      </button>
-      {day.exercises.length > 0 && (
-        <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: weekdayIndex(today) }, today)}>
-          ▶ Start {done > 0 ? 'again' : 'workout'}
-        </button>
+        </div>
+      ) : (
+        <>
+          <button type="button" className="card session-card" onClick={() => go('train')}>
+            <div className="row between">
+              <span className="tag">{day.type}</span>
+              {total > 0 && (
+                <span className="muted small">
+                  {done}/{total} done
+                </span>
+              )}
+            </div>
+            <h2>
+              {TYPE_EMOJI[day.type]} {day.title}
+            </h2>
+            <p className="muted">{day.focus}</p>
+            {total > 0 && (
+              <div className="progress">
+                <div style={{ width: `${(done / total) * 100}%` }} />
+              </div>
+            )}
+            <span className="link">See all exercises →</span>
+          </button>
+          {day.exercises.length > 0 && (
+            <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: weekdayIndex(today) }, today)}>
+              ▶ Start {done > 0 ? 'again' : 'workout'}
+            </button>
+          )}
+        </>
       )}
 
       <div className={`card row between ${mobDone ? 'done' : ''}`}>

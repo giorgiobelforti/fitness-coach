@@ -213,19 +213,11 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
           <h1>Coach</h1>
         </header>
         <div className="card">
-          <h3>🔑 Connect your coach</h3>
-          <p>
-            Your coach runs on Claude. To chat, add your own Anthropic API key – it’s stored only on this phone and
-            used only to talk to Anthropic.
-          </p>
-          <ol>
-            <li>Go to console.anthropic.com → sign in → Billing (add a few dollars of credit).</li>
-            <li>API Keys → Create key → copy it.</li>
-            <li>Paste it in Settings here.</li>
-          </ol>
-          <p className="muted small">A typical check-in costs a few cents. Until then you can use the starter plan.</p>
+          <h3>Il coach non è ancora attivo</h3>
+          <p>Nel frattempo segui il piano di partenza: allenamenti, pasti e spesa sono già pronti.</p>
+          <p className="muted small">Per attivarlo apri Impostazioni › Avanzate.</p>
           <button type="button" className="btn primary" onClick={() => go('settings')}>
-            Open Settings
+            Apri Impostazioni
           </button>
         </div>
       </div>
@@ -240,9 +232,6 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
           <h1>Coach</h1>
         </div>
         <div className="row gap">
-        <button type="button" className="btn ghost small" onClick={() => go('library')}>
-          📚 Biblioteca
-        </button>
         {s.chat.length > 0 && (
           <button
             type="button"

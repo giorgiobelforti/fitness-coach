@@ -1,6 +1,5 @@
 // Studio immagini: un prompt Nano Banana per ogni esercizio, caricamento singolo o in blocco.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Tab } from '../App';
 import { call, serverReady } from '../server';
 import { parseSheetsIndex, parseVideoJobs, type VideoJob } from '../apiSchemas';
 import { NANO_SPECS, findSpec, nanoFileName, nanoLabels, nanoPrompt, videoPrompt, videoSpec, type NanoSpec } from '../exercises/nanoPrompts';
@@ -314,7 +313,7 @@ function AutoVideo({ onChange }: { onChange: () => unknown }) {
   );
 }
 
-export function Studio({ go }: { go: (t: Tab) => void }) {
+export function Studio() {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [videos, setVideos] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<string | null>(() => location.hash.split('/')[1] ?? null);
@@ -383,16 +382,11 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
 
   return (
     <div className="view">
-      <header className="page-head row between">
-        <div>
-          <p className="muted">
-            I tuoi video degli esercizi · {done}/{total}
-          </p>
-          <h1>🎬 Studio video</h1>
-        </div>
-        <button type="button" className="btn ghost small" onClick={() => go('library')}>
-          ← Biblioteca
-        </button>
+      <header className="page-head">
+        <p className="muted">
+          I tuoi video degli esercizi · {done}/{total}
+        </p>
+        <h1>🎬 Studio video</h1>
       </header>
 
       {!serverReady() && <p className="error">Collega prima il server nelle Impostazioni.</p>}

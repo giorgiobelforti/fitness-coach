@@ -32,3 +32,4 @@ tools/ricerca-trainer/risultati-trainer.zip
 dist-e2e
 e2e/screenshots/
 e2e/test-results/
+.claude/worktrees/

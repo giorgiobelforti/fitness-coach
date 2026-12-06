@@ -222,7 +222,10 @@ export function WorkoutMode() {
   // ---- summary ----
   if (!step) {
     const mins = Math.max(1, Math.round((Date.now() - aw.startedAt) / 60000));
-    const doneSets = steps.filter((st) => st.kind === 'work').length;
+    const doneSets = [...new Set(steps.map((st) => st.exIdx))].reduce(
+      (n, exIdx) => n + (s.logs[logKey(aw, exIdx)]?.sets.filter((x) => x.done).length ?? 0),
+      0,
+    );
     const finish = () => {
       if (aw.source.kind === 'mobility') setState((st) => ({ mobilityDone: { ...st.mobilityDone, [`${aw.date}|mobility`]: true } }));
       setState({ activeWorkout: null });
@@ -234,7 +237,7 @@ export function WorkoutMode() {
           <h1>Workout complete</h1>
           <p className="muted">{title}</p>
           <div className="targets">
-            <div><b>{mins}</b><span>minutes</span></div>
+            <div><b>{mins}</b><span>{mins === 1 ? 'minuto' : 'minuti'}</span></div>
             <div><b>{new Set(exercises.map((e) => e.name)).size}</b><span>exercises</span></div>
             <div><b>{doneSets}</b><span>sets</span></div>
           </div>
