@@ -36,8 +36,26 @@ export const NANO_SPECS: NanoSpec[] = [
       'Bottom: thighs slightly below parallel (hip crease just below the top of the knee), knees pushed out in line with the toes, heels flat, back neutral, chest up, bar still over mid-foot.',
       'Halfway up: driving up through the whole foot, hips and chest rising together at the same speed, knees still tracking over the toes.',
     ],
-    form: ['bar path vertical over mid-foot', 'neutral spine, no rounding of the lower back', 'heels stay on the floor', 'knees follow the direction of the toes', 'gaze slightly down-forward, neck neutral'],
-    avoid: ['knees caving inward', 'heels lifting', 'lower back rounding at the bottom ("butt wink")', 'chest collapsing forward with hips shooting up first', 'bar on the neck'],
+    form: [
+      'bar path vertical over mid-foot in every panel',
+      'whole foot planted like a tripod (heel, base of the big toe, base of the little toe), heels and big toes never lifting',
+      'core braced: belly expanded 360° and ribs stacked over the pelvis (ribs down, no arched lower back)',
+      'neutral spine from head to pelvis, no rounding of the lower back',
+      'knees pushed out in line with the toes',
+      'torso leaning forward slightly (as much as needed to keep the bar over mid-foot), not perfectly vertical',
+      'chest and hips rising at the same speed',
+      'grip just outside the shoulders, wrists straight, elbows pointing down-back',
+      'gaze slightly down-forward, neck neutral',
+    ],
+    avoid: [
+      'knees caving inward',
+      'big toe or heels lifting off the floor',
+      'lower back rounding at the bottom ("butt wink")',
+      'ribs flared up and lower back over-arched',
+      'hips shooting up before the chest ("good-morning" squat)',
+      'bar on the neck',
+      'bent-back wrists',
+    ],
     labels: L4,
   },
   {
@@ -1066,11 +1084,13 @@ export function nanoLabels(s: NanoSpec): string[] {
 }
 
 /** Prompt completo, autonomo, da incollare in Gemini insieme alle tue foto. */
-export function nanoPrompt(s: NanoSpec): string {
+/** avatar: la descrizione fisica dell'utente, salvata solo sul telefono (mai nel repo). */
+export function nanoPrompt(s: NanoSpec, avatar = ''): string {
   const grid = s.phases.length > 1;
   const outfit = s.mat ? `${OUTFIT.replace(', black ankle socks, white flat-soled training shoes', '')}, barefoot` : OUTFIT;
   const lines = [
     `Use the attached photos of me as the identity reference: the person in the image must be clearly me (same face, hairstyle, skin tone, body build and proportions).`,
+    ...(avatar.trim() ? ['', `Detailed description of me (follow it exactly, together with the photos):`, avatar.trim()] : []),
     '',
     grid
       ? `Create ONE photorealistic square image (1:1) divided into a 2×2 grid of four EQUAL square panels separated by a thin white line. The panels show ME performing the ${s.name} with perfect, coach-approved technique. Read the panels left-to-right, top-to-bottom: they are four consecutive phases of ONE repetition and the app will play them in sequence as an animation. Therefore EVERYTHING except my body position must be identical in all four panels: same camera position, angle, height, lens and zoom; same framing and my size in the panel; same background; same equipment placement; same lighting; same outfit.`

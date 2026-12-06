@@ -6,6 +6,16 @@ import { NANO_SPECS, nanoFileName, nanoLabels, nanoPrompt, type NanoSpec } from 
 import { exFramesKey, saveExerciseImage, saveFrame, useFrames } from '../exercises/myFrames';
 import { FramePlayer } from '../exercises/ExerciseSheet';
 
+// La descrizione dell'avatar resta solo su questo telefono (dato personale: mai nel repo né sul server).
+const AVATAR_KEY = 'fitness-coach:avatar';
+const readAvatar = () => {
+  try {
+    return localStorage.getItem(AVATAR_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};
+
 const GROUPS: [string, string[]][] = [
   ['Gambe', ['back-squat', 'front-squat', 'goblet-squat', 'squat-hold', 'bodyweight-squat', 'leg-press', 'deadlift', 'rdl', 'kb-swing', 'hip-thrust', 'glute-bridge', 'lunge', 'split-squat', 'step-up', 'leg-curl', 'leg-extension', 'calf-raise']],
   ['Spinta', ['bench-press', 'db-bench', 'incline-press', 'ohp', 'seated-db-press', 'push-up', 'dips', 'chest-fly', 'triceps-pushdown', 'overhead-extension']],
@@ -28,7 +38,7 @@ export function specForFile(name: string): NanoSpec | undefined {
   return NANO_SPECS.find((s) => s.id === base);
 }
 
-function Row({ spec, count, open, onToggle, onSaved }: { spec: NanoSpec; count: number; open: boolean; onToggle: () => void; onSaved: () => void }) {
+function Row({ spec, avatar, count, open, onToggle, onSaved }: { spec: NanoSpec; avatar: string; count: number; open: boolean; onToggle: () => void; onSaved: () => void }) {
   const frames = useFrames(open ? exFramesKey(spec.id) : null);
   const file = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
@@ -38,7 +48,7 @@ function Row({ spec, count, open, onToggle, onSaved }: { spec: NanoSpec; count: 
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(nanoPrompt(spec));
+      await navigator.clipboard.writeText(nanoPrompt(spec, avatar));
       setMsg('Prompt copiato ✓ – incollalo in Gemini con le tue foto');
     } catch {
       setMsg('Non riesco a copiare: tieni premuto sul testo qui sotto.');
@@ -92,7 +102,7 @@ function Row({ spec, count, open, onToggle, onSaved }: { spec: NanoSpec; count: 
           {msg && <p className="small">{msg}</p>}
           <details>
             <summary className="small muted">Mostra il prompt</summary>
-            <pre className="studio-prompt">{nanoPrompt(spec)}</pre>
+            <pre className="studio-prompt">{nanoPrompt(spec, avatar)}</pre>
           </details>
           <input
             ref={file}
@@ -114,6 +124,15 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<string | null>(() => location.hash.split('/')[1] ?? null);
   const [bulkMsg, setBulkMsg] = useState('');
+  const [avatar, setAvatar] = useState(readAvatar);
+  const saveAvatar = (v: string) => {
+    setAvatar(v);
+    try {
+      localStorage.setItem(AVATAR_KEY, v);
+    } catch {
+      /* privata */
+    }
+  };
   const [bulkBusy, setBulkBusy] = useState(false);
   const bulk = useRef<HTMLInputElement>(null);
 
@@ -220,12 +239,21 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
         {bulkMsg && <p className="small">{bulkMsg}</p>}
       </div>
 
+      <div className="card">
+        <h3>🧑 Il tuo avatar</h3>
+        <p className="small muted">
+          Incolla qui la descrizione dettagliata di te: verrà aggiunta a ogni prompt, così il viso e il fisico restano uguali in tutte le immagini. Resta solo su questo
+          telefono.
+        </p>
+        <textarea className="studio-avatar" rows={6} value={avatar} onChange={(e) => saveAvatar(e.target.value)} placeholder="Descrizione dell'avatar…" />
+      </div>
+
       {groups.map((g) => (
         <div className="card" key={g}>
           <h3>{g}</h3>
           {NANO_SPECS.filter((s) => groupOf(s.id) === g).map((s) => (
             <div id={`studio-${s.id}`} key={s.id}>
-              <Row spec={s} count={counts[s.id] ?? 0} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} onSaved={() => void load()} />
+              <Row spec={s} avatar={avatar} count={counts[s.id] ?? 0} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} onSaved={() => void load()} />
             </div>
           ))}
         </div>
