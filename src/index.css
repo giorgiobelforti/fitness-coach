@@ -139,7 +139,8 @@ label.row input[type='date'] { width: auto; }
 .aisle h3 { text-transform: uppercase; font-size: 12px; letter-spacing: 0.06em; color: var(--muted); }
 .shop-item { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .shop-item:last-child { border-bottom: 0; }
-.shop-name { flex: 1; text-transform: capitalize; }
+.shop-name { flex: 1; }
+.shop-name::first-letter { text-transform: uppercase; }
 .shop-name .muted { text-transform: none; }
 .shop-amt { font-weight: 600; font-variant-numeric: tabular-nums; }
 .shop-item.on .shop-name, .shop-item.on .shop-amt { text-decoration: line-through; opacity: 0.5; }
@@ -232,6 +233,8 @@ label.row input[type='date'] { width: auto; }
 .wo-next { width: 100%; text-align: left; background: var(--card); border-radius: 16px; padding: 12px; }
 .wo-next-fig { width: 90px; }
 .wo-nav { display: flex; justify-content: space-between; align-items: center; padding-top: 8px; }
+.wo-nav .btn { white-space: nowrap; flex: none; }
+.wo-nav > span { flex: 1; min-width: 0; text-align: center; padding: 0 8px; }
 .wo-log { display: flex; flex-direction: column; gap: 10px; text-align: left; }
 .wo-field { display: flex; flex-direction: column; gap: 4px; flex: 1; }
 .wo-field input { font-size: 22px; text-align: center; }

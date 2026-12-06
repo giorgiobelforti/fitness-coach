@@ -13,7 +13,7 @@ const VARIANTS: Record<string, (path: string) => unknown> = {
   'oggetto vuoto': () => ({}),
   'tipi sbagliati': (path) => {
     if (path === '/library/sheet')
-      return { sheet: { name: 'Barbell bench press', aliases: 'x', muscles: [1, null], steps: null, mistakes: 'boh', notes: [{}], sources: [{ url: 5 }], demo: { url: 'x' } } };
+      return { sheet: { name: 'Panca piana con bilanciere', aliases: 'x', muscles: [1, null], steps: null, mistakes: 'boh', notes: [{}], sources: [{ url: 5 }], demo: { url: 'x' } } };
     if (path === '/library/frames') return { frames: [{ idx: 'a' }, null, 'x'] };
     if (path === '/library/sheets') return { frames: null, videos: 'x' };
     if (path === '/library/videojobs') return { jobs: [{ stage: 3 }, null] };
@@ -48,20 +48,20 @@ for (const [name, make] of Object.entries(VARIANTS)) {
     await open({ ...WITH_KEY, pendingJob: { id: 'job-1', kind: 'reply', startedAt: '2026-12-07T08:59:00.000Z' } }, 'train');
 
     // Allenamento: scheda della panca (sheet, frames, indice dei video)
-    await expect(page.getByRole('heading', { name: 'Training', level: 1 })).toBeVisible();
-    await page.locator('.ex-title', { hasText: 'Barbell bench press' }).click();
-    await expect(page.getByText('Set 1')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Allenamento', level: 1 })).toBeVisible();
+    await page.locator('.ex-title', { hasText: 'Panca piana con bilanciere' }).click();
+    await expect(page.getByText('Serie 1', { exact: true })).toBeVisible();
     await expect(page.getByText(CRASH)).toHaveCount(0);
 
     // Modalità allenamento fino alla panca
-    await page.getByRole('button', { name: '▶ Start workout' }).click();
-    for (let n = 0; n < 20 && !(await page.locator('.wo-name').filter({ hasText: 'Barbell bench press' }).count()); n++) {
-      await page.getByRole('button', { name: 'Next ▶' }).click();
+    await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+    for (let n = 0; n < 20 && !(await page.locator('.wo-name').filter({ hasText: 'Panca piana con bilanciere' }).count()); n++) {
+      await page.getByRole('button', { name: 'Avanti ▶' }).click();
     }
-    await expect(page.locator('.wo-name')).toHaveText('Barbell bench press');
+    await expect(page.locator('.wo-name')).toHaveText('Panca piana con bilanciere');
     await expect(page.getByText(CRASH)).toHaveCount(0);
     await page.locator('.workout').getByRole('button').first().click(); // esci
-    await expect(page.getByRole('heading', { name: 'Training', level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Allenamento', level: 1 })).toBeVisible();
 
     // Biblioteca e Studio (library, videojobs, photos, sheets)
     await page.goto('/#library');
@@ -87,7 +87,7 @@ test('errore imprevisto: "Qualcosa è andato storto", Riprova e Torna a Oggi', a
   await expect(page.getByRole('heading', { name: CRASH })).toBeVisible();
   // Torna a Oggi: esce dall'allenamento rovinato e l'app funziona
   await page.getByRole('button', { name: 'Torna a Oggi' }).click();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oggi', level: 1 })).toBeVisible();
   await expect(page.locator('.tabbar button')).toHaveCount(5);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('fitness-coach:v1') ?? '{}').activeWorkout);
   expect(saved).toBeNull();

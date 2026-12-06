@@ -64,7 +64,7 @@ test('nuovo indirizzo: scarica i dati prima di avviare l’app, una sola volta',
   await page.goto(`/?c=${CODE}#today`);
   await expect(page.getByRole('heading', { name: '✓ Dati spostati' })).toBeVisible();
   await expect(page.getByText('Aggiungi alla schermata Home')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oggi', level: 1 })).toBeVisible();
   const st = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}'), STATE_KEY);
   expect(st.serverToken).toBe('moved-token');
   expect(st.pushEnabled).toBe(false); // da riattivare su questo indirizzo
@@ -72,7 +72,7 @@ test('nuovo indirizzo: scarica i dati prima di avviare l’app, una sola volta',
   expect(await page.locator('link[rel="manifest"]').getAttribute('href')).toBe(`/manifest.webmanifest?c=${CODE}`);
   // la schermata Home riapre lo stesso URL: niente secondo download
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oggi', level: 1 })).toBeVisible();
   expect(calls).toBe(1);
 });
 
@@ -84,5 +84,5 @@ test('nuovo indirizzo: codice scaduto, l’app parte comunque e lo spiega', asyn
   );
   await page.goto(`/?c=${CODE}`);
   await expect(page.getByRole('heading', { name: 'Collegamento scaduto' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Oggi', level: 1 })).toBeVisible();
 });
