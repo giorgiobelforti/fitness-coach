@@ -48,6 +48,7 @@ import {
   COST,
   IMAGE_MODEL,
   VIDEO_MODEL,
+  b64Mime,
   dataUrlToImg,
   findOutput,
   frameAPrompt,
@@ -879,7 +880,7 @@ export class Library {
   videoJobFrames(exId: string): { a: string | null; b: string | null } {
     this.videoGenTables();
     const r = this.sql.exec<{ frame_a: string | null; frame_b: string | null }>('SELECT frame_a, frame_b FROM video_jobs WHERE ex_id = ?', exId).toArray()[0];
-    return { a: r?.frame_a ? `data:image/png;base64,${r.frame_a}` : null, b: r?.frame_b ? `data:image/png;base64,${r.frame_b}` : null };
+    return { a: r?.frame_a ? `data:${b64Mime(r.frame_a)};base64,${r.frame_a}` : null, b: r?.frame_b ? `data:${b64Mime(r.frame_b)};base64,${r.frame_b}` : null };
   }
 
   private updJob(exId: string, f: Partial<Job>, now: number) {
@@ -935,7 +936,7 @@ export class Library {
             model: IMAGE_MODEL,
             stream: false,
             ...(job.frame_a_id ? { previous_interaction_id: job.frame_a_id } : {}),
-            input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_a!, mime_type: 'image/png' }]), { type: 'text', text: frameBPrompt(spec, job.feedback) }],
+            input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, job.feedback) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');
@@ -946,18 +947,20 @@ export class Library {
         case 'frames_qc': {
           if (!this.photoCount()) dumpBlob(`${spec.id}-A-${job.frame_tries}.png`, job.frame_a!);
           if (!this.photoCount() && job.frame_b !== job.frame_a) dumpBlob(`${spec.id}-B-${job.frame_tries}.png`, job.frame_b!);
-          const qc = await this.qcImages(keys, [...this.photos(), { mime: 'image/png', data: job.frame_a! }, { mime: 'image/png', data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
+          const qc = await this.qcImages(keys, [...this.photos(), { mime: b64Mime(job.frame_a!), data: job.frame_a! }, { mime: b64Mime(job.frame_b!), data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
           const tries = job.frame_tries + 1;
           if (qcPass(qc) || tries >= 3) {
             this.updJob(spec.id, { stage: 'video', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: '', cost: job.cost + COST.check }, now);
             return [`${tag}: fotogrammi ${qcPass(qc) ? 'approvati' : 'accettati dopo 3 tentativi'} (${qcScore(qc).toFixed(2)})`];
           }
-          this.updJob(spec.id, { stage: 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
-          return [`${tag}: fotogrammi da rifare (${qcScore(qc).toFixed(2)}): ${qc.issues.join('; ')}`];
+          // si rifà solo il fotogramma sbagliato (B parte da A, quindi se A è sbagliato si rifanno entrambi)
+          const redoB = qc.redo === 'B' && spec.phases.length > 1;
+          this.updJob(spec.id, { stage: redoB ? 'frame_b' : 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
+          return [`${tag}: fotogrammi da rifare (${qcScore(qc).toFixed(2)}, rifaccio ${redoB ? 'B' : 'A e B'}) ${JSON.stringify(qc)}`];
         }
         case 'video': {
-          const a = { type: 'image', data: job.frame_a!, mime_type: 'image/png' };
-          const b = { type: 'image', data: job.frame_b!, mime_type: 'image/png' };
+          const a = { type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) };
+          const b = { type: 'image', data: job.frame_b!, mime_type: b64Mime(job.frame_b!) };
           const moving = spec.phases.length > 1;
           const secs = moving ? 6 : 4;
           const r = await interact(this.fetcher, key, {
