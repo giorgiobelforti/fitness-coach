@@ -10,6 +10,7 @@ import {
   replyFromResult,
 } from '../coach/client';
 import { ServerError, adoptServerReminders, newJobId, serverReady, submitJob, waitForJob } from '../server';
+import { nutritionTags } from '../nutrition/profile';
 import { planWarnings, type Plan } from '../planSchema';
 import { profileNutrition, targetDeviationWarnings } from '../nutrition/profile';
 import { applyPlanEdits } from '../planEdits';
@@ -109,7 +110,7 @@ async function startJob(kind: 'reply' | 'build') {
   const id = newJobId();
   setUI({ busy: kind, streaming: '', buildChars: 0, error: '' });
   try {
-    await submitJob(id, kind, params);
+    await submitJob(id, kind, params, kind === 'build' ? nutritionTags(s.body, s.health) : []);
   } catch (e) {
     setUI({ busy: 'idle', error: (e as Error).message });
     return;

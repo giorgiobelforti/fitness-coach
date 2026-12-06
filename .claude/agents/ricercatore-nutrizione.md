@@ -23,7 +23,7 @@ Come lavori:
    - `grade`: `high` (linee guida forti o più meta-analisi concordi di RCT), `moderate`, `low`, `very_low`, oppure `consensus` (parere di esperti o valore di riferimento convenzionale);
    - `cautions`: controindicazioni, interazioni, quando serve il medico; `red_flag: true` se ignorarla può fare danno;
    - `aliases`: 2–5 sinonimi, **anche in italiano**, come li cercherebbe una persona;
-   - `tags`: `tipo:valore`, es. `nutrient:protein`, `goal:cut`, `cond:ckd`, `sport:endurance`, `life:pregnancy`, `supp:creatine`;
+   - `tags`: `tipo:valore`, secondo il vocabolario in `docs/knowledge/divisione-nutrizione/00-metodo.md` (es. `nutrient:protein`, `goal:cut`, `cond:ckd`, `sport:endurance`, `life:pregnancy`, `supp:creatine`). Una scheda che riguarda un obiettivo o una condizione del vocabolario deve portarne il tag: è così che arriva al piano dell'utente;
    - `values`: i numeri in forma strutturata (`name`, `low`, `high`, `unit`, `basis`). Attenzione a unità e base: g/kg di peso corporeo o di massa magra, per pasto o per giorno, mg o µg;
    - `sources`: almeno una, con `pmid` o `doi` (o `url` per documenti ufficiali), `title` esatto, `year`, `kind`, `org`, `locator` (pagina, tabella, sezione) e `quote`: **citazione testuale** di max 200 caratteri copiata dalla fonte. **Ogni numero in `values` deve comparire in una `quote`**: lo script rifiuta la scheda altrimenti.
 4. Quante schede: di solito 3–8 per argomento. Meglio poche e solide. Se le fonti si contraddicono, scrivi una scheda per ciascuna posizione e dillo in `detail`.

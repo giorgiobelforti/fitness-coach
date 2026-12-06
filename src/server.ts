@@ -196,7 +196,8 @@ export interface JobStatus {
   planEdits?: PlanEdit[];
 }
 
-export const submitJob = (id: string, kind: 'reply' | 'build', params: unknown) => post('/jobs', { id, kind, params });
+export const submitJob = (id: string, kind: 'reply' | 'build', params: unknown, nutritionTags: string[] = []) =>
+  post('/jobs', { id, kind, params, nutritionTags });
 export const getJob = (id: string) => call<JobStatus>(`/jobs/${id}`);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

@@ -1,0 +1,1074 @@
+# Divisione Nutrizione – curriculum
+
+Elenco completo degli argomenti da studiare: **solo titoli**. I contenuti stanno nel database (vedi `00-metodo.md`).
+
+Questo file viene letto da `node scripts/kb/kb.mjs seed`, che carica o aggiorna la tabella `nodes`. Formato: `## N. Area`, `### N.NN Modulo`, `- N.NN.NN Argomento`. Le aree si studiano in ordine di numero; dentro un'area, nell'ordine del file. Per aggiungere un argomento: nuova riga con il numero successivo del modulo, poi `seed`. Non rinumerare gli argomenti esistenti: il numero è la loro identità nel database.
+
+Stesura del 2026-12-06, dalla conoscenza dei percorsi di studio (Dietistica L/SNT3, LM-61 Scienze della Nutrizione Umana, Registered Dietitian, diploma IOC in nutrizione sportiva, linee guida delle società scientifiche); **non confrontata online con i piani di studio**. I riferimenti a linee guida e anni presenti in alcuni titoli sono indicazioni per la ricerca e vanno confermati durante lo studio.
+
+## 1. Basi e salute generale
+### 1.01 Metodo scientifico e lettura critica delle prove in nutrizione
+- 1.01.01 Gerarchia delle prove in nutrizione: dalla ricerca di base alle revisioni sistematiche
+- 1.01.02 Studi osservazionali in nutrizione: coorte, caso-controllo e trasversali, cosa possono e non possono dimostrare
+- 1.01.03 Studi clinici randomizzati in nutrizione: disegno, controllo, aderenza, endpoint surrogati e limiti specifici della dieta
+- 1.01.04 Epidemiologia nutrizionale: errori di misura, confondimento, causalità inversa, criteri di Bradford Hill e randomizzazione mendeliana
+- 1.01.05 Rischio relativo e assoluto, odds ratio, hazard ratio, NNT, intervalli di confidenza e rilevanza clinica: come interpretarli e comunicarli
+- 1.01.06 Revisioni sistematiche e meta-analisi: forest plot, eterogeneità, bias di pubblicazione e qualità (AMSTAR, PRISMA)
+- 1.01.07 Metodo GRADE e valutazione del rischio di bias: come si gradua la certezza delle prove
+- 1.01.08 Conflitti d'interesse, finanziamento dell'industria alimentare e preregistrazione degli studi
+- 1.01.09 Fonti affidabili e disinformazione nutrizionale: dove cercare (PubMed, Cochrane, EFSA, OMS), titoli dei media e segnali d'allarme
+- 1.01.10 Miti alimentari diffusi alla prova dei fatti: detox, alcalina, gruppi sanguigni, cibi "brucia grassi" e simili
+### 1.02 Digestione, assorbimento e fisiologia gastrointestinale
+- 1.02.01 Anatomia funzionale dell'apparato digerente, tempi di transito e barriera intestinale (permeabilità, GALT)
+- 1.02.02 Bocca e stomaco: fase cefalica, masticazione, saliva, secrezione acida, fattore intrinseco e svuotamento gastrico
+- 1.02.03 Pancreas esocrino, bile e circolo enteroepatico: enzimi e sali biliari nella digestione
+- 1.02.04 Digestione e assorbimento dei carboidrati: amilasi, disaccaridasi e trasportatori SGLT1 e GLUT
+- 1.02.05 Digestione e assorbimento delle proteine: proteasi, peptidi e trasportatori degli amminoacidi
+- 1.02.06 Digestione e assorbimento dei lipidi: emulsione, micelle, chilomicroni e via linfatica
+- 1.02.07 Assorbimento di vitamine, minerali e acqua nei diversi tratti dell'intestino e concetto di biodisponibilità (matrice alimentare)
+- 1.02.08 Colon: fermentazione, acidi grassi a corta catena, gas, formazione delle feci e regolarità intestinale
+- 1.02.09 Ormoni gastrointestinali e controllo nervoso della digestione: gastrina, CCK, secretina, GIP, GLP-1 e sistema enterico
+### 1.03 Metabolismo energetico e biochimica della nutrizione
+- 1.03.01 Bioenergetica cellulare: ATP, glicolisi, ciclo di Krebs e fosforilazione ossidativa in sintesi
+- 1.03.02 Metabolismo del glicogeno e gluconeogenesi: regolazione della glicemia a breve termine
+- 1.03.03 Lipogenesi, lipolisi e beta-ossidazione degli acidi grassi
+- 1.03.04 Chetogenesi e utilizzo dei corpi chetonici: chetosi fisiologica e differenza dalla chetoacidosi
+- 1.03.05 Metabolismo degli amminoacidi: transaminazione, ciclo dell'urea e destino dello scheletro carbonioso
+- 1.03.06 Stato alimentato e stato di digiuno: flussi di substrati tra organi, quoziente respiratorio e flessibilità metabolica
+- 1.03.07 Regolazione ormonale del metabolismo: insulina, glucagone, sensibilità insulinica, ormoni tiroidei, cortisolo, catecolamine e GH
+- 1.03.08 Tessuto adiposo bianco, bruno e beige: funzioni di deposito, endocrine e termogeniche
+- 1.03.09 Stress ossidativo, radicali liberi e sistemi antiossidanti endogeni
+- 1.03.10 Nutrigenetica, nutrigenomica e nutrizione personalizzata: polimorfismi noti (lattasi, MTHFR, CYP1A2), studi PREDICT e Food4Me, limiti dei test commerciali
+### 1.04 Bilancio energetico, dispendio e regolazione di fame e sazietà
+- 1.04.01 Energia degli alimenti: kcal e kJ, fattori di Atwater, energia metabolizzabile e loro limiti
+- 1.04.02 Componenti del dispendio energetico totale e metabolismo basale: determinanti (massa magra, età, sesso) e variabilità individuale
+- 1.04.03 Termogenesi indotta dalla dieta (TEF) e NEAT: entità, variabilità tra persone e fattori che li modificano
+- 1.04.04 Misura del dispendio energetico: calorimetria diretta e indiretta, acqua doppiamente marcata
+- 1.04.05 Equazioni predittive del metabolismo basale: Harris-Benedict, Mifflin-St Jeor, Schofield, Henry e Cunningham a confronto
+- 1.04.06 Livelli di attività fisica (LAF/PAL) e stima del fabbisogno energetico totale secondo LARN ed EFSA
+- 1.04.07 Bilancio energetico: modello statico e dinamico, regola delle 7700 kcal e modelli di Hall
+- 1.04.08 Regolazione omeostatica dell'appetito: ipotalamo, leptina, grelina, PYY, GLP-1 e CCK
+- 1.04.09 Regolazione edonica dell'appetito: sistema della ricompensa, palatabilità e ambiente alimentare
+- 1.04.10 Sazietà e saziazione: densità energetica, volume, proteine, fibra e consistenza degli alimenti
+- 1.04.11 Teorie della regolazione del peso: set point, settling point, modello carboidrati-insulina e modello del bilancio energetico a confronto
+### 1.05 Proteine e amminoacidi
+- 1.05.01 Amminoacidi e proteine: amminoacidi essenziali e non essenziali, funzioni delle proteine e turnover proteico
+- 1.05.02 Bilancio dell'azoto e metodo IAAO: come si stabilisce il fabbisogno proteico
+- 1.05.03 Fabbisogno proteico dell'adulto sano: 0,83 g/kg, intervalli di riferimento e dibattito sull'apporto ottimale
+- 1.05.04 Qualità proteica: digeribilità, amminoacido limitante, PDCAAS e DIAAS
+- 1.05.05 Proteine animali e vegetali a confronto: composizione amminoacidica, complementazione ed effetti sulla salute
+- 1.05.06 Leucina, sintesi proteica muscolare (mTOR) e distribuzione delle proteine nei pasti nella popolazione generale
+- 1.05.07 Diete iperproteiche nella persona sana: sicurezza per rene, osso e fegato
+- 1.05.08 Fonti alimentari di proteine: contenuto per porzione, densità proteica e costo
+- 1.05.09 Carenza proteica e malnutrizione proteico-energetica: segni e gruppi a rischio in Italia
+- 1.05.10 Glutine e proteine del frumento: cosa sono e loro ruolo nella dieta di chi non ha patologie
+### 1.06 Carboidrati, zuccheri e fibra alimentare
+- 1.06.01 Classificazione dei carboidrati: monosaccaridi, disaccaridi, oligosaccaridi, polisaccaridi e polioli
+- 1.06.02 Amido: amilosio, amilopectina, gelatinizzazione, retrogradazione e amido resistente
+- 1.06.03 Fabbisogno e intervallo di riferimento dei carboidrati: LARN, EFSA e quota minima di glucosio
+- 1.06.04 Zuccheri liberi, aggiunti e totali: definizioni, limiti OMS ed effetti sulla salute
+- 1.06.05 Fruttosio: metabolismo epatico, sciroppo di glucosio-fruttosio e differenza tra frutta e zuccheri aggiunti
+- 1.06.06 Lattosio e FODMAP: digestione, persistenza della lattasi, alimenti che li contengono e tolleranza nella persona sana
+- 1.06.07 Indice e carico glicemico: definizione, misura, fattori che li modificano e limiti d'uso
+- 1.06.08 Risposta glicemica del pasto misto e variabilità individuale: ordine dei cibi, grassi, proteine, fibra e monitoraggio continuo del glucosio nel sano
+- 1.06.09 Fibra alimentare: definizione, classificazione (solubile, insolubile, viscosa, fermentabile) e fabbisogno
+- 1.06.10 Effetti della fibra su sazietà, glicemia, colesterolo, transito intestinale e mortalità
+- 1.06.11 Cereali integrali e raffinati: definizione di integrale, differenze nutrizionali e prove sugli esiti di salute
+### 1.07 Lipidi, acidi grassi e colesterolo
+- 1.07.01 Classificazione dei lipidi alimentari: trigliceridi, fosfolipidi, steroli e nomenclatura degli acidi grassi
+- 1.07.02 Acidi grassi saturi: tipi per lunghezza di catena (inclusi MCT e olio di cocco), fonti, effetti sul colesterolo LDL e limiti raccomandati
+- 1.07.03 Acidi grassi monoinsaturi e acido oleico: fonti ed effetti sulla salute
+- 1.07.04 Acidi grassi essenziali omega-6 e omega-3: linoleico e alfa-linolenico, fabbisogno, conversione in EPA e DHA e rapporto omega-6/omega-3
+- 1.07.05 Omega-3 a lunga catena (EPA e DHA): funzioni, fonti, fabbisogno e indice omega-3
+- 1.07.06 Acidi grassi trans industriali e naturali: fonti, effetti e limite di legge UE (Reg. 2019/649)
+- 1.07.07 Colesterolo alimentare e colesterolo plasmatico: assorbimento, sintesi endogena e risposta individuale
+- 1.07.08 Lipoproteine e trasporto dei lipidi: chilomicroni, VLDL, LDL, HDL, ApoB e Lp(a)
+- 1.07.09 Fabbisogno e intervalli di riferimento dei grassi totali e delle singole classi (LARN, EFSA, OMS)
+- 1.07.10 Sostituzione dei grassi saturi: confronto tra insaturi, carboidrati raffinati e integrali sugli esiti cardiovascolari
+- 1.07.11 Fitosteroli e stanoli vegetali: meccanismo, efficacia sul colesterolo LDL e limiti d'uso
+### 1.08 Alcol, acqua e idratazione
+- 1.08.01 Etanolo: assorbimento, metabolismo epatico, valore energetico, unità alcolica ed effetti su peso e stato nutrizionale
+- 1.08.02 Alcol e salute: mortalità, tumori, rischio cardiovascolare e critica della curva a J
+- 1.08.03 Limiti di consumo di alcol a basso rischio: CREA, OMS e situazioni in cui è da evitare del tutto
+- 1.08.04 Acqua corporea: compartimenti, bilancio idrico e regolazione (sete, ADH, rene)
+- 1.08.05 Fabbisogno di acqua: valori LARN ed EFSA per età, sesso, clima e contributo di alimenti e bevande
+- 1.08.06 Valutazione dello stato di idratazione: colore delle urine, peso corporeo, osmolalità e loro limiti
+- 1.08.07 Disidratazione lieve e iperidratazione: effetti su funzioni cognitive e fisiche, iponatriemia
+- 1.08.08 Acqua del rubinetto e acque minerali: qualità e controlli in Italia, residuo fisso, calcio, sodio, nitrati, PFAS e filtri domestici
+### 1.09 Vitamine
+- 1.09.01 Vitamine: classificazione, liposolubili e idrosolubili, depositi, stabilità e concetti generali di carenza ed eccesso
+- 1.09.02 Vitamina A e carotenoidi provitaminici: retinolo equivalenti, funzioni, fabbisogno, fonti, carenza e tossicità
+- 1.09.03 Vitamina D: sintesi cutanea, fabbisogno, stato (25-OH-D), carenza, fonti, integrazione e UL
+- 1.09.04 Vitamina E: tocoferoli e tocotrienoli, funzione antiossidante, fabbisogno, fonti, carenza ed eccesso
+- 1.09.05 Vitamina K: fillochinone e menachinoni (K1, K2), coagulazione, osso, fabbisogno, fonti e interazione con anticoagulanti
+- 1.09.06 Tiamina (vitamina B1): funzioni, fabbisogno, fonti, carenza (beriberi, Wernicke) e gruppi a rischio
+- 1.09.07 Riboflavina (vitamina B2): funzioni, fabbisogno, fonti, carenza e stabilità alla luce
+- 1.09.08 Niacina (vitamina B3): niacina equivalenti, triptofano, funzioni, fonti, carenza (pellagra) ed eccesso
+- 1.09.09 Acido pantotenico (B5) e biotina (B7): funzioni, assunzione adeguata, fonti, carenza e interferenza della biotina con gli esami di laboratorio
+- 1.09.10 Vitamina B6: forme, funzioni, fabbisogno, fonti, carenza e neuropatia da eccesso (UL EFSA 2023)
+- 1.09.11 Folati e acido folico: folati equivalenti, funzioni, fabbisogno, fonti, carenza, fortificazione e UL
+- 1.09.12 Vitamina B12: assorbimento, funzioni, fabbisogno, fonti, carenza, marcatori (olotranscobalamina, MMA) e integrazione
+- 1.09.13 Vitamina C: funzioni, fabbisogno, fonti, carenza (scorbuto), megadosi e perdite in cottura
+- 1.09.14 Colina, betaina e metabolismo dell'unità monocarboniosa: funzioni, assunzione adeguata, fonti, omocisteina e interazione con folati e B12
+### 1.10 Minerali e oligoelementi
+- 1.10.01 Minerali: classificazione in macroelementi e oligoelementi, omeostasi e principi generali di biodisponibilità
+- 1.10.02 Calcio: funzioni, omeostasi, fabbisogno, fonti, biodisponibilità, carenza ed eccesso
+- 1.10.03 Fosforo: funzioni, fabbisogno, fonti, fosfati aggiunti e rapporto con calcio e rene
+- 1.10.04 Magnesio: funzioni, fabbisogno, fonti, carenza, valutazione dello stato e UL per gli integratori
+- 1.10.05 Sodio e cloro: funzioni, fabbisogno fisiologico, fonti nascoste e conversione sodio-sale
+- 1.10.06 Potassio: funzioni, fabbisogno, fonti, rapporto sodio/potassio e sicurezza dei sali iposodici
+- 1.10.07 Ferro: eme e non eme, regolazione (epcidina), fabbisogno, fonti, carenza, sovraccarico e marcatori di stato
+- 1.10.08 Inibitori e promotori dell'assorbimento di ferro e zinco: fitati, polifenoli, calcio, vitamina C e tecniche di preparazione
+- 1.10.09 Zinco: funzioni, fabbisogno in funzione dei fitati, fonti, carenza ed eccesso
+- 1.10.10 Rame: funzioni, fabbisogno, fonti, carenza, eccesso e antagonismo con lo zinco
+- 1.10.11 Iodio: funzione tiroidea, fabbisogno, fonti, sale iodato, carenza in Italia ed eccesso
+- 1.10.12 Selenio: selenoproteine, fabbisogno, fonti, variabilità geografica, carenza e tossicità
+- 1.10.13 Manganese, molibdeno e cromo: funzioni, assunzione adeguata, fonti e stato delle prove sull'essenzialità del cromo
+- 1.10.14 Fluoro: ruolo nella prevenzione della carie, fonti, assunzione adeguata e fluorosi
+- 1.10.15 Elementi ultratraccia (boro, silicio, vanadio, nichel, cobalto): stato delle conoscenze e assenza di fabbisogni
+- 1.10.16 Equilibrio acido-base e carico acido della dieta (PRAL): fisiologia e prove sugli effetti per osso e rene
+### 1.11 Composti bioattivi non nutrienti
+- 1.11.01 Composti bioattivi e capacità antiossidante degli alimenti (ORAC): definizioni, classificazione e perché il concetto di antiossidante è superato
+- 1.11.02 Polifenoli: classi, fonti (cacao, tè, frutti rossi, olio d'oliva), biodisponibilità e prove su pressione, funzione vascolare e cognitiva
+- 1.11.03 Carotenoidi non provitaminici: licopene, luteina e zeaxantina, fonti, assorbimento ed effetti su occhio e salute
+- 1.11.04 Glucosinolati delle crucifere e composti solforati di aglio e cipolla: formazione, effetti della cottura e prove sulla salute
+- 1.11.05 Fitoestrogeni e isoflavoni della soia: metabolismo (equolo), sicurezza ed effetti ormonali
+- 1.11.06 Antinutrienti: fitati, ossalati, lectine, tannini, inibitori enzimatici e goitrogeni, rischi reali e riduzione con la preparazione
+- 1.11.07 Caffeina e altre metilxantine: metabolismo, effetti, dosi sicure EFSA e variabilità individuale
+- 1.11.08 Nitrati alimentari da verdure: via nitrato-nitrito-ossido nitrico e differenza dai nitriti aggiunti
+- 1.11.09 Spezie ed erbe aromatiche: curcumina, capsaicina, zenzero, cannella e prove sugli effetti dichiarati
+### 1.12 Valori di riferimento per nutrienti ed energia
+- 1.12.01 Valori di riferimento: fabbisogno medio (AR), assunzione raccomandata (PRI), assunzione adeguata (AI) e come si derivano
+- 1.12.02 Livello massimo tollerabile di assunzione (UL): come si stabilisce e come si usa
+- 1.12.03 Intervalli di riferimento per i macronutrienti (RI, AMDR) e obiettivi nutrizionali per la prevenzione (SDT)
+- 1.12.04 LARN SINU V revisione (2024): struttura, novità rispetto al 2014 e consultazione delle tabelle
+- 1.12.05 EFSA Dietary Reference Values: pareri scientifici, DRV Finder e differenze rispetto ai LARN
+- 1.12.06 Valori di riferimento americani (DRI) e di altri enti (OMS/FAO, DACH, NNR 2023, Regno Unito): confronto con l'Europa e ragioni delle differenze
+- 1.12.07 Uso dei valori di riferimento per valutare e pianificare la dieta di individui e gruppi, e differenza dai valori di riferimento in etichetta (VNR)
+- 1.12.08 Densità nutrizionale e profili nutrizionali degli alimenti: indici NRF e loro utilizzo
+### 1.13 Linee guida alimentari e porzioni
+- 1.13.01 Linee guida per una sana alimentazione CREA 2018: struttura, 13 direttive e messaggi chiave
+- 1.13.02 Porzioni standard italiane (LARN/CREA): grammature per gruppo alimentare e unità di misura casalinghe
+- 1.13.03 Frequenze di consumo settimanali raccomandate per gruppo alimentare a diversi livelli calorici (CREA)
+- 1.13.04 Piramide alimentare mediterranea e piatto sano (Harvard, MyPlate): modelli grafici a confronto
+- 1.13.05 Raccomandazioni OMS per una dieta sana: zuccheri, sale, grassi, carboidrati, potassio e dolcificanti
+- 1.13.06 Linee guida alimentari di altri Paesi (USA, Eatwell Guide, NNR, Canada) e come si costruiscono le raccomandazioni basate sugli alimenti (FBDG)
+- 1.13.07 Consumi alimentari reali in Italia: indagini INRAN-SCAI e IV SCAI, scostamenti dalle raccomandazioni
+- 1.13.08 Stima visiva delle porzioni: metodo della mano, atlanti fotografici e pesi a crudo e a cotto
+- 1.13.09 Struttura della giornata alimentare: colazione, numero dei pasti, spuntini e distribuzione dell'energia
+### 1.14 Gruppi alimentari
+- 1.14.01 Cereali, pseudocereali e patate: pane, pasta, riso, cereali minori, composizione, porzioni e criteri di scelta
+- 1.14.02 Legumi: composizione, porzioni, frequenza, preparazione e gestione del meteorismo
+- 1.14.03 Soia e derivati (tofu, tempeh, edamame, proteine testurizzate): composizione nutrizionale e uso nella dieta
+- 1.14.04 Verdure e ortaggi: famiglie, composizione, porzioni, stagionalità e varietà dei colori
+- 1.14.05 Frutta fresca: composizione, porzioni, zuccheri naturali e differenza tra frutto intero, succhi, estratti e frullati
+- 1.14.06 Frutta secca a guscio e semi oleosi: composizione, porzione, effetti cardiometabolici e peso corporeo
+- 1.14.07 Latte e yogurt: composizione, porzioni, scelta tra intero e scremato e prove sulla salute
+- 1.14.08 Formaggi e latticini: classificazione, contenuto di grassi, sale e calcio, porzioni e frequenza
+- 1.14.09 Alternative vegetali a latte e carne e novel food (bevande vegetali, burger vegetali, micoproteine, insetti, alghe): composizione e fortificazione
+- 1.14.10 Carne rossa, carne bianca e salumi: composizione, tagli, porzioni, frequenza raccomandata, sale e nitriti
+- 1.14.11 Pesce, molluschi, crostacei e conserve ittiche: composizione, omega-3, mercurio, sale, frequenza e scelta delle specie
+- 1.14.12 Uova: composizione, colesterolo, frequenza di consumo e prove sul rischio cardiovascolare
+- 1.14.13 Olio extravergine d'oliva: categorie merceologiche, composizione, polifenoli, prove e uso in cucina
+- 1.14.14 Oli di semi, burro, margarine e grassi tropicali (palma, cocco): composizione e scelta
+- 1.14.15 Dolci, snack salati e prodotti da forno confezionati: collocazione occasionale e criteri di scelta
+- 1.14.16 Bevande zuccherate, succhi di frutta ed energy drink: effetti sulla salute e raccomandazioni
+- 1.14.17 Caffè, tè, tisane e cacao: composizione, modalità di preparazione ed effetti sulla salute
+- 1.14.18 Alimenti fermentati (kefir, crauti, kimchi, miso, kombucha, lievito madre): composizione, microrganismi vivi e prove
+- 1.14.19 Sale, aceto, salse e condimenti: contenuto di sodio, tipi di sale e alternative per insaporire
+### 1.15 Scienza e tecnologia degli alimenti: composizione, trasformazione e cottura
+- 1.15.01 Banche dati di composizione degli alimenti (CREA, BDA-IEO, USDA FoodData Central, CoFID, CIQUAL): uso, variabilità dei dati e fattori di resa crudo-cotto
+- 1.15.02 Metodi di cottura a confronto: bollitura, vapore, pressione, forno, griglia, frittura, microonde e friggitrice ad aria
+- 1.15.03 Effetti della cottura sui nutrienti: perdite di vitamine e minerali, fattori di ritenzione, aumento di digeribilità e biodisponibilità
+- 1.15.04 Reazione di Maillard, caramellizzazione e composti neoformati: acrilammide, ammine eterocicliche, IPA e AGE
+- 1.15.05 Frittura: assorbimento di olio, degradazione dei grassi, scelta dell'olio e riutilizzo
+- 1.15.06 Tecnologie di conservazione (refrigerazione, surgelazione, trattamenti termici, essiccazione, atmosfera protettiva) e confronto nutrizionale tra fresco, surgelato e in scatola
+- 1.15.07 Fermentazione, germinazione, ammollo e lievitazione: effetti su nutrienti, antinutrienti e digeribilità
+- 1.15.08 Raffinazione e trasformazione industriale: molitura dei cereali, raffinazione degli oli, idrogenazione e interesterificazione
+- 1.15.09 Classificazione NOVA e alimenti ultra-processati: definizione, critiche e utilizzo pratico
+- 1.15.10 Alimenti ultra-processati e salute: studi di coorte, trial di Hall e meccanismi ipotizzati
+- 1.15.11 Alimenti fortificati e arricchiti: normativa (Reg. CE 1925/2006), esempi e ruolo nella copertura dei fabbisogni
+- 1.15.12 Biologico, convenzionale e marchi di qualità (DOP, IGP, STG): differenze nutrizionali, residui e significato per il consumatore
+- 1.15.13 OGM e nuove tecniche genomiche (TEA/NGT): valutazione della sicurezza e normativa UE
+### 1.16 Additivi, dolcificanti, etichette e claim
+- 1.16.01 Additivi alimentari e aromi: categorie funzionali, numeri E, autorizzazione UE (Reg. CE 1333/2008) e dose giornaliera accettabile
+- 1.16.02 Additivi discussi: nitriti e nitrati, emulsionanti, coloranti, biossido di titanio, glutammato e solfiti, stato delle prove
+- 1.16.03 Edulcoranti intensivi e polioli (aspartame, sucralosio, stevia, eritritolo, xilitolo): sicurezza, DGA, tolleranza e classificazione IARC dell'aspartame
+- 1.16.04 Dolcificanti, peso corporeo, glicemia e microbiota: prove e linea guida OMS 2023
+- 1.16.05 Etichettatura degli alimenti (Reg. UE 1169/2011): indicazioni obbligatorie, lista ingredienti, QUID, origine, data di scadenza e TMC
+- 1.16.06 Dichiarazione nutrizionale: voci obbligatorie e facoltative, per 100 g e per porzione, tolleranze e assunzioni di riferimento
+- 1.16.07 Allergeni in etichetta: i 14 allergeni obbligatori, etichettatura precauzionale ("può contenere") e alimenti sfusi
+- 1.16.08 Indicazioni nutrizionali (Reg. CE 1924/2006): condizioni per "fonte di", "ricco di", "light", "senza zuccheri aggiunti" e simili
+- 1.16.09 Indicazioni sulla salute: procedura EFSA, registro UE dei claim autorizzati, claim botanici in sospeso e profili nutrizionali
+- 1.16.10 Etichettatura nutrizionale fronte pacco: Nutri-Score, NutrInform Battery, semafori e altri sistemi, algoritmi e prove di efficacia
+- 1.16.11 Lettura pratica di un'etichetta: confronto tra prodotti, menzioni "senza", "naturale" e "vegano", tecniche di marketing ingannevole
+- 1.16.12 Pubblicità alimentare, marketing rivolto ai minori e politiche fiscali (sugar tax): regole e prove di efficacia
+### 1.17 Sicurezza alimentare, igiene e contaminanti
+- 1.17.01 Sistema europeo di sicurezza alimentare: Reg. CE 178/2002, EFSA, pacchetto igiene, HACCP, controlli ufficiali, RASFF e richiami
+- 1.17.02 Analisi del rischio alimentare: pericolo e rischio, NOAEL, DGA, TDI/TWI, margine di esposizione
+- 1.17.03 Batteri patogeni e tossine batteriche negli alimenti: Salmonella, Campylobacter, Listeria, Escherichia coli STEC, botulino, stafilococco e Bacillus cereus
+- 1.17.04 Virus e parassiti a trasmissione alimentare: norovirus, epatite A ed E, Anisakis, Toxoplasma e Trichinella
+- 1.17.05 Igiene in cucina domestica: lavaggio delle mani, contaminazione crociata, taglieri, spugne e lavaggio di frutta e verdura
+- 1.17.06 Temperature e tempi di sicurezza: catena del freddo, frigorifero, scongelamento, cottura al cuore, conservazione degli avanzi e riscaldamento
+- 1.17.07 Alimenti crudi o poco cotti e categorie vulnerabili: uova, carne, pesce, latte crudo e germogli
+- 1.17.08 Micotossine e tossine naturali: aflatossine, ocratossina A, DON, istamina (sindrome sgombroide), biotossine marine e solanina
+- 1.17.09 Metalli pesanti negli alimenti: metilmercurio, cadmio, piombo, arsenico nel riso ed esposizione
+- 1.17.10 Residui di fitofarmaci e di farmaci veterinari: limiti massimi di residuo, relazioni EFSA e riduzione dell'esposizione
+- 1.17.11 Contaminanti ambientali persistenti negli alimenti: diossine, PCB, PFAS e micro e nanoplastiche
+- 1.17.12 Materiali a contatto con gli alimenti: plastiche, bisfenolo A, ftalati, antiaderenti, alluminio e uso sicuro
+### 1.18 Valutazione dello stato nutrizionale
+- 1.18.01 Valutazione dello stato nutrizionale: schema generale (antropometria, biochimica, esame obiettivo, dieta) e processo di assistenza nutrizionale (NCP)
+- 1.18.02 Anamnesi alimentare, storia dietetica e recall delle 24 ore (multiple-pass): conduzione, punti di forza e limiti
+- 1.18.03 Diario alimentare pesato, stimato e digitale (app, foto del pasto): durata, istruzioni, reattività e accuratezza
+- 1.18.04 Questionari di frequenza alimentare (FFQ) e questionari brevi di aderenza (MEDAS, PREDIMED): uso e validazione
+- 1.18.05 Errori nella rilevazione dei consumi: sottostima, soglie di Goldberg e biomarcatori di assunzione
+- 1.18.06 Peso, statura e BMI: tecniche di misura, classificazione OMS e limiti del BMI
+- 1.18.07 Circonferenza vita, rapporti vita/fianchi e vita/statura e grasso viscerale: misura, soglie e significato metabolico
+- 1.18.08 Modelli di composizione corporea e valori di riferimento: compartimenti, percentuale di massa grassa, FMI e FFMI per età e sesso
+- 1.18.09 Plicometria e circonferenze degli arti: siti, equazioni (Durnin-Womersley, Jackson-Pollock) ed errore di misura
+- 1.18.10 Bioimpedenziometria (BIA e BIVA): principio, angolo di fase, condizioni di misura e limiti
+- 1.18.11 DEXA e altri metodi di riferimento (pletismografia, pesata idrostatica, TC, RM): cosa misurano e accuratezza
+- 1.18.12 Esami del sangue di interesse nutrizionale: emocromo, assetto marziale, glicemia, HbA1c e profilo lipidico
+- 1.18.13 Marcatori dello stato proteico, infiammatorio e funzionale: albumina, prealbumina, PCR, creatinina, transaminasi, uricemia e TSH
+- 1.18.14 Dosaggio dei micronutrienti nel sangue: quando è indicato, quali marcatori sono validi e influenza dell'infiammazione
+- 1.18.15 Esame obiettivo nutrizionale e screening della malnutrizione: segni clinici di carenza, MUST, MNA e criteri GLIM in sintesi
+- 1.18.16 Test nutrizionali non validati: intolleranze IgG, analisi del capello, test del microbiota e DNA commerciali
+### 1.19 Modelli alimentari e prove di efficacia
+- 1.19.01 Analisi dei modelli alimentari: approcci a priori e a posteriori, indici di qualità della dieta (HEI, AHEI, DII) e relazione con gli esiti
+- 1.19.02 Dieta mediterranea: definizione, punteggi di aderenza e prove (PREDIMED, Lyon Heart, CORDIOPREV, studi di coorte)
+- 1.19.03 Dieta DASH e sue varianti: composizione, studi DASH-Sodium ed effetti oltre la pressione
+- 1.19.04 Dieta nordica, dieta tradizionale giapponese e Portfolio: caratteristiche e prove
+- 1.19.05 Diete vegetariane: tipologie (latto-ovo, pescetariana, flexitariana), adeguatezza, esiti di salute e posizioni delle società scientifiche
+- 1.19.06 Dieta vegana: nutrienti critici (B12, ferro, zinco, calcio, iodio, omega-3, vitamina D, proteine) e pianificazione
+- 1.19.07 Diete low-carb e low-fat nella persona sana: definizioni, confronto (DIETFITS, A TO Z), effetti su peso e lipidi, sicurezza
+- 1.19.08 Dieta chetogenica nel sano: chetosi nutrizionale, effetti, effetti avversi e sostenibilità nel tempo
+- 1.19.09 Digiuno intermittente, dieta mima-digiuno e digiuno prolungato: schemi (5:2, giorni alterni), prove su peso e marcatori metabolici, rischi
+- 1.19.10 Dieta paleolitica e dieta carnivora: presupposti, prove disponibili e criticità
+- 1.19.11 Dieta senza glutine e senza lattosio per scelta in chi non ha patologie: effetti e rischi nutrizionali
+- 1.19.12 Diete commerciali e popolari (Zona, Dukan, Atkins, Plank, punti): composizione e valutazione critica
+### 1.20 Gestione del peso nella persona sana
+- 1.20.01 Peso corporeo sano: intervalli di BMI, peso ragionevole e quando la perdita di peso è indicata
+- 1.20.02 Determinanti dell'aumento di peso: genetica, ambiente obesogenico, sonno, stress, farmaci ed età
+- 1.20.03 Deficit calorico: come impostarlo, entità consigliata e velocità di perdita di peso sostenibile
+- 1.20.04 Composizione della dieta ipocalorica: ruolo di proteine, fibra e densità energetica, equivalenza tra distribuzioni di macronutrienti
+- 1.20.05 Preservare la massa magra durante il dimagrimento: apporto proteico, velocità di perdita e ruolo generale del movimento
+- 1.20.06 Adattamento metabolico e plateau del peso: termogenesi adattativa, verifica dell'aderenza e falsi miti sul "metabolismo bloccato"
+- 1.20.07 Pause dalla dieta, refeed e dieta inversa: prove (studio MATADOR) e utilità pratica
+- 1.20.08 Mantenimento del peso perso ed effetto yo-yo: dati dei registri (NWCR), predittori di successo e conseguenze del weight cycling
+- 1.20.09 Diete fortemente ipocaloriche (VLCD) e sostituti del pasto: indicazioni, normativa e limiti del fai-da-te
+- 1.20.10 Monitoraggio dei progressi: pesata e fluttuazioni quotidiane (acqua, glicogeno), circonferenze, foto e conteggio delle calorie, errori comuni
+- 1.20.11 Aumento di peso nella persona sottopeso o costituzionalmente magra: surplus, densità energetica e strategie
+- 1.20.12 Ricomposizione corporea, normopeso metabolicamente obeso, dimagrimento localizzato e cellulite: cosa dicono le prove
+### 1.21 Gravidanza, allattamento ed età evolutiva
+- 1.21.01 Nutrizione preconcezionale, fertilità e primi 1000 giorni (ipotesi DOHaD): peso, acido folico e modello alimentare
+- 1.21.02 Gravidanza: fabbisogni di energia e proteine per trimestre e aumento di peso raccomandato (IOM)
+- 1.21.03 Gravidanza: micronutrienti critici (folati, ferro, iodio, vitamina D, DHA, colina, calcio) e integrazione raccomandata
+- 1.21.04 Gravidanza: sicurezza alimentare (toxoplasmosi, listeriosi), alcol, caffeina, pesce e gestione di nausea, reflusso e stipsi
+- 1.21.05 Allattamento: composizione e benefici del latte materno, durata raccomandata, fabbisogni e alimentazione della madre, formule per lattanti
+- 1.21.06 Alimentazione complementare: quando iniziare, svezzamento tradizionale e autosvezzamento, alimenti e consistenze
+- 1.21.07 Introduzione precoce degli allergeni, alimenti vietati nel primo anno e prevenzione del soffocamento
+- 1.21.08 Alimentazione da 1 a 3 anni: fabbisogni, latte vaccino, porzioni, sale e zuccheri, selettività fisiologica
+- 1.21.09 Vitamina D, ferro, fluoro e vitamina K nel lattante e nel bambino: profilassi raccomandate in Italia
+- 1.21.10 Crescita e peso nel bambino: curve OMS e italiane, lettura dei percentili, dati OKkio alla SALUTE e prevenzione del sovrappeso
+- 1.21.11 Età prescolare e scolare: fabbisogni, colazione, merende, ristorazione scolastica e linee di indirizzo nazionali
+- 1.21.12 Adolescenza: fabbisogni per crescita e picco di massa ossea, ferro, calcio e abitudini a rischio
+- 1.21.13 Diete vegetariane e vegane in gravidanza, allattamento ed età evolutiva: pianificazione e posizioni delle società pediatriche
+### 1.22 Adulto, differenze di sesso e invecchiamento
+- 1.22.01 Fabbisogni nutrizionali dell'adulto: variazioni tra i 18 e i 65 anni e cambiamenti della composizione corporea
+- 1.22.02 Differenze di sesso in fabbisogni, composizione corporea, metabolismo e risposta alla dieta
+- 1.22.03 Ciclo mestruale: variazioni di appetito, dispendio e ritenzione idrica, fabbisogno di ferro e contraccettivi ormonali
+- 1.22.04 Perimenopausa e menopausa: cambiamenti di peso e composizione corporea, rischio cardiometabolico, strategie alimentari e prove sui fitoestrogeni
+- 1.22.05 Salute maschile e alimentazione: testosterone, prostata e prove su dieta e integratori
+- 1.22.06 Invecchiamento: cambiamenti fisiologici che influenzano la nutrizione (gusto, olfatto, sete, masticazione, assorbimento, anoressia dell'età)
+- 1.22.07 Fabbisogni dell'anziano: energia, proteine (1,0–1,2 g/kg), vitamina D, B12, calcio e acqua
+- 1.22.08 Sarcopenia: definizione EWGSOP2, screening (SARC-F, forza di presa), prevenzione nutrizionale
+- 1.22.09 Anziano che vive a casa: fragilità, malnutrizione, obesità sarcopenica e strategie pratiche (consistenze, pasti densi, interazioni farmaci-alimenti)
+- 1.22.10 Lavoro a turni e lavoro notturno: effetti metabolici e organizzazione dei pasti
+### 1.23 Prevenzione cardiometabolica e oncologica
+- 1.23.01 Rischio cardiovascolare: fattori di rischio modificabili con la dieta e carte del rischio (SCORE2)
+- 1.23.02 Dieta e lipidi plasmatici: effetto quantitativo di grassi saturi, fibra viscosa, zuccheri, alcol, omega-3 e peso su LDL, HDL e trigliceridi
+- 1.23.03 Pressione arteriosa e dieta: sale (obiettivo 5 g al giorno), potassio, peso, alcol, liquirizia e strategie pratiche di riduzione del sale
+- 1.23.04 Prevenzione del diabete di tipo 2 nella persona sana: studi DPP e Finnish DPS, alimenti protettivi e di rischio
+- 1.23.05 Sindrome metabolica, insulino-resistenza e fegato grasso: fattori alimentari di prevenzione nel sano
+- 1.23.06 Acido urico, fruttosio, alcol e purine: prevenzione alimentare dell'iperuricemia
+- 1.23.07 Prevenzione dei tumori: raccomandazioni WCRF/AICR, Codice europeo contro il cancro, forza delle prove e falsi miti (zucchero, latte, alimenti "anticancro")
+- 1.23.08 Carne rossa, carni trasformate e tumore del colon-retto: classificazione IARC, entità del rischio e come comunicarla
+- 1.23.09 Peso corporeo, alcol, fibra, latticini e tumori: associazioni principali per sede tumorale
+- 1.23.10 Infiammazione cronica di basso grado e dieta: marcatori, modelli alimentari e limiti del concetto di "dieta antinfiammatoria"
+- 1.23.11 Calcolosi renale e salute del rene nel sano: idratazione, sale, proteine, ossalati e calcio alimentare
+### 1.24 Salute di ossa, intestino, bocca, cervello, sonno e immunità
+- 1.24.01 Salute dell'osso e prevenzione dell'osteoporosi: picco di massa ossea, calcio, vitamina D, proteine, latticini e prove sull'integrazione
+- 1.24.02 Microbiota intestinale: composizione, funzioni, metodi di studio e concetto di eubiosi e disbiosi
+- 1.24.03 Dieta e microbiota: effetti di fibra, varietà vegetale, grassi, proteine e alimenti fermentati
+- 1.24.04 Probiotici: definizione, ceppi, indicazioni con prove nel sano, sicurezza e linee guida ministeriali italiane
+- 1.24.05 Prebiotici, sinbiotici e postbiotici: definizioni ISAPP, tipi (inulina, FOS, GOS) e prove
+- 1.24.06 Regolarità intestinale, gonfiore e meteorismo nella persona sana: fibra, liquidi, movimento e alimenti responsabili
+- 1.24.07 Salute orale: zuccheri e carie, erosione dentale da bevande acide, xilitolo e abitudini protettive
+- 1.24.08 Alimentazione e funzione cognitiva: dieta MIND, omega-3, vitamine del gruppo B e prevenzione del declino
+- 1.24.09 Alimentazione, umore e asse intestino-cervello: studio SMILES, meccanismi ipotizzati e prove su depressione e ansia
+- 1.24.10 Sonno e alimentazione: effetti della privazione di sonno su appetito e peso, alimenti e sostanze che influenzano il sonno
+- 1.24.11 Crononutrizione: orologi circadiani, orario dei pasti, cena tardiva e alimentazione a tempo limitato
+- 1.24.12 Sistema immunitario e nutrizione: nutrienti coinvolti, prove su vitamina C, vitamina D, zinco e raffreddore
+- 1.24.13 Salute di pelle, capelli, unghie e occhi: nutrienti coinvolti, acne, collagene, biotina, luteina e studi AREDS
+- 1.24.14 Longevità e alimentazione: zone blu, restrizione calorica, proteine e IGF-1, critica delle prove
+- 1.24.15 Allergie e intolleranze alimentari: definizioni, differenze, prevalenza reale e quando inviare al medico
+### 1.25 Integratori alimentari nella popolazione generale
+- 1.25.01 Integratori alimentari: definizione legale, Direttiva 2002/46/CE, D.Lgs. 169/2004, notifica al Ministero, apporti massimi e differenza dai farmaci
+- 1.25.02 Quando un integratore serve davvero nel sano: gruppi di popolazione e situazioni con indicazione documentata
+- 1.25.03 Multivitaminici e multiminerali: prove su mortalità, tumori, malattie cardiovascolari e funzione cognitiva
+- 1.25.04 Integratori di omega-3 (olio di pesce, krill, alghe): prove su esiti cardiovascolari, qualità e ossidazione
+- 1.25.05 Integratori di ferro, calcio, magnesio e potassio: forme chimiche, biodisponibilità, tollerabilità e rischi
+- 1.25.06 Integratori antiossidanti ad alte dosi (beta-carotene, vitamina E, selenio): studi ATBC, CARET, SELECT e rischi
+- 1.25.07 Botanicals: lista BELFRIT, decreto ministeriale sulle piante ammesse, qualità e prove
+- 1.25.08 Integratori dimagranti, detox e a rischio epatico o cardiovascolare: riso rosso fermentato, curcuma, estratti di tè verde, garcinia e sinefrina
+- 1.25.09 Collagene, acido ialuronico, glucosamina, melatonina e altri integratori di largo consumo: stato delle prove
+- 1.25.10 Sicurezza degli integratori: interazioni con farmaci e alimenti (iperico, pompelmo, vitamina K), contaminazione, acquisti online e fitovigilanza (VigiErbe)
+- 1.25.11 Alimenti a fini medici speciali, sostituti del pasto e alimenti per lattanti: categorie normative (Reg. UE 609/2013) distinte dagli integratori
+### 1.26 Sostenibilità, costo e pratica quotidiana
+- 1.26.01 Impatto ambientale degli alimenti: emissioni, acqua, suolo, analisi del ciclo di vita e doppia piramide
+- 1.26.02 Diete sostenibili: definizione FAO, dieta planetaria EAT-Lancet e compatibilità con le raccomandazioni italiane
+- 1.26.03 Scelte sostenibili in pratica: stagionalità, filiera corta, pesca sostenibile e riduzione dello spreco alimentare domestico
+- 1.26.04 Costo della dieta sana: costo per nutriente, alimenti economici ad alta densità nutrizionale e insicurezza alimentare
+- 1.26.05 Costruire un piano settimanale e un pasto equilibrato: dal fabbisogno a porzioni, frequenze, proporzioni del piatto e piatto unico
+- 1.26.06 Liste di scambio ed equivalenze tra alimenti: come sostituire mantenendo l'equilibrio nutrizionale
+- 1.26.07 Pianificazione della spesa: lista, dispensa di base, prodotti freschi e a lunga conservazione, lettura dei prezzi al chilo
+- 1.26.08 Meal prep e batch cooking: organizzazione, ricette adatte, conservazione e sicurezza
+- 1.26.09 Cucina salutare: ridurre sale, grassi e zuccheri, sostituire gli ingredienti e calcolare i valori nutrizionali di una ricetta
+- 1.26.10 Colazioni, spuntini e pranzi al sacco equilibrati: criteri ed esempi di composizione
+- 1.26.11 Alimentazione fuori casa: ristorante, mensa, bar, cibo a domicilio, viaggi, festività e occasioni sociali
+- 1.26.12 Piatti pronti, prodotti di quarta gamma e alimenti di servizio: come sceglierli e integrarli in una dieta sana
+- 1.26.13 Alimentazione della famiglia: un unico menù per esigenze diverse e coinvolgimento dei bambini in cucina
+### 1.27 Culture alimentari, religioni e tradizioni
+- 1.27.01 Determinanti delle scelte alimentari: cultura, reddito, istruzione, gusto, abitudini e disuguaglianze di salute
+- 1.27.02 Tradizioni alimentari regionali italiane: piatti tipici, punti di forza nutrizionali e adattamenti
+- 1.27.03 Regole alimentari islamiche ed ebraiche: halal, kosher e gestione nutrizionale del Ramadan
+- 1.27.04 Alimentazione in cristianesimo, induismo, buddhismo e altre religioni: vegetarianismo, divieti, digiuni e astinenze
+- 1.27.05 Cucine del mondo presenti in Italia e consulenza a persone migranti: alimenti base, transizione nutrizionale e adattamento delle raccomandazioni
+- 1.27.06 Evoluzione storica dell'alimentazione umana e italiana: dal dopoguerra alla transizione nutrizionale odierna
+### 1.28 Quadro professionale, legale e deontologico in Italia
+- 1.28.01 Professioni della nutrizione in Italia: medico, dietista e biologo nutrizionista, percorsi formativi e competenze di legge
+- 1.28.02 Chi può elaborare e prescrivere una dieta: norme, giurisprudenza sull'esercizio abusivo e limiti per trainer, farmacisti, coach e app
+- 1.28.03 Ordini e obblighi professionali: FNOB, TSRM-PSTRP, codici deontologici, ECM, assicurazione, consenso informato e pubblicità sanitaria
+- 1.28.04 Privacy dei dati sanitari: GDPR art. 9, base giuridica, informativa, conservazione e misure di sicurezza
+- 1.28.05 App e intelligenza artificiale in ambito nutrizionale: Regolamento dispositivi medici (MDR), AI Act e responsabilità
+- 1.28.06 Confini di competenza e segnali d'allarme: quando una persona "sana" va inviata al medico o allo specialista
+- 1.28.07 Comunicazione della nutrizione al pubblico: linguaggio chiaro, alfabetizzazione sanitaria e uso etico dei social
+- 1.28.08 Istituzioni e organismi della nutrizione: Ministero della Salute, ISS, CREA, SINU, sorveglianza PASSI e, all'estero, Registered Dietitian, ACEND ed EFAD
+
+## 2. Nutrizione per lo sport e l'esercizio
+### 2.01 Fisiologia e bioenergetica dell'esercizio rilevanti per la nutrizione
+- 2.01.01 Sistemi energetici (fosfageni, glicolitico, ossidativo): contributo per durata e intensità dello sforzo
+- 2.01.02 Utilizzo dei substrati in funzione dell'intensità: concetto di crossover e suoi limiti
+- 2.01.03 Utilizzo dei substrati in funzione della durata: deriva verso i grassi e deplezione del glicogeno
+- 2.01.04 Glicogeno muscolare: quantità, localizzazione, velocità di consumo e ruolo nella fatica
+- 2.01.05 Glicogeno epatico e mantenimento della glicemia durante l'esercizio
+- 2.01.06 Ossidazione dei grassi durante l'esercizio: Fatmax, tasso massimo, trigliceridi intramuscolari e acidi grassi plasmatici
+- 2.01.07 Ossidazione degli aminoacidi e turnover proteico durante l'esercizio
+- 2.01.08 Lattato: produzione, shuttle e uso come substrato (miti da sfatare)
+- 2.01.09 Meccanismi della fatica centrale e periferica modificabili con la nutrizione
+- 2.01.10 Flessibilità metabolica: effetto di allenamento, sesso e differenze individuali sull'uso dei substrati
+- 2.01.11 Segnali molecolari e ormonali dell'adattamento (AMPK, mTOR, PGC-1alfa, insulina, cortisolo) e loro modulazione nutrizionale
+### 2.02 Fabbisogno energetico, disponibilità energetica e RED-S
+- 2.02.01 Componenti del dispendio energetico nell'atleta: metabolismo a riposo, esercizio, NEAT e termogenesi
+- 2.02.02 Stima del metabolismo a riposo negli atleti: equazioni predittive (Cunningham, ten Haaf) e calorimetria
+- 2.02.03 Stima del costo energetico dell'allenamento: MET, cardiofrequenzimetro, potenziometro ed EPOC
+- 2.02.04 Fabbisogni energetici tipici per disciplina e fase della stagione
+- 2.02.05 Disponibilità energetica: definizione, calcolo e soglie di riferimento
+- 2.02.06 Bassa disponibilità energetica (LEA): cause volontarie e involontarie e sport a rischio
+- 2.02.07 RED-S secondo il consensus IOC 2023 e triade dell'atleta femminile e maschile: modelli a confronto
+- 2.02.08 Conseguenze della LEA su salute e prestazione: asse riproduttivo, ossa, metabolismo, immunità e infortuni
+- 2.02.09 Riconoscimento e screening di RED-S: segnali d'allarme e strumento IOC REDs CAT2
+- 2.02.10 Gestione nutrizionale della LEA: ripristino dell'energia, tempi di recupero e criteri di ritorno allo sport
+- 2.02.11 Deficit energetico intra-giornaliero (within-day energy balance) e suoi effetti
+- 2.02.12 Adattamento metabolico e termogenesi adattativa negli atleti in restrizione
+### 2.03 Carboidrati per l'allenamento e la gara
+- 2.03.01 Fabbisogno giornaliero di carboidrati in g/kg in base al carico di allenamento
+- 2.03.02 Periodizzazione dei carboidrati: fuel for the work required
+- 2.03.03 Carico di glicogeno (carbo-loading): protocolli moderni, a chi serve e aumento di peso atteso
+- 2.03.04 Pasto pre-esercizio (1-4 ore prima): quantità, tempi e composizione
+- 2.03.05 Carboidrati nell'ora precedente lo sforzo: indice glicemico e ipoglicemia reattiva (rebound)
+- 2.03.06 Carboidrati durante l'esercizio: raccomandazioni per durata (30-60-90 g/h)
+- 2.03.07 Carboidrati multipli trasportabili (glucosio e fruttosio): rapporti, ossidazione esogena e dosi fino a 120 g/h
+- 2.03.08 Risciacquo orale con carboidrati (mouth rinse): meccanismo ed efficacia
+- 2.03.09 Forme di carboidrati in gara: bevande, gel, barrette, idrogel e alimenti comuni a confronto
+- 2.03.10 Risintesi del glicogeno dopo l'esercizio: quantità, tempistica, recupero rapido e co-ingestione di proteine o caffeina
+- 2.03.11 Train low: strategie (sleep low, doppia seduta, a digiuno) e prove su adattamento e prestazione
+- 2.03.12 Carboidrati fuori dall'endurance: allenamento di forza, sprint ripetuti e funzione cognitiva negli sport intermittenti
+- 2.03.13 Monitor glicemici continui (CGM) negli atleti senza diabete: utilità e limiti
+### 2.04 Proteine e aminoacidi nell'atleta
+- 2.04.01 Fabbisogno proteico giornaliero dell'atleta in g/kg: forza, endurance e sport misti
+- 2.04.02 Sintesi e degradazione proteica muscolare: risposta a esercizio e pasto
+- 2.04.03 Dose di proteine per pasto: 0,25-0,4 g/kg, effetto dell'età e dibattito sul limite massimo
+- 2.04.04 Distribuzione delle proteine nella giornata e proteine prima del sonno
+- 2.04.05 Leucina e qualità proteica nello sport: soglia leucinica, DIAAS e digeribilità
+- 2.04.06 Fonti proteiche animali e alimenti interi: siero, caseina, uovo, latte e carne a confronto
+- 2.04.07 Proteine vegetali per la massa muscolare: soia, pisello, miscele e dosi equivalenti
+- 2.04.08 Finestra anabolica post-allenamento: tempistica delle proteine e prove attuali
+- 2.04.09 Proteine per gli atleti di endurance: recupero, adattamenti mitocondriali e uso durante lo sforzo
+- 2.04.10 Diete iperproteiche (oltre 2,2 g/kg): efficacia su composizione corporea e sicurezza renale e ossea
+- 2.04.11 Resistenza anabolica da inattività, età e deficit energetico: contromisure nutrizionali
+### 2.05 Grassi, diete low-carb e chetogeniche nella prestazione
+- 2.05.01 Fabbisogno di grassi nell'atleta: minimi raccomandati e rischi delle diete troppo povere di grassi
+- 2.05.02 Grassi prima e durante l'esercizio: digestione, svuotamento gastrico e utilità pratica
+- 2.05.03 Adattamento ai grassi (fat adaptation) con e senza ripristino dei carboidrati: tempi, risparmio di glicogeno e limiti
+- 2.05.04 Dieta chetogenica e prestazione di endurance: prove (studi Supernova) ed economia del gesto
+- 2.05.05 Dieta chetogenica e low-carb in forza, potenza e composizione corporea dell'atleta
+- 2.05.06 Diete low-carb non chetogeniche e alto carico di allenamento: effetti su intensità e salute
+- 2.05.07 Trigliceridi a catena media (MCT) nell'esercizio: efficacia e tollerabilità
+- 2.05.08 Chetoni esogeni (esteri e sali): effetti su prestazione, recupero e stato dell'evidenza
+- 2.05.09 Omega-3 e qualità dei grassi nell'atleta: fabbisogni e fonti alimentari
+### 2.06 Idratazione, elettroliti e termoregolazione
+- 2.06.01 Bilancio idrico e termoregolazione durante l'esercizio: ruolo della sudorazione
+- 2.06.02 Effetti della disidratazione su prestazione di endurance, forza e funzione cognitiva
+- 2.06.03 Valutazione dello stato di idratazione: peso corporeo, colore e peso specifico delle urine, sete
+- 2.06.04 Misura del tasso di sudorazione individuale e test del sodio nel sudore
+- 2.06.05 Idratazione prima dell'esercizio: quantità, tempi e iperidratazione con sodio o glicerolo
+- 2.06.06 Bere durante l'esercizio: piano programmato contro bere a sete
+- 2.06.07 Composizione delle bevande sportive: concentrazione di carboidrati, osmolalità e sodio
+- 2.06.08 Elettroliti durante l'esercizio: perdite di sodio, quando integrarlo e rilevanza di potassio e magnesio
+- 2.06.09 Reidratazione dopo l'esercizio: volume, sodio e scelta delle bevande (indice di idratazione)
+- 2.06.10 Iponatriemia associata all'esercizio: cause, fattori di rischio e prevenzione
+- 2.06.11 Crampi muscolari da esercizio: teorie (elettroliti contro neuromuscolare) e interventi
+- 2.06.12 Esercizio al caldo: fabbisogni, acclimatazione, strategie di raffreddamento (granite, mentolo) e colpo di calore
+### 2.07 Composizione corporea: ipertrofia, dimagrimento e ricomposizione
+- 2.07.01 Surplus calorico per l'ipertrofia: entità ottimale, bulk pulito contro aggressivo, principianti e avanzati
+- 2.07.02 Velocità realistica di aumento della massa muscolare e del peso in fase di massa
+- 2.07.03 Aumento di peso nell'atleta che fatica a mangiare (hardgainer): strategie pratiche
+- 2.07.04 Deficit calorico nell'atleta: entità e velocità di perdita di peso che preservano la massa magra
+- 2.07.05 Proteine in deficit energetico: fabbisogni aumentati per preservare la massa magra
+- 2.07.06 Carboidrati, grassi e sazietà in deficit: mantenere la qualità dell'allenamento e gestire la fame
+- 2.07.07 Ricomposizione corporea: chi può perdere grasso e guadagnare muscolo insieme
+- 2.07.08 Diet break, refeed e restrizione intermittente: prove su adattamento metabolico e aderenza
+- 2.07.09 Mantenimento del peso perso e reverse diet: cosa dicono le prove
+- 2.07.10 Percentuale di grasso e prestazione: valori tipici per sport e inesistenza di un peso ideale unico
+- 2.07.11 Periodizzazione della composizione corporea nella stagione agonistica
+- 2.07.12 Stallo del peso (plateau) nell'atleta: cause e criteri di aggiustamento
+- 2.07.13 Frequenza dei pasti e digiuno intermittente nell'atleta: effetti su composizione corporea e prestazione
+### 2.08 Sport con categorie di peso e preparazione estetica
+- 2.08.01 Taglio del peso negli sport con categorie: diffusione, regolamenti e orari di pesatura
+- 2.08.02 Perdita di peso cronica contro acuta: come scegliere la categoria di peso
+- 2.08.03 Manipolazione acuta di acqua e sodio: carico idrico, restrizione di liquidi e sudorazione passiva o attiva
+- 2.08.04 Riduzione del contenuto intestinale e del glicogeno: dieta a basso residuo e pochi carboidrati
+- 2.08.05 Recupero dopo la pesata: reidratazione e rifornimento in base al tempo disponibile
+- 2.08.06 Rischi del taglio rapido del peso: salute, prestazione e limiti di sicurezza
+- 2.08.07 Preparazione alla gara di bodybuilding e physique: durata, ritmo di perdita, macronutrienti ed effetti ormonali
+- 2.08.08 Settimana di picco (peak week): manipolazione di carboidrati, acqua e sodio e prove disponibili
+- 2.08.09 Dopo la gara estetica e off-season: recovery diet, iperfagia post-gara, surplus e grasso corporeo massimo
+- 2.08.10 Sport estetici e gravitazionali (ginnastica, danza, arrampicata, salto): gestione del peso e rischi
+### 2.09 Integratori con prove forti di efficacia (gruppo A)
+- 2.09.01 Classificazione degli integratori (schema AIS A-B-C-D, consensus IOC 2018) e albero decisionale per l'uso
+- 2.09.02 Creatina monoidrato: meccanismo, dosi, carico, efficacia su forza e massa
+- 2.09.03 Creatina: sicurezza, effetti collaterali, non-responder, altre forme e miti (reni, capelli, ritenzione)
+- 2.09.04 Creatina oltre la forza: sprint ripetuti, endurance, recupero, cervello e popolazioni particolari
+- 2.09.05 Caffeina: meccanismo, dosi, tempistica ed efficacia per tipo di sforzo
+- 2.09.06 Caffeina: variabilità individuale (CYP1A2), abitudine, astinenza, effetti sul sonno e forme alternative
+- 2.09.07 Beta-alanina: carnosina, dosi, tempi di carico, efficacia e parestesia
+- 2.09.08 Bicarbonato di sodio: dosi, protocolli acuti e cronici, efficacia e disturbi gastrointestinali
+- 2.09.09 Nitrati e succo di barbabietola: meccanismo, dosi, tempi ed efficacia per livello dell'atleta
+- 2.09.10 Proteine in polvere: tipi, quando servono davvero e criteri di scelta
+- 2.09.11 Alimenti per sportivi (gel, barrette, bevande, pasti sostitutivi, elettroliti): uso appropriato
+- 2.09.12 Combinazione di più integratori ergogenici: interazioni ed effetti additivi
+### 2.10 Integratori con prove emergenti, deboli o assenti e antidoping
+- 2.10.01 EAA e BCAA: prove reali rispetto alle proteine complete
+- 2.10.02 HMB: efficacia in allenati e non allenati e stato dell'evidenza
+- 2.10.03 Citrullina e arginina: effetti su forza resistente e prestazione
+- 2.10.04 Omega-3 in capsule nello sport: recupero, dolore muscolare, massa muscolare e stato delle prove
+- 2.10.05 Polifenoli e composti vegetali (amarena, mirtillo, ribes nero, curcumina, quercetina): recupero e prestazione
+- 2.10.06 Carnitina, taurina, glutammina e tirosina: prove su prestazione, recupero e immunità
+- 2.10.07 Adattogeni (ashwagandha, rodiola, ginseng): prove su forza, resistenza e stress
+- 2.10.08 Pre-workout multi-ingrediente: composizione tipica, efficacia e rischi
+- 2.10.09 Brucia-grassi e termogenici (sinefrina, estratto di tè verde, yohimbina): efficacia e sicurezza
+- 2.10.10 Integratori senza prove a sostegno (gruppo C): stimolanti del testosterone, ZMA, CLA, cromo, colostro, fosfati
+- 2.10.11 Multivitaminici e minerali nell'atleta: quando servono e quando no
+- 2.10.12 Contaminazione degli integratori e sostanze proibite vendute come tali (gruppo D): SARM, pro-ormoni, DMAA, higenamina
+- 2.10.13 Codice e lista WADA: sostanze proibite, responsabilità oggettiva ed esenzioni terapeutiche
+- 2.10.14 Programmi di certificazione (Informed Sport, NSF Certified for Sport, Cologne List): cosa garantiscono
+### 2.11 Micronutrienti e salute dell'atleta: ferro, ossa, immunità e intestino
+- 2.11.01 Carenza di ferro nell'atleta: stadi, gruppi a rischio e meccanismi di perdita (epcidina, emolisi, sudore)
+- 2.11.02 Diagnosi dello stato del ferro nell'atleta: ferritina, soglie e pseudo-anemia da diluizione
+- 2.11.03 Trattamento della carenza di ferro: dieta, ferro orale (dosi, giorni alterni, orario) e infusione
+- 2.11.04 Vitamina D nell'atleta: diffusione della carenza, soglie, effetti su muscolo e prestazione, integrazione
+- 2.11.05 Calcio, salute ossea e fratture da stress: fabbisogni, sport a basso impatto e prevenzione nutrizionale
+- 2.11.06 Vitamine del gruppo B, zinco e magnesio nell'atleta: stato, perdite e prove sull'integrazione
+- 2.11.07 Esercizio e immunità: infezioni respiratorie e ruolo di energia, carboidrati, vitamina C, zinco e probiotici
+- 2.11.08 Disturbi gastrointestinali durante l'esercizio: cause, diffusione e sindrome gastrointestinale da esercizio
+- 2.11.09 Allenamento dell'intestino (gut training): protocolli per tollerare carboidrati e liquidi
+- 2.11.10 Strategie alimentari contro i disturbi intestinali in gara: FODMAP, fibra, grassi, osmolalità e dieta senza glutine
+- 2.11.11 Microbiota intestinale e atleta: cosa si sa e uso dei probiotici
+### 2.12 Recupero, infortuni, sonno e infiammazione
+- 2.12.01 Nutrizione per il recupero dopo l'allenamento: il quadro rifornire, riparare, reidratare
+- 2.12.02 Recupero tra due sedute nello stesso giorno: priorità e tempi
+- 2.12.03 Danno muscolare e dolore a insorgenza ritardata (DOMS): interventi nutrizionali con prove
+- 2.12.04 Antiossidanti ad alte dosi (vitamine C ed E) e FANS: interferenza con gli adattamenti all'allenamento
+- 2.12.05 Nutrizione durante l'immobilizzazione: energia, proteine e prevenzione della perdita muscolare
+- 2.12.06 Nutrizione nella fase di riabilitazione e ritorno all'attività dopo un infortunio
+- 2.12.07 Collagene, gelatina e vitamina C per tendini e legamenti: protocolli e prove
+- 2.12.08 Guarigione ossea e chirurgia nell'atleta: nutrizione prima e dopo l'intervento
+- 2.12.09 Nutrizione e commozione cerebrale: creatina, omega-3 e stato delle prove
+- 2.12.10 Sonno dell'atleta e nutrizione: effetti della privazione, pasto serale, triptofano, amarena, kiwi e melatonina
+- 2.12.11 Sovrallenamento e overreaching: ruolo della sottoalimentazione e dei carboidrati
+### 2.13 Nutrizione per tipo di attività
+- 2.13.01 Sport di forza e potenza (pesistica, powerlifting, lanci, sprint): fabbisogni e strategie
+- 2.13.02 Allenamento per l'ipertrofia in palestra: alimentazione attorno alla seduta e nella settimana
+- 2.13.03 Corsa su strada dalla 5 km alla maratona: alimentazione in allenamento e in gara
+- 2.13.04 Ciclismo su strada e gare a tappe: fabbisogni energetici e rifornimento in sella
+- 2.13.05 Triathlon dallo sprint all'Ironman: piano nutrizionale per frazione
+- 2.13.06 Ultra-endurance e trail: energia, liquidi, sodio, stanchezza del gusto e problemi intestinali
+- 2.13.07 Nuoto, canottaggio e sci di fondo: fabbisogni degli sport di endurance ad alta potenza
+- 2.13.08 Sport di squadra (calcio, basket, rugby, pallavolo): fabbisogni in allenamento, partita e intervallo
+- 2.13.09 Sport di racchetta (tennis, padel): incontri lunghi e di durata imprevedibile
+- 2.13.10 Sport da combattimento: alimentazione in allenamento, al di fuori del taglio del peso
+- 2.13.11 HIIT, CrossFit e allenamento concorrente (forza più endurance): fabbisogni ed effetto di interferenza
+- 2.13.12 Yoga, pilates, mobilità e camminata: fabbisogni reali delle attività a bassa intensità
+- 2.13.13 Persone attive non agoniste e amatori del fine settimana: cosa cambia rispetto all'atleta e priorità reali
+- 2.13.14 Sport di abilità e precisione (golf, tiro, motori, e-sport): concentrazione, glicemia e caffeina
+### 2.14 Pianificazione pratica: gara, orari, viaggi e ambienti estremi
+- 2.14.01 Piano nutrizionale del giorno di gara: cronologia dalla sera prima al dopo gara
+- 2.14.02 Prove generali della strategia di gara in allenamento: come costruire e testare un piano
+- 2.14.03 Tornei, gare multiple nello stesso giorno e competizioni su più giorni: alimentazione tra una prova e l'altra
+- 2.14.04 Allenamento al mattino presto o alla sera: cosa mangiare prima e dopo senza compromettere il sonno
+- 2.14.05 Allenamento a digiuno: effetti su ossidazione dei grassi, prestazione, composizione corporea e adattamenti
+- 2.14.06 Ramadan e digiuno religioso nell'atleta: gestione di allenamento e alimentazione
+- 2.14.07 Alimentazione in viaggio e in trasferta: igiene alimentare, diarrea del viaggiatore e cibi da portare
+- 2.14.08 Jet lag e viaggi con cambio di fuso: orari dei pasti, caffeina, melatonina e idratazione in volo
+- 2.14.09 Altitudine: fabbisogni di energia, carboidrati, ferro e liquidi nei ritiri in quota
+- 2.14.10 Esercizio al freddo e sport invernali: dispendio energetico, liquidi e alimenti pratici
+- 2.14.11 Scarico pre-gara (tapering) e bassa stagione: adeguare l'apporto al carico ridotto
+- 2.14.12 Alimentazione dell'atleta con lavoro, studio o turni: organizzazione dei pasti, mensa e ristorante
+### 2.15 Popolazioni specifiche di atleti
+- 2.15.01 Ciclo mestruale, prestazione e alimentazione per fasi: cosa è sostenuto dalle prove e cosa no
+- 2.15.02 Contraccettivi ormonali nell'atleta: effetti su prestazione, composizione corporea e fabbisogni
+- 2.15.03 Amenorrea funzionale ipotalamica nell'atleta: riconoscimento e ruolo della nutrizione
+- 2.15.04 Gravidanza e post-parto nell'atleta: fabbisogni essenziali e ritorno all'allenamento
+- 2.15.05 Menopausa e perimenopausa nella donna attiva: proteine, ossa e composizione corporea
+- 2.15.06 Bambini e adolescenti sportivi: energia, crescita, proteine, idratazione e uso di integratori
+- 2.15.07 Atleti master: resistenza anabolica, fabbisogno proteico e recupero
+- 2.15.08 Anziani attivi: sarcopenia, proteine, creatina e vitamina D insieme all'allenamento di forza
+- 2.15.09 Atleta vegetariano e vegano: pianificazione, nutrienti critici, integratori utili ed effetti sulla prestazione
+- 2.15.10 Atleta con diabete di tipo 1: carboidrati e insulina attorno all'esercizio, nozioni essenziali
+- 2.15.11 Atleti paralimpici: dispendio energetico, termoregolazione e adattamenti per tipo di disabilità
+- 2.15.12 Atleti con allergie, celiachia o intolleranze: garantire l'apporto e gestire le trasferte
+### 2.16 Alcol, sostanze e bevande energetiche nella prestazione
+- 2.16.01 Alcol e recupero: sintesi proteica, glicogeno, reidratazione e sonno
+- 2.16.02 Alcol, prestazione e composizione corporea: effetti acuti, postumi, calorie e riduzione del danno
+- 2.16.03 Bevande energetiche: composizione, efficacia, dosi, sicurezza e rischi nei giovani (posizione ISSN)
+- 2.16.04 Cannabis e THC: effetti sulla prestazione e stato antidoping
+- 2.16.05 CBD nello sport: prove su recupero, sonno e dolore e rischio di contaminazione da THC
+- 2.16.06 Nicotina, snus e sacchetti di nicotina nello sport: diffusione, effetti e rischi
+- 2.16.07 Steroidi anabolizzanti e farmaci dimagranti: cosa deve saper riconoscere il nutrizionista
+- 2.16.08 Agonisti GLP-1 nelle persone attive: perdita di massa magra e implicazioni per alimentazione e allenamento
+### 2.17 Monitoraggio e valutazione nutrizionale dell'atleta
+- 2.17.01 Valutazione nutrizionale dell'atleta: lo schema ABCDE applicato allo sport
+- 2.17.02 Valutare la dieta dell'atleta: diario alimentare, recall delle 24 ore, foto e sottostima dell'apporto
+- 2.17.03 Monitoraggio del peso corporeo: frequenza, medie mobili e interpretazione delle oscillazioni
+- 2.17.04 Metodi di misura della composizione corporea negli atleti: DXA, plicometria ISAK, BIA, ecografia
+- 2.17.05 Composizione corporea: errore di misura, standardizzazione e rischi psicologici della misurazione
+- 2.17.06 Esami del sangue nell'atleta: pannello di base, tempistica e fattori confondenti
+- 2.17.07 Marcatori ematici e ormonali di bassa disponibilità energetica: T3, testosterone, estradiolo, leptina, IGF-1
+- 2.17.08 Questionari di screening: LEAF-Q, LEAM-Q e altri strumenti e loro limiti
+- 2.17.09 Monitoraggio di recupero e benessere: questionari, variabilità cardiaca e segnali di sottoalimentazione
+- 2.17.10 Test metabolici, dispositivi indossabili e app: affidabilità delle stime di dispendio e apporto
+- 2.17.11 Nutrizione personalizzata e test genetici nello sport: stato delle prove
+- 2.17.12 Lavoro in équipe e limiti di competenza: quando inviare l'atleta al medico o ad altri professionisti
+
+## 3. Comportamento alimentare, counseling e aderenza
+### 3.01 Determinanti biologici del comportamento alimentare
+- 3.01.01 Regolazione omeostatica di fame e sazietà: segnali ormonali e nervosi (grelina, leptina, peptidi intestinali) e loro significato pratico
+- 3.01.02 Fame edonica e sistema della ricompensa: differenza tra desiderare ("wanting") e gradire ("liking")
+- 3.01.03 "Dipendenza da cibo": il concetto, la scala YFAS, le prove e le controversie
+- 3.01.04 Stress acuto e cronico: effetti su appetito, scelte alimentari e peso
+- 3.01.05 Sonno insufficiente e cronotipo: effetti su fame, craving e scelte alimentari
+- 3.01.06 Adattamenti dell'appetito alla perdita di peso: perché la fame aumenta e cosa implica per il mantenimento
+- 3.01.07 Ciclo mestruale, gravidanza e menopausa: variazioni fisiologiche di appetito e desideri alimentari
+- 3.01.08 Differenze individuali nell'appetito: genetica, responsività al cibo e sensibilità alla sazietà
+- 3.01.09 Come si formano le preferenze di gusto: predisposizioni innate, apprendimento, esposizione ripetuta e neofobia
+### 3.02 Determinanti psicologici, sociali, ambientali ed economici
+- 3.02.01 Autocontrollo, impulsività e processi automatici e deliberati nelle scelte alimentari (compresa la critica alla "forza di volontà che si esaurisce")
+- 3.02.02 Depressione, ansia e umore: relazione bidirezionale con il comportamento alimentare
+- 3.02.03 Norme sociali, imitazione e facilitazione sociale: come gli altri influenzano quanto e cosa si mangia
+- 3.02.04 Famiglia, partner e conviventi: sostegno sociale, sabotaggio e ruolo nel cambiamento alimentare
+- 3.02.05 Ambiente alimentare: disponibilità, accessibilità e prossimità del cibo a casa, al lavoro e nel quartiere
+- 3.02.06 Effetto della dimensione di porzioni, confezioni e stoviglie: prove solide e studi non replicati
+- 3.02.07 Nudging e architettura delle scelte in ambito alimentare: cosa funziona e quanto
+- 3.02.08 Marketing alimentare, pubblicità e promozioni: effetti sui consumi di adulti e bambini
+- 3.02.09 Determinanti economici: prezzo del cibo, reddito, insicurezza alimentare e mentalità di scarsità
+- 3.02.10 Tempo disponibile, competenze culinarie e organizzazione domestica come barriere e leve del mangiare sano
+### 3.03 Modelli teorici del cambiamento del comportamento
+- 3.03.01 Modello transteorico: stadi e processi del cambiamento, uso pratico e critiche
+- 3.03.02 Modello COM-B: capacità, opportunità e motivazione come diagnosi comportamentale
+- 3.03.03 Behaviour Change Wheel e Theoretical Domains Framework: dalle barriere alla scelta dell'intervento
+- 3.03.04 Teoria dell'autodeterminazione: autonomia, competenza, relazione e qualità della motivazione
+- 3.03.05 Teoria social-cognitiva e autoefficacia: le quattro fonti e come rafforzarle
+- 3.03.06 Teoria del comportamento pianificato e divario tra intenzione e azione
+- 3.03.07 Modello delle credenze sulla salute e modello HAPA: percezione del rischio, fase motivazionale e fase volitiva
+- 3.03.08 Tassonomia delle tecniche di cambiamento del comportamento (BCT Taxonomy v1): struttura, 16 gruppi e uso pratico
+- 3.03.09 Quali tecniche di cambiamento funzionano davvero per alimentazione e peso: sintesi delle meta-analisi
+### 3.04 Tecniche di autoregolazione: abitudini, obiettivi, automonitoraggio e ricadute
+- 3.04.01 Formazione delle abitudini alimentari: automaticità, ripetizione nel contesto e tempi realistici
+- 3.04.02 Interrompere abitudini indesiderate: controllo degli stimoli, sostituzione della routine e ristrutturazione dell'ambiente domestico
+- 3.04.03 Intenzioni di implementazione (piani "se-allora") e contrasto mentale (WOOP)
+- 3.04.04 Definizione degli obiettivi: di processo e di risultato, specificità, difficoltà e revisione periodica
+- 3.04.05 Automonitoraggio dell'alimentazione (diario, foto, conteggio calorico): prove di efficacia, carico e rischi
+- 3.04.06 Auto-pesata regolare: frequenza, benefici documentati e rischi psicologici
+- 3.04.07 Feedback efficace: contenuto, tono, tempestività e frequenza
+- 3.04.08 Problem solving e analisi funzionale (antecedenti, comportamento, conseguenze) di un episodio alimentare
+- 3.04.09 Pianificazione dei pasti, lista della spesa e preparazione anticipata come strategie comportamentali
+- 3.04.10 Tecniche cognitive e basate sull'accettazione (CBT, ACT) nel counseling nutrizionale non clinico
+- 3.04.11 Scivoloni e ricadute: modello di Marlatt, situazioni ad alto rischio e differenza tra "lapse" e "relapse"
+- 3.04.12 Piano di prevenzione delle ricadute e ripartenza dopo un'interruzione del percorso
+- 3.04.13 Mantenimento a lungo termine del cambiamento e del peso perso: comportamenti associati al successo
+### 3.05 Colloquio motivazionale e comunicazione centrata sulla persona
+- 3.05.01 Counseling nutrizionale: definizione, competenze richieste e prove di efficacia
+- 3.05.02 Colloquio motivazionale: spirito (collaborazione, accettazione, compassione, evocazione) e i quattro processi
+- 3.05.03 Abilità OARS applicate alla nutrizione: domande aperte, affermazioni, ascolto riflessivo, riassunti
+- 3.05.04 Ambivalenza, riflesso correttivo e gestione della discordia senza scontro
+- 3.05.05 Riconoscere ed evocare il "change talk": DARN-CAT, scale di importanza e fiducia, bilancia decisionale
+- 3.05.06 Dare informazioni e consigli chiedendo il permesso: lo schema Evoca-Fornisci-Evoca
+- 3.05.07 Efficacia del colloquio motivazionale su dieta e peso: prove e limiti
+- 3.05.08 Comunicazione centrata sulla persona: empatia, definizione condivisa dell'agenda e decisione condivisa
+- 3.05.09 Prima valutazione comportamentale: storia delle diete, abitudini, valori, risorse e barriere
+- 3.05.10 Stigma del peso e stigma interiorizzato: diffusione ed effetti su salute, comportamento e accesso alle cure
+- 3.05.11 Linguaggio non stigmatizzante su peso, corpo e cibo: termini da preferire e da evitare
+### 3.06 Aderenza alla dieta
+- 3.06.01 Aderenza alla dieta: definizione, misura e peso sul risultato rispetto al tipo di dieta
+- 3.06.02 Predittori di aderenza e di abbandono: fattori della persona, del piano e del contesto
+- 3.06.03 Adattare il piano a preferenze, stile di vita e possibilità di scelta per migliorare l'aderenza
+- 3.06.04 Restrizione cognitiva: teoria, strumenti di misura (TFEQ, DEBQ) ed effetti sul comportamento
+- 3.06.05 Controllo rigido e controllo flessibile dell'alimentazione: differenze ed esiti
+- 3.06.06 Effetto "what the hell", controregolazione e pensiero tutto-o-nulla dopo uno strappo
+- 3.06.07 Dieta flessibile in pratica: cibi discrezionali, niente "cibi proibiti", pasti liberi e pause programmate
+- 3.06.08 Fine settimana: perché l'aderenza cala e strategie per gestirlo
+- 3.06.09 Feste, ricorrenze e convivialità: pressione sociale, alcol e risposte assertive
+- 3.06.10 Ristorante, asporto e consegne a domicilio: strategie di scelta
+- 3.06.11 Viaggi, trasferte e vacanze: mantenere la rotta fuori dalla routine
+- 3.06.12 Aspettative di dimagrimento, plateau e delusione: gestione psicologica dei risultati lenti
+### 3.07 Fame, sazietà e appetito in pratica
+- 3.07.01 Fame, appetito, saziazione e sazietà: definizioni, cascata della sazietà e come si misurano
+- 3.07.02 Densità energetica e volume del pasto (acqua, verdure, zuppe) come leve di sazietà
+- 3.07.03 Proteine e sazietà: entità dell'effetto e applicazione ai pasti
+- 3.07.04 Fibra, consistenza e forma del cibo (solidi contro liquidi) e sazietà
+- 3.07.05 Velocità del pasto, masticazione e distrazione da schermi: effetti su quanto si mangia
+- 3.07.06 Mindful eating: cosa è, prove di efficacia e limiti
+- 3.07.07 Intuitive eating e ascolto dei segnali di fame e sazietà: principi, prove e limiti
+- 3.07.08 Fame emotiva e mangiare in assenza di fame (noia, stanchezza, abitudine): riconoscimento e strategie
+- 3.07.09 Craving alimentare: natura, rapporto con la restrizione e tecniche di gestione
+- 3.07.10 Alimentazione serale e notturna: cause, strategie e distinzione dalla sindrome da alimentazione notturna
+### 3.08 Immagine corporea e rapporto con cibo, peso e bilancia
+- 3.08.01 Immagine corporea: componenti, come si valuta e legame con il comportamento alimentare
+- 3.08.02 Insoddisfazione corporea: confronto sociale, social media, controllo ed evitamento del corpo
+- 3.08.03 Rapporto con la bilancia: fluttuazioni normali del peso, reazioni emotive e indicatori di progresso alternativi
+- 3.08.04 Perfezionismo, autocritica e autocompassione nel percorso alimentare
+- 3.08.05 Moralizzazione del cibo ("buono" e "cattivo") e senso di colpa dopo aver mangiato
+- 3.08.06 Dieta cronica: profilo, conseguenze psicologiche e come uscirne
+- 3.08.07 Weight cycling (effetto yo-yo): cosa dicono davvero le prove su salute e metabolismo
+- 3.08.08 Approcci neutrali rispetto al peso e Health at Every Size: principi, prove e critiche
+### 3.09 Disturbi dell'alimentazione: riconoscimento, screening e invio (per chi non è terapeuta)
+- 3.09.01 Panorama dei disturbi dell'alimentazione: classificazione, diffusione, fattori di rischio (dieta compresa) e falsi miti
+- 3.09.02 Ruolo e limiti di nutrizionista e coach non terapeuti di fronte a un sospetto disturbo alimentare
+- 3.09.03 Anoressia nervosa, anche atipica: segnali d'allarme comportamentali e fisici
+- 3.09.04 Bulimia nervosa e condotte compensatorie: segnali d'allarme
+- 3.09.05 Disturbo da binge eating: segnali d'allarme e differenza dalla semplice sovralimentazione
+- 3.09.06 ARFID (disturbo evitante/restrittivo dell'assunzione di cibo): segnali e differenza dalla selettività comune
+- 3.09.07 Ortoressia: quando l'attenzione al mangiare sano diventa un problema
+- 3.09.08 Dismorfia muscolare: segnali d'allarme nell'alimentazione e nell'allenamento
+- 3.09.09 RED-S e bassa disponibilità energetica: segnali comportamentali riconoscibili da un coach
+- 3.09.10 Strumenti di screening (SCOFF, EDE-Q, EAT-26 e affini): uso, interpretazione e limiti
+- 3.09.11 Parlare di un sospetto disturbo alimentare: come aprire il discorso, cosa non dire e cosa non fare
+- 3.09.12 Quando e come inviare a specialisti: criteri di urgenza, linee guida NICE e rete dei servizi in Italia
+- 3.09.13 Rischi di consigli dietetici, conteggio calorico, digiuno e pesate in persone a rischio o in cura, e come adattare il supporto
+### 3.10 Popolazioni e contesti di vita
+- 3.10.01 Adolescenti: autonomia, pari, immagine corporea e cautele nel parlare di dieta
+- 3.10.02 Pratiche alimentari dei genitori: restrizione, pressione, ricompense, esempio e divisione delle responsabilità
+- 3.10.03 Parlare di peso e di cibo in famiglia e con i figli senza fare danni
+- 3.10.04 Lavoro a turni e notturno: ostacoli comportamentali e strategie di organizzazione dei pasti
+- 3.10.05 Basso reddito: counseling realistico con budget, tempo e attrezzatura limitati
+- 3.10.06 Anziani: solitudine, perdita di appetito e motivazione a cucinare e mangiare
+- 3.10.07 Differenze culturali e religiose: adattare il counseling a tradizioni, digiuni rituali e cucine diverse
+- 3.10.08 Neurodivergenza (ADHD, autismo) e alimentazione: selettività, impulsività e adattamenti pratici
+### 3.11 Educazione alimentare e disinformazione
+- 3.11.01 Health literacy e food literacy: definizione, valutazione e adattamento del messaggio
+- 3.11.02 Numeracy: comunicare numeri, rischi, percentuali e porzioni in modo comprensibile
+- 3.11.03 Tecniche per spiegare bene: linguaggio semplice, teach-back, esempi visivi e dosaggio delle informazioni
+- 3.11.04 Efficacia dell'educazione alimentare: perché sapere non basta a cambiare comportamento
+- 3.11.05 Disinformazione nutrizionale sui social: forme tipiche, diffusione e perché convince
+- 3.11.06 Correggere un mito senza rinforzarlo: debunking, prebunking e "panino della verità"
+- 3.11.07 Insegnare a valutare fonti e affermazioni nutrizionali e comunicare l'incertezza scientifica
+### 3.12 Salute digitale, coaching a distanza ed etica professionale
+- 3.12.01 Interventi via app e digitali su alimentazione e peso: prove di efficacia
+- 3.12.02 Coinvolgimento, abbandono e gamification nelle app di salute: cosa mantiene l'uso nel tempo
+- 3.12.03 Promemoria, notifiche e interventi "just-in-time": frequenza, tempistica e fatica da notifiche
+- 3.12.04 Coaching a distanza umano e automatico (chatbot): prove, alleanza di lavoro ed empatia nella comunicazione scritta
+- 3.12.05 Limiti e rischi di un coach automatico: errori, eccesso di fiducia, dipendenza e danni possibili
+- 3.12.06 Confini di sicurezza di un coach AI: cosa non deve fare, gestione di crisi e segnali di rischio, passaggio a un professionista
+- 3.12.07 Tutela dei dati sanitari e alimentari: GDPR, minimizzazione, consenso al trattamento e trasparenza
+- 3.12.08 Principi etici nella consulenza nutrizionale: autonomia, beneficenza, non maleficenza, giustizia e consenso informato
+- 3.12.09 Conflitti d'interesse: vendita di prodotti e integratori, sponsorizzazioni e trasparenza
+- 3.12.10 Ambiti di competenza in Italia: chi può prescrivere una dieta e cosa può fare un coach non sanitario
+
+## 4. Nutrizione clinica e dietoterapia
+### 4.01 Metodo clinico: processo di assistenza nutrizionale, screening e valutazione
+- 4.01.01 Nutrition Care Process (NCP): le quattro fasi e la terminologia standardizzata (NCPT)
+- 4.01.02 Screening del rischio di malnutrizione con il MUST: calcolo del punteggio e azioni conseguenti
+- 4.01.03 Screening NRS-2002 nel paziente ospedalizzato: struttura, punteggio e limiti
+- 4.01.04 Screening MNA e MNA-SF nell'anziano: voci, soglie e uso pratico
+- 4.01.05 Criteri GLIM per la diagnosi di malnutrizione: criteri fenotipici, eziologici e gradi di gravità
+- 4.01.06 Anamnesi alimentare clinica: recall delle 24 ore, diario, questionario di frequenza e storia dietetica a confronto
+- 4.01.07 Valutazione antropometrica ed esame obiettivo nutrizionale: calo ponderale involontario, circonferenze e segni clinici di carenza
+- 4.01.08 Composizione corporea e funzione muscolare in clinica: bioimpedenziometria e angolo di fase, DXA, forza di presa
+- 4.01.09 Stima dei fabbisogni di energia, proteine e liquidi nel paziente: equazioni predittive, calorimetria indiretta e fattori di malattia
+- 4.01.10 Diagnosi nutrizionale in formato PES (problema, eziologia, segni e sintomi): come si formula
+- 4.01.11 Intervento, obiettivi misurabili, monitoraggio e indicatori di esito nel piano nutrizionale; documentazione in cartella
+### 4.02 Esami di laboratorio e segnali d'allarme: quando fermarsi e inviare al medico
+- 4.02.01 Glicemia a digiuno, HbA1c, curva da carico e indice HOMA: interpretazione e limiti
+- 4.02.02 Profilo lipidico: LDL calcolato e diretto, colesterolo non-HDL, ApoB e Lp(a)
+- 4.02.03 Funzione renale ed elettroliti: creatinina, eGFR, albuminuria, azotemia, sodio e potassio
+- 4.02.04 Enzimi epatici, GGT e bilirubina: quadri di alterazione e cause più comuni
+- 4.02.05 Albumina, prealbumina e proteina C reattiva: perché non misurano lo stato nutrizionale
+- 4.02.06 Segnali d'allarme generali: calo ponderale involontario, astenia marcata, febbre persistente, sudorazioni notturne
+- 4.02.07 Segnali d'allarme gastrointestinali: disfagia, sangue nelle feci, vomito persistente, ittero, anemia, esordio dopo i 50 anni
+- 4.02.08 Segnali d'allarme cardiovascolari e respiratori: dolore toracico, dispnea, sincope, palpitazioni, edemi
+- 4.02.09 Segnali d'allarme metabolici ed endocrini: poliuria e polidipsia, ipoglicemie, variazioni rapide di peso, sintomi tiroidei
+- 4.02.10 Segnali d'allarme neurologici e psichiatrici: deficit improvvisi, confusione, umore depresso grave, ideazione suicidaria
+- 4.02.11 Persone in cui un coach non deve proporre restrizioni senza il medico: gravidanza, minori, anziani fragili, malattia renale, diabete in terapia insulinica, politerapia
+- 4.02.12 Come strutturare l'invio: livelli di urgenza (emergenza, medico entro pochi giorni, visita programmata) e cosa comunicare
+### 4.03 Obesità: classificazione, valutazione e dietoterapia
+- 4.03.01 Obesità: definizione e classificazione con BMI, circonferenza vita e rapporto vita/altezza; limiti e soglie per etnia
+- 4.03.02 Stadiazione clinica dell'obesità: sistema EOSS, quadro EASO 2024 e definizione di obesità clinica e preclinica (Lancet Commission 2025)
+- 4.03.03 Valutazione iniziale della persona con obesità: complicanze, cause secondarie, farmaci che fanno aumentare di peso e percorso di cura in Italia (SIO/ADI, ISS)
+- 4.03.04 Obiettivi di calo ponderale nell'obesità: benefici clinici attesi per perdite del 5, 10 e 15% del peso
+- 4.03.05 Dieta ipocalorica nell'obesità: entità del deficit e ripartizione dei macronutrienti
+- 4.03.06 Modelli alimentari per il calo ponderale a confronto: mediterraneo, a basso contenuto di carboidrati, a basso contenuto di grassi, iperproteico (prove)
+- 4.03.07 Digiuno intermittente e alimentazione a tempo limitato nell'obesità con comorbidità: prove di efficacia e sicurezza
+- 4.03.08 Pasti sostitutivi e diete a basso contenuto calorico (LCD, 800–1200 kcal): indicazioni e prove
+- 4.03.09 Diete a bassissimo contenuto calorico (VLCD) e chetogeniche a bassissimo contenuto calorico (VLCKD): indicazioni, controindicazioni e protocollo a fasi
+- 4.03.10 Adattamento metabolico, recupero del peso e strategie di mantenimento a lungo termine dopo il dimagrimento
+- 4.03.11 Obesità sarcopenica e obesità nell'anziano: definizione ESPEN/EASO, diagnosi e criteri per decidere se e come far dimagrire
+- 4.03.12 Lipedema e linfedema: diagnosi differenziale con l'obesità e prove sugli interventi dietetici
+### 4.04 Obesità: terapia farmacologica e chirurgia bariatrica
+- 4.04.01 Farmaci per l'obesità disponibili in Italia (orlistat, naltrexone-bupropione, liraglutide, semaglutide, tirzepatide): indicazioni, efficacia e rimborsabilità
+- 4.04.02 Agonisti GLP-1 e GIP/GLP-1: andamento del peso durante la terapia e dopo la sospensione
+- 4.04.03 Agonisti GLP-1/GIP: apporto minimo di energia, proteine e micronutrienti e rischio di carenze con appetito ridotto
+- 4.04.04 Agonisti GLP-1/GIP: preservazione della massa magra con proteine ed esercizio di forza (prove)
+- 4.04.05 Agonisti GLP-1/GIP: gestione dietetica di nausea, vomito, stipsi, diarrea e reflusso
+- 4.04.06 Agonisti GLP-1/GIP: calcoli biliari, pancreatite, disidratazione, ipoglicemia in associazione e segnali d'allarme
+- 4.04.07 Chirurgia bariatrica ed endoscopia bariatrica: indicazioni (IFSO/ASMBS 2022, SICOB) e tipi di intervento con le loro conseguenze nutrizionali
+- 4.04.08 Preparazione alla chirurgia bariatrica: valutazione nutrizionale, correzione delle carenze e dieta preoperatoria
+- 4.04.09 Dopo chirurgia bariatrica: progressione delle consistenze, fabbisogno proteico e regole di comportamento a tavola
+- 4.04.10 Dopo chirurgia bariatrica: integrazione a vita e monitoraggio di B12, ferro, calcio, vitamina D, tiamina, rame, zinco e vitamine liposolubili
+- 4.04.11 Sindrome da dumping precoce e ipoglicemia reattiva tardiva dopo chirurgia bariatrica: riconoscimento e dieta
+- 4.04.12 Complicanze nutrizionali tardive della chirurgia bariatrica: vomito ed encefalopatia di Wernicke, malassorbimento, alcol, recupero del peso
+- 4.04.13 Gravidanza dopo chirurgia bariatrica: tempi, integrazione e sorveglianza nutrizionale
+### 4.05 Prediabete e diabete di tipo 2
+- 4.05.01 Criteri diagnostici di prediabete e diabete (ADA, OMS) e fattori di rischio da riconoscere
+- 4.05.02 Prevenzione del diabete di tipo 2 con lo stile di vita: studi DPP e Finnish DPS e programmi derivati
+- 4.05.03 Terapia medica nutrizionale nel diabete di tipo 2: obiettivi e raccomandazioni ADA/EASD e SID-AMD
+- 4.05.04 Calo ponderale e remissione del diabete di tipo 2: studio DiRECT, criteri di remissione e durata
+- 4.05.05 Modelli alimentari nel diabete di tipo 2: mediterraneo, a basso contenuto di carboidrati, vegetariano, DASH (prove a confronto)
+- 4.05.06 Carboidrati nel diabete: quantità, qualità, indice e carico glicemico, fibre
+- 4.05.07 Conteggio dei carboidrati di base, liste di scambio e metodo del piatto nel diabete di tipo 2
+- 4.05.08 Proteine, grassi, alcol e dolcificanti nel diabete: effetti sulla glicemia e raccomandazioni
+- 4.05.09 Monitoraggio glicemico (autocontrollo, sensore, tempo nell'intervallo) e suo uso per orientare le scelte alimentari
+- 4.05.10 Metformina: effetti gastrointestinali, assunzione ai pasti e carenza di vitamina B12
+- 4.05.11 Inibitori SGLT2: chetoacidosi euglicemica, diete povere di carboidrati, digiuno e idratazione
+- 4.05.12 Sulfaniluree e insulina nel diabete di tipo 2: rischio di ipoglicemia con diete ipocaloriche, digiuno e Ramadan
+### 4.06 Diabete di tipo 1, diabete gestazionale e altre forme
+- 4.06.01 Diabete di tipo 1: principi essenziali della terapia insulinica basale-bolo e con microinfusore per chi non è medico
+- 4.06.02 Conteggio avanzato dei carboidrati: rapporto insulina/carboidrati, fattore di sensibilità ed effetto di grassi e proteine sul bolo
+- 4.06.03 Ipoglicemia: classificazione, trattamento con la regola dei 15 grammi, glucagone e prevenzione
+- 4.06.04 Esercizio fisico nel diabete di tipo 1: aggiustamenti di carboidrati e insulina secondo il consenso internazionale
+- 4.06.05 Chetoacidosi diabetica e regole per i giorni di malattia: riconoscimento e condotta
+- 4.06.06 Diete a basso contenuto di carboidrati e chetogeniche nel diabete di tipo 1: prove e rischi
+- 4.06.07 Diabete di tipo 1 e condizioni associate: celiachia e disturbi dell'alimentazione con omissione di insulina
+- 4.06.08 Diabete gestazionale e diabete pregestazionale in gravidanza: screening, dietoterapia e obiettivi glicemici
+- 4.06.09 Altre forme di diabete (LADA, MODY, pancreatogeno, da corticosteroidi): implicazioni dietetiche essenziali
+- 4.06.10 Diabete nell'anziano fragile: obiettivi glicemici meno stringenti e prevenzione di ipoglicemia e malnutrizione
+### 4.07 Dislipidemie
+- 4.07.01 Rischio cardiovascolare globale e obiettivi di LDL per categoria di rischio (SCORE2, linee guida ESC/EAS)
+- 4.07.02 Grassi saturi, insaturi, trans e colesterolo alimentare: effetto sul colesterolo LDL e sostituzioni efficaci
+- 4.07.03 Fibre viscose (beta-glucani, psillio) nell'ipercolesterolemia: dosi ed entità dell'effetto
+- 4.07.04 Fitosteroli e stanoli vegetali: efficacia, dosi, limiti e a chi non servono
+- 4.07.05 Dieta Portfolio e dieta mediterranea nell'ipercolesterolemia: quanto si riduce l'LDL con la sola dieta
+- 4.07.06 Nutraceutici ipolipemizzanti: riso rosso fermentato (limiti UE sulla monacolina), berberina, bergamotto (prove e sicurezza)
+- 4.07.07 Ipertrigliceridemia lieve e moderata: zuccheri, alcol, peso corporeo e omega-3 ad alte dosi (REDUCE-IT, STRENGTH)
+- 4.07.08 Ipertrigliceridemia grave e sindrome chilomicronemica: dieta a bassissimo contenuto di grassi, MCT e rischio di pancreatite
+- 4.07.09 Ipercolesterolemia familiare: come riconoscerla (punteggio Dutch Lipid Clinic) e ruolo limitato della dieta
+- 4.07.10 HDL basso e lipoproteina(a) elevata: che cosa può e non può fare l'alimentazione
+- 4.07.11 Statine e sintomi muscolari: ruolo di coenzima Q10 e vitamina D (prove)
+### 4.08 Ipertensione, sindrome metabolica, iperuricemia e gotta
+- 4.08.01 Ipertensione arteriosa: classificazione (ESC 2024, ESH 2023), misurazione domiciliare ed effetto atteso di calo ponderale ed esercizio
+- 4.08.02 Sodio e pressione arteriosa: prove, obiettivi di apporto e sensibilità al sale
+- 4.08.03 Potassio e sostituti del sale a base di potassio: benefici pressori e controindicazioni
+- 4.08.04 Dieta DASH: struttura, prove ed entità dell'effetto sulla pressione
+- 4.08.05 Alcol, caffeina, liquirizia e integratori (magnesio, nitrati, cacao) nell'ipertensione: prove
+- 4.08.06 Ipotensione ortostatica e sindrome da tachicardia posturale: sale, liquidi e frazionamento dei pasti
+- 4.08.07 Sindrome metabolica: criteri diagnostici armonizzati, insulino-resistenza e priorità di intervento
+- 4.08.08 Iperuricemia asintomatica: cause, ruolo di fruttosio e alcol, quando serve il medico
+- 4.08.09 Gotta: alimenti e bevande che modificano l'uricemia (purine, carne, pesce, birra, latticini, ciliegie, vitamina C) ed entità dell'effetto rispetto ai farmaci
+- 4.08.10 Gotta: dimagrimento rapido, digiuno e diete chetogeniche come fattori scatenanti dell'attacco acuto
+### 4.09 Malattie cardiovascolari: prevenzione secondaria, scompenso e anticoagulanti
+- 4.09.01 Prevenzione secondaria dopo infarto e nella coronaropatia: modello mediterraneo (Lyon Diet Heart, PREDIMED, CORDIOPREV)
+- 4.09.02 Scompenso cardiaco: restrizione di sodio e di liquidi alla luce degli studi recenti (SODIUM-HF)
+- 4.09.03 Scompenso cardiaco: malnutrizione, cachessia cardiaca, carenza di ferro e di tiamina
+- 4.09.04 Fibrillazione atriale: alcol, caffeina e calo ponderale
+- 4.09.05 Warfarin e vitamina K: apporto costante, alimenti ricchi e integratori che alterano l'INR
+- 4.09.06 Anticoagulanti orali diretti e antiaggreganti: interazioni con alimenti e integratori (omega-3, aglio, ginkgo, curcuma)
+- 4.09.07 Integratori in prevenzione cardiovascolare: omega-3 a basse dosi, vitamina D, antiossidanti (prove)
+- 4.09.08 Paziente cardiopatico e diete di moda: chetogenica, carnivora e aumento marcato dell'LDL
+### 4.10 Fegato, vie biliari e pancreas
+- 4.10.01 Steatosi epatica metabolica (MASLD/MASH): nuova nomenclatura, diagnosi e stratificazione del rischio di fibrosi con FIB-4
+- 4.10.02 MASLD: obiettivi di calo ponderale e modello mediterraneo (linee guida EASL-EASD-EASO 2024)
+- 4.10.03 MASLD: fruttosio, bevande zuccherate, alcol e caffè (prove)
+- 4.10.04 MASLD: vitamina E, omega-3 e farmaci (resmetirom, agonisti GLP-1) in sintesi
+- 4.10.05 Malattia epatica da alcol: stato nutrizionale, astensione e tiamina
+- 4.10.06 Cirrosi epatica: fabbisogni di energia e proteine, pasti frazionati e spuntino serale (ESPEN, EASL)
+- 4.10.07 Cirrosi scompensata: sarcopenia, ascite e sodio, encefalopatia epatica senza restrizione proteica, aminoacidi ramificati
+- 4.10.08 Danno epatico da integratori ed erbe (estratti di tè verde, curcuma, steroidi anabolizzanti e altri): riconoscimento
+- 4.10.09 Calcolosi biliare: fattori di rischio, dimagrimento rapido e prevenzione; gestione dietetica della colica
+- 4.10.10 Dopo colecistectomia: alimentazione e diarrea da acidi biliari
+- 4.10.11 Pancreatite acuta e cronica: rialimentazione precoce, alcol, dolore e malnutrizione (ESPEN)
+- 4.10.12 Insufficienza pancreatica esocrina: diagnosi con elastasi fecale, terapia enzimatica sostitutiva e vitamine liposolubili
+### 4.11 Esofago e stomaco: reflusso, gastrite, dispepsia, gastroparesi
+- 4.11.01 Malattia da reflusso gastroesofageo: misure dietetiche e di stile di vita con prove (peso, pasti serali, posizione a letto) e alimenti scatenanti
+- 4.11.02 Esofagite eosinofila: diete di eliminazione empirica (da 1 a 6 alimenti) e dieta elementare
+- 4.11.03 Gastrite, Helicobacter pylori e ulcera peptica: ruolo reale della dieta, probiotici durante l'eradicazione e miti (dieta in bianco, latte)
+- 4.11.04 Gastrite atrofica autoimmune: conseguenze sull'assorbimento di vitamina B12, ferro e calcio
+- 4.11.05 Dispepsia funzionale: criteri di Roma IV e interventi dietetici con prove
+- 4.11.06 Gastroparesi: pasti piccoli, pochi grassi e fibre, consistenze liquide e gestione della glicemia
+- 4.11.07 Esiti di gastrectomia ed esofagectomia: calo ponderale, pasti frazionati, dumping e carenze
+- 4.11.08 Nausea e vomito cronici, sindrome del vomito ciclico e iperemesi da cannabinoidi: inquadramento e supporto nutrizionale
+### 4.12 Intestino irritabile, dieta low-FODMAP, stipsi, diarrea e SIBO
+- 4.12.01 Sindrome dell'intestino irritabile: criteri di Roma IV, sottotipi, diagnosi positiva ed esami di esclusione
+- 4.12.02 Intestino irritabile: consigli dietetici di prima linea (NICE, BDA) su regolarità dei pasti, fibra solubile, caffeina, alcol e grassi
+- 4.12.03 Dieta low-FODMAP, fase 1 (restrizione): alimenti, durata e criteri di risposta
+- 4.12.04 Dieta low-FODMAP, fase 2 (reintroduzione): protocollo di prova per sottogruppi
+- 4.12.05 Dieta low-FODMAP, fase 3 (personalizzazione): adeguatezza nutrizionale, effetti sul microbiota e rischio di restrizione eccessiva
+- 4.12.06 Intestino irritabile: psillio, olio di menta piperita e probiotici (prove)
+- 4.12.07 Stipsi cronica funzionale: fibre, liquidi, kiwi, prugne, psillio e posto dei lassativi
+- 4.12.08 Diarrea cronica: inquadramento, malassorbimento di acidi biliari e colite microscopica
+- 4.12.09 Diarrea acuta e gastroenterite nell'adulto: soluzione reidratante orale e ripresa dell'alimentazione
+- 4.12.10 Sovracrescita batterica del tenue (SIBO) e sovracrescita di metanogeni: limiti dei breath test e ruolo della dieta
+- 4.12.11 Gonfiore e distensione addominale funzionali, aerofagia ed eruttazioni: approccio dietetico
+- 4.12.12 Probiotici e test commerciali del microbiota: indicazioni con prove (diarrea da antibiotici, Clostridioides difficile) e validità dei test
+### 4.13 Celiachia e disturbi correlati al glutine
+- 4.13.01 Celiachia: epidemiologia, forme di presentazione (incluse dermatite erpetiforme e atassia da glutine) e chi sottoporre al test
+- 4.13.02 Diagnosi di celiachia nell'adulto e nel bambino: sierologia, biopsia, HLA, diagnosi senza biopsia (ESPGHAN 2020) e perché non togliere il glutine prima
+- 4.13.03 Dieta senza glutine: cereali permessi e vietati, avena, alimenti naturalmente privi di glutine
+- 4.13.04 Contaminazione da glutine, soglia dei 20 ppm, etichettatura, Prontuario AIC ed erogazione dei prodotti dal Servizio sanitario
+- 4.13.05 Adeguatezza nutrizionale della dieta senza glutine: fibre, micronutrienti, prodotti industriali e aumento di peso
+- 4.13.06 Follow-up della celiachia: carenze alla diagnosi, salute dell'osso, celiachia non responsiva e refrattaria
+- 4.13.07 Sensibilità al glutine o al frumento non celiaca: criteri di Salerno, ruolo dei fruttani ed effetto nocebo
+- 4.13.08 Dieta senza glutine in chi non è celiaco: prove su salute, peso e sintomi
+### 4.14 Intolleranze alimentari e test privi di validità
+- 4.14.01 Reazioni avverse agli alimenti: classificazione e differenze tra allergia, intolleranza e reazione tossica
+- 4.14.02 Intolleranza al lattosio: fisiopatologia, breath test all'idrogeno e test genetico
+- 4.14.03 Intolleranza al lattosio: dose tollerata, formaggi stagionati e yogurt, lattasi e copertura del calcio
+- 4.14.04 Malassorbimento di fruttosio e sorbitolo, deficit di saccarasi-isomaltasi e distinzione dall'intolleranza ereditaria al fruttosio
+- 4.14.05 Intolleranza all'istamina: quadro clinico, enzima DAO, dieta a basso contenuto di istamina e limiti delle prove
+- 4.14.06 Allergia sistemica al nichel: patch test, dieta a basso contenuto di nichel e prove
+- 4.14.07 Additivi e altre sostanze: solfiti, glutammato, salicilati, caffeina e intolleranza all'alcol (prove)
+- 4.14.08 Favismo (deficit di G6PD): alimenti, farmaci e integratori da evitare
+- 4.14.09 Diete di eliminazione a scopo diagnostico e riesposizione: metodo e rischi nutrizionali
+- 4.14.10 Test senza validità per le intolleranze (IgG4, citotossico, Vega, DRIA, capello, kinesiologia): posizione delle società scientifiche
+### 4.15 Allergie alimentari
+- 4.15.01 Allergie alimentari IgE-mediate: meccanismo, allergeni principali e i 14 allergeni dell'etichettatura europea
+- 4.15.02 Diagnosi di allergia alimentare: prick test, IgE specifiche, diagnostica molecolare e test di provocazione orale
+- 4.15.03 Anafilassi: riconoscimento, adrenalina autoiniettabile e piano d'azione scritto
+- 4.15.04 Dieta di esclusione nell'allergia alimentare: lettura delle etichette, diciture precauzionali e adeguatezza nutrizionale
+- 4.15.05 Sindrome orale allergica da pollini e allergia alle proteine LTP: quadri tipici dell'area mediterranea
+- 4.15.06 Allergia al frumento, anafilassi da esercizio dipendente dagli alimenti e cofattori (sforzo, FANS, alcol)
+- 4.15.07 Allergie e reazioni particolari: sindrome alfa-gal, Anisakis, crostacei e acari, sindrome sgombroide
+- 4.15.08 Allergie alimentari non IgE-mediate nell'adulto e nel bambino: enterocolite indotta da proteine alimentari (FPIES)
+- 4.15.09 Immunoterapia orale e omalizumab nell'allergia alimentare: principi essenziali
+### 4.16 Tiroide e surreni
+- 4.16.01 Esami tiroidei: TSH, FT4, FT3, anticorpi, ipotiroidismo subclinico e interferenza della biotina sui dosaggi
+- 4.16.02 Ipotiroidismo e peso corporeo: quanto incide davvero e quali aspettative dare
+- 4.16.03 Tiroidite di Hashimoto: dieta senza glutine, senza latticini e protocollo autoimmune (prove)
+- 4.16.04 Iodio e tiroide: fabbisogno, sale iodato, eccesso da alghe e integratori
+- 4.16.05 Selenio, zinco, ferro e vitamina D nelle malattie tiroidee: prove
+- 4.16.06 Alimenti gozzigeni (crucifere, soia, miglio): rilevanza clinica reale
+- 4.16.07 Levotiroxina: modalità di assunzione e interazioni con caffè, calcio, ferro, soia, fibre e inibitori di pompa
+- 4.16.08 Ipertiroidismo e malattia di Graves: fabbisogni, osso, iodio e dieta ipoiodica prima del radioiodio
+- 4.16.09 Sindrome di Cushing e terapia cronica con corticosteroidi: gestione di peso, glicemia, osso e sodio
+- 4.16.10 Insufficienza surrenalica: sale, idratazione e giorni di malattia; la "fatica surrenale" come diagnosi senza prove
+### 4.17 Sindrome dell'ovaio policistico, salute riproduttiva e gonadi in ambito clinico
+- 4.17.01 Sindrome dell'ovaio policistico (PCOS): criteri di Rotterdam, fenotipi e linea guida internazionale 2023
+- 4.17.02 PCOS: dietoterapia, calo ponderale e confronto tra modelli (basso indice glicemico, basso contenuto di carboidrati)
+- 4.17.03 PCOS: inositolo, vitamina D, omega-3, berberina e metformina (prove)
+- 4.17.04 Amenorrea ipotalamica funzionale in ambito clinico: diagnosi e recupero energetico e ponderale
+- 4.17.05 Endometriosi: interventi dietetici e integratori (prove)
+- 4.17.06 Sindrome premestruale e dismenorrea: calcio, vitamina B6, magnesio e altri interventi (prove)
+- 4.17.07 Menopausa in ambito clinico: rischio cardiometabolico, terapia ormonale e peso, fitoestrogeni per le vampate (prove)
+- 4.17.08 Ipogonadismo maschile associato a obesità: effetto del calo ponderale e prove sugli integratori "per il testosterone"
+- 4.17.09 Infertilità di coppia: peso corporeo, modello alimentare e integratori (prove)
+### 4.18 Osteoporosi e metabolismo osseo
+- 4.18.01 Osteoporosi: diagnosi con DXA, stima del rischio di frattura (FRAX, DeFRA) e fattori di rischio nutrizionali
+- 4.18.02 Calcio nell'osteoporosi: fabbisogno, fonti alimentari, supplementi (carbonato e citrato) e sicurezza cardiovascolare e renale
+- 4.18.03 Vitamina D nell'osteoporosi: prove su fratture e cadute
+- 4.18.04 Proteine, vitamina K, magnesio, sodio, caffeina e alcol nella salute dell'osso: prove
+- 4.18.05 Bifosfonati e denosumab: modalità di assunzione, alimenti e copertura di calcio e vitamina D
+- 4.18.06 Osteoporosi secondaria: celiachia, corticosteroidi, basso peso, anoressia nervosa, inibitori di pompa
+- 4.18.07 Iperparatiroidismo primitivo, ipercalcemia e osteomalacia: indicazioni dietetiche essenziali
+- 4.18.08 Dopo frattura di femore nell'anziano: supporto nutrizionale e prevenzione di nuove cadute
+### 4.19 Anemie, emocromatosi e carenze di micronutrienti
+- 4.19.01 Anemia: lettura dell'emocromo e inquadramento per volume corpuscolare medio
+- 4.19.02 Carenza di ferro con e senza anemia: ferritina, saturazione della transferrina, effetto dell'infiammazione e ricerca della causa
+- 4.19.03 Terapia con ferro orale: formulazioni, assunzione a giorni alterni ed epcidina, effetti collaterali, quando serve il ferro endovena
+- 4.19.04 Ferro nella dieta: forma eme e non eme, sostanze che ne inibiscono o favoriscono l'assorbimento
+- 4.19.05 Carenza di vitamina B12: cause, diagnosi (B12, olotranscobalamina, acido metilmalonico, omocisteina) e terapia orale o intramuscolare
+- 4.19.06 Carenza di folati: cause, terapia, acido folico e metilfolato, polimorfismo MTHFR tra dati e miti
+- 4.19.07 Anemia da malattia cronica, talassemie e anemia falciforme: implicazioni nutrizionali essenziali
+- 4.19.08 Emocromatosi e sovraccarico di ferro: dieta, alcol, vitamina C e molluschi crudi
+- 4.19.09 Carenza di vitamina D: chi testare, soglie, schemi con colecalciferolo e calcifediolo (Nota 96 AIFA), tossicità
+- 4.19.10 Alterazioni di magnesio, potassio e sodio: cause nutrizionali e farmacologiche e principi di correzione
+- 4.19.11 Zinco, rame e selenio: carenze cliniche, gruppi a rischio e carenza di rame da eccesso di zinco
+- 4.19.12 Carenze cliniche di vitamine idrosolubili: tiamina (beriberi, Wernicke), niacina (pellagra), B6, vitamina C (scorbuto)
+- 4.19.13 Vitamine A, E e K: carenze nei malassorbimenti e rischi di tossicità
+- 4.19.14 Integrazione terapeutica: dosi farmacologiche e livelli massimi tollerabili, farmaco o integratore, monitoraggio e durata
+### 4.20 Malattie infiammatorie intestinali, diverticoli, intestino corto e stomie
+- 4.20.01 Malattie infiammatorie croniche intestinali: differenze tra Crohn e colite ulcerosa, rischio nutrizionale e screening (ESPEN 2023)
+- 4.20.02 Malattia di Crohn in fase attiva: nutrizione enterale esclusiva e dieta di esclusione per il Crohn (CDED)
+- 4.20.03 Malattie infiammatorie intestinali in remissione: modello alimentare, alimenti ultraprocessati e diete proposte (prove)
+- 4.20.04 Malattie infiammatorie intestinali: stenosi e fibre, carenze di ferro, B12, vitamina D e zinco
+- 4.20.05 Diverticolosi: fibre e smentita dei divieti su semi e frutta secca
+- 4.20.06 Diverticolite acuta: gestione dietetica della fase acuta e della ripresa
+- 4.20.07 Sindrome dell'intestino corto: tipi anatomici, fasi di adattamento e insufficienza intestinale
+- 4.20.08 Sindrome dell'intestino corto: dieta, soluzioni reidratanti, ossalati e farmaci in sintesi
+- 4.20.09 Ileostomia: alto flusso, sodio e liquidi, alimenti a rischio di ostruzione
+- 4.20.10 Colostomia: gestione di gas, odori e consistenza delle feci
+- 4.20.11 Resezioni intestinali, pouch ileo-anale ed enterite da raggi: conseguenze nutrizionali
+### 4.21 Nefrologia: malattia renale cronica, dialisi, calcolosi
+- 4.21.01 Malattia renale cronica: stadiazione KDIGO (eGFR e albuminuria), obiettivi nutrizionali e deperimento proteico-energetico
+- 4.21.02 Malattia renale cronica stadi 3–5 non in dialisi: apporto proteico (KDOQI 2020, KDIGO 2024), anche nella malattia renale diabetica
+- 4.21.03 Dieta ipoproteica e fortemente ipoproteica con chetoanaloghi: costruzione pratica e prodotti aproteici erogati dal Servizio sanitario
+- 4.21.04 Diete a prevalenza vegetale nella malattia renale cronica: carico acido, bicarbonato e prove
+- 4.21.05 Sodio e liquidi nella malattia renale cronica non in dialisi
+- 4.21.06 Potassio nella malattia renale cronica: iperkaliemia, fonti alimentari, tecniche di cottura e revisione delle restrizioni
+- 4.21.07 Fosforo nella malattia renale cronica: fosforo organico e da additivi, chelanti e alterazioni minerali e ossee
+- 4.21.08 Emodialisi: proteine, energia, liquidi e aumento di peso tra le sedute, potassio e fosforo
+- 4.21.09 Dialisi peritoneale: glucosio assorbito dal dialisato, perdite proteiche e apporti raccomandati
+- 4.21.10 Trapianto di rene: fasi, effetti metabolici degli immunosoppressori, sicurezza alimentare e interazioni
+- 4.21.11 Rene singolo e funzione renale ridotta lieve: diete iperproteiche e creatina, che cosa dire a chi fa fitness
+- 4.21.12 Calcolosi renale: valutazione metabolica con urine delle 24 ore e idratazione
+- 4.21.13 Calcoli di ossalato di calcio: calcio alimentare normale, ossalati, sodio, proteine animali e citrato
+- 4.21.14 Calcoli di acido urico, cistina, struvite e fosfato di calcio: indicazioni dietetiche per tipo
+- 4.21.15 Sindrome nefrosica e insufficienza renale acuta: proteine, sodio e lipidi in sintesi
+### 4.22 Oncologia
+- 4.22.01 Screening e valutazione nutrizionale in oncologia: fabbisogni di energia e proteine (ESPEN 2021)
+- 4.22.02 Cachessia neoplastica: definizione, stadi e trattamento multimodale
+- 4.22.03 Effetti collaterali della chemioterapia: nausea, vomito, alterazioni del gusto, inappetenza, diarrea e stipsi
+- 4.22.04 Radioterapia di testa e collo: mucosite, bocca secca e disfagia
+- 4.22.05 Neutropenia e sicurezza alimentare: prove sulla dieta a bassa carica microbica
+- 4.22.06 Supplementi orali, omega-3 e nutrizione artificiale in oncologia: indicazioni
+- 4.22.07 Tumori dell'apparato digerente (esofago, stomaco, pancreas, colon-retto): problemi nutrizionali specifici
+- 4.22.08 Tumore della mammella e della prostata in terapia ormonale: peso, osso, soia tra dati e miti
+- 4.22.09 Sopravvissuti al cancro: raccomandazioni WCRF/AICR su peso, alimentazione e attività fisica
+- 4.22.10 Miti in oncologia: zuccheri che "nutrono" il tumore, digiuno e dieta mima-digiuno durante la chemioterapia, dieta alcalina e chetogenica (prove)
+- 4.22.11 Integratori e antiossidanti durante le terapie oncologiche: interazioni e rischi
+- 4.22.12 Cure palliative e fine vita: obiettivi della nutrizione e dell'idratazione, alimentazione di conforto
+### 4.23 Neurologia e disfagia
+- 4.23.01 Disfagia: segni, strumenti di screening (test dell'acqua, EAT-10) e valutazione specialistica
+- 4.23.02 Classificazione IDDSI: livelli da 0 a 7 per alimenti e bevande e test di verifica
+- 4.23.03 Dieta a consistenza modificata: addensanti, idratazione, densità nutrizionale e prevenzione di malnutrizione e polmonite da aspirazione
+- 4.23.04 Ictus: nutrizione in fase acuta, disfagia e sonda, prevenzione secondaria
+- 4.23.05 Malattia di Parkinson: levodopa e proteine (redistribuzione proteica), stipsi e calo ponderale
+- 4.23.06 Demenze: calo ponderale, alimentazione assistita e perché la sonda non è raccomandata in fase avanzata (ESPEN)
+- 4.23.07 Prevenzione del declino cognitivo: dieta MIND, modello mediterraneo e integratori (prove)
+- 4.23.08 Sclerosi laterale amiotrofica e sclerosi multipla: ipermetabolismo e gastrostomia nella prima, diete proposte e vitamina D nella seconda (prove)
+- 4.23.09 Epilessia farmacoresistente e deficit di GLUT1: dieta chetogenica classica, Atkins modificata, a basso indice glicemico e con MCT
+- 4.23.10 Dieta chetogenica terapeutica: avvio, controindicazioni, monitoraggio di laboratorio ed effetti avversi
+- 4.23.11 Emicrania: fattori scatenanti alimentari, digiuno, caffeina, riboflavina, magnesio, coenzima Q10 e dieta chetogenica (prove)
+- 4.23.12 Neuropatie carenziali e da alcol: tiamina, B12, rame, carenza ed eccesso di vitamina B6
+### 4.24 Psichiatria e disturbi dell'alimentazione in ambito clinico
+- 4.24.01 Depressione e alimentazione: studi di intervento (SMILES, MooDFOOD), omega-3 e folati (prove)
+- 4.24.02 Antipsicotici, antidepressivi e stabilizzanti dell'umore: aumento di peso, rischio metabolico e gestione nutrizionale
+- 4.24.03 ADHD e disturbo dello spettro autistico: diete di eliminazione, selettività alimentare e integratori (prove)
+- 4.24.04 Disturbo da uso di alcol: malnutrizione, carenza di tiamina e supporto nutrizionale durante la disassuefazione
+- 4.24.05 Anoressia nervosa: complicanze mediche (cuore, osso, elettroliti) e criteri di ricovero
+- 4.24.06 Anoressia nervosa: riabilitazione nutrizionale, apporto calorico iniziale, incrementi e obiettivi di peso
+- 4.24.07 Sindrome da rialimentazione (refeeding): fattori di rischio (NICE, ASPEN), prevenzione, fosforo e tiamina
+- 4.24.08 Bulimia nervosa e condotte di eliminazione: complicanze elettrolitiche e dentali, schema di pasti regolari
+- 4.24.09 Disturbo da alimentazione incontrollata: gestione nutrizionale, peso e farmaci in sintesi
+- 4.24.10 ARFID, pica e disturbo da ruminazione: riconoscimento e gestione nutrizionale
+- 4.24.11 Ortoressia, dismorfia muscolare e disturbi dell'alimentazione nell'uomo: riconoscimento clinico
+- 4.24.12 Disturbi dell'alimentazione: screening con SCOFF, errori da evitare per un coach e livelli di cura in Italia (ambulatorio, day hospital, residenza)
+### 4.25 Malnutrizione, sarcopenia e fragilità nell'anziano
+- 4.25.01 Malnutrizione correlata a malattia: cause, frequenza, conseguenze e distinzione tra malnutrizione, sarcopenia e cachessia
+- 4.25.02 Anoressia dell'invecchiamento e fabbisogni dell'anziano malato: energia e proteine (ESPEN geriatria 2022)
+- 4.25.03 Sarcopenia: definizione EWGSOP2, questionario SARC-F e percorso diagnostico
+- 4.25.04 Sarcopenia: trattamento con proteine, leucina, HMB, vitamina D ed esercizio di forza (prove)
+- 4.25.05 Fragilità: fenotipo di Fried e intervento nutrizionale
+- 4.25.06 Arricchimento dei pasti e consiglio dietetico come prima linea nella malnutrizione
+- 4.25.07 Supplementi nutrizionali orali: tipi, indicazioni, prove, aderenza e prescrivibilità in Italia
+- 4.25.08 Disidratazione nell'anziano: diagnosi, prevenzione e fabbisogno di liquidi
+- 4.25.09 Lesioni da pressione: energia, proteine, arginina, zinco e vitamina C (linee guida EPUAP/NPIAP)
+- 4.25.10 Ferite croniche (piede diabetico, ulcere venose) e guarigione: ruolo della nutrizione
+- 4.25.11 Anziano in ospedale e in residenza: malnutrizione acquisita, salute orale e masticazione, pasti assistiti
+### 4.26 Nutrizione artificiale, chirurgia e area critica
+- 4.26.01 Scelta della via di nutrizione: algoritmo da alimentazione orale a enterale a parenterale
+- 4.26.02 Nutrizione enterale: vie di accesso (sondino nasogastrico, PEG, digiunostomia) e criteri di scelta
+- 4.26.03 Nutrizione enterale: tipi di miscele (polimeriche, semielementari, specifiche per patologia) e modalità di somministrazione
+- 4.26.04 Nutrizione enterale: complicanze (diarrea, aspirazione, ostruzione) e somministrazione dei farmaci per sonda
+- 4.26.05 Nutrizione parenterale: via periferica e centrale, composizione delle sacche e indicazioni
+- 4.26.06 Nutrizione parenterale: complicanze infettive, metaboliche ed epatiche e monitoraggio
+- 4.26.07 Nutrizione artificiale domiciliare in Italia: organizzazione e gestione
+- 4.26.08 Protocolli ERAS: digiuno preoperatorio breve, carico di carboidrati e rialimentazione precoce
+- 4.26.09 Rischio nutrizionale preoperatorio, preabilitazione e immunonutrizione (ESPEN chirurgia)
+- 4.26.10 Paziente critico e recupero dopo terapia intensiva: fasi, energia e proteine (ESPEN 2023)
+- 4.26.11 Ustioni gravi: ipermetabolismo, fabbisogni e micronutrienti in sintesi
+- 4.26.12 Nutrizione artificiale come trattamento sanitario: consenso, disposizioni anticipate (legge 219/2017) e aspetti etici
+### 4.27 Pneumologia, reumatologia, dermatologia, autoimmunità e malattie infettive
+- 4.27.01 BPCO: malnutrizione, cachessia polmonare, fabbisogni e supplementi orali
+- 4.27.02 Apnee ostruttive del sonno e asma: effetto del calo ponderale e prove sulla dieta
+- 4.27.03 Fibrosi cistica: fabbisogni elevati, enzimi pancreatici, vitamine liposolubili, sale, modulatori CFTR e peso, diabete correlato
+- 4.27.04 Artrite reumatoide e altre malattie reumatiche infiammatorie: modello mediterraneo e omega-3 (prove)
+- 4.27.05 Diete "antinfiammatorie": definizioni, indice infiammatorio della dieta e prove cliniche
+- 4.27.06 Artrosi: calo ponderale, glucosamina, condroitina, collagene e curcuma (prove)
+- 4.27.07 Fibromialgia e sindrome da fatica cronica: interventi dietetici (prove)
+- 4.27.08 Malattie autoimmuni e diete di eliminazione: protocollo autoimmune, lectine e "permeabilità intestinale" (prove)
+- 4.27.09 Acne: indice glicemico, latticini e proteine del siero di latte (prove)
+- 4.27.10 Psoriasi: calo ponderale, alcol e dieta senza glutine nei soggetti con anticorpi positivi (prove)
+- 4.27.11 Dermatite atopica, orticaria cronica e rosacea: diete di eliminazione (prove)
+- 4.27.12 Infezione da HIV: alterazioni metaboliche in terapia antiretrovirale, deperimento e sicurezza alimentare
+- 4.27.13 Tubercolosi, infezioni acute e long COVID: malnutrizione, vitamina B6 con isoniazide e prove sugli interventi nutrizionali
+### 4.28 Pediatria clinica e gravidanza patologica (essenziali)
+- 4.28.01 Curve di crescita (OMS, CDC, italiane) e valutazione auxologica in ambito clinico
+- 4.28.02 Obesità in età evolutiva: definizione, complicanze, trattamento centrato sulla famiglia e farmaci in sintesi
+- 4.28.03 Scarso accrescimento nel lattante e nel bambino: cause e intervento nutrizionale
+- 4.28.04 Allergia alle proteine del latte vaccino: diagnosi, formule speciali e reintroduzione graduale (ESPGHAN 2024)
+- 4.28.05 Disturbi gastrointestinali del bambino: reflusso del lattante, coliche, stipsi funzionale e gastroenterite acuta con reidratazione orale
+- 4.28.06 Bambino con disabilità neurologica: disfagia, fabbisogni e gastrostomia (ESPGHAN)
+- 4.28.07 Anemia sideropenica nel bambino e nell'adolescente: screening e terapia
+- 4.28.08 Fenilchetonuria: principi della dieta a basso contenuto di fenilalanina e miscele di aminoacidi
+- 4.28.09 Altri errori congeniti del metabolismo (galattosemia, glicogenosi, difetti della beta-ossidazione, malattia delle urine a sciroppo d'acero): cenni dietetici
+- 4.28.10 Iperemesi gravidica: gestione nutrizionale, idratazione e tiamina
+- 4.28.11 Ipertensione gestazionale e preeclampsia: calcio, sodio, peso e prove sugli interventi nutrizionali
+- 4.28.12 Gravidanza con obesità, anemia o colestasi gravidica: gestione nutrizionale clinica
+### 4.29 Interazioni tra farmaci, alimenti, nutrienti e integratori
+- 4.29.01 Meccanismi delle interazioni farmaco-alimento: assorbimento, metabolismo (CYP, glicoproteina P), escrezione ed effetti farmacodinamici
+- 4.29.02 Pompelmo e altri agrumi: inibizione del CYP3A4 e farmaci coinvolti (statine, calcio-antagonisti, immunosoppressori)
+- 4.29.03 Inibitori delle monoamino-ossidasi, linezolid e tiramina: alimenti a rischio
+- 4.29.04 Antibiotici e alimenti: tetracicline e chinoloni con latticini e minerali, alcol e metronidazolo
+- 4.29.05 Inibitori di pompa protonica e anti-H2 a lungo termine: vitamina B12, magnesio, ferro e calcio
+- 4.29.06 Diuretici, ACE-inibitori, sartani e risparmiatori di potassio: potassio, magnesio, sodio e sostituti del sale
+- 4.29.07 Litio: sodio, liquidi, caffeina e rischio da disidratazione o diete iposodiche
+- 4.29.08 Assunzione dei farmaci a stomaco pieno o vuoto: regole generali ed esempi rilevanti
+- 4.29.09 Farmaci non psichiatrici che modificano peso, appetito e gusto: corticosteroidi, antiepilettici, beta-bloccanti, insulina
+- 4.29.10 Farmaci che causano carenze: metotrexato e folati, antiepilettici e vitamina D, colestiramina e vitamine liposolubili
+- 4.29.11 Iperico: induzione enzimatica, contraccettivi, anticoagulanti, immunosoppressori e sindrome serotoninergica
+- 4.29.12 Altri prodotti vegetali con interazioni note: liquirizia, ginkgo, ginseng, curcuma con piperina, lassativi antrachinonici
+- 4.29.13 Alcol e farmaci: paracetamolo, sedativi, ipoglicemizzanti e altri
+- 4.29.14 Polifarmacoterapia nell'anziano: effetti su appetito, salivazione, assorbimento e stato nutrizionale; integratori di minerali e fibre da distanziare
+### 4.30 Diete terapeutiche trasversali, limiti di competenza e aspetti legali in Italia
+- 4.30.01 Dietetico ospedaliero e linee di indirizzo nazionali per la ristorazione ospedaliera e assistenziale
+- 4.30.02 Dieta a basso residuo e a basso contenuto di fibre: indicazioni e preparazione alla colonscopia
+- 4.30.03 Diete liquide (chiara e completa) e progressione dell'alimentazione dopo una fase acuta
+- 4.30.04 Dieta iposodica: gradi di restrizione, costruzione pratica e sodio nascosto negli alimenti
+- 4.30.05 Dieta ipolipidica e con MCT nelle perdite di chilo e nella linfangectasia intestinale: indicazioni
+- 4.30.06 Alimenti a fini medici speciali: definizione, Regolamento UE 609/2013, registro nazionale ed erogabilità
+- 4.30.07 Professioni della nutrizione in Italia: competenze di legge di medico, dietista e biologo nutrizionista
+- 4.30.08 Esercizio abusivo della professione (art. 348 c.p.): che cosa non possono fare coach, personal trainer e app
+- 4.30.09 App e coach basati su intelligenza artificiale: confine tra educazione alimentare e diagnosi o prescrizione, software come dispositivo medico, avvertenze
+- 4.30.10 Dati relativi alla salute in ambito nutrizionale: GDPR, categorie particolari di dati e consenso
+- 4.30.11 Linee guida e gradi di evidenza: metodo GRADE, Sistema nazionale linee guida dell'ISS e lettura di una raccomandazione
+- 4.30.12 Indicazioni sulla salute, pubblicità e integratori: che cosa si può dichiarare (Regolamento CE 1924/2006)
+

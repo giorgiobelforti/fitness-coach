@@ -40,12 +40,12 @@ Decisioni dell'utente:
 - struttura ibrida ispirata alla "LLM Wiki" di Karpathy: schede atomiche verificate + pagine di sintesi collegate.
 
 Fatto il 2026-12-06:
-- Fondamenta della base (schema, script, agenti, metodo, curriculum, watchlist, domande di controllo).
+- Fondamenta della base (schema, script, agenti, metodo, watchlist, domande di controllo) e curriculum di 971 argomenti in 87 moduli.
 - App, calcoli deterministici in `src/nutrition/`: metabolismo basale Mifflin-St Jeor e fabbisogno (`energy.ts`), target di calorie e macro per obiettivo con soglia calorica minima (`targets.ts`), profilo di salute e regole prudenziali (`safety.ts`), avvisi sul piano in `src/planSchema.ts` (`planWarnings`, `checkPlan`), scheda "Salute e dati fisici" nelle Impostazioni, righe di sicurezza e target calcolati nei prompt.
 - Valori scelti per i target (in `NUTRITION_CONSTANTS`, **da allineare alle schede verificate**): deficit −15%, surplus +7,5%; proteine 2,0 / 1,6 / 1,8 g/kg (perdita / mantenimento / massa) sul peso limitato a BMI 25; grassi 25% dell'energia, minimo 0,7 g/kg e 20%; soglia max(metabolismo basale, 1200 kcal donna / 1500 uomo); malattia renale: tetto proteico 0,8 g/kg; gravidanza, allattamento, minori: nessun target calcolato, rinvio al clinico.
 
 Da fare:
 1. **Utente**: aggiungere al token Cloudflare il permesso Account → D1 → Edit.
 2. Creare il database, applicare lo schema, `kb.mjs seed`, pilota di 3 sessioni da 8 argomenti, poi la settimana di studio (attività pianificata ogni 2 ore) e l'attività mensile.
-3. Worker: binding D1, strumenti `search_nutrition` / `get_nutrition_cards` / `get_nutrition_page`, schede iniettate nella generazione del piano.
+3. Worker: il codice c'è (`worker/src/nutrition.ts`, provato in locale) ma è inattivo finché manca il binding D1 `KB` in `worker/wrangler.toml`; aggiungerlo e fare il deploy dopo la creazione del database. Passi in `docs/HANDOFF.md`.
 4. Limiti noti dell'app: gli avvisi sul piano sono solo mostrati in chat (il piano non viene rigenerato); il coach non può compilare il profilo di salute dalla chat; l'interfaccia nuova non è stata provata su un telefono.

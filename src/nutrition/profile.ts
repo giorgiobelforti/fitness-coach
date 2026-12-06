@@ -73,3 +73,31 @@ export function targetDeviationWarnings(
   }
   return out;
 }
+
+const GOAL_TAG: Record<Goal, string> = { fat_loss: 'goal:cut', maintenance: 'goal:maintain', muscle_gain: 'goal:gain' };
+const CONDITION_TAG: Record<string, string> = {
+  diabetes: 'cond:diabetes',
+  kidney_disease: 'cond:ckd',
+  hypertension: 'cond:hypertension',
+  dyslipidemia: 'cond:dyslipidemia',
+  celiac: 'cond:celiac',
+  ibd_ibs: 'cond:ibs',
+  pregnancy: 'life:pregnancy',
+  breastfeeding: 'life:lactation',
+};
+
+/**
+ * Tags describing the profile, in the vocabulary of the nutrition knowledge base.
+ * The server uses them to pick verified cards for plan building. No free text, no numbers.
+ */
+export function nutritionTags(body: BodyProfile | undefined, healthProfile: HealthProfile | undefined): string[] {
+  const b = normalizeBodyProfile(body);
+  const h = normalizeHealthProfile(healthProfile);
+  const tags: string[] = [];
+  if (b.goal) tags.push(GOAL_TAG[b.goal]);
+  for (const c of h.conditions) if (CONDITION_TAG[c]) tags.push(CONDITION_TAG[c]);
+  if (h.minor || (b.ageYears !== undefined && b.ageYears < 18)) tags.push('life:adolescent');
+  if (b.ageYears !== undefined && b.ageYears >= 65) tags.push('life:older');
+  if (h.eatingDisorderHistory) tags.push('cond:eating-disorder');
+  return [...new Set(tags)];
+}

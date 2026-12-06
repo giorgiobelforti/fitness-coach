@@ -16,9 +16,12 @@ import {
 import { COACH_TOOLS, applyToolCall, clientWins, type PlanEdit, type ToolState } from './reminderTools';
 import { Library } from './libraryStore';
 import { AREAS, SEARCH_LIBRARY_TOOL, libraryPromptNote, type Area } from './library';
+import { NUTRITION_TOOLS, NUTRITION_TOOL_NAMES, NutritionKb, d1Kb, nutritionPromptNote, planCardsNote, runNutritionTool } from './nutrition';
 
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
+  /** Optional: nutrition knowledge base (D1 "fitness-coach-kb"). Without it the coach works as before. */
+  KB?: D1Database;
   APP_TOKEN: string;
   VAPID_PUBLIC_KEY: string;
   VAPID_PRIVATE_KEY: string;
@@ -42,6 +45,8 @@ interface Job {
   kind: 'reply' | 'build';
   status: 'queued' | 'running' | 'done' | 'error';
   params: Record<string, unknown>;
+  /** Profile tags sent by the app (e.g. "goal:cut", "cond:ckd") to pick knowledge-base cards for plan building. */
+  nutritionTags?: string[];
   text: string;
   stopReason?: string | null;
   error?: string;
@@ -263,6 +268,7 @@ export class CoachDO extends DurableObject<Env> {
           kind,
           status: 'queued',
           params: body.params as Record<string, unknown>,
+          nutritionTags: Array.isArray(body.nutritionTags) ? body.nutritionTags.filter((t: unknown) => typeof t === 'string').slice(0, 12) : undefined,
           text: '',
           createdAt: Date.now(),
           lastPolled: Date.now(),
@@ -326,6 +332,36 @@ export class CoachDO extends DurableObject<Env> {
     return { ...params, system, tools: [...params.tools, SEARCH_LIBRARY_TOOL] };
   }
 
+  /**
+   * Gives the coach the nutrition knowledge base, when the D1 binding exists and has usable cards:
+   * search tools for chat requests, and cards picked by the profile tags for plan building (which has no tools).
+   * Any database problem leaves the request untouched.
+   */
+  private async withNutrition<P extends { system?: unknown; tools?: unknown[] }>(params: P, job: Job): Promise<{ params: P; kb: NutritionKb | null }> {
+    if (!this.env.KB) return { params, kb: null };
+    const kb = new NutritionKb(d1Kb(this.env.KB));
+    const addNote = (text: string): P => {
+      const note = { type: 'text', text };
+      const system = typeof params.system === 'string' ? [{ type: 'text', text: params.system }, note] : Array.isArray(params.system) ? [...params.system, note] : [note];
+      return { ...params, system };
+    };
+    try {
+      if (Array.isArray(params.tools)) {
+        if (params.tools.some((t) => NUTRITION_TOOL_NAMES.has((t as { name?: string }).name ?? ''))) return { params, kb };
+        const stats = await kb.stats();
+        if (!stats.cards) return { params, kb: null };
+        return { params: { ...addNote(nutritionPromptNote(stats)), tools: [...params.tools, ...NUTRITION_TOOLS] }, kb };
+      }
+      if (job.kind === 'build' && job.nutritionTags?.length) {
+        const cards = await kb.forTags(job.nutritionTags);
+        if (cards) return { params: addNote(planCardsNote(cards)), kb: null };
+      }
+    } catch (e) {
+      console.log('nutrition kb unavailable', e instanceof Error ? e.message : e);
+    }
+    return { params, kb: null };
+  }
+
   private async runJob(job: Job) {
     const apiKey = await this.ctx.storage.get<string>('apiKey');
     job.status = 'running';
@@ -335,7 +371,7 @@ export class CoachDO extends DurableObject<Env> {
       const client = new Anthropic({ apiKey, baseURL: this.env.ANTHROPIC_BASE_URL || undefined, maxRetries: 3 });
       // The client builds the full request (model, system, messages, tools, output_config…).
       type Params = Parameters<typeof client.beta.messages.stream>[0];
-      const params = this.withLibrary(job.params as unknown as Params);
+      const { params, kb } = await this.withNutrition(this.withLibrary(job.params as unknown as Params), job);
       const messages: BetaMessageParam[] = [...(params.messages ?? [])];
       const texts: string[] = [];
       const changes: string[] = [];
@@ -362,7 +398,12 @@ export class CoachDO extends DurableObject<Env> {
         // Run the coach's tool calls against the stored reminders/prefs.
         const s = await this.settings();
         toolState ??= { reminders: s.reminders, prefs: s.prefs, store: s.shoppingStore ?? 'generic' };
-        const results = toolUses.map((tu) => {
+        const results = [];
+        for (const tu of toolUses) results.push(await (async () => {
+          if (NUTRITION_TOOL_NAMES.has(tu.name) && kb) {
+            const o = await runNutritionTool(kb, tu.name, tu.input);
+            return { type: 'tool_result' as const, tool_use_id: tu.id, content: o.content, is_error: o.isError };
+          }
           if (tu.name === SEARCH_LIBRARY_TOOL.name) {
             const inp = (tu.input ?? {}) as { query?: string; area?: Area };
             const content = this.lib.searchForCoach(String(inp.query ?? ''), inp.area && AREAS.includes(inp.area) ? inp.area : undefined);
@@ -375,7 +416,7 @@ export class CoachDO extends DurableObject<Env> {
           toolState = o.state;
           if (o.summary) changes.push(o.summary);
           return { type: 'tool_result' as const, tool_use_id: tu.id, content: o.result, is_error: o.isError };
-        });
+        })());
         if (changes.length) {
           const now = Date.now();
           await this.ctx.storage.put('settings', {

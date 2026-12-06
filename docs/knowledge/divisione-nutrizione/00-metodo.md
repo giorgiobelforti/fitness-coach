@@ -48,9 +48,22 @@ Lettura a basso consumo, dal generale al particolare: `map` (aree e moduli) → 
 9. **Scadenza:** ogni scheda verificata ha una data di revisione (12 mesi, 6 per la clinica).
 10. **Diritto d'autore:** citazioni brevi, nessuna tabella riprodotta. Per i numeri si preferiscono fonti aperte (EFSA, OMS, CREA) a quelle a pagamento (LARN).
 
+## Vocabolario dei tag
+
+I tag servono a scegliere le schede per il profilo dell'utente quando il coach costruisce il piano: l'app invia solo i tag (mai testo libero o numeri) e il server prende le schede che li portano. Formato `tipo:valore`.
+
+| Tipo | Valori usati dall'app | Altri valori liberi |
+|---|---|---|
+| `goal` | `cut` (perdita di grasso), `maintain`, `gain` (aumento di massa) | `performance`, `health` |
+| `cond` | `diabetes`, `ckd`, `hypertension`, `dyslipidemia`, `celiac`, `ibs`, `eating-disorder` | altre condizioni, in inglese, minuscole con trattini |
+| `life` | `pregnancy`, `lactation`, `adolescent`, `older` | `child`, `menopause`, `infant` |
+| `nutrient`, `food`, `supp`, `sport`, `diet`, `method` | – | liberi (es. `nutrient:protein`, `supp:creatine`, `sport:endurance`, `diet:mediterranean`) |
+
+Una scheda che deve arrivare al piano di chi ha un certo obiettivo o una certa condizione **deve** portare il tag corrispondente della seconda colonna. La corrispondenza con il profilo è in `nutritionTags()` (`src/nutrition/profile.ts`).
+
 ## Cosa riceve il coach dell'app
 
-- Solo schede `V`. Le `NV` sono ammesse con un marcatore per le aree 1 e 2, mai per la clinica.
+- Schede `V`; le `NV` arrivano con il marcatore UNVERIFIED solo fuori dall'area clinica; `disputed` e `retired` mai. Il coach le legge con gli strumenti `search_nutrition`, `get_nutrition_cards`, `get_nutrition_page` (`worker/src/nutrition.ts`); la generazione del piano, che non usa strumenti, riceve le schede scelte per tag (circa 1.500 token al massimo).
 - Le regole di sicurezza (allergie, patologie, gravidanza, minori, disturbi alimentari, soglie caloriche) non passano dalla ricerca: sono codice in `src/nutrition/safety.ts` e righe fisse del prompt.
 - Calorie e macro si calcolano in `src/nutrition/` (Mifflin-St Jeor, fattori di attività, target per obiettivo). Le costanti stanno in `NUTRITION_CONSTANTS` e vanno allineate alle schede verificate man mano che esistono.
 

@@ -77,3 +77,34 @@ CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8
 - The coach-driven features (reminder tools, plan-edit tools, the store tool) were tested with a mocked Claude API, not yet with the real one on the phone.
 - The plan lives only on the phone. The server only sees reminders, prefs, this week's session titles and one-off changes. Back up from Settings → Export backup.
 - Notification taps can't have action buttons on iOS, so reminders are confirmed in the app (Today → ✅ Fatto).
+
+## Nutrition knowledge base (Divisione Nutrizione, 2026-12-06)
+
+Method and rules: `docs/knowledge/divisione-nutrizione/00-metodo.md`. Content lives only in Cloudflare D1, never in this public repo.
+
+State on 2026-12-06: everything is built and tested locally, but **the D1 database does not exist yet**. The Cloudflare API token can list D1 databases but creating one returns "Authentication error" (code 10000): the user must add **Account → D1 → Edit** to the existing token in the Cloudflare dashboard (the token value does not change).
+
+Once the permission is there:
+```
+# from worker/
+CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8006c2c6ab1 npx wrangler d1 create fitness-coach-kb --location weur
+CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8006c2c6ab1 npx wrangler d1 execute fitness-coach-kb --remote --file migrations/kb/0001_init.sql
+```
+Then:
+1. Write `scripts/kb/config.json` with `{"accountId": "672676e0339f7cf91eb0d8006c2c6ab1", "databaseId": "<id printed by d1 create>"}` (neither is a secret) and commit it.
+2. `node scripts/kb/kb.mjs seed` loads the curriculum (971 topics); `node scripts/kb/kb.mjs coverage` shows the queue.
+3. Add to `worker/wrangler.toml` and deploy:
+   ```
+   [[d1_databases]]
+   binding = "KB"
+   database_name = "fitness-coach-kb"
+   database_id = "<id>"
+   ```
+   The Worker code (`worker/src/nutrition.ts`, `withNutrition()` in `worker/src/index.ts`) is inert without the binding and without usable cards.
+4. Pilot: 3 manual study sessions of 8 topics following `.claude/agents/capo-divisione-nutrizione.md`, to measure usage and rejection rate; then create the study scheduled task (every 2 hours, fresh session each time, with an end date) and the monthly update task (`CRON_TZ=Europe/Rome 23 4 2 * *`).
+
+Scripts: `node scripts/kb/kb.mjs help`. Local trial without Cloudflare: `KB_LOCAL=/tmp/kb.sqlite node scripts/kb/kb.mjs migrate`. Tests: `node --test scripts/kb/lib.test.mjs`, and `worker/src/nutrition.test.ts` in the worker suite.
+
+Cloud environment: the scientific hosts (PubMed E-utilities, Europe PMC, Crossref, EFSA, WHO, CREA, SINU, ESPEN) were added to the allowed hosts on 2026-12-06. The EFSA site itself rejects automated requests (429/403); use PubMed or Europe PMC for EFSA Journal papers.
+
+Known pre-existing issue: `worker/package-lock.json` is out of sync with `package.json` (`npm ci` fails on `@types/node`); `npm install --no-package-lock` works.
