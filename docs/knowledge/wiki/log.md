@@ -61,3 +61,6 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 - Prompt video per ogni esercizio (`videoPrompt` in `src/exercises/nanoPrompts.ts`): 8 s, camera fissa, 1 ripetizione lenta (l'app la ripete in loop), punti chiave ed errori della scheda.
 - Generazione: Gemini app → Video (Veo; serve abbonamento Google AI, 2–5 video/giorno), Google Flow (circa 50 crediti/giorno gratis senza abbonamento, da verificare), oppure API Gemini Veo (a pagamento, vedi costi.md).
 - La descrizione dell'avatar dell'utente resta solo sul telefono (dato personale, mai nel repo).
+
+## [2026-12-06] decisione | Note di passaggio della Divisione Social
+- Scritte in [handoff-divisione-social](handoff-divisione-social.md); voce corrispondente in `docs/HANDOFF.md` (sezione Sub-chats).

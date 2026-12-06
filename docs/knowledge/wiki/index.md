@@ -8,13 +8,14 @@ stato: attuale
 
 Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **per primo**. Regole in [../CLAUDE.md](../CLAUDE.md); registro in [log.md](log.md); sintesi generale in [panoramica.md](panoramica.md).
 
-## Pagine operative e di sintesi (6)
+## Pagine operative e di sintesi (7)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
 | [Costi mensili](costi.md) | Con la deduplica YouTube l'uso di Apify stimato scende a ≈0,6–1 $/mese, dentro i 5 $ gratuiti. Dettagli in `divisione-social/00-brief-capo-divisione.md`. | attuale |
 | [Creator scelti per la Biblioteca – 2026-12-03](creator.md) | Criteri: basati sulle evidenze, credenziali vere (PhD, fisioterapista/DPT, dietista RD, nutrizionista), attivi nel 2025-26, tanti contenuti pratici, niente… | attuale |
 | [Watchlist – Divisione Social](fonti-da-monitorare.md) | Aggiornata il 2026-12-04 (correzioni dell'ondata 2). Controllo settimanale: per ogni voce guardare solo le novità dall'ultimo controllo e annotarle in… | attuale |
+| [Note di passaggio – Divisione Social e base di conoscenza](handoff-divisione-social.md) | Per chi riprende il lavoro (una nuova sessione, il capo divisione, la sessione principale). Sessione di origine: **"SOCIAL NETWORK EXPERT"**… | attuale |
 | [Registro (log)](log.md) | Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato: `## [AAAA-MM-GG] tipo / titolo`, con tipo = ingest, query, lint o… | attuale |
 | [Panoramica](panoramica.md) | Lo stato delle cose in una pagina. Dettagli nelle pagine collegate; elenco completo in index.md. | attuale |
 | [Roadmap – 2026-12-03](roadmap.md) | 1. Worker: tabella fonti (creator seguiti) + coda contenuti + archivio consigli distillati (D1 o SQLite del Durable Object). | attuale |
