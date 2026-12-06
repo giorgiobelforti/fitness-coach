@@ -229,3 +229,14 @@ describe('exercise research on YouTube', () => {
     expect(pickResearch(v, new Set(['UCtrust']), 'Back squat', new Set()).map((x) => x.videoId)).toEqual(['aaaaaaaaaaa']);
   });
 });
+
+describe('titleMatch variants', () => {
+  it('rejects a different variant of the same movement', async () => {
+    const { titleMatch } = await import('./library');
+    expect(titleMatch("How to Set Up and Perform Spanish Squats Correctly", 'Back squat')).toBe(0);
+    expect(titleMatch('Goblet Squat Tutorial', 'Back squat')).toBe(0);
+    expect(titleMatch('Fix Your Squat Depth', 'Back squat')).toBeGreaterThan(0);
+    expect(titleMatch('Sumo deadlift guide', 'Romanian deadlift')).toBe(0);
+    expect(titleMatch('Romanian Deadlift: 5 cues', 'Romanian deadlift')).toBeGreaterThan(0);
+  });
+});

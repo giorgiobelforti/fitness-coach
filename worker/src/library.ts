@@ -791,6 +791,10 @@ export function parseYoutubeSearch(html: string): SearchVideo[] {
   return out;
 }
 
+const VARIANTS = new Set(
+  'spanish goblet front split sissy bulgarian pistol zercher hack cossack sumo overhead jump landmine belt shrimp wall cyclist heel elevated single leg romanian stiff deficit trap hex snatch incline decline close wide floor pike diamond archer'.split(' '),
+);
+
 /** Quanto il titolo parla dell'esercizio cercato (0 = per niente). */
 export function titleMatch(title: string, exercise: string): number {
   const t = ` ${normalize(title)} `;
@@ -800,6 +804,12 @@ export function titleMatch(title: string, exercise: string): number {
   const core = words.filter((w) => !['barbell', 'dumbbell', 'cable', 'machine', 'bilanciere', 'manubri'].includes(w));
   const hit = (w: string) => t.includes(` ${w} `) || t.includes(` ${w}s `) || t.includes(` ${w}ing `);
   if (core.length && !core.some(hit)) return 0;
+  // una variante diversa dello stesso esercizio ("Spanish squat" quando cerco "Back squat") non vale
+  const tw = t.trim().split(' ');
+  for (let i = 1; i < tw.length; i++) {
+    const w = tw[i].replace(/(s|ing)$/, '');
+    if (core.some((c) => c === w || c === tw[i]) && VARIANTS.has(tw[i - 1]) && !words.includes(tw[i - 1])) return 0;
+  }
   return words.filter(hit).length / Math.max(1, words.length);
 }
 
