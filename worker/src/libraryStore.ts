@@ -1163,6 +1163,11 @@ export class Library {
     } catch (e) {
       const err = e as Error & { status?: number };
       const msg = (err.message ?? String(e)).slice(0, 800);
+      // 402 = crediti prepagati Gemini finiti: pausa, riparte da sola dopo la ricarica (riprova ogni 30 min, senza contare come errore)
+      if (err.status === 402) {
+        this.updJob(spec.id, { error: `crediti Gemini esauriti: ${msg.slice(0, 200)}`, next_at: now + 30 * 60_000 }, now);
+        return [`${tag}: in pausa, crediti Gemini esauriti (riprovo tra 30 min)`];
+      }
       const transient = err.status === 429 || (err.status ?? 0) >= 500;
       const fails = (job.error?.match(/^\[(\d+)\]/)?.[1] ? Number(job.error.match(/^\[(\d+)\]/)![1]) : 0) + 1;
       const stop = !transient && fails >= 3;

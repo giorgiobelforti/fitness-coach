@@ -1,7 +1,7 @@
 ---
 tipo: analisi
 aggiornato: 2026-12-06
-fonti: [raw/video-ai/2026-12-06-google-omni-veo-api.md, raw/video-ai/2026-12-06-nano-banana-immagini.md, raw/video-ai/2026-12-06-motion-transfer.md, raw/video-ai/2026-12-06-controllo-qualita.md, raw/video-ai/2026-12-06-riferimenti-prompting-pilota.md, raw/ricerche-2026-12/video-esercizi.md]
+fonti: [raw/video-ai/2026-12-06-pilota-squat-prove-dal-vivo.md, raw/video-ai/2026-12-06-profondita-squat.md, raw/video-ai/2026-12-06-google-omni-veo-api.md, raw/video-ai/2026-12-06-nano-banana-immagini.md, raw/video-ai/2026-12-06-motion-transfer.md, raw/video-ai/2026-12-06-controllo-qualita.md, raw/video-ai/2026-12-06-riferimenti-prompting-pilota.md, raw/ricerche-2026-12/video-esercizi.md]
 stato: attuale
 ---
 
@@ -20,6 +20,14 @@ stato: attuale
 
   Il **motion transfer con Kling** (piano B) resta il ripiego per gli esercizi in cui il piano A sbaglia la biomeccanica.
 - **Si parte con un pilota sul solo back squat** (circa 1–2 $). Si estende agli altri 76 solo dopo l'ok dell'utente. Costo stimato per 77 esercizi: **circa 35–50 $** una tantum.
+
+## Risultati del pilota dal vivo (6/12, sera)
+Dettagli: [prove dal vivo](../fonti/video-ai-pilota-prove-dal-vivo.md).
+- L'API funziona come previsto; Omni dà camera ferma, identità stabile, una sola ripetizione.
+- **Fotogrammi:** si genera **prima B** (punto più basso) copiando un **manichino di posa** (`tools/pose/manichino.py` → `worker/src/poses.ts`), poi **A modificando B**. Modificare A per ottenere B lasciava lo squat al parallelo.
+- **Video:** V1 (A, B, A in un colpo) **scartata**: Omni ignora B in mezzo e fa mezzo squat (4 video su 4). In uso **V3**: discesa A→B con B come ultimo fotogramma (3 s) + estensione con la risalita (3 s). Da verificare dopo la ricarica dei crediti.
+- **Controllo qualità:** affidabile sui video (ha bocciato tutti i mezzi squat), poco affidabile sulla profondità dei fotogrammi.
+- **Spesa del pilota:** ≈ 3,5–4 $ [NV]. Crediti prepagati Gemini esauriti alle 19:41 UTC: la pipeline aspetta la ricarica.
 
 ## Cosa è cambiato rispetto alle pagine precedenti
 - [Video degli esercizi](../concetti/video-esercizi.md) consigliava Wan-Animate con clip di YouTube, e `costi.md` riportava prezzi Veo 3.1. Entrambi sono **superati**:

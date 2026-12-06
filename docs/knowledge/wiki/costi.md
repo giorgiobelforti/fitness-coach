@@ -38,6 +38,11 @@ stato: attuale
   - **Cloudflare Media Transformations:** 5.000 operazioni gratis al mese, ma serve un dominio su Cloudflare (≈10 €/anno [NV]).
 - **Gemini API a pagamento** (attivata dall'utente il 2026-12-06): il free tier di `gemini-3.8-flash` ha un limite di **20 richieste/giorno** (errore 429 `generate_content_free_tier_requests`). Il tetto del Worker resta `dailyCap` 40 video/giorno. Stima ≈ 2–3 $/mese (vedi divisione-social/05). La fatturazione risolve anche la clausola "solo Paid Services" per gli utenti SEE/UK.
 
+## Video AI: spesa reale del pilota back squat (2026-12-06 sera)
+- Circa 30 immagini Nano Banana + 5 video Omni da 6 s + controlli ≈ **3,5–4 $** [NV, stima dai prezzi]. Il 6/12 alle 19:41 UTC i **crediti prepagati Gemini sono finiti** (errore 402): da ricaricare in AI Studio.
+- D1 `fitness-coach-review` (copie di revisione dei video dell'atleta inventato): livello gratuito di D1, 0 $.
+- Dettagli: [prove dal vivo](fonti/video-ai-pilota-prove-dal-vivo.md).
+
 ## Video AI degli esercizi: aggiornamento del 2026-12-06 (sostituisce la sezione sotto)
 Dettagli in [Strategia video AI](analisi/strategia-video-ai.md).
 

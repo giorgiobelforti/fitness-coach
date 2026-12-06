@@ -91,7 +91,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [La via del consenso: chiedere ai creator il permesso](concetti/via-del-consenso.md) | Chiedere per iscritto un permesso limitato è l'unico modo per avere un "sì" chiaro. **Il silenzio non è un sì**: i video di chi dice no o non risponde non… | da-verificare |
 | [Video degli esercizi con l'utente](concetti/video-esercizi.md) | Obiettivo: per ogni esercizio, una scheda con il video dell'utente che fa il movimento bene, gli errori comuni e i consigli dei trainer. La persona nei… | da-verificare |
 
-## Fonti (una pagina per fonte grezza) (82)
+## Fonti (una pagina per fonte grezza) (83)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
@@ -174,6 +174,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Video con l'API Gemini: Veo chiuso, Gemini Omni Flash (2026-12-06)](fonti/video-ai-google-omni-veo.md) | Veo 3.1 preview è chiuso nell'API Gemini dal 22/10/2026 [NV]. Nell'elenco ufficiale dei modelli (gemini-skills, 3/12/2026) c'è solo `gemini-omni-1.2-flash`… | attuale |
 | [Motion transfer: Kling, Wan, Runway, Viggle, Omni (2026-12-06)](fonti/video-ai-motion-transfer.md) | Kling v3 Motion Control su fal: 0,126 $/s Standard, 0,168 $/s Pro [NV]. Kling 2.6 Standard: 0,07 $/s [NV]. È il migliore sul corpo intero secondo le… | attuale |
 | [Immagini con Nano Banana 2.1 via API (2026-12-06)](fonti/video-ai-nano-banana.md) | Modello: `gemini-nano-banana-2.1` [V]. Alternative: `gemini-3-pro-image` e `gemini-3.1-flash-lite-image`. `gemini-3.1-flash-image` è chiuso dal 29/10/2026 [V]. | attuale |
+| [Pilota back squat: prove dal vivo (2026-12-06)](fonti/video-ai-pilota-prove-dal-vivo.md) | La pipeline Nano Banana 2.1 → Omni 1.2 Flash **funziona dal vivo** (API, formati, polling, download) [V]. | attuale |
 | [Pilota back squat: clip di riferimento e prompting (2026-12-06)](fonti/video-ai-pilota-squat.md) | Clip proposto: Squat University, Po9CDtfcLJI, 2:30–2:36. Non visto: YouTube non è raggiungibile da qui. È **low-bar e laterale**, mentre la scheda chiede… | attuale |
 | [Video degli esercizi con l'utente (ricerca del 2026-12-03)](fonti/video-esercizi.md) | Obiettivo: per ogni esercizio, una scheda con il video dell'utente che esegue il movimento bene, gli errori comuni e i consigli dei trainer. I video restano… | attuale |
 | [YouTube: come far leggere i video al coach (ricerca del 2026-12-03)](fonti/youtube.md) | Scelta migliore: Gemini con l'URL YouTube pubblico. Google scarica il video, quindi il blocco degli IP datacenter non conta. Una chiamata dà trascrizione e… | attuale |
