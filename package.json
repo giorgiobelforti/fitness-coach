@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:cf": "BASE_PATH=/ vite build --base / --outDir dist-cf",
+    "build:cf": "BASE_PATH=/ vite build --base / --outDir dist-cf && node scripts/pack-app.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",

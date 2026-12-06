@@ -4,15 +4,9 @@ compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 
 # L'app (PWA) è servita dallo stesso Worker: stesso indirizzo del server, niente CORS.
-# I file statici non contano come richieste al Worker (gratis). La build parte da sola a ogni deploy.
+# La build parte da sola a ogni deploy e finisce nel bundle (dist-cf/app-files.json, vedi worker/src/appHost.ts).
 [build]
 command = "npm --prefix .. run build:cf"
-
-[assets]
-directory = "../dist-cf"
-binding = "ASSETS"
-not_found_handling = "single-page-application"
-run_worker_first = ["/manifest.webmanifest"]
 
 [triggers]
 crons = ["* * * * *"]

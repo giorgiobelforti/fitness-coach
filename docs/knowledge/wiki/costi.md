@@ -92,4 +92,4 @@ Dettagli in [analisi/business.md](analisi/business.md) e `docs/azienda/audit-bus
 - `verify.yml`: circa 4 minuti per push o PR su Linux. Repo pubblico: gratis senza limiti [V]. Repo privato (decisione S0): 2.000 minuti al mese gratis sul piano Free, cioè circa 500 corse al mese [NV]; oltre, 0,008 $/minuto [NV].
 
 ## Hosting dell'app su Cloudflare (CTO, 2026-12-06)
-- App servita come static assets del Worker `fitness-coach-api`: le richieste ai file statici sono gratuite e illimitate, non contano nelle 100.000 richieste al giorno del piano Free [NV]. Solo `/manifest.webmanifest` e `/transfer` passano dal Worker. Costo aggiunto: 0 €.
+- App servita dal Worker `fitness-coach-api` con i file nel bundle: ogni file statico è una richiesta del Worker (100.000 al giorno gratis sul piano Free [V]; un avvio a freddo dell'app ≈ 10 richieste, poi lavora il service worker). Costo aggiunto oggi: 0 €. Con gli static assets veri (deploy da CI con token) i file statici sarebbero gratis e fuori dal conteggio [NV].
