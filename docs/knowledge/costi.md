@@ -29,3 +29,4 @@
   - **oEmbed:** NON usarlo nella pipeline (termini Meta).
   - **Make Free** (1.000 crediti/mese) e **Windsor Free** (1 profilo): 0 €, servono profilo Instagram dedicato e Pagina Facebook.
   - **Cloudflare Media Transformations:** 5.000 operazioni gratis al mese, ma serve un dominio su Cloudflare (≈10 €/anno [NV]).
+- **Gemini API a pagamento** (attivata dall'utente il 2026-12-06): il free tier di `gemini-3.8-flash` ha un limite di **20 richieste/giorno** (errore 429 `generate_content_free_tier_requests`). Il tetto del Worker resta `dailyCap` 40 video/giorno. Stima ≈ 2–3 $/mese (vedi divisione-social/05). La fatturazione risolve anche la clausola "solo Paid Services" per gli utenti SEE/UK.
