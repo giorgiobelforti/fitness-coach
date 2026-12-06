@@ -76,7 +76,7 @@ export function frameAPrompt(s: VideoSpec, feedback = '', withPhotos = true): st
     `Equipment: ${s.gear}.`,
     `Camera: ${s.view}, about 3.5 m away, whole body and all equipment visible with a margin, subject centred. Wide 16:9 frame.`,
     /45/.test(s.view)
-      ? `The camera is diagonal, NOT front-on and NOT side-on: the person's body and the equipment are turned about 45° away from the camera, so we see the front of the torso and one side of the body at the same time.`
+      ? `The camera is diagonal, NOT front-on and NOT side-on: the person's body and the equipment are turned about 45° away from the camera, so we see the front of the torso and one side of the body at the same time; he faces towards the LEFT edge of the frame.`
       : '',
     `All equipment realistic and symmetric (identical plates on both sides).`,
     `Outfit: ${s.outfit}. Setting: clean, bright minimalist gym, plain light-grey wall, dark rubber floor${s.mat ? ', plain grey mat' : ''}, even soft light. No other people, no text, no mirrors.`,
@@ -103,13 +103,30 @@ export function frameBPrompt(s: VideoSpec, feedback = '', fromImage = false): st
     .join('\n');
 }
 
-/** B guidato da un manichino di posa (worker/src/poses.ts): la prima immagine dà persona e scena, la seconda la posa. */
-export function frameBPosePrompt(s: VideoSpec, feedback = ''): string {
+/** Con un manichino di posa (worker/src/poses.ts) si parte dal punto più basso, la posa difficile:
+ * foto nuova che copia il manichino; poi A si ottiene modificando B ("alzati"), che riesce facilmente. */
+export function frameBottomFirstPrompt(s: VideoSpec, feedback = '', withPhotos = true): string {
   return [
-    `Photorealistic photo. Take the person, clothes, equipment, gym, camera angle, framing and light from the FIRST image.`,
-    `Copy EXACTLY the body pose of the grey mannequin in the SECOND image: the same joint angles, the same depth and the same torso lean. Replace the mannequin with the person; the mannequin itself must not appear.`,
+    withPhotos
+      ? `Photorealistic photo of the person in the reference photos (same face, curly hair, skin tone and build).`
+      : `Photorealistic photo of ${FICTIONAL}.`,
+    `Copy EXACTLY the body pose of the grey mannequin in the pose image: the same joint angles, the same depth, the same torso lean and the same facing direction (towards the LEFT edge of the frame). The mannequin itself must not appear.`,
     `The pose: the bottom of the ${s.name}. ${s.phases[2] ?? s.phases[s.phases.length - 1]}`,
     /squat/i.test(s.name) ? `Full-depth squat: hips sink below the knees, chest leaning forward over the knees, heels flat.` : '',
+    `Equipment: ${s.gear}.`,
+    `Camera: ${s.view}, about 3.5 m away, whole body and all equipment visible with a margin, subject centred. Wide 16:9 frame. Diagonal view, not front-on and not side-on.`,
+    `Outfit: ${s.outfit}. Setting: clean, bright minimalist gym, plain light-grey wall, dark rubber floor${s.mat ? ', plain grey mat' : ''}, even soft light. No other people, no text, no mirrors.`,
+    feedback ? `Fix these problems from the previous attempt: ${feedback}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+/** A ottenuto modificando B: stessa foto, la persona torna nella posizione di partenza. */
+export function frameStandFromBottomPrompt(s: VideoSpec, feedback = ''): string {
+  return [
+    `Same photo, same person, same camera, same framing, same gym, same light, same clothes, same equipment, same facing direction. Change ONLY the body position:`,
+    `he is now in the start position of the ${s.name}: ${s.phases[0]}`,
     feedback ? `Fix these problems from the previous attempt: ${feedback}` : '',
   ]
     .filter(Boolean)

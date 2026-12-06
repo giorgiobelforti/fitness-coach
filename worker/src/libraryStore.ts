@@ -51,7 +51,8 @@ import {
   VIDEO_MODEL,
   b64Mime,
   frameFeedback,
-  frameBPosePrompt,
+  frameBottomFirstPrompt,
+  frameStandFromBottomPrompt,
   dataUrlToImg,
   findOutput,
   frameAPrompt,
@@ -945,8 +946,8 @@ export class Library {
     if (!keys.geminiKey) return [];
     // prova automatica con lo squat (atleta inventato finché non ci sono le foto dell'utente)
     // vg:seed-squat-N: riparte da zero a ogni nuova versione della pipeline (4 = manichino di posa per B)
-    if (!(await this.storage.get('vg:seed-squat-4'))) {
-      await this.storage.put('vg:seed-squat-4', now);
+    if (!(await this.storage.get('vg:seed-squat-5'))) {
+      await this.storage.put('vg:seed-squat-5', now);
       this.startVideoJob(SQUAT_SPEC, now);
     }
     const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
@@ -962,6 +963,21 @@ export class Library {
       switch (job.stage) {
         case 'frame_a': {
           const photos = this.photos();
+          const moving = spec.phases.length > 1;
+          const pose = moving ? POSES[`${spec.id}-bottom`] : undefined;
+          if (pose) {
+            // prima il punto più basso, copiato dal manichino (stage frame_a = "prima foto")
+            const r = await interact(this.fetcher, key, {
+              model: IMAGE_MODEL,
+              stream: false,
+              input: [...photos.map(imgContent), { type: 'image', data: pose, mime_type: 'image/png' }, { type: 'text', text: frameBottomFirstPrompt(spec, frameFeedback(job.feedback, 'b'), photos.length > 0) }],
+              response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
+            });
+            const out = findOutput(r, 'image');
+            if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
+            this.updJob(spec.id, { frame_b: out.data, frame_a_id: String(r.id ?? ''), stage: 'frame_b', cost: job.cost + COST.image, error: null }, now);
+            return [`${tag}: fotogramma del punto più basso pronto (dal manichino)`];
+          }
           const r = await interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
@@ -970,25 +986,32 @@ export class Library {
           });
           const out = findOutput(r, 'image');
           if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
-          const moving = spec.phases.length > 1;
           this.updJob(spec.id, { frame_a: out.data, frame_a_id: String(r.id ?? ''), frame_b: moving ? null : out.data, stage: moving ? 'frame_b' : 'frames_qc', cost: job.cost + COST.image, error: null }, now);
           return [`${tag}: fotogramma di partenza pronto`];
         }
         case 'frame_b': {
-          // con un manichino di posa: foto nuova da A (persona e scena) + manichino (posa). Senza: come prima.
-          // (modificare A lasciava lo squat al parallelo, vedi raw/video-ai/2026-12-06-profondita-squat.md)
           const pose = POSES[`${spec.id}-bottom`];
-          const edit = !pose && !!job.frame_a_id && job.frame_tries === 0;
-          const fb = frameFeedback(job.feedback, 'b');
+          if (pose) {
+            // A = B modificato ("alzati"), nella stessa conversazione se possibile
+            const r = await interact(this.fetcher, key, {
+              model: IMAGE_MODEL,
+              stream: false,
+              ...(job.frame_a_id ? { previous_interaction_id: job.frame_a_id } : {}),
+              input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_b!, mime_type: b64Mime(job.frame_b!) }]), { type: 'text', text: frameStandFromBottomPrompt(spec, frameFeedback(job.feedback, 'a')) }],
+              response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
+            });
+            const out = findOutput(r, 'image');
+            if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
+            this.updJob(spec.id, { frame_a: out.data, stage: 'frames_qc', cost: job.cost + COST.image, error: null }, now);
+            return [`${tag}: fotogramma di partenza pronto (da quello in basso)`];
+          }
+          // senza manichino: primo tentativo = modifica di A; rifacimenti = foto nuova con A come riferimento
+          const edit = !!job.frame_a_id && job.frame_tries === 0;
           const r = await interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
             ...(edit ? { previous_interaction_id: job.frame_a_id } : {}),
-            input: [
-              ...(edit ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]),
-              ...(pose ? [{ type: 'image', data: pose, mime_type: 'image/png' }] : []),
-              { type: 'text', text: pose ? frameBPosePrompt(spec, fb) : frameBPrompt(spec, fb, !edit) },
-            ],
+            input: [...(edit ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, frameFeedback(job.feedback, 'b'), !edit) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');
@@ -1006,9 +1029,12 @@ export class Library {
             return [`${tag}: fotogrammi ${qcPass(qc) ? 'approvati' : 'accettati dopo 5 tentativi'} (${qcScore(qc).toFixed(2)})`];
           }
           // si rifà solo il fotogramma sbagliato (B parte da A, quindi se A è sbagliato si rifanno entrambi)
-          const redoB = qc.redo === 'B' && spec.phases.length > 1;
-          this.updJob(spec.id, { stage: redoB ? 'frame_b' : 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: JSON.stringify({ a: qc.issuesA?.join('; ') ?? '', b: qc.issuesB?.join('; ') ?? '' }), cost: job.cost + COST.check }, now);
-          return [`${tag}: fotogrammi da rifare (${qcScore(qc).toFixed(2)}, rifaccio ${redoB ? 'B' : 'A e B'}) ${JSON.stringify(qc)}`];
+          const poseFirst = !!POSES[`${spec.id}-bottom`] && spec.phases.length > 1;
+          // senza manichino B nasce da A; con il manichino A nasce da B: si rifà solo il fotogramma "derivato" quando basta
+          const redoOnlyDerived = poseFirst ? qc.redo === 'A' : qc.redo === 'B' && spec.phases.length > 1;
+          const redoB = redoOnlyDerived;
+          this.updJob(spec.id, { stage: redoOnlyDerived ? 'frame_b' : 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: JSON.stringify({ a: qc.issuesA?.join('; ') ?? '', b: qc.issuesB?.join('; ') ?? '' }), cost: job.cost + COST.check }, now);
+          return [`${tag}: fotogrammi da rifare (${qcScore(qc).toFixed(2)}, rifaccio ${redoB ? (poseFirst ? 'A' : 'B') : 'A e B'}) ${JSON.stringify(qc)}`];
         }
         case 'video': {
           const a = { type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) };
