@@ -760,6 +760,51 @@ export class Library {
     );
   }
 
+  // ---- video dell'utente (mp4 a pezzi da ≤1,5 MB: una riga SQLite tiene max 2 MB) ---------
+
+  private videoTable() {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS user_videos (ex_key TEXT NOT NULL, part INTEGER NOT NULL, data BLOB NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (ex_key, part))');
+  }
+
+  /** Salva un pezzo del video; il pezzo 0 cancella il video precedente. Max 30 MB in tutto. */
+  putVideoPart(key: string, part: number, bytes: ArrayBuffer) {
+    if (!/^ex:[a-z0-9-]{1,60}$/.test(key) || !Number.isInteger(part) || part < 0 || part > 19) throw new Error('Video non valido');
+    if (bytes.byteLength === 0 || bytes.byteLength > 1_500_000) throw new Error('Pezzo di video troppo grande');
+    this.videoTable();
+    if (part === 0) {
+      const head = new Uint8Array(bytes.slice(4, 8));
+      if (String.fromCharCode(...head) !== 'ftyp') throw new Error('Serve un video MP4 o MOV');
+      this.sql.exec('DELETE FROM user_videos WHERE ex_key = ?', key);
+    }
+    this.sql.exec('INSERT OR REPLACE INTO user_videos (ex_key, part, data, updated_at) VALUES (?, ?, ?, ?)', key, part, bytes, Date.now());
+  }
+
+  video(key: string): Uint8Array | null {
+    this.videoTable();
+    const parts = this.sql.exec<{ data: ArrayBuffer }>('SELECT data FROM user_videos WHERE ex_key = ? ORDER BY part', key).toArray();
+    if (!parts.length) return null;
+    const out = new Uint8Array(parts.reduce((n, p) => n + p.data.byteLength, 0));
+    let off = 0;
+    for (const p of parts) {
+      out.set(new Uint8Array(p.data), off);
+      off += p.data.byteLength;
+    }
+    return out;
+  }
+
+  deleteVideo(key: string) {
+    this.videoTable();
+    this.sql.exec('DELETE FROM user_videos WHERE ex_key = ?', key);
+  }
+
+  /** Esercizi con un video dell'utente: chiave → data di aggiornamento. */
+  videoKeys(): Record<string, number> {
+    this.videoTable();
+    return Object.fromEntries(
+      this.sql.exec<{ ex_key: string; t: number }>('SELECT ex_key, MAX(updated_at) AS t FROM user_videos GROUP BY ex_key').toArray().map((r) => [r.ex_key, r.t]),
+    );
+  }
+
   /** Esercizi per cui l'utente ha caricato immagini: chiave → numero di fotogrammi. */
   frameCounts(): Record<string, number> {
     return Object.fromEntries(

@@ -35,6 +35,13 @@ export async function call<T>(path: string, init: RequestInit = {}, token = getS
   return data;
 }
 
+/** Richiesta "grezza" (binari: video) con il codice del server. */
+export async function rawFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const res = await fetch(`${BASE}${path}`, { ...init, headers: { authorization: `Bearer ${getState().serverToken}`, ...init.headers } });
+  if (res.status === 401) throw new ServerError('Codice server non valido.', 401);
+  return res;
+}
+
 const post = <T>(path: string, body: unknown, token?: string) =>
   call<T>(path, { method: 'POST', body: JSON.stringify(body) }, token);
 

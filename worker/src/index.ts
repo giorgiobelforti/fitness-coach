@@ -152,7 +152,26 @@ export class CoachDO extends DurableObject<Env> {
       return json({ ok: true, ...r, status: lib.researchStatus(String(body?.name ?? '')) });
     }
     if (path === '/library/sheets' && req.method === 'GET') {
-      return json({ ok: true, sheets: lib.sheetList(), frames: lib.frameCounts() });
+      return json({ ok: true, sheets: lib.sheetList(), frames: lib.frameCounts(), videos: lib.videoKeys() });
+    }
+    if (path === '/library/video') {
+      const key = url.searchParams.get('key') ?? '';
+      try {
+        if (req.method === 'GET') {
+          const v = lib.video(key);
+          return v ? new Response(v, { headers: { 'content-type': 'video/mp4', 'cache-control': 'private, max-age=0' } }) : json({ error: 'not found' }, 404);
+        }
+        if (req.method === 'PUT') {
+          lib.putVideoPart(key, Number(url.searchParams.get('part')), await req.arrayBuffer());
+          return json({ ok: true });
+        }
+        if (req.method === 'DELETE') {
+          lib.deleteVideo(key);
+          return json({ ok: true });
+        }
+      } catch (e) {
+        return json({ error: (e as Error).message }, 400);
+      }
     }
     if (path === '/library/frames' && req.method === 'GET') {
       return json({ ok: true, frames: lib.frames(url.searchParams.get('key') ?? '') });
@@ -190,7 +209,7 @@ export class CoachDO extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     const url = new URL(req.url);
     const path = url.pathname;
-    const body = req.method === 'GET' ? null : ((await req.json().catch(() => ({}))) as Record<string, unknown>);
+    const body = req.method === 'GET' || path === '/library/video' ? null : ((await req.json().catch(() => ({}))) as Record<string, unknown>);
 
     if (path.startsWith('/library')) {
       const r = await this.libraryRoute(path, req, url, body);
@@ -507,7 +526,7 @@ function corsHeaders(req: Request, env: Env): Record<string, string> {
   return ok
     ? {
         'access-control-allow-origin': origin,
-        'access-control-allow-methods': 'GET,POST,PUT,OPTIONS',
+        'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
         'access-control-allow-headers': 'authorization,content-type',
         'access-control-max-age': '86400',
         vary: 'origin',

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useVideo } from '../exercises/myVideo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { beep, unlockAudio } from '../audio';
 import { ExerciseFigure } from '../exercises/ExerciseFigure';
@@ -458,6 +459,9 @@ function WorkSheet({ ex, showHow }: { ex: Exercise; showHow: boolean }) {
 /** Le immagini dell'utente, se le ha create; altrimenti la figura. */
 function WorkFigure({ ex, fallback }: { ex: Exercise; fallback: ReactNode }) {
   const info = findExercise(ex);
-  const frames = useFrames(info && info.kind !== 'none' ? exFramesKey(info.id) : null);
+  const key = info && info.kind !== 'none' ? exFramesKey(info.id) : null;
+  const video = useVideo(key);
+  const frames = useFrames(key);
+  if (video) return <video className="my-video" src={video} autoPlay loop muted playsInline />;
   return frames.length > 0 ? <FramePlayer frames={frames} loop ms={650} /> : <>{fallback}</>;
 }

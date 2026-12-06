@@ -2,7 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Tab } from '../App';
 import { call, serverReady } from '../server';
-import { NANO_SPECS, nanoFileName, nanoLabels, nanoPrompt, type NanoSpec } from '../exercises/nanoPrompts';
+import { NANO_SPECS, nanoFileName, nanoLabels, nanoPrompt, videoPrompt, type NanoSpec } from '../exercises/nanoPrompts';
+import { deleteVideo, saveVideo, useVideo } from '../exercises/myVideo';
 import { exFramesKey, saveExerciseImage, saveFrame, useFrames } from '../exercises/myFrames';
 import { FramePlayer } from '../exercises/ExerciseSheet';
 
@@ -38,18 +39,22 @@ export function specForFile(name: string): NanoSpec | undefined {
   return NANO_SPECS.find((s) => s.id === base);
 }
 
-function Row({ spec, avatar, count, open, onToggle, onSaved }: { spec: NanoSpec; avatar: string; count: number; open: boolean; onToggle: () => void; onSaved: () => void }) {
+const isVideo = (f: File) => f.type.startsWith('video/') || /\.(mp4|mov|m4v)$/i.test(f.name);
+
+function Row({ spec, avatar, count, hasVideo, open, onToggle, onSaved }: { spec: NanoSpec; avatar: string; count: number; hasVideo: boolean; open: boolean; onToggle: () => void; onSaved: () => void }) {
   const frames = useFrames(open ? exFramesKey(spec.id) : null);
+  const video = useVideo(open ? exFramesKey(spec.id) : null);
   const file = useRef<HTMLInputElement>(null);
+  const vfile = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const labels = nanoLabels(spec);
-  const done = count >= labels.length;
+  const done = hasVideo;
 
-  const copy = async () => {
+  const copy = async (kind: 'video' | 'image') => {
     try {
-      await navigator.clipboard.writeText(nanoPrompt(spec, avatar));
-      setMsg('Prompt copiato ✓ – incollalo in Gemini con le tue foto');
+      await navigator.clipboard.writeText(kind === 'video' ? videoPrompt(spec, avatar) : nanoPrompt(spec, avatar));
+      setMsg(kind === 'video' ? 'Prompt video copiato ✓ – incollalo in Gemini (Video) o in Flow con le tue foto' : 'Prompt immagine copiato ✓ – incollalo in Gemini con le tue foto');
     } catch {
       setMsg('Non riesco a copiare: tieni premuto sul testo qui sotto.');
     }
@@ -68,6 +73,24 @@ function Row({ spec, avatar, count, open, onToggle, onSaved }: { spec: NanoSpec;
       setBusy(false);
     }
   };
+  const uploadVideo = async (f: File | undefined) => {
+    if (!f) return;
+    setBusy(true);
+    setMsg('Carico il video…');
+    try {
+      await saveVideo(exFramesKey(spec.id), f, (p) => setMsg(`Carico il video… ${Math.round(p * 100)}%`));
+      setMsg('Video salvato ✓');
+      onSaved();
+    } catch (e) {
+      setMsg(`⚠️ ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const removeVideo = async () => {
+    await deleteVideo(exFramesKey(spec.id)).catch(() => undefined);
+    onSaved();
+  };
   const remove = async () => {
     for (let i = 0; i < 4; i++) await saveFrame(exFramesKey(spec.id), i, '', '').catch(() => undefined);
     onSaved();
@@ -76,34 +99,62 @@ function Row({ spec, avatar, count, open, onToggle, onSaved }: { spec: NanoSpec;
   return (
     <div className="studio-row">
       <button type="button" className="studio-head" onClick={onToggle}>
-        <span className={`studio-dot ${done ? 'on' : ''}`}>{done ? '✓' : labels.length > 1 ? '4' : '1'}</span>
+        <span className={`studio-dot ${done ? 'on' : ''}`}>{done ? '✓' : count >= labels.length ? '🖼' : '·'}</span>
         <span className="studio-name">
           {spec.name}
-          <span className="small muted"> · {nanoFileName(spec)}</span>
+          <span className="small muted"> · {spec.id}.mp4</span>
         </span>
         <span className="muted">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
         <div className="studio-body">
-          {frames.length > 0 && <FramePlayer frames={frames} loop />}
+          {video ? <video className="my-video" src={video} autoPlay loop muted playsInline /> : frames.length > 0 && <FramePlayer frames={frames} loop />}
+          <p className="small muted">🎬 Video ({spec.id}.mp4)</p>
           <div className="row gap wrap">
-            <button type="button" className="btn small ghost" onClick={() => void copy()}>
-              Copia prompt
+            <button type="button" className="btn small ghost" onClick={() => void copy('video')}>
+              Copia prompt video
             </button>
-            <button type="button" className="btn small primary" disabled={busy} onClick={() => file.current?.click()}>
-              {busy ? '…' : done ? 'Sostituisci immagine' : 'Carica immagine'}
+            <button type="button" className="btn small primary" disabled={busy} onClick={() => vfile.current?.click()}>
+              {busy ? '…' : hasVideo ? 'Sostituisci video' : 'Carica video'}
             </button>
-            {count > 0 && (
-              <button type="button" className="btn small ghost" onClick={() => void remove()}>
-                Elimina
+            {hasVideo && (
+              <button type="button" className="btn small ghost" onClick={() => void removeVideo()}>
+                Elimina video
               </button>
             )}
           </div>
           {msg && <p className="small">{msg}</p>}
           <details>
-            <summary className="small muted">Mostra il prompt</summary>
+            <summary className="small muted">Mostra il prompt video</summary>
+            <pre className="studio-prompt">{videoPrompt(spec, avatar)}</pre>
+          </details>
+          <details>
+            <summary className="small muted">🖼 Immagine (facoltativa: fotogramma di partenza o riserva) · {nanoFileName(spec)}</summary>
+            <div className="row gap wrap">
+              <button type="button" className="btn small ghost" onClick={() => void copy('image')}>
+                Copia prompt immagine
+              </button>
+              <button type="button" className="btn small ghost" disabled={busy} onClick={() => file.current?.click()}>
+                {count >= labels.length ? 'Sostituisci immagine' : 'Carica immagine'}
+              </button>
+              {count > 0 && (
+                <button type="button" className="btn small ghost" onClick={() => void remove()}>
+                  Elimina immagine
+                </button>
+              )}
+            </div>
             <pre className="studio-prompt">{nanoPrompt(spec, avatar)}</pre>
           </details>
+          <input
+            ref={vfile}
+            type="file"
+            accept="video/mp4,video/quicktime,video/*"
+            hidden
+            onChange={(e) => {
+              void uploadVideo(e.target.files?.[0]);
+              e.target.value = '';
+            }}
+          />
           <input
             ref={file}
             type="file"
@@ -122,6 +173,7 @@ function Row({ spec, avatar, count, open, onToggle, onSaved }: { spec: NanoSpec;
 
 export function Studio({ go }: { go: (t: Tab) => void }) {
   const [counts, setCounts] = useState<Record<string, number>>({});
+  const [videos, setVideos] = useState<Record<string, number>>({});
   const [open, setOpen] = useState<string | null>(() => location.hash.split('/')[1] ?? null);
   const [bulkMsg, setBulkMsg] = useState('');
   const [avatar, setAvatar] = useState(readAvatar);
@@ -139,7 +191,8 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
   const load = useCallback(async () => {
     if (!serverReady()) return;
     try {
-      const r = await call<{ frames: Record<string, number> }>('/library/sheets');
+      const r = await call<{ frames: Record<string, number>; videos?: Record<string, number> }>('/library/sheets');
+      setVideos(Object.fromEntries(Object.entries(r.videos ?? {}).map(([k, n]) => [k.slice(3), n])));
       setCounts(Object.fromEntries(Object.entries(r.frames).filter(([k]) => k.startsWith('ex:')).map(([k, n]) => [k.slice(3), n])));
     } catch {
       /* offline */
@@ -165,7 +218,8 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
       }
       setBulkMsg(`Carico ${spec.name}… (${ok.length + 1}/${files.length})`);
       try {
-        await saveExerciseImage(spec.id, f, nanoLabels(spec));
+        if (isVideo(f)) await saveVideo(exFramesKey(spec.id), f);
+        else await saveExerciseImage(spec.id, f, nanoLabels(spec));
         ok.push(spec.name);
       } catch (e) {
         unknown.push(`${f.name} (${(e as Error).message})`);
@@ -181,7 +235,7 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
   };
 
   const total = NANO_SPECS.length;
-  const done = NANO_SPECS.filter((s) => (counts[s.id] ?? 0) >= nanoLabels(s).length).length;
+  const done = NANO_SPECS.filter((s) => videos[s.id]).length;
   const groups = [...GROUPS.map(([g]) => g), 'Mobilità e yoga'];
 
   return (
@@ -191,7 +245,7 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
           <p className="muted">
             I tuoi video degli esercizi · {done}/{total}
           </p>
-          <h1>📸 Studio immagini</h1>
+          <h1>🎬 Studio video</h1>
         </div>
         <button type="button" className="btn ghost small" onClick={() => go('library')}>
           ← Biblioteca
@@ -201,34 +255,33 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
       {!serverReady() && <p className="error">Collega prima il server nelle Impostazioni.</p>}
 
       <div className="card">
-        <h3>Come si fa (gratis, con Nano Banana)</h3>
+        <h3>Come si fa</h3>
         <ol className="small studio-howto">
+          <li>La prima volta incolla la descrizione di te nel riquadro «Il tuo avatar» qui sotto: finisce in ogni prompt.</li>
+          <li>Tocca un esercizio → <b>Copia prompt video</b>.</li>
           <li>
             Apri{' '}
             <a className="link" href="https://gemini.google.com/app" target="_blank" rel="noreferrer">
               Gemini
             </a>{' '}
-            e scegli il modello immagini (Nano Banana).
+            → <b>Video</b>, oppure{' '}
+            <a className="link" href="https://labs.google/fx/tools/flow" target="_blank" rel="noreferrer">
+              Google Flow
+            </a>{' '}
+            (crediti gratuiti ogni giorno). Allega una tua foto a figura intera e una del viso, incolla il prompt e invia.
           </li>
-          <li>Allega 2 tue foto: una a figura intera di fronte e un primo piano del viso, con buona luce.</li>
-          <li>Qui tocca un esercizio → <b>Copia prompt</b> → incollalo in Gemini e invia.</li>
+          <li>Controlla: 2 ripetizioni pulite, camera ferma, tecnica giusta. Se qualcosa non va, rigenera o correggi («ginocchia più verso l'esterno»).</li>
           <li>
-            Controlla l'immagine: posizione corretta, mani e attrezzo giusti, 4 riquadri uguali. Se qualcosa non va, chiedi «rigenera» o correggi
-            («le ginocchia devono andare verso l'esterno»).
+            Scarica il video e toccalo su <b>Carica video</b>. Se lo salvi col nome indicato (es. <code>back-squat.mp4</code>) puoi caricarne tanti insieme qui sotto.
           </li>
-          <li>
-            Scaricala e caricala con <b>Carica immagine</b> nella riga dell'esercizio. Se la salvi col nome indicato (es. <code>back-squat.png</code>) puoi caricarne
-            tante insieme qui sotto.
-          </li>
-          <li>Ogni 8–10 esercizi apri una chat nuova e riallega le foto: il viso resta più fedele.</li>
         </ol>
         <button type="button" className="btn primary" disabled={bulkBusy || !serverReady()} onClick={() => bulk.current?.click()}>
-          {bulkBusy ? 'Carico…' : 'Carica più immagini insieme'}
+          {bulkBusy ? 'Carico…' : 'Carica più video/immagini insieme'}
         </button>
         <input
           ref={bulk}
           type="file"
-          accept="image/*"
+          accept="image/*,video/*"
           multiple
           hidden
           onChange={(e) => {
@@ -253,7 +306,7 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
           <h3>{g}</h3>
           {NANO_SPECS.filter((s) => groupOf(s.id) === g).map((s) => (
             <div id={`studio-${s.id}`} key={s.id}>
-              <Row spec={s} avatar={avatar} count={counts[s.id] ?? 0} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} onSaved={() => void load()} />
+              <Row spec={s} avatar={avatar} hasVideo={!!videos[s.id]} count={counts[s.id] ?? 0} open={open === s.id} onToggle={() => setOpen(open === s.id ? null : s.id)} onSaved={() => void load()} />
             </div>
           ))}
         </div>

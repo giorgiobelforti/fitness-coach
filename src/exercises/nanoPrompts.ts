@@ -1117,6 +1117,27 @@ export function nanoPrompt(s: NanoSpec, avatar = ''): string {
   return lines.join('\n');
 }
 
+/** Prompt per un VIDEO (Veo in Gemini/Flow, Kling…): 8 secondi, camera fissa, 2 ripetizioni lente e perfette. */
+export function videoPrompt(s: NanoSpec, avatar = ''): string {
+  const moving = s.phases.length > 1;
+  const outfit = s.mat ? `${OUTFIT.replace(', black ankle socks, white flat-soled training shoes', '')}, barefoot` : OUTFIT;
+  return [
+    `Photorealistic video, 8 seconds, square 1:1 (or 9:16 if square is not available), 24 fps, real-time speed (no slow motion, no speed ramps).`,
+    `Subject: ME, the person in the attached photo(s) — same face, curly hair, skin tone and build in every frame.${avatar.trim() ? ` Description of me: ${avatar.trim().replace(/\n+/g, ' ')}` : ''}`,
+    moving
+      ? `Action: I perform exactly TWO slow, controlled, perfect repetitions of the ${s.name}, about 3.5 seconds each (about 2 s down, a brief pause at the bottom, about 1.5 s up), then stand still in the start position for the last second so the clip loops seamlessly.`
+      : `Action: I hold the ${s.name} position perfectly still for 8 seconds, breathing calmly (only a subtle breathing movement), so the clip loops seamlessly.`,
+    moving ? `Movement, phase by phase: 1) ${s.phases[0]} 2) ${s.phases[1]} 3) ${s.phases[2]} 4) ${s.phases[3]} Then back to 1.` : `Position: ${s.phases[0]}`,
+    `Technique that must be clearly visible for the whole clip: ${s.form.join('; ')}.`,
+    `Never show these mistakes: ${s.avoid.join('; ')}.`,
+    `Equipment: ${s.gear}. Equipment behaves physically correctly: rigid bar, plates do not change size, hands never pass through objects.`,
+    `Camera: locked-off tripod shot, NO camera movement, no zoom, no cuts. ${s.view}; about 3–4 m away; my whole body and all the equipment always inside the frame with a small margin.`,
+    `Outfit: ${outfit}. Setting: bright, clean, minimalist gym; plain light-grey wall; dark charcoal rubber floor${s.mat ? ' with a plain grey mat' : ''}; soft, even, shadow-free lighting. Nothing else moves in the scene.`,
+    `Realistic anatomy and biomechanics: correct joints, five fingers per hand, no extra limbs, no morphing, no flicker.`,
+    `No music, no voice, no text, no subtitles, no logos, no watermark, no mirrors, no other people.`,
+  ].join('\n\n');
+}
+
 export function findSpec(id: string | undefined | null): NanoSpec | undefined {
   return id ? NANO_SPECS.find((s) => s.id === id) : undefined;
 }

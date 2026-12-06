@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { call, serverReady } from '../server';
 import { exFramesKey, useFrames, type Frame } from './myFrames';
+import { useVideo } from './myVideo';
 import { ExerciseFigure } from './ExerciseFigure';
 import type { ExerciseInfo } from './library';
 import type { ExerciseSheet as Sheet } from '../../worker/src/library';
@@ -229,13 +230,17 @@ export function FramePlayer({ frames, ms = 750, loop }: { frames: Frame[]; ms?: 
  * 3) la figura animata. Mai una ricerca su YouTube.
  */
 export function ExerciseMedia({ info, sheet, size = 'md', playing = true }: { info: ExerciseInfo | null; sheet: Sheet | null; size?: 'sm' | 'md' | 'lg'; playing?: boolean }) {
-  const frames = useFrames(info && info.kind !== 'none' ? exFramesKey(info.id) : null);
+  const key = info && info.kind !== 'none' ? exFramesKey(info.id) : null;
+  const video = useVideo(key);
+  const frames = useFrames(key);
   const [showTrainer, setShowTrainer] = useState(false);
   const demo = sheet ? bestDemo(sheet) : null;
-  const mine = frames.length > 0;
+  const mine = !!video || frames.length > 0;
   return (
     <div className="ex-media">
-      {mine ? (
+      {video ? (
+        <video className="my-video" src={video} autoPlay={playing} loop muted playsInline controls={false} />
+      ) : frames.length > 0 ? (
         <FramePlayer frames={frames} loop ms={650} />
       ) : demo && sheet ? (
         <DemoVideo sheet={sheet} />
@@ -248,9 +253,9 @@ export function ExerciseMedia({ info, sheet, size = 'md', playing = true }: { in
             {showTrainer ? 'Nascondi il trainer ▴' : '▶ Guarda il trainer'}
           </button>
         )}
-        {info && info.kind !== 'none' && !mine && (
+        {info && info.kind !== 'none' && !video && (
           <a className="link small" href={`#studio/${info.id}`}>
-            📸 Crea il tuo video
+            🎬 Crea il tuo video
           </a>
         )}
       </div>
