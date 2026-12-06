@@ -1,4 +1,4 @@
-import { test, expect, PAIRED, WITH_KEY, SHEET, API } from './fixtures';
+import { test, expect, PAIRED, WITH_KEY, SHEET, API, SHOTS } from './fixtures';
 
 const nav = (page: import('@playwright/test').Page, label: string) => page.locator('.tabbar').getByRole('button', { name: label });
 
@@ -126,6 +126,19 @@ test.describe('Allenamento', () => {
     await page.clock.fastForward(50_000);
     await page.clock.runFor(1_000);
     await expect(timer).toHaveText('↻ Again');
+  });
+
+  test('Band pull-aparts: 2 serie da 15 e contatore "0 di 15"', async ({ page, open, shot }) => {
+    await open(PAIRED, 'train');
+    await page.getByRole('button', { name: '▶ Start workout' }).click();
+    const titolo = page.getByRole('heading', { name: 'Band pull-aparts', level: 1 });
+    for (let n = 0; n < 40 && !(await titolo.count()); n++) {
+      await page.getByRole('button', { name: 'Next ▶' }).click();
+    }
+    await expect(titolo).toBeVisible();
+    await expect(page.getByText('Set 1 of 2').first()).toBeVisible();
+    await expect(page.locator('.rep-of')).toHaveText('of 15');
+    await shot('s4-pull-aparts');
   });
 
   test('mobilità giornaliera', async ({ page, open, shot }) => {
@@ -273,15 +286,16 @@ test('navigazione: le 5 schede della barra portano alla vista giusta', async ({ 
 
 // ---- Bug reali trovati (vedi docs/azienda/audit-qa.md): test.fixme finché non sono corretti ----------
 
-test.fixme('BUG: il riepilogo allenamento conta le serie previste, non quelle fatte, e scrive "1 minutes"', async ({ page, open }) => {
+test('il riepilogo allenamento conta le serie previste, non quelle fatte, e scrive "1 minuto"', async ({ page, open }) => {
   await open(PAIRED, 'train');
   await page.getByRole('button', { name: '▶ Start workout' }).click();
   for (let n = 0; n < 80 && !(await page.getByText('Workout complete').count()); n++) {
     await page.getByRole('button', { name: 'Next ▶' }).click();
   }
+  await page.screenshot({ path: `${SHOTS}/s4-riepilogo.png` });
   // nessuna serie è stata fatta: dovrebbe dire 0 serie e "1 minuto"
   await expect(page.locator('.wo-summary .targets div').nth(2).locator('b')).toHaveText('0');
-  await expect(page.locator('.wo-summary .targets div').first().locator('span')).not.toHaveText('minutes');
+  await expect(page.locator('.wo-summary .targets div').first().locator('span')).toHaveText('minuto');
 });
 
 test.fixme('BUG: l’ingranaggio ⚙️ si sovrappone ai pulsanti in alto a destra (Biblioteca, Studio)', async ({ page, open }) => {

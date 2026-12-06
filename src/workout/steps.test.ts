@@ -15,6 +15,21 @@ describe('parseTargetReps', () => {
     expect(parseTargetReps('15')).toBe(15);
     expect(parseTargetReps('-')).toBeNull();
   });
+
+  it('reads "2 x 15" as 15 reps, and splits it into 2 sets of 15', () => {
+    expect(parseTargetReps('2 x 15')).toBe(15);
+    const steps = buildSteps([ex({ name: 'Band pull-aparts', sets: 1, reps: '2 x 15' })]);
+    const work = steps.filter((s) => s.kind === 'work');
+    expect(work).toHaveLength(2);
+    expect(work[0].kind === 'work' && work[0].targetReps).toBe(15);
+    expect(work[0].kind === 'work' && work[0].repsLabel).toBe('15');
+  });
+
+  it('the default plan shows Band pull-aparts as 2 sets of 15', () => {
+    const all = [...defaultPlan.week.flatMap((d) => d.exercises), ...(defaultPlan.dailyMobility ?? [])];
+    const b = all.find((e) => e.name === 'Band pull-aparts');
+    expect(b && [b.sets, b.reps]).toEqual([2, '15']);
+  });
 });
 
 describe('buildSteps', () => {

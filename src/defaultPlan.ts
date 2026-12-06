@@ -56,7 +56,7 @@ const gymWarmup = [
 
 const upperWarmup = [
   ...gymWarmup,
-  mob('Band pull-aparts', 0, 'Squeeze shoulder blades, ribs down.', 'warmup', '2 x 15'),
+  { ...mob('Band pull-aparts', 0, 'Squeeze shoulder blades, ribs down.', 'warmup', '15'), sets: 2 },
 ];
 
 const lowerWarmup = [
