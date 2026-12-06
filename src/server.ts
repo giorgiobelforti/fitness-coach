@@ -2,8 +2,8 @@
 // background and sends push notifications / reminders.
 import { addDays, isoDate } from './dates';
 import { getState, setState, subscribe, type NotifPrefs, type Reminder } from './store';
-import type { PlanEdit } from '../worker/src/reminderTools';
 import { dayFor } from './planEdits';
+import { parseJob, type JobStatus } from './apiSchemas';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 const VAPID = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) ?? '';
@@ -188,23 +188,10 @@ export async function snoozeReminder(id: string, date = isoDate()) {
 
 // ---- background coach jobs -------------------------------------------------
 
-export interface JobStatus {
-  id: string;
-  kind: 'reply' | 'build';
-  status: 'queued' | 'running' | 'done' | 'error';
-  text: string;
-  stopReason: string | null;
-  error: string | null;
-  changes?: string[];
-  reminders?: Reminder[] | null;
-  prefs?: NotifPrefs | null;
-  remindersUpdatedAt?: number | null;
-  store?: 'waitrose' | 'generic' | null;
-  planEdits?: PlanEdit[];
-}
+export type { JobStatus } from './apiSchemas';
 
 export const submitJob = (id: string, kind: 'reply' | 'build', params: unknown) => post('/jobs', { id, kind, params });
-export const getJob = (id: string) => call<JobStatus>(`/jobs/${id}`);
+export const getJob = async (id: string): Promise<JobStatus> => parseJob(await call<unknown>(`/jobs/${id}`));
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

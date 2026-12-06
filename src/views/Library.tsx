@@ -1,53 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { call, serverReady } from '../server';
+import { parseLibrary, parseTips, type LibItem, type LibraryData, type Tip } from '../apiSchemas';
 import type { Tab } from '../App';
 
-// Tipi della risposta del server (worker/src/libraryStore.ts)
-interface Source {
-  id: string;
-  name: string;
-  areas: string[];
-  why?: string;
-  lang?: string;
-  youtubeChannelId?: string;
-  youtubeHandle?: string;
-  instagram?: string;
-  tiktok?: string;
-  enabled: boolean;
-  lastChecked: number;
-  checkError: string | null;
-  items: number;
-  tips: number;
-}
-interface Item {
-  id: string;
-  platform: string;
-  url: string;
-  source_id: string | null;
-  title: string;
-  status: 'queued' | 'running' | 'done' | 'skipped' | 'error' | 'waiting';
-  error: string | null;
-  summary: string | null;
-  tips: number;
-}
-interface Tip {
-  id: number;
-  kind: 'tip' | 'technique';
-  area: string;
-  text: string;
-  exercise: string | null;
-  timestamp: string | null;
-  evidence: string | null;
-  sourceName: string;
-  title: string;
-  url: string;
-}
-interface LibraryData {
-  stats: { byStatus: Record<string, number>; tips: number; creators: string[] };
-  sources: Source[];
-  items: Item[];
-  keys: { gemini: boolean; youtube: boolean; apify: boolean; geminiModel: string };
-}
+type Item = LibItem;
 
 const post = <T,>(path: string, body: unknown) => call<T>(path, { method: 'POST', body: JSON.stringify(body) });
 const put = <T,>(path: string, body: unknown) => call<T>(path, { method: 'PUT', body: JSON.stringify(body) });
@@ -115,7 +71,7 @@ export function Library({ go }: { go: (t: Tab) => void }) {
 
   const load = useCallback(async () => {
     try {
-      setData(await call<LibraryData>('/library'));
+      setData(parseLibrary(await call<unknown>('/library')));
       setErr('');
     } catch (e) {
       setErr((e as Error).message);
@@ -162,7 +118,7 @@ export function Library({ go }: { go: (t: Tab) => void }) {
       return;
     }
     setOpen((o) => ({ ...o, [id]: 'loading' }));
-    const r = await call<{ tips: Tip[] }>(`/library/item?id=${encodeURIComponent(id)}`).catch(() => ({ tips: [] }));
+    const r = { tips: await call<unknown>(`/library/item?id=${encodeURIComponent(id)}`).then(parseTips).catch((): Tip[] => []) };
     setOpen((o) => ({ ...o, [id]: r.tips }));
   };
 
@@ -223,8 +179,8 @@ export function Library({ go }: { go: (t: Tab) => void }) {
           onSubmit={(e) => {
             e.preventDefault();
             if (!q.trim()) return;
-            void call<{ tips: Tip[] }>(`/library/search?q=${encodeURIComponent(q)}`).then(
-              (r) => setResults(r.tips),
+            void call<unknown>(`/library/search?q=${encodeURIComponent(q)}`).then(
+              (r) => setResults(parseTips(r)),
               (e) => setMsg(`⚠️ ${(e as Error).message}`),
             );
           }}

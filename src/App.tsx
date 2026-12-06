@@ -13,6 +13,8 @@ import { daysBetween, isoDate } from './dates';
 import { useAppState } from './store';
 import { resumePendingJob } from './views/Coach';
 import { startSync } from './server';
+import { setState } from './store';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 startSync();
 
@@ -72,7 +74,19 @@ export default function App() {
     };
   }, []);
 
-  if (s.activeWorkout) return <WorkoutMode />;
+  if (s.activeWorkout)
+    return (
+      <ErrorBoundary
+        standalone
+        onHome={() => {
+          // le serie già fatte sono salvate: si esce dalla modalità allenamento
+          setState({ activeWorkout: null });
+          setTab('today');
+        }}
+      >
+        <WorkoutMode />
+      </ErrorBoundary>
+    );
 
   return (
     <div className="app">
@@ -80,6 +94,7 @@ export default function App() {
         ⚙️
       </button>
       <main>
+        <ErrorBoundary key={tab} onHome={() => setTab('today')}>
         {tab === 'today' && <Today go={setTab} highlight={ack} />}
         {tab === 'train' && <Train />}
         {tab === 'train-mobility' && <Train initial="mobility" />}
@@ -90,6 +105,7 @@ export default function App() {
         {tab === 'figures' && <Figures />}
         {tab === 'library' && <Library go={setTab} />}
         {tab === 'studio' && <Studio go={setTab} />}
+        </ErrorBoundary>
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (

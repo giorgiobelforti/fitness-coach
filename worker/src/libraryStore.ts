@@ -76,14 +76,6 @@ import {
 const SQUAT_SPEC: VideoSpec = {"id":"back-squat","name":"Barbell back squat","view":"45-degree front-side view, camera at hip height","gear":"Olympic barbell with one 20 kg plate on each side, resting on my upper back (high-bar, on the upper trapezius, not on the neck), inside a squat rack with safety bars at knee height behind me","phases":["Standing tall with the bar on my upper back, feet shoulder-width, toes turned out 15–30°, knees straight but not locked, chest up, hands gripping the bar just outside shoulders, elbows pointing down.","Quarter of the way down: hips moving back and down at the same time as the knees bend forward over the toes, torso slightly inclined, bar over mid-foot.","Bottom: thighs slightly below parallel (hip crease just below the top of the knee), knees pushed out in line with the toes, heels flat, back neutral, chest up, bar still over mid-foot.","Halfway up: driving up through the whole foot, hips and chest rising together at the same speed, knees still tracking over the toes."],"form":["bar path vertical over mid-foot in every panel","whole foot planted like a tripod (heel, base of the big toe, base of the little toe), heels and big toes never lifting","core braced: belly expanded 360° and ribs stacked over the pelvis (ribs down, no arched lower back)","neutral spine from head to pelvis, no rounding of the lower back","knees pushed out in line with the toes","torso leaning forward slightly (as much as needed to keep the bar over mid-foot), not perfectly vertical","chest and hips rising at the same speed","grip just outside the shoulders, wrists straight, elbows pointing down-back","gaze slightly down-forward, neck neutral"],"avoid":["knees caving inward","big toe or heels lifting off the floor","lower back rounding at the bottom (\"butt wink\")","ribs flared up and lower back over-arched","hips shooting up before the chest (\"good-morning\" squat)","bar on the neck","bent-back wrists"],"outfit":"plain black fitted crew-neck t-shirt, dark grey training shorts above the knee, black ankle socks, white flat-soled training shoes","mat":false};
 import { TRANSCRIPT_PROMPT, cleanTranscript, extractJsonAfter, finishReason, parsePlaylistData, segments, transcriptRequest, wordCount, type TranscribeJob } from './transcripts';
 
-/** DIAGNOSTICA TEMPORANEA (pilota video): scrive un file nei log a pezzi, per ricostruirlo e controllarlo fuori dal Worker.
- * Solo per l'atleta inventato: niente foto dell'utente. Da togliere dopo il pilota. */
-function dumpBlob(name: string, b64: string) {
-  const CH = 60_000;
-  const n = Math.ceil(b64.length / CH);
-  for (let i = 0; i < n; i++) console.log(`VGDUMP ${name} ${i + 1}/${n} ${b64.slice(i * CH, (i + 1) * CH)}`);
-}
-
 export interface LibraryKeys {
   /** Solo per test locali (mock). */
   geminiBase?: string;
@@ -107,7 +99,10 @@ export interface LibraryConfig {
 }
 
 export const DEFAULT_CONFIG: LibraryConfig = { backfillPerSource: 6, dailyCap: 40, gapMin: 3, checkEveryH: 12 };
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+/** Modello attuale (dic 2026, in uso in produzione). Se Google lo ritira, gemini() ne sceglie un altro da solo (404 → pickModel). */
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+/** Tempo massimo per una chiamata a Gemini: senza, un servizio bloccato blocca il tick del Durable Object. */
+export const GEMINI_TIMEOUT_MS = 120_000;
 
 type ItemStatus = 'queued' | 'running' | 'done' | 'skipped' | 'error' | 'waiting';
 
@@ -162,12 +157,25 @@ type TrItem = {
         published: string;
       };
 
+/** Aggiunge un timeout a ogni chiamata esterna (Gemini, YouTube, Apify) che non ne ha già uno.
+ * Apify (run-sync) può durare minuti, gli altri servizi no. */
+export function withTimeout(fetcher: typeof fetch, ms = GEMINI_TIMEOUT_MS, slowMs = 300_000): typeof fetch {
+  return (input, init) => {
+    if (init?.signal) return fetcher(input, init);
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    return fetcher(input, { ...init, signal: AbortSignal.timeout(/apify/i.test(url) ? slowMs : ms) });
+  };
+}
+
 export class Library {
+  private fetcher: typeof fetch;
+
   constructor(
     private storage: DurableObjectStorage,
     private envKeys: LibraryKeys,
-    private fetcher: typeof fetch = (input, init) => fetch(input, init),
+    fetcher: typeof fetch = (input, init) => fetch(input, init),
   ) {
+    this.fetcher = withTimeout(fetcher);
     this.migrate();
   }
 
@@ -199,8 +207,6 @@ export class Library {
     this.sql.exec('CREATE TABLE IF NOT EXISTS lib_research (ex_key TEXT PRIMARY KEY, name TEXT NOT NULL, requested_at INTEGER NOT NULL, done_at INTEGER, result TEXT)');
     // prova richiesta dall'utente (dic 2026): la scheda completa dello squat con bilanciere
     this.sql.exec(`INSERT OR IGNORE INTO lib_research (ex_key, name, requested_at) VALUES ('back squat', 'Back squat', 0)`);
-    // la prima scheda dello squat aveva preso anche un video di "Spanish squat": si rifà senza (idempotente)
-    this.sql.exec(`UPDATE lib_sheets SET stale = 1 WHERE ex_key = 'back squat' AND data LIKE '%Spanish Squats%'`);
     try {
       this.sql.exec('ALTER TABLE lib_items ADD COLUMN media TEXT');
     } catch {
@@ -220,6 +226,8 @@ export class Library {
       PRIMARY KEY (ex_key, idx))`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_sheets (
       ex_key TEXT PRIMARY KEY, data TEXT, names TEXT NOT NULL DEFAULT '', stale INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL DEFAULT 0)`);
+    // (dopo il CREATE: su un database nuovo la tabella non esiste ancora) la prima scheda dello squat aveva preso anche un video di "Spanish squat": si rifà senza (idempotente)
+    this.sql.exec(`UPDATE lib_sheets SET stale = 1 WHERE ex_key = 'back squat' AND data LIKE '%Spanish Squats%'`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS lib_items_status ON lib_items(status, priority)`);
     // trascrizioni integrali per creator (coda separata dalla Biblioteca)
     this.sql.exec(`CREATE TABLE IF NOT EXISTS tr_jobs (
@@ -960,8 +968,6 @@ export class Library {
           return [`${tag}: fotogramma del punto più basso pronto`];
         }
         case 'frames_qc': {
-          if (!this.photoCount()) dumpBlob(`${spec.id}-A-${job.frame_tries}.png`, job.frame_a!);
-          if (!this.photoCount() && job.frame_b !== job.frame_a) dumpBlob(`${spec.id}-B-${job.frame_tries}.png`, job.frame_b!);
           const qc = await this.qcImages(keys, [...this.photos(), { mime: b64Mime(job.frame_a!), data: job.frame_a! }, { mime: b64Mime(job.frame_b!), data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
           const tries = job.frame_tries + 1;
           if (qcPass(qc) || tries >= 5) {
@@ -1013,7 +1019,6 @@ export class Library {
           const k = `ex:${spec.id}`;
           const PART = 1_400_000;
           for (let i = 0; i * PART < bytes.byteLength; i++) this.putVideoPart(k, i, bytes.slice(i * PART, (i + 1) * PART));
-          if (!this.photoCount()) dumpBlob(`${spec.id}-video-${job.video_tries + 1}.mp4`, bytesToBase64(bytes));
           this.updJob(spec.id, { stage: 'video_qc', video_tries: job.video_tries + 1, error: null }, now);
           return [`${tag}: video scaricato (${Math.round(bytes.byteLength / 1024)} KB), lo controllo`];
         }
