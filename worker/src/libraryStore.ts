@@ -947,11 +947,14 @@ export class Library {
           return [`${tag}: fotogramma di partenza pronto`];
         }
         case 'frame_b': {
+          // primo tentativo: modifica di A nella stessa conversazione; nei rifacimenti una foto nuova con A come riferimento
+          // (la modifica cambia troppo poco la posa: lo squat restava al parallelo)
+          const edit = !!job.frame_a_id && job.frame_tries === 0;
           const r = await interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
-            ...(job.frame_a_id ? { previous_interaction_id: job.frame_a_id } : {}),
-            input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, frameFeedback(job.feedback, 'b')) }],
+            ...(edit ? { previous_interaction_id: job.frame_a_id } : {}),
+            input: [...(edit ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, frameFeedback(job.feedback, 'b'), !edit) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');

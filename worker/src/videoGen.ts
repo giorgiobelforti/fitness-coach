@@ -86,13 +86,15 @@ export function frameAPrompt(s: VideoSpec, feedback = '', withPhotos = true): st
     .join('\n');
 }
 
-export function frameBPrompt(s: VideoSpec, feedback = ''): string {
+export function frameBPrompt(s: VideoSpec, feedback = '', fromImage = false): string {
   return [
-    `Same photo, same person, same camera, same framing, same gym, same light, same clothes, same equipment. Change ONLY the body position:`,
+    fromImage
+      ? `Photorealistic photo of the same person as in the reference image, in the same gym, with the same camera angle, framing, light, clothes and equipment. New body position:`
+      : `Same photo, same person, same camera, same framing, same gym, same light, same clothes, same equipment. Change ONLY the body position:`,
     `the bottom of the ${s.name}: ${s.phases[2] ?? s.phases[s.phases.length - 1]}`,
     `This is the DEEPEST point of the movement: go all the way down exactly as described. A half or quarter position is wrong.`,
     /squat/i.test(s.name)
-      ? `Geometry check: the hip joint is LOWER than the knee joint, so the thighs slope down from the knees towards the hips; the buttocks are well below knee height, close to the calves; shins lean forward, torso leans forward about 35-45° while the back stays straight.`
+      ? `Like the bottom of a weightlifter's deep high-bar squat: hips sink clearly BELOW the knees. Geometry check: the hip joint is LOWER than the knee joint, so the thighs slope down from the knees towards the hips; the buttocks are well below knee height, close to the calves; shins lean forward, torso leans forward about 35-45° while the back stays straight.`
       : '',
     `Correct technique: ${s.form.slice(0, 5).join('; ')}.`,
     feedback ? `Fix these problems from the previous attempt: ${feedback}` : '',
