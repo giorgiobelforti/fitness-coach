@@ -115,3 +115,9 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 
 ## [2026-12-06] query | Profondita dello squat in B e nel video Omni
 Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTIMO fotogramma (clip A->B + B->A), riferimento di posa (manichino) per Nano Banana senza modificare A, prompt geometrico senza "parallel"; vista 30 gradi dal profilo come ripiego. Da ingerire in strategia-video-ai.md.
+
+## [2026-12-06] decisione | S9: primo avvio con 7 domande e piano generato dal server
+- Rotta aperta `POST /onboarding/plan` con tetto di spesa (1 $/giorno, 10 $/mese, 5/IP/giorno), prompt costruito dal server, validazione `PlanSchema` + `checkPlan`; riserva: piano da regole sul telefono. Regole e flusso in [analisi/primo-avvio.md](analisi/primo-avvio.md).
+- Costo misurato: 0,157 $ e 58 s per piano (Sonnet 5.5). Tetto in uscita portato a 20.000 token (12.029 usati per 4 giorni).
+- Deploy: dopo il primo `wrangler deploy` il Durable Object ha continuato a rispondere con il codice vecchio (404 sulla rotta nuova, mentre l'ingresso era nuovo); un secondo deploy identico l'ha riallineato. `wrangler tail` dà 403 dal proxy: i log si leggono con l'API `workers/observability/telemetry/query`.
+- I sotto-agenti coach-allenamento e nutrizionista non erano avviabili da questa sessione: regole da far rivedere.

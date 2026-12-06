@@ -93,3 +93,8 @@ Dettagli in [analisi/business.md](analisi/business.md) e `docs/azienda/audit-bus
 
 ## Hosting dell'app su Cloudflare (CTO, 2026-12-06)
 - App servita dal Worker `fitness-coach-api` con i file nel bundle: ogni file statico è una richiesta del Worker (100.000 al giorno gratis sul piano Free [V]; un avvio a freddo dell'app ≈ 10 richieste, poi lavora il service worker). Costo aggiunto oggi: 0 €. Con gli static assets veri (deploy da CI con token) i file statici sarebbero gratis e fuori dal conteggio [NV].
+
+## Piano del primo avvio (S9, misurato il 2026-12-06)
+- Una generazione reale in produzione (`POST /onboarding/plan`, `claude-sonnet-5-5`, effort `low`, profilo di prova: massa, 4 giorni da 60 min, palestra, onnivoro): **12.225 token in entrata, 12.029 in uscita, 0,157 $, 58 s** [V]. Prezzi usati: Sonnet 5.5 2 $ / 10 $ per milione.
+- Tetto in codice (`worker/src/onboarding.ts`): 1 $/giorno e 10 $/mese (≈ 6 piani al giorno), 5 richieste per IP al giorno; prenotazione del caso peggiore (20.000 token in uscita ≈ 0,23 $) prima della chiamata. Oltre il tetto l'app usa il piano costruito sul telefono (costo 0).
+- Per ridurre: togliere la bozza dal prompt (−8k token in entrata, ≈ −0,016 $) o far scrivere al modello solo le parti che cambiano (cue, howTo, pasti): stima −50 % sull'uscita.

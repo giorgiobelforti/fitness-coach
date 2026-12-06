@@ -44,7 +44,7 @@ describe('piano del primo avvio sul server', () => {
     // la richiesta la costruisce il server: modello, tetto di token, schema dell'output e le risposte nel messaggio
     const req = calls[0] as { model: string; max_tokens: number; output_config: { format: { type: string } }; messages: { content: string }[] };
     expect(req.model).toBe('claude-sonnet-5-5');
-    expect(req.max_tokens).toBe(16000);
+    expect(req.max_tokens).toBe(20000);
     expect(req.output_config.format.type).toBe('json_schema');
     expect(req.messages[0].content).toContain('"goal":"muscle"');
     // spesa registrata col costo reale (non il caso peggiore prenotato)

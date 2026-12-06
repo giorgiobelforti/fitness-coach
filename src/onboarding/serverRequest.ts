@@ -7,8 +7,8 @@ import { buildLocalPlan, profileLine } from './localPlan';
 import { targetsFor } from './nutrition';
 
 export const ONBOARDING_MODEL = 'claude-sonnet-5-5';
-/** Tetto di token in uscita per una generazione (il piano completo ne usa ~6-9k). */
-export const ONBOARDING_MAX_TOKENS = 16000;
+/** Tetto di token in uscita per una generazione (misurato: 12k per 4 giorni da 60 min; sotto 21.333 l'SDK accetta la chiamata senza streaming). */
+export const ONBOARDING_MAX_TOKENS = 20000;
 /** Prezzi Sonnet 5.5 in dollari per milione di token (docs/knowledge/wiki/costi.md). */
 export const PRICE_IN = 2;
 export const PRICE_OUT = 10;
