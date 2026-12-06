@@ -136,7 +136,7 @@ export function Library({ go }: { go: (t: Tab) => void }) {
           <h1>📚 Biblioteca</h1>
         </header>
         <div className="card">
-          <p>La Biblioteca vive sul server del coach. Collega prima il server in ⚙️ → Notifiche.</p>
+          <p>La Biblioteca vive sul server del coach. Collega prima il server in Impostazioni › Avanzate.</p>
           <button type="button" className="btn primary" onClick={() => go('settings')}>
             Apri Impostazioni
           </button>
@@ -171,14 +171,9 @@ export function Library({ go }: { go: (t: Tab) => void }) {
 
   return (
     <div className="view">
-      <header className="page-head row between">
-        <div>
-          <p className="muted">Quello che il coach ha imparato</p>
-          <h1>📚 Biblioteca</h1>
-        </div>
-        <button type="button" className="btn ghost small" onClick={() => go('coach')}>
-          ← Coach
-        </button>
+      <header className="page-head">
+        <p className="muted">Quello che il coach ha imparato</p>
+        <h1>📚 Biblioteca</h1>
       </header>
 
       {err && <p className="error">{err}</p>}

@@ -13,18 +13,22 @@ import { daysBetween, isoDate } from './dates';
 import { useAppState } from './store';
 import { resumePendingJob } from './views/Coach';
 import { startSync } from './server';
+import { Icon, type IconName } from './components/Icons';
 
 startSync();
 
 export type Tab = 'today' | 'train' | 'eat' | 'shop' | 'coach' | 'settings' | 'figures' | 'train-mobility' | 'library' | 'studio';
 
-const TABS: { id: Tab; label: string; icon: string }[] = [
-  { id: 'today', label: 'Today', icon: '🏠' },
-  { id: 'train', label: 'Train', icon: '🏋️' },
-  { id: 'eat', label: 'Eat', icon: '🥗' },
-  { id: 'shop', label: 'Shop', icon: '🛒' },
-  { id: 'coach', label: 'Coach', icon: '💬' },
+const TABS: { id: Tab; label: string; icon: IconName }[] = [
+  { id: 'today', label: 'Today', icon: 'home' },
+  { id: 'train', label: 'Train', icon: 'dumbbell' },
+  { id: 'eat', label: 'Eat', icon: 'utensils' },
+  { id: 'shop', label: 'Shop', icon: 'cart' },
+  { id: 'coach', label: 'Coach', icon: 'message' },
 ];
+
+/** Pagine secondarie: si aprono sopra una scheda e hanno la barra in alto con "Indietro". */
+const SUBPAGES: Tab[] = ['settings', 'figures', 'library', 'studio'];
 
 function parseHash(): { tab: Tab; ack: string | null } {
   const h = decodeURIComponent(location.hash.slice(1));
@@ -37,6 +41,7 @@ function parseHash(): { tab: Tab; ack: string | null } {
 export default function App() {
   const [tab, setTab] = useState<Tab>(() => parseHash().tab);
   const [ack, setAck] = useState<string | null>(() => parseHash().ack);
+  const [stack, setStack] = useState<Tab[]>([]);
   const s = useAppState();
   const checkInDue = !!s.pendingJob || s.isDefaultPlan || daysBetween(isoDate(), s.nextCheckIn) <= 0;
 
@@ -74,28 +79,46 @@ export default function App() {
 
   if (s.activeWorkout) return <WorkoutMode />;
 
+  // Navigazione: le pagine secondarie ricordano da dove si arriva; le schede principali azzerano la pila.
+  const go = (t: Tab) => {
+    setStack((st) => (SUBPAGES.includes(t) ? (t === tab ? st : [...st, tab]) : []));
+    setTab(t);
+  };
+  const goBack = () => {
+    const prev = stack.at(-1) ?? (tab === 'library' || tab === 'studio' ? 'settings' : 'today');
+    setStack((st) => st.slice(0, -1));
+    setTab(prev);
+  };
+  const sub = SUBPAGES.includes(tab);
+  const base = sub ? (stack[0] ?? 'today') : tab; // scheda evidenziata nella barra
+
   return (
-    <div className="app">
-      <button type="button" className="gear" aria-label="Settings" onClick={() => setTab('settings')}>
-        ⚙️
-      </button>
+    <div className={`app${sub ? ' has-topbar' : ''}`}>
+      {sub && (
+        <div className="topbar">
+          <button type="button" className="back" onClick={goBack}>
+            <Icon name="chevronLeft" />
+            Indietro
+          </button>
+        </div>
+      )}
       <main>
-        {tab === 'today' && <Today go={setTab} highlight={ack} />}
+        {tab === 'today' && <Today go={go} highlight={ack} />}
         {tab === 'train' && <Train />}
         {tab === 'train-mobility' && <Train initial="mobility" />}
         {tab === 'eat' && <Eat />}
-        {tab === 'shop' && <Shop go={setTab} />}
-        {tab === 'coach' && <Coach go={setTab} />}
-        {tab === 'settings' && <Settings />}
+        {tab === 'shop' && <Shop go={go} />}
+        {tab === 'coach' && <Coach go={go} />}
+        {tab === 'settings' && <Settings go={go} />}
         {tab === 'figures' && <Figures />}
-        {tab === 'library' && <Library go={setTab} />}
-        {tab === 'studio' && <Studio go={setTab} />}
+        {tab === 'library' && <Library go={go} />}
+        {tab === 'studio' && <Studio />}
       </main>
       <nav className="tabbar">
         {TABS.map((t) => (
-          <button type="button" key={t.id} className={tab === t.id || (t.id === 'train' && tab === 'train-mobility') || (t.id === 'coach' && (tab === 'library' || tab === 'studio')) ? 'active' : ''} onClick={() => setTab(t.id)}>
+          <button type="button" key={t.id} className={base === t.id || (t.id === 'train' && base === 'train-mobility') ? 'active' : ''} onClick={() => go(t.id)}>
             <span className="tab-icon">
-              {t.icon}
+              <Icon name={t.icon} />
               {t.id === 'coach' && checkInDue && <span className="dot" />}
             </span>
             <span className="tab-label">{t.label}</span>

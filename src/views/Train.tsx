@@ -89,8 +89,12 @@ export function Train({ initial = null }: { initial?: 'mobility' | null }) {
             </div>
           )}
           {selDay!.exercises.length > 0 && (
-            <button type="button" className="btn primary big" onClick={() => startWorkout({ kind: 'day', weekday: sel }, selDate)}>
-              ▶ Start workout
+            <button
+              type="button"
+              className={selDay!.type === 'rest' ? 'btn big' : 'btn primary big'}
+              onClick={() => startWorkout({ kind: 'day', weekday: sel }, selDate)}
+            >
+              {selDay!.type === 'rest' ? '▶ Recupero guidato (facoltativo)' : '▶ Start workout'}
             </button>
           )}
           <Session day={selDay!} date={selDate} />

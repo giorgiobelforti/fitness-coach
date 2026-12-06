@@ -2,13 +2,18 @@ import { useRef, useState } from 'react';
 import { prettyDate } from '../dates';
 import { exportData, importData, resetAll, setState, useAppState } from '../store';
 import { MODEL } from '../coach/client';
-import { NotificationSettings } from '../components/NotificationSettings';
+import { NotificationSettings, ServerPairing } from '../components/NotificationSettings';
 import { sendApiKeyToServer } from '../server';
+import type { Tab } from '../App';
+import { Icon } from '../components/Icons';
 
-export function Settings() {
+let advancedOpen = false; // resta aperto tornando da Biblioteca o Studio
+
+export function Settings({ go }: { go: (t: Tab) => void }) {
   const s = useAppState();
   const [key, setKey] = useState(s.apiKey);
   const [msg, setMsg] = useState('');
+  const [backupMsg, setBackupMsg] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
 
   const download = () => {
@@ -25,47 +30,6 @@ export function Settings() {
       <header className="page-head">
         <h1>Settings</h1>
       </header>
-
-      <div className="card">
-        <h3>🔑 Anthropic API key</h3>
-        <p className="muted small">Stored only on this device. Used to talk to your coach ({MODEL}).</p>
-        <input
-          type="password"
-          autoComplete="off"
-          placeholder="sk-ant-…"
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-        />
-        <div className="row gap">
-          <button
-            type="button"
-            className="btn primary"
-            onClick={() => {
-              setState({ apiKey: key.trim() });
-              sendApiKeyToServer(key.trim()).then(
-                () => setMsg('Key saved ✓'),
-                (e) => setMsg(`Key saved on this phone, but not on the server: ${(e as Error).message}`),
-              );
-            }}
-          >
-            Save key
-          </button>
-          {s.apiKey && (
-            <button
-              type="button"
-              className="btn ghost"
-              onClick={() => {
-                setKey('');
-                setState({ apiKey: '' });
-                setMsg('Key removed');
-              }}
-            >
-              Remove
-            </button>
-          )}
-        </div>
-        {msg && <p className="small">{msg}</p>}
-      </div>
 
       <NotificationSettings />
 
@@ -152,13 +116,14 @@ export function Settings() {
               if (!f) return;
               try {
                 importData(await f.text());
-                setMsg('Backup restored ✓');
+                setBackupMsg('Backup restored ✓');
               } catch (err) {
-                setMsg(`Import failed: ${(err as Error).message}`);
+                setBackupMsg(`Import failed: ${(err as Error).message}`);
               }
             }}
           />
         </div>
+        {backupMsg && <p className="small">{backupMsg}</p>}
       </div>
 
       <div className="card">
@@ -173,6 +138,85 @@ export function Settings() {
           Reset everything
         </button>
       </div>
+
+      <details
+        className="card advanced"
+        open={advancedOpen}
+        onToggle={(e) => {
+          advancedOpen = (e.currentTarget as HTMLDetailsElement).open;
+        }}
+      >
+        <summary>
+          <h3>Avanzate</h3>
+          <span className="muted small">Collegamento, chiavi e strumenti per lo sviluppo</span>
+        </summary>
+        <div className="card">
+          <h3>🔑 Anthropic API key</h3>
+          <p className="muted small">Salvata su questo telefono e sul tuo server. Serve al coach ({MODEL}).</p>
+          <details>
+            <summary className="small">Come ottenerla</summary>
+            <ol className="small">
+              <li>console.anthropic.com → accedi → Billing (aggiungi qualche dollaro di credito).</li>
+              <li>API Keys → Create key → copiala e incollala qui.</li>
+            </ol>
+          </details>
+          <input
+            type="password"
+            autoComplete="off"
+            placeholder="sk-ant-…"
+            value={key}
+            onChange={(e) => setKey(e.target.value)}
+          />
+          <div className="row gap">
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => {
+                setState({ apiKey: key.trim() });
+                sendApiKeyToServer(key.trim()).then(
+                  () => setMsg('Key saved ✓'),
+                  (e) => setMsg(`Key saved on this phone, but not on the server: ${(e as Error).message}`),
+                );
+              }}
+            >
+              Save key
+            </button>
+            {s.apiKey && (
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setKey('');
+                  setState({ apiKey: '' });
+                  setMsg('Key removed');
+                }}
+              >
+                Remove
+              </button>
+            )}
+          </div>
+          {msg && <p className="small">{msg}</p>}
+        </div>
+
+        <ServerPairing />
+
+        <div className="card nav-rows">
+          <button type="button" className="nav-row" onClick={() => go('library')}>
+            <span>
+              <b>Biblioteca</b>
+              <span className="muted small">Cosa ha imparato il coach dai trainer</span>
+            </span>
+            <Icon name="chevronRight" size={20} />
+          </button>
+          <button type="button" className="nav-row" onClick={() => go('studio')}>
+            <span>
+              <b>Studio video</b>
+              <span className="muted small">I video degli esercizi</span>
+            </span>
+            <Icon name="chevronRight" size={20} />
+          </button>
+        </div>
+      </details>
     </div>
   );
 }

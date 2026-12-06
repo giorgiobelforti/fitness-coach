@@ -19,9 +19,61 @@ function newReminder(): Reminder {
   };
 }
 
+/** Collegamento al server del coach (Impostazioni › Avanzate): codice di abbinamento. */
+export function ServerPairing() {
+  useAppState(); // si aggiorna quando cambia lo stato del collegamento
+  const [code, setCode] = useState('');
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  if (!serverConfigured()) {
+    return (
+      <div className="card">
+        <h3>Server del coach</h3>
+        <p className="muted small">Il server del coach non è configurato in questa versione dell’app.</p>
+      </div>
+    );
+  }
+  if (serverReady()) {
+    return (
+      <div className="card">
+        <h3>Server del coach</h3>
+        <p className="small">
+          <span className="ok">● Collegato</span> · il coach risponde anche a schermo bloccato.
+        </p>
+      </div>
+    );
+  }
+  const pair = async () => {
+    setBusy(true);
+    setMsg('');
+    try {
+      await pairServer(code);
+      setMsg('Collegato ✓');
+    } catch (e) {
+      setMsg(`⚠️ ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="card">
+      <h3>Server del coach</h3>
+      <p className="muted small">
+        Incolla il codice server per collegare questo iPhone: il coach continuerà a rispondere anche a schermo bloccato e potrai ricevere
+        promemoria. La tua API key verrà salvata sul tuo server.
+      </p>
+      <input placeholder="Codice server" autoComplete="off" autoCapitalize="off" value={code} onChange={(e) => setCode(e.target.value)} />
+      <button type="button" className="btn primary" disabled={!code.trim() || busy} onClick={() => void pair()}>
+        Collega
+      </button>
+      {msg && <p className="small">{msg}</p>}
+    </div>
+  );
+}
+
 export function NotificationSettings() {
   const s = useAppState();
-  const [code, setCode] = useState('');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -43,14 +95,7 @@ export function NotificationSettings() {
   const setRem = (id: string, p: Partial<Reminder>) =>
     setState((st) => ({ reminders: st.reminders.map((r) => (r.id === id ? { ...r, ...p } : r)), remindersUpdatedAt: Date.now() }));
 
-  if (!serverConfigured()) {
-    return (
-      <div className="card">
-        <h3>🔔 Notifiche</h3>
-        <p className="muted small">Il server del coach non è configurato in questa versione dell’app.</p>
-      </div>
-    );
-  }
+  if (!serverConfigured()) return null;
 
   const p = s.notifPrefs;
   const timed = (key: 'workout' | 'checkIn' | 'mobility', label: string, hint: string) => (
@@ -71,22 +116,11 @@ export function NotificationSettings() {
       <div className="card">
         <h3>🔔 Notifiche</h3>
         {!serverReady() ? (
-          <>
-            <p className="muted small">
-              Incolla il codice server per collegare questo iPhone: il coach continuerà a rispondere anche a schermo bloccato e potrai
-              ricevere promemoria. La tua API key verrà salvata sul tuo server.
-            </p>
-            <input placeholder="Codice server" autoComplete="off" autoCapitalize="off" value={code} onChange={(e) => setCode(e.target.value)} />
-            <button type="button" className="btn primary" disabled={!code.trim() || busy} onClick={() => run(() => pairServer(code), 'Collegato ✓')}>
-              Collega
-            </button>
-          </>
+          <p className="muted small">I promemoria e le notifiche del coach si attivano quando il coach è collegato (Impostazioni › Avanzate).</p>
         ) : (
           <>
             <p className="small">
-              <span className="ok">● Server collegato</span>
-              {' · '}
-              {s.pushEnabled ? 'notifiche attive su questo iPhone' : 'notifiche non ancora attive'}
+              {s.pushEnabled ? <span className="ok">● Attive su questo iPhone</span> : 'Non ancora attive su questo iPhone'}
             </p>
             {!isStandalone() && (
               <p className="muted small">Per le notifiche apri l’app dall’icona nella schermata Home (iOS 16.4+).</p>
