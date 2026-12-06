@@ -49,6 +49,7 @@ import {
   IMAGE_MODEL,
   VIDEO_MODEL,
   b64Mime,
+  frameFeedback,
   dataUrlToImg,
   findOutput,
   frameAPrompt,
@@ -916,8 +917,8 @@ export class Library {
     if (!keys.geminiKey) return [];
     // prova automatica con lo squat (atleta inventato finché non ci sono le foto dell'utente)
     // vg:seed-squat-2: riparte da zero (il primo deploy era stato sovrascritto prima di girare)
-    if (!(await this.storage.get('vg:seed-squat-2'))) {
-      await this.storage.put('vg:seed-squat-2', now);
+    if (!(await this.storage.get('vg:seed-squat-3'))) {
+      await this.storage.put('vg:seed-squat-3', now);
       this.startVideoJob(SQUAT_SPEC, now);
     }
     const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
@@ -936,7 +937,7 @@ export class Library {
           const r = await interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
-            input: [...photos.map(imgContent), { type: 'text', text: frameAPrompt(spec, job.feedback, photos.length > 0) }],
+            input: [...photos.map(imgContent), { type: 'text', text: frameAPrompt(spec, frameFeedback(job.feedback, 'a'), photos.length > 0) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');
@@ -950,7 +951,7 @@ export class Library {
             model: IMAGE_MODEL,
             stream: false,
             ...(job.frame_a_id ? { previous_interaction_id: job.frame_a_id } : {}),
-            input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, job.feedback) }],
+            input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, frameFeedback(job.feedback, 'b')) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');
@@ -963,13 +964,13 @@ export class Library {
           if (!this.photoCount() && job.frame_b !== job.frame_a) dumpBlob(`${spec.id}-B-${job.frame_tries}.png`, job.frame_b!);
           const qc = await this.qcImages(keys, [...this.photos(), { mime: b64Mime(job.frame_a!), data: job.frame_a! }, { mime: b64Mime(job.frame_b!), data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
           const tries = job.frame_tries + 1;
-          if (qcPass(qc) || tries >= 3) {
+          if (qcPass(qc) || tries >= 5) {
             this.updJob(spec.id, { stage: 'video', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: '', cost: job.cost + COST.check }, now);
-            return [`${tag}: fotogrammi ${qcPass(qc) ? 'approvati' : 'accettati dopo 3 tentativi'} (${qcScore(qc).toFixed(2)})`];
+            return [`${tag}: fotogrammi ${qcPass(qc) ? 'approvati' : 'accettati dopo 5 tentativi'} (${qcScore(qc).toFixed(2)})`];
           }
           // si rifà solo il fotogramma sbagliato (B parte da A, quindi se A è sbagliato si rifanno entrambi)
           const redoB = qc.redo === 'B' && spec.phases.length > 1;
-          this.updJob(spec.id, { stage: redoB ? 'frame_b' : 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
+          this.updJob(spec.id, { stage: redoB ? 'frame_b' : 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: JSON.stringify({ a: qc.issuesA?.join('; ') ?? '', b: qc.issuesB?.join('; ') ?? '' }), cost: job.cost + COST.check }, now);
           return [`${tag}: fotogrammi da rifare (${qcScore(qc).toFixed(2)}, rifaccio ${redoB ? 'B' : 'A e B'}) ${JSON.stringify(qc)}`];
         }
         case 'video': {
