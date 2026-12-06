@@ -40,6 +40,7 @@ import {
   type StoredTip,
   type Tip,
   type VideoInfo,
+  titleMatch,
 } from './library';
 import { DEFAULT_SOURCES } from './creators';
 
@@ -144,6 +145,8 @@ export class Library {
     this.sql.exec('CREATE TABLE IF NOT EXISTS lib_research (ex_key TEXT PRIMARY KEY, name TEXT NOT NULL, requested_at INTEGER NOT NULL, done_at INTEGER, result TEXT)');
     // prova richiesta dall'utente (dic 2026): la scheda completa dello squat con bilanciere
     this.sql.exec(`INSERT OR IGNORE INTO lib_research (ex_key, name, requested_at) VALUES ('back squat', 'Back squat', 0)`);
+    // la prima scheda dello squat aveva preso anche un video di "Spanish squat": si rifà senza (idempotente)
+    this.sql.exec(`UPDATE lib_sheets SET stale = 1 WHERE ex_key = 'back squat' AND data LIKE '%Spanish Squats%'`);
     try {
       this.sql.exec('ALTER TABLE lib_items ADD COLUMN media TEXT');
     } catch {
@@ -653,7 +656,13 @@ export class Library {
   private async buildNextSheet(keys: LibraryKeys, now: number): Promise<string[]> {
     const row = this.sql.exec<{ ex_key: string }>('SELECT ex_key FROM lib_sheets WHERE stale = 1 LIMIT 1').toArray()[0];
     if (!row) return [];
-    const entries = this.techniques(row.ex_key);
+    let entries = this.techniques(row.ex_key);
+    // ricerca mirata: via i video su un'altra variante (es. "Spanish squat" per il back squat)
+    const target = this.sql.exec<{ name: string }>('SELECT name FROM lib_research WHERE ex_key = ?', row.ex_key).toArray()[0]?.name;
+    if (target) {
+      const ok = entries.filter((e) => !e.src.title || titleMatch(e.src.title, target) > 0);
+      if (ok.length) entries = ok;
+    }
     if (!entries.length) {
       this.sql.exec('DELETE FROM lib_sheets WHERE ex_key = ?', row.ex_key);
       return [];
