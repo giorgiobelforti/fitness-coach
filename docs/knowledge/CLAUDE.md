@@ -16,7 +16,7 @@ Questo file è lo **schema**: lo leggono tutte le sessioni e gli agenti che lavo
 ### `raw/`
 - `raw/divisione-social/`: dossier dei ricercatori sui social (`01-…` → `65-…`), recensioni, changelog storico.
 - `raw/ricerche-2026-12/`: ricerche del 3–4 dicembre 2026 (YouTube, Instagram/TikTok, nutrizione, video esercizi, Claude e costi) e il vecchio README.
-- **Nuove fonti:** `raw/<area>/<AAAA-MM-GG>-<argomento>.md`. Le aree sono `divisione-social`, `youtube`, `nutrizione`, `allenamento`, `app`, `ricerche-AAAA-MM`. Va bene anche un file per ogni ondata settimanale.
+- **Nuove fonti:** `raw/<area>/<AAAA-MM-GG>-<argomento>.md`. Le aree sono `divisione-social`, `video-ai`, `youtube`, `nutrizione`, `allenamento`, `app`, `ricerche-AAAA-MM`. Va bene anche un file per ogni ondata settimanale.
 - Ogni fonte riporta in cima data, autore (agente o utente) e metodo. I dati non verificati sono marcati **[NV]**, quelli verificati **[V]**.
 
 ### `wiki/`

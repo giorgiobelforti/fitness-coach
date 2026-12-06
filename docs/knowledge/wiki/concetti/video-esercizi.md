@@ -1,11 +1,13 @@
 ---
 tipo: concetto
 aggiornato: 2026-12-06
-fonti: [raw/ricerche-2026-12/video-esercizi.md, raw/divisione-social/59-qualita-consigli-griglia.md, raw/divisione-social/62-via-del-consenso.md]
+fonti: [raw/video-ai/2026-12-06-google-omni-veo-api.md, raw/video-ai/2026-12-06-motion-transfer.md, raw/ricerche-2026-12/video-esercizi.md, raw/divisione-social/59-qualita-consigli-griglia.md, raw/divisione-social/62-via-del-consenso.md]
 stato: da-verificare
 ---
 
 # Video degli esercizi con l'utente
+
+> **Aggiornamento del 2026-12-06:** la strategia attuale è in [Strategia video AI](../analisi/strategia-video-ai.md). Piano A: fotogrammi chiave con Nano Banana 2.1, poi animazione con `gemini-omni-1.2-flash`, poi controllo automatico. Pilota sul back squat. Veo preview è chiuso nell'API Gemini dal 22/10/2026. Omni non accetta video caricati in SEE e nel Regno Unito. Il motion transfer (Kling o Wan su fal) è il piano B. Le righe qui sotto su Wan come prima scelta e sul piano "griglia 2×2" sono superate.
 
 ## In breve
 - Obiettivo: per ogni esercizio, una scheda con il video dell'utente che fa il movimento bene, gli errori comuni e i consigli dei trainer. La persona nei video è l'utente. I video restano privati, mai nel repo pubblico.
@@ -41,6 +43,7 @@ stato: da-verificare
 - **Privacy.** I video e le foto dell'utente restano privati (Cloudflare R2 o IndexedDB), mai nel repo pubblico.
 
 ## Contraddizioni e dubbi
+- **Superato il 2026-12-06:** "Veo 3.1 non accetta un video come guida". Oggi Veo non c'è più nell'API Gemini. Il successore Omni accetterebbe video di riferimento, ma non dall'UE ([fonte](../fonti/video-ai-google-omni-veo.md)).
 - **Scelta della ricerca contro lo stato dell'app.** La ricerca consiglia Wan-Animate con clip di riferimento. L'app ora incorpora la dimostrazione del trainer e usa immagini generate. Non è chiaro se il trasferimento di movimento resti nel piano: va deciso in modo esplicito.
 - **Prezzi da snippet.** La ricerca cita Wan-Animate come consigliato, ma i prezzi vengono da snippet: fal.ai non era raggiungibile. Da ricontrollare.
 - **Feedback inventati.** Lo studio FormCoach mostra che il feedback di Gemini a volte è inventato. Gemini da solo non basta per il controllo qualità.
@@ -52,6 +55,6 @@ stato: da-verificare
 ## Collegamenti
 - Pagine wiki: [Gemini](../entita/gemini.md), [YouTube](../entita/youtube.md), [Workers AI](../entita/workers-ai.md), [Cloudflare Media Transformations](../entita/cloudflare-media-transformations.md), [Yt-dlp](../entita/yt-dlp.md)
 - Concetti: [Termini e rischi legali](termini-e-rischi-legali.md), [Via del consenso](via-del-consenso.md), [Qualità dei consigli](qualita-dei-consigli.md), [Blocco IP datacenter](blocco-ip-datacenter.md)
-- Analisi e operativi: [Costi](../costi.md), [Roadmap](../roadmap.md), [Strategia social](../analisi/strategia-social.md)
+- Analisi e operativi: [Strategia video AI](../analisi/strategia-video-ai.md), [Costi](../costi.md), [Roadmap](../roadmap.md), [Strategia social](../analisi/strategia-social.md)
 - Pagine fonte: [video-esercizi](../fonti/video-esercizi.md), [59](../fonti/59-qualita-consigli-griglia.md), [62](../fonti/62-via-del-consenso.md)
 - Grezze: [video-esercizi.md](../../raw/ricerche-2026-12/video-esercizi.md)

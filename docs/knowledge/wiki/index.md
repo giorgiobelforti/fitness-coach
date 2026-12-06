@@ -20,7 +20,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Panoramica](panoramica.md) | Lo stato delle cose in una pagina. Dettagli nelle pagine collegate; elenco completo in index.md. | attuale |
 | [Roadmap – 2026-12-03](roadmap.md) | 1. Worker: tabella fonti (creator seguiti) + coda contenuti + archivio consigli distillati (D1 o SQLite del Durable Object). | attuale |
 
-## Analisi e decisioni (5)
+## Analisi e decisioni (6)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
@@ -29,6 +29,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Piano di test per l'utente (aggiornato al 2026-12-06)](analisi/piano-test-utente.md) | La Fase 1 ha un passo già chiuso (Gemini) e due aperti (token Apify, permessi per le prove dal vivo). | attuale |
 | [Proposte di modifica all'app (Worker)](analisi/proposte-app.md) | Il Worker oggi fa già: Apify con tetto per run (`maxTotalChargeUsd`, 0,5 $ in `libraryStore.ts`), Gemini con modello scelto da `chooseFlashModel`… | attuale |
 | [Strategia social – AI × Instagram/TikTok (ex brief del capo divisione, v5)](analisi/strategia-social.md) | Aggiornato il **2026-12-04**, v2. Lavoro svolto: | attuale |
+| [Strategia video AI: l'utente che esegue ogni esercizio (2026-12-06)](analisi/strategia-video-ai.md) | Obiettivo: per ognuno dei 77 esercizi di `NANO_SPECS`, un video di 4–8 s in cui l'utente fa **una** ripetizione perfetta, riprodotto in loop. Tutto… | attuale |
 
 ## Entità (strumenti, servizi, piattaforme) (26)
 
@@ -85,7 +86,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [La via del consenso: chiedere ai creator il permesso](concetti/via-del-consenso.md) | Chiedere per iscritto un permesso limitato è l'unico modo per avere un "sì" chiaro. **Il silenzio non è un sì**: i video di chi dice no o non risponde non… | da-verificare |
 | [Video degli esercizi con l'utente](concetti/video-esercizi.md) | Obiettivo: per ogni esercizio, una scheda con il video dell'utente che fa il movimento bene, gli errori comuni e i consigli dei trainer. La persona nei… | da-verificare |
 
-## Fonti (una pagina per fonte grezza) (74)
+## Fonti (una pagina per fonte grezza) (79)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
@@ -161,5 +162,10 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Indice dei dossier della Divisione Social (2026-12-04)](fonti/indice-dossier-2026-12-04.md) | Mappa di tutti i dossier della Divisione Social: brief, dossier 01–65 (con 21a e 21b), watchlist e changelog. | attuale |
 | [Nutrizione, spesa e Apple Health (ricerca del 2026-12-03)](fonti/nutrizione-spesa.md) | Waitrose blocca gli IP dei datacenter: dal Worker aspettarsi 403. Opzioni: script sul PC di casa, attore Apify, Claude in Chrome. | attuale |
 | [Instagram e TikTok per la conoscenza del coach (ricerca del 2026-12-03)](fonti/social-instagram-tiktok.md) | Classifica delle vie: 1) Comando Rapido iOS + Apify (credito gratuito) + Whisper su Workers AI, circa 0 $ al mese; 2) Supadata; 3) ScrapeCreators; 4)… | attuale |
+| [Controllo qualità automatico dei video (2026-12-06)](fonti/video-ai-controllo-qualita.md) | I modelli visione-linguaggio trovano circa metà degli errori di tecnica (FormCoach, accuratezza 58,2 per il migliore) [NV]. Tendono a descrivere la forma… | attuale |
+| [Video con l'API Gemini: Veo chiuso, Gemini Omni Flash (2026-12-06)](fonti/video-ai-google-omni-veo.md) | Veo 3.1 preview è chiuso nell'API Gemini dal 22/10/2026 [NV]. Nell'elenco ufficiale dei modelli (gemini-skills, 3/12/2026) c'è solo `gemini-omni-1.2-flash`… | attuale |
+| [Motion transfer: Kling, Wan, Runway, Viggle, Omni (2026-12-06)](fonti/video-ai-motion-transfer.md) | Kling v3 Motion Control su fal: 0,126 $/s Standard, 0,168 $/s Pro [NV]. Kling 2.6 Standard: 0,07 $/s [NV]. È il migliore sul corpo intero secondo le… | attuale |
+| [Immagini con Nano Banana 2.1 via API (2026-12-06)](fonti/video-ai-nano-banana.md) | Modello: `gemini-nano-banana-2.1` [V]. Alternative: `gemini-3-pro-image` e `gemini-3.1-flash-lite-image`. `gemini-3.1-flash-image` è chiuso dal 29/10/2026 [V]. | attuale |
+| [Pilota back squat: clip di riferimento e prompting (2026-12-06)](fonti/video-ai-pilota-squat.md) | Clip proposto: Squat University, Po9CDtfcLJI, 2:30–2:36. Non visto: YouTube non è raggiungibile da qui. È **low-bar e laterale**, mentre la scheda chiede… | attuale |
 | [Video degli esercizi con l'utente (ricerca del 2026-12-03)](fonti/video-esercizi.md) | Obiettivo: per ogni esercizio, una scheda con il video dell'utente che esegue il movimento bene, gli errori comuni e i consigli dei trainer. I video restano… | attuale |
 | [YouTube: come far leggere i video al coach (ricerca del 2026-12-03)](fonti/youtube.md) | Scelta migliore: Gemini con l'URL YouTube pubblico. Google scarica il video, quindi il blocco degli IP datacenter non conta. Una chiamata dà trascrizione e… | attuale |

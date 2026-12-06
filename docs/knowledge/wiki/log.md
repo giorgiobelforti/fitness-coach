@@ -64,3 +64,15 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 
 ## [2026-12-06] decisione | Note di passaggio della Divisione Social
 - Scritte in [handoff-divisione-social](handoff-divisione-social.md); voce corrispondente in `docs/HANDOFF.md` (sezione Sub-chats).
+
+## [2026-12-06] ingest | Video AI: 5 fonti in raw/video-ai/ (Omni/Veo, Nano Banana, motion transfer, controllo qualità, pilota squat)
+- Veo 3.1 preview chiuso nell'API Gemini il 22/10/2026 [NV]. L'elenco ufficiale dei modelli (gemini-skills, 3/12/2026) ha solo `gemini-omni-1.2-flash` per il video [V].
+- Omni non accetta video caricati in SEE, Svizzera e Regno Unito [V]: niente motion transfer con Google per l'utente.
+- Parametri esatti di Interactions API, Nano Banana 2.1 e Decisions API letti nei repo ufficiali `google-gemini/gemini-skills` e `gemini-api-cli`.
+- Ricerca fatta direttamente dall'esperto video: la sessione non poteva lanciare sotto-agenti `ricercatore-social`.
+- Da questo container non sono raggiungibili ai.google.dev, aistudio.google.com, fal.ai, replicate.com e YouTube.
+
+## [2026-12-06] decisione | Strategia video AI: piano A = fotogrammi chiave (Nano Banana 2.1) + Gemini Omni 1.2 Flash + controllo automatico
+- Pagina [analisi/strategia-video-ai.md](analisi/strategia-video-ai.md). Pilota sul solo back squat (< 2 $), poi gli altri 76 dopo l'ok dell'utente (≈ 35–50 $).
+- Piano B: Kling v3 Motion Control su fal con un clip con diritti, high-bar e a 45°. Il clip Squat University proposto (low-bar, laterale) non corrisponde alla scheda.
+- Per l'implementazione serve il permesso dell'utente a modificare il Worker (tabella `video_jobs`, endpoint per le foto).

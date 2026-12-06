@@ -59,3 +59,4 @@ stato: da-verificare
 - Analisi e operativi: [strategia-social](../analisi/strategia-social.md), [costi](../costi.md), [log](../log.md)
 - Fonti: [05](../fonti/05-trascrizione-video.md), [31](../fonti/31-youtube-accesso-gratuito.md), [47](../fonti/47-alternative-gemini-video.md), [57](../fonti/57-workers-ai-termini-limiti.md), [58](../fonti/58-gemini-a-pagamento-guida.md), [63](../fonti/63-revisione-brief-v4.md), [64](../fonti/64-verifica-brief-v5.md)
 - Grezzi: [raw/divisione-social/05-trascrizione-video.md](../../raw/divisione-social/05-trascrizione-video.md), [raw/divisione-social/58-gemini-a-pagamento-guida.md](../../raw/divisione-social/58-gemini-a-pagamento-guida.md)
+- Video e immagini generati (Omni Flash, Nano Banana 2.1, Decisions API): [Strategia video AI](../analisi/strategia-video-ai.md), [fonte Omni/Veo](../fonti/video-ai-google-omni-veo.md)

@@ -15,8 +15,9 @@ stato: attuale
 | YouTube Data API (proposto) | nuovi video dei canali | 0 |
 | Apify Free (proposto) | reel Instagram, TikTok | 0 (5 $/mese di credito) |
 | Workers AI Whisper (proposto) | trascrizione audio | 0 fino a ~214 min/giorno |
-| fal.ai Wan-Animate (proposto) | video esercizi con l'utente | 0,04–0,08 $/s; ~75–150 $ una tantum per ~80 esercizi |
-| Kling 3.0 Motion Control (riserva) | video con attrezzi difficili | 0,126 $/s |
+| **Gemini API: Nano Banana 2.1 + Omni 1.2 Flash (piano A, 2026-12-06)** | video esercizi con l'utente | pilota back squat < 2 $; 77 esercizi ≈ 35–50 $ una tantum |
+| fal.ai Wan-Animate (riserva) | video esercizi con l'utente | 0,04–0,08 $/s [NV] |
+| Kling v3 Motion Control su fal (piano B) | esercizi dove il piano A sbaglia | 0,126 $/s Standard [NV]; serve chiave `FAL_KEY` prepagata |
 | Cloudflare R2 (proposto) | video privati | 0 fino a 10 GB |
 
 - **Apify** (Instagram/TikTok): piano Free con 5 $/mese di credito, senza carta. Uso stimato ≈ 1,5 $/mese (vedi social-instagram-tiktok.md). Tetto per run: `maxTotalChargeUsd=0.5`.
@@ -37,7 +38,27 @@ stato: attuale
   - **Cloudflare Media Transformations:** 5.000 operazioni gratis al mese, ma serve un dominio su Cloudflare (≈10 €/anno [NV]).
 - **Gemini API a pagamento** (attivata dall'utente il 2026-12-06): il free tier di `gemini-3.8-flash` ha un limite di **20 richieste/giorno** (errore 429 `generate_content_free_tier_requests`). Il tetto del Worker resta `dailyCap` 40 video/giorno. Stima ≈ 2–3 $/mese (vedi divisione-social/05). La fatturazione risolve anche la clausola "solo Paid Services" per gli utenti SEE/UK.
 
-## Video AI degli esercizi (dicembre 2026, fonti di terze parti da verificare su ai.google.dev/pricing)
+## Video AI degli esercizi: aggiornamento del 2026-12-06 (sostituisce la sezione sotto)
+Dettagli in [Strategia video AI](analisi/strategia-video-ai.md).
+
+| Voce | Prezzo | Stato |
+|---|---|---|
+| `gemini-omni-1.2-flash` | 0,07 $/s a 720p (6 s = 0,42 $); 360p ≈ 0,023; 1080p ≈ 0,104; 4K ≈ 0,209 $/s | [NV] blog ufficiale e terze parti; nessun livello gratuito |
+| `gemini-nano-banana-2.1` | ≈ 0,034 $ (1K), 0,050 $ (2K), 0,113 $ (4K) per immagine; Batch −50% | [NV] |
+| `gemini-decision-1` (controllo qualità) | non trovato; stimato pochi centesimi per esercizio | [NV] |
+| Kling v3 Motion Control (fal) | 0,126 $/s Standard, 0,168 $/s Pro | [NV] |
+| Wan 2.2 Animate (fal) | 0,04–0,08 $/s | [NV] |
+| Runway Act-Two | 0,05 $/s | [NV] |
+| Veo 3.1 GA (Vertex) | ≈ 0,40 $/s | [NV]; Veo preview chiuso nell'API Gemini il 22/10/2026 |
+
+Stima con il piano A:
+- per esercizio: in movimento ≈ 0,75 $ con i rifacimenti; posa statica ≈ 0,40 $;
+- **77 esercizi (49 in movimento, 28 statici): ≈ 35–50 $**;
+- **pilota sul back squat: < 2 $**.
+
+Tetti proposti: 5 $ per il pilota, 60 $ in totale, 5 $ al giorno.
+
+## Video AI degli esercizi (dicembre 2026, SUPERATO: Veo non è più nell'API Gemini)
 - Veo 3.1 via API Gemini: ~0,40 $/s; Fast ~0,10–0,12 $/s; Lite ~0,05–0,08 $/s (720p–1080p). Un clip da 8 s Lite ≈ 0,40–0,65 $; 77 esercizi ≈ 30–50 $ senza rigenerazioni.
 - Gemini app: niente video sul piano gratuito; abbonamenti Google AI 2–5 video/giorno.
 - Google Flow: segnalati ~50 crediti/giorno gratuiti senza abbonamento.
