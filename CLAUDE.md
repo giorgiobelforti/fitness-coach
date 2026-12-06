@@ -24,3 +24,8 @@ L'utente parla italiano: rispondigli in italiano.
 - Per qualsiasi domanda o decisione su Instagram/TikTok usa l'agente **`capo-divisione-social`** (`.claude/agents/`). Lui delega la ricerca ai **`ricercatore-social`** (Haiku, economici).
 - Base di conoscenza: parti da `docs/knowledge/wiki/analisi/strategia-social.md`. I dossier dei ricercatori sono fonti grezze in `docs/knowledge/raw/divisione-social/`; le novità vanno nel registro `wiki/log.md`; le fonti da monitorare sono in `wiki/fonti-da-monitorare.md`.
 - Ogni settimana una sessione programmata aggiorna i dossier.
+
+## Esperto video AI
+- Per generare immagini/video degli esercizi (Veo, Flow, Nano Banana, Kling, motion transfer…) usa l'agente **`esperto-video-ai`** (`.claude/agents/`), che delega la ricerca ai `ricercatore-social` (Haiku).
+- Obiettivo: video automatici dell'utente che esegue ogni esercizio con tecnica perfetta, senza copia-incolla da parte sua.
+- Conoscenza: `docs/knowledge/raw/video-ai/` (fonti) e `docs/knowledge/wiki/analisi/strategia-video-ai.md` (sintesi).
