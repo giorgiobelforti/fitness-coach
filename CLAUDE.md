@@ -14,6 +14,9 @@ L'utente parla italiano: rispondigli in italiano.
 5. La base esistente va bene, ma va migliorata: proponi miglioramenti concreti.
 
 ## Regole pratiche
+- **Pensa da azienda:** l'app sarà dei clienti. Le chiavi dei servizi (Apify, Gemini, YouTube…) sono dell'azienda e stanno solo nei segreti del Worker; il cliente non inserisce mai chiavi.
+- **Segreti:** mai chiedere all'utente di incollarli in chat e mai scriverli in file, nemmeno in repo privati. Si inseriscono dalla dashboard Cloudflare (Worker → Settings → Variables and Secrets) o con `wrangler secret put`.
+- **Prima di ogni `wrangler deploy`:** più sessioni pubblicano lo stesso Worker. Fai `git fetch` dei rami `claude/*` attivi e unisci quelli già pubblicati, altrimenti cancelli il lavoro degli altri.
 - **Il repo è pubblico.** Niente segreti, niente dati personali (peso, salute, nomi), niente trascrizioni integrali di contenuti protetti. Le conoscenze estratte dai creator e i dati dell'utente stanno sul server (Cloudflare) o sul telefono, non qui.
 - Commit: autore `giorgiobelforti <363134694+giorgiobelforti@users.noreply.github.com>`, committer `Claude <noreply@anthropic.com>` (richiesto dal controllo dei commit).
 - Deploy del Worker: Cloudflare a volte risponde "code 971" (troppe richieste): aspettare 2-3 minuti e riprovare.
