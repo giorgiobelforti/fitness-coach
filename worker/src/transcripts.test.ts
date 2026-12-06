@@ -79,3 +79,11 @@ describe('playlist page fallback', () => {
     expect(extractJsonAfter('nothing', 'var ytInitialData =')).toBeNull();
   });
 });
+
+describe('dupKey', () => {
+  it('matches the same video across platforms', async () => {
+    const { dupKey } = await import('./transcripts');
+    expect(dupKey('Caffè appena sveglio e cortisolo: il mito ☕️ #nutrizione #cortisolo')).toBe(dupKey('Caffè appena sveglio e cortisolo: il mito'));
+    expect(dupKey('🔥')).toBe('');
+  });
+});

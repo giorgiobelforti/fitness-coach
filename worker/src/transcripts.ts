@@ -180,3 +180,16 @@ export function parsePlaylistData(data: unknown): PlaylistPage {
   walk(data);
   return { videos, continuation };
 }
+
+/** Chiave per riconoscere lo stesso video pubblicato come reel e come Short (titolo normalizzato). */
+export function dupKey(title: string): string {
+  return title
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/#\S+/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .slice(0, 50)
+    .trim();
+}
