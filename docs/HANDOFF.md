@@ -69,7 +69,7 @@ CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8
 - The coach gets a `search_library` tool, added server-side in `withLibrary`, which returns the exercise sheet plus matching tips.
 - App: `src/views/Library.tsx`, `src/exercises/ExerciseSheet.tsx` (sheet, demo clip, mistakes box, Nano Banana frames maker and player), `src/exercises/myFrames.ts` (user images: server plus IndexedDB).
 - Local testing: `GEMINI_BASE_URL`, `YOUTUBE_BASE_URL` and `ANTHROPIC_BASE_URL` in `.dev.vars` point to a mock.
-- Knowledge and decisions: `docs/knowledge/`.
+- Knowledge and decisions: `docs/knowledge/` (LLM Wiki: start from `docs/knowledge/wiki/index.md`; rules in `docs/knowledge/CLAUDE.md`).
 
 ## Known limitations / open items
 - Waitrose pack sizes are approximate (see above). There is no price or basket total yet.

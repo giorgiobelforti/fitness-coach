@@ -1,4 +1,4 @@
-// Creator scelti per la Biblioteca (ricerca del 2026-12-03, vedi docs/knowledge/creator.md).
+// Creator scelti per la Biblioteca (ricerca del 2026-12-03, vedi docs/knowledge/wiki/creator.md).
 // Gli ID dei canali sono stati trovati su siti di statistiche: con una chiave YouTube Data API
 // il Worker li riverifica dall'handle al primo controllo.
 import type { Source } from './library';

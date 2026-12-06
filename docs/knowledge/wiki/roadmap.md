@@ -1,3 +1,9 @@
+---
+tipo: operativo
+aggiornato: 2026-12-06
+fonti: []
+stato: attuale
+---
 # Roadmap – 2026-12-03
 
 ## Priorità 1: contenuti dei creator → coach ("Biblioteca")

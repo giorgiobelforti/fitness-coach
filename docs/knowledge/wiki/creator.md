@@ -1,3 +1,9 @@
+---
+tipo: operativo
+aggiornato: 2026-12-06
+fonti: []
+stato: attuale
+---
 # Creator scelti per la Biblioteca – 2026-12-03
 
 Criteri: basati sulle evidenze, credenziali vere (PhD, fisioterapista/DPT, dietista RD, nutrizionista), attivi nel 2025-26, tanti contenuti pratici, niente vendita aggressiva di integratori.

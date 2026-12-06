@@ -1,3 +1,9 @@
+---
+tipo: operativo
+aggiornato: 2026-12-06
+fonti: []
+stato: attuale
+---
 # Costi mensili
 
 | Servizio | Uso | Costo atteso |

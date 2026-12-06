@@ -1,0 +1,47 @@
+---
+tipo: operativo
+aggiornato: 2026-12-06
+fonti: [raw/divisione-social/changelog-2026-12-04.md]
+stato: attuale
+---
+# Registro (log)
+
+Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato: `## [AAAA-MM-GG] tipo | titolo`, con tipo = ingest, query, lint o decisione (vedi `../CLAUDE.md`). Ultime voci: `grep "^## \[" wiki/log.md | tail -10`.
+
+## [2026-12-03] ingest | Prime ricerche: YouTube, Instagram/TikTok, nutrizione, video esercizi, Claude e costi
+- Fonti in `raw/ricerche-2026-12/`. Scelta iniziale: Gemini con URL per YouTube, Apify per Instagram/TikTok, Comando Rapido iOS per i link.
+
+## [2026-12-04] decisione | Instagram e TikTok automatici via Apify
+- Run due volte a settimana, mp4 analizzato da Gemini, tetto `maxTotalChargeUsd`. Vedi `../raw/ricerche-2026-12/social-instagram-tiktok.md`.
+
+## [2026-12-04] ingest | Divisione Social, ondata 1: dossier 01–08
+- 8 ricercatori Haiku: MCP, open source, API commerciali, API ufficiali, trascrizione, tutorial, community e rischi, scoperta e watchlist.
+
+## [2026-12-04] ingest | Divisione Social, ondate 2 e 3: verifiche e dossier 10–20
+- Verifiche in fondo ai dossier 01–08, verifica incrociata (`10`). Nuovi temi: Business Discovery, oEmbed, endpoint web, RSSHub, Cloudflare, GitHub Actions, iPhone/Mac, crediti gratuiti, strategie ibride.
+- Correzioni principali:
+  - il limite di Business Discovery è 1.000 query/ora, non 200;
+  - oEmbed non restituisce più autore né miniatura;
+  - l'art. 70-ter non prevede opt-out, il 70-quater sì.
+
+## [2026-12-04] ingest | Ondate 2-bis e 3-bis: brief v2, prove dal vivo su Workers AI
+- Whisper turbo: 46,6 neuroni/min, accetta l'mp4 diretto.
+- I termini oEmbed vietano usi diversi dalla visualizzazione front-end, quindi niente oEmbed nella pipeline.
+- Su Apify Free, a credito finito l'account si blocca: niente addebiti a sorpresa.
+
+## [2026-12-04] decisione | L'utente usa un PC Windows, non un Mac
+- Piano B riscritto per Windows. Lacuna colmata su Windsor.ai (dossier `25`).
+
+## [2026-12-04] ingest | Ondate 4–9: dossier 25–56, brief v3
+- Temi: Windsor e Make, Windows, coach YouTube, Skool, podcast, newsletter, siti ufficiali, export GDPR, browser agentici, AI native, Facebook/Threads, Rumble, archivi, Workers AI video, Media Transformations, profilo dedicato.
+- Allerta: i termini Gemini (versione del 17/10/2025) dicono "solo Paid Services" per SEE/CH/UK.
+- Prove dal vivo: Gemma 4 vision, clef-flash e clef-omni.
+
+## [2026-12-04] ingest | Ondate 10–12: dossier 57–65, brief v4 e v5
+- Termini di Workers AI, Gemini a pagamento, griglia di qualità, podcast italiani, watchlist estesa, via del consenso, due revisioni indipendenti, piano di test per l'utente.
+- Whisper su mp4 da 31 MB: OK. MeloTTS deprecato (errore 5028).
+
+## [2026-12-06] decisione | La base di conoscenza adotta il modello "LLM Wiki" di Karpathy
+- Ristrutturazione in `raw/` (fonti immutabili: i dossier 01–65 e le ricerche del 3–4 dicembre), `wiki/` (pagine compilate) e schema in `../CLAUDE.md`.
+- Il brief diventa `wiki/analisi/strategia-social.md`; la watchlist diventa `wiki/fonti-da-monitorare.md`; costi, creator e roadmap si spostano in `wiki/`.
+- Aggiornati `CLAUDE.md`, gli agenti della divisione, HANDOFF e il prompt dell'attività settimanale.

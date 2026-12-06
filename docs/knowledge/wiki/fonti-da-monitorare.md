@@ -1,3 +1,9 @@
+---
+tipo: operativo
+aggiornato: 2026-12-06
+fonti: []
+stato: attuale
+---
 # Watchlist – Divisione Social
 
 Aggiornata il 2026-12-04 (correzioni dell'ondata 2). Controllo settimanale: per ogni voce guardare solo le novità dall'ultimo controllo e annotarle in `changelog.md`. Gli URL marcati [NV] non sono stati aperti: verificarli la prima volta.

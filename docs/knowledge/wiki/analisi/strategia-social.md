@@ -1,11 +1,19 @@
-# Brief del capo divisione – AI × Instagram/TikTok (v5)
+---
+tipo: analisi
+aggiornato: 2026-12-06
+fonti: [raw/divisione-social/ (dossier 01–65)]
+stato: attuale
+---
+# Strategia social – AI × Instagram/TikTok (ex brief del capo divisione, v5)
+
+> I riferimenti a due cifre (es. `05`, `21a`) indicano i dossier: sintesi in [../fonti/](../fonti/), originali in [../../raw/divisione-social/](../../raw/divisione-social/). Dal 2026-12-06 questa pagina è la versione viva del brief: si aggiorna con ogni ingest.
 
 Aggiornato il **2026-12-04**, v2. Lavoro svolto:
 - ondate 1, 2, 2-bis, 3 e 3-bis: 39 incarichi a ricercatori Haiku;
 - una verifica incrociata indipendente;
 - prove pratiche su Cloudflare Workers AI.
 
-Dettagli nei dossier `01`–`24` di questa cartella. [V] = verificato con fonte primaria o due fonti indipendenti; [NV] = non verificato. Cosa è stato negato e cosa serve per sbloccarlo: `09-permessi-e-limiti.md`.
+Dettagli nei dossier `01`–`24` di questa cartella. [V] = verificato con fonte primaria o due fonti indipendenti; [NV] = non verificato. Cosa è stato negato e cosa serve per sbloccarlo: [`09-permessi-e-limiti.md`](../fonti/09-permessi-e-limiti.md).
 
 > **Limiti.** La rete dell'ambiente di ricerca non raggiunge Instagram, TikTok, YouTube, Apify, i siti per sviluppatori di Meta e Google, EUR-Lex e Reddit. I permessi della sessione hanno negato le prove dal vivo su Instagram e TikTok, compreso il Worker di prova. Per questo alcuni numeri restano [NV]: sono indicati. Le prove pratiche fatte (Workers AI) sono in sezione 8.
 
@@ -86,8 +94,8 @@ Le decisioni che cambiano:
 - **Attori Apify della community** (lurkapi, mu0i, zaver citati in `45`): sul piano Free probabilmente non sono utilizzabili (demo/rental). Restano gli ufficiali `apify/*`; Clockworks è pay-per-event, da verificare alla prima run.
 - **Account principale:** evitare estensioni Chrome o browser agentici sulla sessione Instagram principale dell'utente (`37`, `38`). L'amministratore della Pagina Facebook (`55`) è una decisione esplicita dell'utente.
 - **Workers AI:** non addestra sui dati (`57`), ma **dove avviene l'elaborazione in UE non è dichiarato**. Va bene per contenuti pubblici dei creator; **non mandare dati di salute personali**. Modelli ritirati da evitare: gemma-3-12b (ritirato il 30/05/2026), melotts. Inkling-2 è a pagamento.
-- **Gemini dal Worker:** errore 400 "User location is not supported" segnalato (`31`, `../youtube.md`). Riserve: chiamata dal PC Windows o Workers AI.
-- **Costi:** tutte le voci adottate o proposte sono annotate in `../costi.md` (aggiornamento 2026-12-04 sera).
+- **Gemini dal Worker:** errore 400 "User location is not supported" segnalato (`31`, [`youtube.md`](../../raw/ricerche-2026-12/youtube.md)). Riserve: chiamata dal PC Windows o Workers AI.
+- **Costi:** tutte le voci adottate o proposte sono annotate in [`costi.md`](../costi.md) (aggiornamento 2026-12-04 sera).
 - **Dati personali:** Workers AI e Gemini a pagamento servono per i **contenuti pubblici dei creator**. I dati di salute dell'utente restano dove sono oggi (telefono e Worker con il coach Claude). Non vanno mandati a Workers AI finché la sede del trattamento in UE non è chiarita, né al free tier di Gemini.
 - **Clockworks** (`clockworks/tiktok-scraper`) è di terze parti ma pay-per-event, non in affitto. Va confermato alla prima run che consumi il credito Free e non sia limitato a demo. Se è limitato, per TikTok si passa al Piano B (PC Windows).
 - **Screenshot** del flusso lato utente (`42`): se l'utente manda uno screenshot della didascalia, va letto con Gemma 4 vision su Workers AI (provato), non con il free tier di Gemini.
@@ -225,7 +233,7 @@ L'utente ha un **PC Windows** (corretto il 2026-12-04: non un Mac).
 
 ## 5. Cosa serve dall'utente
 1. **Token Apify** (priorità 1): account gratuito, nessuna carta. Senza token il canale IG/TikTok è spento.
-2. **Prove dal vivo** (dettagli in `09-permessi-e-limiti.md`), in uno di tre modi:
+2. **Prove dal vivo** (dettagli in [`09-permessi-e-limiti.md`](../fonti/09-permessi-e-limiti.md)), in uno di tre modi:
    - permesso per un **Worker di prova temporaneo** su Cloudflare, poi cancellato: è l'opzione migliore;
    - aggiungere alla rete dell'ambiente: `www.instagram.com`, `www.tiktok.com`, `www.tikwm.com`, `www.youtube.com`, `api.apify.com`, `apify.com`, `graph.facebook.com`, `developers.facebook.com`, `ai.google.dev`, `eur-lex.europa.eu`;
    - fare i test dal PC Windows.

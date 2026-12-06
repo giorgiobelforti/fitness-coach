@@ -8,8 +8,8 @@ L'utente parla italiano: rispondigli in italiano.
 
 ## Principi generali (validi sempre, dati dall'utente)
 1. **Non limitarti a ciò che sai fare.** Prima di dire "non si può", cerca online (web, GitHub, YouTube, blog) come altri usano Claude per farlo: MCP server, skill, API di terze parti, GitHub Actions, scorciatoie iOS, ecc. Usa più agenti in parallelo per studiare le alternative.
-2. **Costo il più basso possibile.** Preferisci livelli gratuiti e servizi già in uso (GitHub Pages, Cloudflare Workers free, Gemini free tier). Per ogni nuova dipendenza annota il costo in `docs/knowledge/costi.md`.
-3. **Conserva tutta la conoscenza acquisita.** Ogni ricerca, decisione, prova fallita e numero (prezzi, limiti) va scritto in `docs/knowledge/` prima di chiudere la sessione. Non ripetere ricerche già fatte: leggi prima quei file.
+2. **Costo il più basso possibile.** Preferisci livelli gratuiti e servizi già in uso (GitHub Pages, Cloudflare Workers free, Gemini free tier). Per ogni nuova dipendenza annota il costo in `docs/knowledge/wiki/costi.md`.
+3. **Conserva tutta la conoscenza acquisita.** Ogni ricerca, decisione, prova fallita e numero (prezzi, limiti) va conservato in `docs/knowledge/` con il modello **LLM Wiki di Karpathy**: le fonti grezze in `raw/` (immutabili), la wiki compilata in `wiki/`, le regole in `docs/knowledge/CLAUDE.md` (ingest, query, lint). Prima di ogni ricerca leggi `docs/knowledge/wiki/index.md`; dopo ogni ricerca fai un ingest.
 4. **Priorità: accesso ai contenuti di trainer e nutrizionisti** su YouTube, TikTok e Instagram, per far imparare il coach. L'utente è disposto a creare profili social dedicati: chiediglielo quando serve, mai usare il suo account principale.
 5. La base esistente va bene, ma va migliorata: proponi miglioramenti concreti.
 
@@ -18,9 +18,9 @@ L'utente parla italiano: rispondigli in italiano.
 - Commit: autore `giorgiobelforti <363134694+giorgiobelforti@users.noreply.github.com>`, committer `Claude <noreply@anthropic.com>` (richiesto dal controllo dei commit).
 - Deploy del Worker: Cloudflare a volte risponde "code 971" (troppe richieste): aspettare 2-3 minuti e riprovare.
 - Architettura, deploy e segreti: vedi `docs/HANDOFF.md`.
-- Indice della conoscenza: `docs/knowledge/README.md`.
+- Indice della conoscenza: `docs/knowledge/wiki/index.md`; registro: `docs/knowledge/wiki/log.md`; schema: `docs/knowledge/CLAUDE.md`.
 
 ## Divisione Social (AI × Instagram/TikTok)
 - Per qualsiasi domanda o decisione su Instagram/TikTok usa l'agente **`capo-divisione-social`** (`.claude/agents/`). Lui delega la ricerca ai **`ricercatore-social`** (Haiku, economici).
-- Base di conoscenza: `docs/knowledge/divisione-social/`. Parti sempre da `00-brief-capo-divisione.md`. Novità in `changelog.md`, fonti da monitorare in `watchlist.md`.
+- Base di conoscenza: parti da `docs/knowledge/wiki/analisi/strategia-social.md`. I dossier dei ricercatori sono fonti grezze in `docs/knowledge/raw/divisione-social/`; le novità vanno nel registro `wiki/log.md`; le fonti da monitorare sono in `wiki/fonti-da-monitorare.md`.
 - Ogni settimana una sessione programmata aggiorna i dossier.
