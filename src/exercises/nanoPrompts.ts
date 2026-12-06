@@ -1128,7 +1128,7 @@ export function videoPrompt(s: NanoSpec, avatar = ''): string {
       ? `Action: I perform exactly ONE slow, controlled, perfect repetition of the ${s.name}: about 1 s still in the start position, about 3 s down, a brief pause at the bottom, about 2 s up, then about 1 s still in the start position again, so the clip loops seamlessly.`
       : `Action: I hold the ${s.name} position perfectly still for 8 seconds, breathing calmly (only a subtle breathing movement), so the clip loops seamlessly.`,
     moving ? `Movement, phase by phase: 1) ${s.phases[0]} 2) ${s.phases[1]} 3) ${s.phases[2]} 4) ${s.phases[3]} Then back to 1.` : `Position: ${s.phases[0]}`,
-    `Technique that must be clearly visible for the whole clip: ${s.form.join('; ')}.`,
+    `Technique that must be clearly visible for the whole clip: ${s.form.join('; ').replace(/ in every panel/g, '')}.`,
     `Never show these mistakes: ${s.avoid.join('; ')}.`,
     `Equipment: ${s.gear}. Equipment behaves physically correctly: rigid bar, plates do not change size, hands never pass through objects.`,
     `Camera: locked-off tripod shot, NO camera movement, no zoom, no cuts. ${s.view}; about 3–4 m away; my whole body and all the equipment always inside the frame with a small margin.`,
