@@ -917,9 +917,24 @@ export class Library {
     if (!keys.geminiKey) return [];
     // prova automatica con lo squat (atleta inventato finché non ci sono le foto dell'utente)
     // vg:seed-squat-2: riparte da zero (il primo deploy era stato sovrascritto prima di girare)
+    if (!(await this.storage.get('vg:dump-once-1'))) {
+      await this.storage.put('vg:dump-once-1', now);
+      if (this.video('ex:back-squat')) await this.storage.put('vg:dumpq', { name: 'back-squat-video-1.mp4', key: 'ex:back-squat', next: 0 });
+    }
     if (!(await this.storage.get('vg:seed-squat-3'))) {
       await this.storage.put('vg:seed-squat-3', now);
       this.startVideoJob(SQUAT_SPEC, now);
+    }
+    // diagnostica: il video va nei log a pezzi, ~0,9 MB per giro (un giro solo con tutto il video viene scartato)
+    const dq = await this.storage.get<{ name: string; key: string; next: number }>('vg:dumpq');
+    if (dq) {
+      const v = this.video(dq.key);
+      const b64 = v ? bytesToBase64(v.buffer.slice(v.byteOffset, v.byteOffset + v.byteLength) as ArrayBuffer) : '';
+      const CH = 60_000;
+      const n = Math.ceil(b64.length / CH);
+      for (let i = dq.next; i < Math.min(n, dq.next + 15); i++) console.log(`VGDUMP ${dq.name} ${i + 1}/${n} ${b64.slice(i * CH, (i + 1) * CH)}`);
+      if (dq.next + 15 >= n) await this.storage.delete('vg:dumpq');
+      else await this.storage.put('vg:dumpq', { ...dq, next: dq.next + 15 });
     }
     const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
     if (!job) return [];
@@ -1016,7 +1031,7 @@ export class Library {
           const k = `ex:${spec.id}`;
           const PART = 1_400_000;
           for (let i = 0; i * PART < bytes.byteLength; i++) this.putVideoPart(k, i, bytes.slice(i * PART, (i + 1) * PART));
-          if (!this.photoCount()) dumpBlob(`${spec.id}-video-${job.video_tries + 1}.mp4`, bytesToBase64(bytes));
+          if (!this.photoCount()) await this.storage.put('vg:dumpq', { name: `${spec.id}-video-${job.video_tries + 1}.mp4`, key: k, next: 0 });
           this.updJob(spec.id, { stage: 'video_qc', video_tries: job.video_tries + 1, error: null }, now);
           return [`${tag}: video scaricato (${Math.round(bytes.byteLength / 1024)} KB), lo controllo`];
         }
