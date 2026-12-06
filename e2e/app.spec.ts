@@ -270,3 +270,24 @@ test('navigazione: le 5 schede della barra portano alla vista giusta', async ({ 
   void SHEET;
   void API;
 });
+
+// ---- Bug reali trovati (vedi docs/azienda/audit-qa.md): test.fixme finché non sono corretti ----------
+
+test.fixme('BUG: il riepilogo allenamento conta le serie previste, non quelle fatte, e scrive "1 minutes"', async ({ page, open }) => {
+  await open(PAIRED, 'train');
+  await page.getByRole('button', { name: '▶ Start workout' }).click();
+  for (let n = 0; n < 80 && !(await page.getByText('Workout complete').count()); n++) {
+    await page.getByRole('button', { name: 'Next ▶' }).click();
+  }
+  // nessuna serie è stata fatta: dovrebbe dire 0 serie e "1 minuto"
+  await expect(page.locator('.wo-summary .targets div').nth(2).locator('b')).toHaveText('0');
+  await expect(page.locator('.wo-summary .targets div').first().locator('span')).not.toHaveText('minutes');
+});
+
+test.fixme('BUG: l’ingranaggio ⚙️ si sovrappone ai pulsanti in alto a destra (Biblioteca, Studio)', async ({ page, open }) => {
+  await open(WITH_KEY, 'library');
+  const gear = await page.locator('.gear').boundingBox();
+  const back = await page.getByRole('button', { name: '← Coach' }).boundingBox();
+  const overlap = !!gear && !!back && gear.x < back.x + back.width && gear.x + gear.width > back.x && gear.y < back.y + back.height && gear.y + gear.height > back.y;
+  expect(overlap, 'ingranaggio e "← Coach" non devono sovrapporsi').toBe(false);
+});
