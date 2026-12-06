@@ -98,6 +98,14 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
       </div>
 
       <div className="card">
+        <h3>{t('settings.redoTitle')}</h3>
+        <p className="muted small">{t('settings.redoText')}</p>
+        <button type="button" className="btn" onClick={() => setState({ onboardingDone: false })}>
+          {t('settings.redo')}
+        </button>
+      </div>
+
+      <div className="card">
         <h3>{t('settings.backup')}</h3>
         <p className="muted small">{t('settings.backupText')}</p>
         <div className="row gap wrap">

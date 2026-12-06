@@ -84,5 +84,6 @@ test('nuovo indirizzo: codice scaduto, l’app parte comunque e lo spiega', asyn
   );
   await page.goto(`/?c=${CODE}`);
   await expect(page.getByRole('heading', { name: 'Collegamento scaduto' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Oggi', level: 1 })).toBeVisible();
+  // nessun dato su questo telefono: parte il primo avvio, con la spiegazione sopra
+  await expect(page.getByRole('button', { name: 'Iniziamo' })).toBeVisible();
 });

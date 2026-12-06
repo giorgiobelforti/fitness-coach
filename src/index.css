@@ -336,3 +336,61 @@ button.link { background: none; border: none; padding: 0; }
 .nav-row + .nav-row { border-top: 1px solid var(--line); }
 .nav-row > span { display: flex; flex-direction: column; color: var(--text); }
 .move-card { margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ---- primo avvio e "Il tuo piano" ---- */
+.ob-main { padding-bottom: calc(var(--safe-bottom) + 24px); }
+.ob { display: flex; flex-direction: column; gap: 14px; min-height: calc(100dvh - var(--safe-top) - 40px); }
+.ob-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.ob-top .back { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; color: var(--accent-ink); font-size: 17px; font-weight: 500; }
+.ob-progress { margin-top: -6px; }
+.ob-hero { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px 4px; }
+.ob-hero h1 { font-size: 30px; line-height: 1.15; }
+.ob-hero p { font-size: 17px; }
+.ob-logo { width: 64px; height: 64px; border-radius: 20px; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: linear-gradient(135deg, var(--accent), var(--accent-2)); margin-bottom: 8px; }
+.ob-q { display: flex; flex-direction: column; gap: 6px; }
+.ob-q h1 { font-size: 26px; line-height: 1.2; margin-top: 4px; }
+.ob-options { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.ob-choice { display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 60px; justify-content: center; padding: 14px 16px; background: var(--card); border: 2px solid var(--line); border-radius: var(--radius); font-size: 17px; }
+.ob-choice.row { flex-direction: row; }
+.ob-choice.center { align-items: center; }
+.ob-choice.sel { border-color: var(--accent); background: var(--accent-soft); }
+.ob-choice:active { transform: scale(0.98); }
+.ob-label { margin: 8px 0 0; font-weight: 600; font-size: 14px; color: var(--muted); }
+.ob-pills { display: flex; gap: 8px; }
+.ob-pill { flex: 1; height: 56px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); font-size: 20px; font-weight: 700; text-align: center; }
+.ob-pill.sel { border-color: var(--accent); background: var(--accent); color: #fff; }
+.ob-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ob-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.ob-chip { padding: 9px 14px; border-radius: 99px; border: 1.5px solid var(--line); background: var(--card); font-size: 15px; font-weight: 500; }
+.ob-chip.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
+.ob-seg { display: flex; width: 100%; }
+.ob-seg button { flex: 1; text-align: center; padding: 12px; font-size: 16px; font-weight: 600; }
+.ob-slider { display: flex; flex-direction: column; gap: 6px; background: var(--card); border-radius: var(--radius); padding: 12px 14px; }
+.ob-slider b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.ob-slider input[type='range'] { flex: 1; padding: 0; border: 0; background: transparent; accent-color: var(--accent); height: 32px; }
+.ob-step { flex: 0 0 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); text-align: center; font-size: 20px; font-weight: 600; }
+.ob-foot { margin-top: auto; display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
+.ob-foot.sticky { position: sticky; bottom: 0; background: var(--bg); padding: 10px 0 calc(var(--safe-bottom) + 8px); }
+.btn.big { padding: 15px 18px; font-size: 17px; border-radius: 14px; }
+.ob-spinner { width: 44px; height: 44px; border-radius: 50%; border: 4px solid var(--accent-soft); border-top-color: var(--accent); animation: ob-spin 0.9s linear infinite; }
+@keyframes ob-spin { to { transform: rotate(360deg); } }
+.ob-build { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 12px; margin-top: 12px; font-size: 17px; }
+.ob-build li { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.ob-build li.done, .ob-build li.now { color: var(--text); }
+.ob-build li.now { font-weight: 600; }
+.ob-plan { gap: 12px; }
+.ob-sub { text-transform: none !important; letter-spacing: 0 !important; font-weight: 400 !important; font-size: 15px !important; margin-top: 4px !important; }
+.ob-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; text-align: center; gap: 4px; }
+.ob-stats div { display: flex; flex-direction: column; }
+.ob-stats b { font-size: 24px; }
+.ob-stats span { font-size: 12px; color: var(--muted); }
+.ob-week { list-style: none; padding: 0; margin: 0; }
+.ob-week li { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); align-items: flex-start; }
+.ob-week li:last-child { border-bottom: 0; }
+.ob-wd { flex: 0 0 34px; font-weight: 700; font-size: 13px; color: var(--accent-ink); padding-top: 2px; }
+.ob-week li.rest .ob-wd { color: var(--muted); }
+.ob-wtext { display: flex; flex-direction: column; min-width: 0; }
+.ob-meals { list-style: none; padding: 0; margin: 6px 0; }
+.ob-meals li { display: flex; flex-direction: column; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.nowrap { white-space: nowrap; }
+.ob-shop { font-size: 15px; line-height: 1.5; }

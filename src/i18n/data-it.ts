@@ -109,6 +109,16 @@ const EXERCISES: Record<string, string> = {
   'Chair pose': 'Posizione della sedia',
   'Tree pose': 'Posizione dell’albero',
   Cardio: 'Cardio',
+  // piano del primo avvio costruito sul telefono (src/onboarding/training.ts)
+  'Dumbbell Romanian deadlift': 'Stacco rumeno con manubri',
+  'Single-leg glute bridge': 'Ponte per i glutei su una gamba',
+  'Reverse lunge': 'Affondo indietro',
+  'Pike push-up': 'Piegamenti a V (pike push-up)',
+  'Inverted row (under a sturdy table)': 'Rematore inverso sotto un tavolo robusto',
+  'Superman hold': 'Tenuta superman',
+  'Diamond push-up': 'Piegamenti a mani strette',
+  'Brisk march or easy jog in place': 'Marcia veloce o corsa leggera sul posto',
+  'Brisk walk or easy jog intervals': 'Intervalli di camminata veloce o corsa leggera',
 };
 
 const CUES: Record<string, string> = {
@@ -367,6 +377,10 @@ const INGREDIENTS: Record<string, string> = {
   vinegar: 'aceto',
   salt: 'sale',
   pepper: 'pepe',
+  'soy milk': 'latte di soia',
+  'soy yogurt': 'yogurt di soia',
+  'pea protein': 'proteine di pisello',
+  'pumpkin seeds': 'semi di zucca',
 };
 
 const AISLES: Record<string, string> = {

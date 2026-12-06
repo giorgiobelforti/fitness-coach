@@ -85,6 +85,7 @@ export async function mockServer(page: Page, requests: string[] = []) {
     if (path === '/library/item') return json({ tips: [TIP] });
     if (path === '/library/search') return json({ tips: url.searchParams.get('q') ? [TIP] : [] });
     if (path === '/library') return json(LIBRARY);
+    if (path === '/onboarding/plan') return json({ error: 'no-key' }, 503); // sostituibile nei test del primo avvio
     if (path.startsWith('/library')) return json({ ok: true, status: 'queued' });
     return json({ error: `non simulato: ${path}` }, 404);
   });
@@ -177,8 +178,11 @@ interface Fx {
   requests: string[];
   /** screenshot della schermata (viewport + pagina intera) e controlli di layout */
   shot: (name: string) => Promise<void>;
-  /** apre l'app con lo stato dato (null = primo avvio) */
-  open: (state: Record<string, unknown> | null, hash?: string) => Promise<void>;
+  /**
+   * Apre l'app con lo stato dato. null = utente senza piano personalizzato né server (stato A, primo avvio già
+   * completato); 'fresh' = telefono vuoto: parte il primo avvio con le 7 domande.
+   */
+  open: (state: Record<string, unknown> | null | 'fresh', hash?: string) => Promise<void>;
 }
 
 const REPORT = join(SHOTS, 'layout-report.txt');
@@ -192,7 +196,7 @@ export const test = base.extend<Fx>({
     await mockServer(page, requests);
     page.on('dialog', (d) => void d.accept());
     await use(async (state, hash = '') => {
-      await seed(page, state);
+      if (state !== 'fresh') await seed(page, state ?? { onboardingDone: true });
       await page.goto(`/${hash ? '#' + hash : ''}`);
     });
     // Ogni errore JS non gestito fa fallire il test.

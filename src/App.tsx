@@ -8,6 +8,7 @@ import { Settings } from './views/Settings';
 import { Figures } from './views/Figures';
 import { Library } from './views/Library';
 import { Studio } from './views/Studio';
+import { Onboarding } from './views/Onboarding';
 import { WorkoutMode } from './workout/WorkoutMode';
 import { daysBetween, isoDate } from './dates';
 import { useAppState } from './store';
@@ -95,6 +96,19 @@ export default function App() {
         <WorkoutMode />
       </ErrorBoundary>
     );
+
+  // Primo avvio (o "Rifai il piano" dalle Impostazioni): 7 domande e poi "Il tuo piano".
+  if (!s.onboardingDone) {
+    const hasHistory = !!s.profile || !s.isDefaultPlan || s.chat.length > 0 || Object.keys(s.logs).length > 0;
+    return (
+      <ErrorBoundary standalone onHome={() => setState({ onboardingDone: true })}>
+        <main className="ob-main">
+          <MoveBanner />
+          <Onboarding onCancel={hasHistory ? () => setState({ onboardingDone: true }) : undefined} />
+        </main>
+      </ErrorBoundary>
+    );
+  }
 
   // Navigazione: le pagine secondarie ricordano da dove si arriva; le schede principali azzerano la pila.
   const go = (t: Tab) => {

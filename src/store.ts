@@ -3,6 +3,7 @@ import { defaultPlan } from './defaultPlan';
 import { t } from './i18n';
 import { addDays, isoDate } from './dates';
 import type { Plan } from './planSchema';
+import type { Answers } from './onboarding/answers';
 import { defaultPrefs, type NotifPrefs, type Reminder } from '../worker/src/schedule';
 
 export type { NotifPrefs, Reminder };
@@ -77,6 +78,10 @@ export interface AppState {
   packOverrides: Record<string, { sizes: number[]; unit: 'g' | 'ml' | 'pcs' }>;
   /** one-off session changes by date (YYYY-MM-DD), e.g. "back & arms today instead of rest" */
   sessionOverrides: Record<string, Plan['week'][number]>;
+  /** primo avvio completato (gli utenti con dati salvati prima del primo avvio contano come completato) */
+  onboardingDone: boolean;
+  /** risposte del primo avvio, per rifare il piano partendo da quelle */
+  profile: Answers | null;
 }
 
 const KEY = 'fitness-coach:v1';
@@ -109,7 +114,14 @@ export function initialState(): AppState {
     shoppingStore: 'generic',
     packOverrides: {},
     sessionOverrides: {},
+    onboardingDone: false,
+    profile: null,
   };
+}
+
+/** Stato salvato da una versione senza primo avvio: l'utente esiste già, non gli si mostra l'onboarding. */
+function migrate(parsed: Partial<AppState>): Partial<AppState> {
+  return parsed.onboardingDone === undefined ? { ...parsed, onboardingDone: true } : parsed;
 }
 
 function load(): AppState {
@@ -117,7 +129,7 @@ function load(): AppState {
     const raw = localStorage.getItem(KEY);
     if (!raw) return initialState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
-    return { ...initialState(), ...parsed };
+    return { ...initialState(), ...migrate(parsed) };
   } catch {
     return initialState();
   }
@@ -180,7 +192,7 @@ export function exportData(): string {
 export function importData(json: string) {
   const parsed = JSON.parse(json) as AppState;
   if (!parsed || parsed.version !== 1 || !parsed.plan) throw new Error(t('settings.invalidBackup'));
-  state = { ...initialState(), ...parsed };
+  state = { ...initialState(), ...migrate(parsed) };
   persist();
   listeners.forEach((l) => l());
 }

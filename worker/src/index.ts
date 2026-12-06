@@ -23,6 +23,7 @@ import { COACH_TOOLS, applyToolCall, clientWins, type PlanEdit, type ToolState }
 import { Library } from './libraryStore';
 import { normalizeJob } from './transcripts';
 import { AREAS, SEARCH_LIBRARY_TOOL, libraryPromptNote, type Area } from './library';
+import { DEFAULT_CAPS, generateOnboardingPlan, type MessagesClient } from './onboarding';
 
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
@@ -47,6 +48,9 @@ export interface Env {
   APIFY_BASE_URL?: string;
   /** D1 privato: copie di revisione dei video generati con l'atleta inventato (vedi libraryStore.saveReview). */
   REVIEW?: D1Database;
+  /** Facoltativi: tetti di spesa del piano del primo avvio (dollari) */
+  ONBOARDING_DAILY_USD?: string;
+  ONBOARDING_MONTHLY_USD?: string;
 }
 
 interface Job {
@@ -291,6 +295,23 @@ export class CoachDO extends DurableObject<Env> {
     if (path === '/transfer' && req.method === 'GET') {
       const items = getTransfer(this.ctx.storage.sql, url.searchParams.get('code') ?? '');
       return items ? json({ items }) : json({ error: 'codice scaduto o non valido' }, 404);
+    }
+
+    // Piano del primo avvio (rotta aperta, con tetto di spesa: vedi onboarding.ts)
+    if (path === '/onboarding/plan' && req.method === 'POST') {
+      const apiKey = await this.ctx.storage.get<string>('apiKey');
+      const r = await generateOnboardingPlan(body, {
+        apiKey,
+        storage: this.ctx.storage,
+        client: (key) => new Anthropic({ apiKey: key, baseURL: this.env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1 }) as unknown as MessagesClient,
+        ip: req.headers.get('cf-connecting-ip') ?? '',
+        caps: {
+          ...DEFAULT_CAPS,
+          ...(Number(this.env.ONBOARDING_DAILY_USD) > 0 ? { dailyUsd: Number(this.env.ONBOARDING_DAILY_USD) } : {}),
+          ...(Number(this.env.ONBOARDING_MONTHLY_USD) > 0 ? { monthlyUsd: Number(this.env.ONBOARDING_MONTHLY_USD) } : {}),
+        },
+      });
+      return json(r.body, r.status);
     }
 
     if (path === '/settings' && req.method === 'PUT') {
@@ -629,6 +650,9 @@ export default {
       res = app;
     } else if (url.pathname === '/health') {
       res = json({ ok: true });
+    } else if (url.pathname === '/onboarding/plan' && req.method === 'POST') {
+      // senza token: chi installa l'app non ha ancora il codice del server (tetto di spesa nel Durable Object)
+      res = await env.COACH.get(env.COACH.idFromName('main')).fetch(req);
     } else if (url.pathname === '/transfer' && req.method === 'GET') {
       // senza token: il codice casuale (128 bit, 24 ore) è la chiave
       res = await env.COACH.get(env.COACH.idFromName('main')).fetch(req);
