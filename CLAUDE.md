@@ -25,7 +25,9 @@ L'utente parla italiano: rispondigli in italiano.
 - Ogni compito va all'**agente esperto** giusto (`.claude/agents/`): `cto`, `product-designer`, `qa-tester`, `coach-allenamento`, `nutrizionista`, `business-strategist`, `esperto-video-ai`, `capo-divisione-social`. Per compiti nuovi si crea un nuovo esperto con la sua area nella wiki.
 - **Niente consegne non verificate**: test automatici + screenshot a misura di iPhone controllati + verifica in produzione. Se qualcosa non è verificato, si dice.
 - **Prima si studia, poi si costruisce.** L'app sarà commercializzata: si pensa da business owner.
-- Assessment e piano: `docs/azienda/`.
+- Assessment e piano: `docs/azienda/` (sprint: `docs/azienda/sprint-2026-12.md`).
+- **Budget (deciso dall'utente, 6/12/2026):** abbonamento Claude Max 100 al mese già pagato, da sfruttare al massimo (sessioni, agenti, lavoro programmato). Tutti gli altri costi (API Gemini, video, servizi) **massimo 25 al mese in totale**: tienine il conto in `docs/knowledge/wiki/costi.md` e fermati prima di superarlo.
+- **Lavoro autonomo:** sessioni programmate ogni giorno portano avanti lo sprint senza l'utente; la sera un riepilogo breve con le sole decisioni sì/no.
 
 ## Divisione Social (AI × Instagram/TikTok)
 - Per qualsiasi domanda o decisione su Instagram/TikTok usa l'agente **`capo-divisione-social`** (`.claude/agents/`). Lui delega la ricerca ai **`ricercatore-social`** (Haiku, economici).
