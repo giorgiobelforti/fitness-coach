@@ -48,6 +48,8 @@ import {
   COST,
   IMAGE_MODEL,
   VIDEO_MODEL,
+  b64Mime,
+  frameFeedback,
   dataUrlToImg,
   findOutput,
   frameAPrompt,
@@ -72,6 +74,15 @@ import {
 
 /** Dati dello squat da src/exercises/nanoPrompts.ts (videoSpec), per la prova automatica. */
 const SQUAT_SPEC: VideoSpec = {"id":"back-squat","name":"Barbell back squat","view":"45-degree front-side view, camera at hip height","gear":"Olympic barbell with one 20 kg plate on each side, resting on my upper back (high-bar, on the upper trapezius, not on the neck), inside a squat rack with safety bars at knee height behind me","phases":["Standing tall with the bar on my upper back, feet shoulder-width, toes turned out 15–30°, knees straight but not locked, chest up, hands gripping the bar just outside shoulders, elbows pointing down.","Quarter of the way down: hips moving back and down at the same time as the knees bend forward over the toes, torso slightly inclined, bar over mid-foot.","Bottom: thighs slightly below parallel (hip crease just below the top of the knee), knees pushed out in line with the toes, heels flat, back neutral, chest up, bar still over mid-foot.","Halfway up: driving up through the whole foot, hips and chest rising together at the same speed, knees still tracking over the toes."],"form":["bar path vertical over mid-foot in every panel","whole foot planted like a tripod (heel, base of the big toe, base of the little toe), heels and big toes never lifting","core braced: belly expanded 360° and ribs stacked over the pelvis (ribs down, no arched lower back)","neutral spine from head to pelvis, no rounding of the lower back","knees pushed out in line with the toes","torso leaning forward slightly (as much as needed to keep the bar over mid-foot), not perfectly vertical","chest and hips rising at the same speed","grip just outside the shoulders, wrists straight, elbows pointing down-back","gaze slightly down-forward, neck neutral"],"avoid":["knees caving inward","big toe or heels lifting off the floor","lower back rounding at the bottom (\"butt wink\")","ribs flared up and lower back over-arched","hips shooting up before the chest (\"good-morning\" squat)","bar on the neck","bent-back wrists"],"outfit":"plain black fitted crew-neck t-shirt, dark grey training shorts above the knee, black ankle socks, white flat-soled training shoes","mat":false};
+import { TRANSCRIPT_PROMPT, cleanTranscript, extractJsonAfter, finishReason, parsePlaylistData, segments, transcriptRequest, wordCount, type TranscribeJob } from './transcripts';
+
+/** DIAGNOSTICA TEMPORANEA (pilota video): scrive un file nei log a pezzi, per ricostruirlo e controllarlo fuori dal Worker.
+ * Solo per l'atleta inventato: niente foto dell'utente. Da togliere dopo il pilota. */
+function dumpBlob(name: string, b64: string) {
+  const CH = 60_000;
+  const n = Math.ceil(b64.length / CH);
+  for (let i = 0; i < n; i++) console.log(`VGDUMP ${name} ${i + 1}/${n} ${b64.slice(i * CH, (i + 1) * CH)}`);
+}
 
 export interface LibraryKeys {
   /** Solo per test locali (mock). */
@@ -136,6 +147,20 @@ interface SocialState {
   error?: string;
 }
 const YT_API = 'https://www.googleapis.com/youtube/v3';
+type TrItem = {
+        creator: string;
+        id: string;
+        platform: string;
+        url: string;
+        title: string;
+        caption: string;
+        duration_sec: number | null;
+        media: string | null;
+        attempts: number;
+        parts: string;
+        next_seg: number;
+        published: string;
+      };
 
 export class Library {
   constructor(
@@ -196,6 +221,23 @@ export class Library {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS lib_sheets (
       ex_key TEXT PRIMARY KEY, data TEXT, names TEXT NOT NULL DEFAULT '', stale INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL DEFAULT 0)`);
     this.sql.exec(`CREATE INDEX IF NOT EXISTS lib_items_status ON lib_items(status, priority)`);
+    // trascrizioni integrali per creator (coda separata dalla Biblioteca)
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS tr_jobs (
+      id TEXT PRIMARY KEY, data TEXT NOT NULL, created INTEGER NOT NULL,
+      yt_state TEXT NOT NULL DEFAULT '{}', ig_state TEXT NOT NULL DEFAULT '{}')`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS tr_items (
+      creator TEXT NOT NULL, id TEXT NOT NULL, platform TEXT NOT NULL, url TEXT NOT NULL,
+      title TEXT NOT NULL DEFAULT '', caption TEXT NOT NULL DEFAULT '', published TEXT NOT NULL DEFAULT '',
+      duration_sec INTEGER, views INTEGER, media TEXT, status TEXT NOT NULL DEFAULT 'queued', attempts INTEGER NOT NULL DEFAULT 0,
+      error TEXT, parts TEXT NOT NULL DEFAULT '[]', next_seg INTEGER NOT NULL DEFAULT 0, text TEXT, words INTEGER,
+      truncated INTEGER NOT NULL DEFAULT 0, added_at INTEGER NOT NULL, done_at INTEGER, PRIMARY KEY (creator, id))`);
+    this.sql.exec(`CREATE INDEX IF NOT EXISTS tr_items_status ON tr_items(status)`);
+    try {
+      this.sql.exec('ALTER TABLE tr_items ADD COLUMN tokens_in INTEGER NOT NULL DEFAULT 0');
+      this.sql.exec('ALTER TABLE tr_items ADD COLUMN tokens_out INTEGER NOT NULL DEFAULT 0');
+    } catch {
+      /* colonne già presenti */
+    }
     // Semina i creator scelti; quelli aggiunti in futuro a DEFAULT_SOURCES arrivano da soli,
     // quelli rimossi dall'utente non tornano.
     this.sql.exec('CREATE TABLE IF NOT EXISTS lib_seeded (id TEXT PRIMARY KEY)');
@@ -853,7 +895,7 @@ export class Library {
   videoJobFrames(exId: string): { a: string | null; b: string | null } {
     this.videoGenTables();
     const r = this.sql.exec<{ frame_a: string | null; frame_b: string | null }>('SELECT frame_a, frame_b FROM video_jobs WHERE ex_id = ?', exId).toArray()[0];
-    return { a: r?.frame_a ? `data:image/png;base64,${r.frame_a}` : null, b: r?.frame_b ? `data:image/png;base64,${r.frame_b}` : null };
+    return { a: r?.frame_a ? `data:${b64Mime(r.frame_a)};base64,${r.frame_a}` : null, b: r?.frame_b ? `data:${b64Mime(r.frame_b)};base64,${r.frame_b}` : null };
   }
 
   private updJob(exId: string, f: Partial<Job>, now: number) {
@@ -874,9 +916,10 @@ export class Library {
     this.videoGenTables();
     if (!keys.geminiKey) return [];
     // prova automatica con lo squat (atleta inventato finché non ci sono le foto dell'utente)
-    if (!(await this.storage.get('vg:seed-squat'))) {
-      await this.storage.put('vg:seed-squat', now);
-      if (!this.sql.exec('SELECT 1 FROM video_jobs WHERE ex_id = ?', 'back-squat').toArray().length) this.startVideoJob(SQUAT_SPEC, now);
+    // vg:seed-squat-2: riparte da zero (il primo deploy era stato sovrascritto prima di girare)
+    if (!(await this.storage.get('vg:seed-squat-3'))) {
+      await this.storage.put('vg:seed-squat-3', now);
+      this.startVideoJob(SQUAT_SPEC, now);
     }
     const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
     if (!job) return [];
@@ -894,7 +937,7 @@ export class Library {
           const r = await interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
-            input: [...photos.map(imgContent), { type: 'text', text: frameAPrompt(spec, job.feedback, photos.length > 0) }],
+            input: [...photos.map(imgContent), { type: 'text', text: frameAPrompt(spec, frameFeedback(job.feedback, 'a'), photos.length > 0) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');
@@ -908,7 +951,7 @@ export class Library {
             model: IMAGE_MODEL,
             stream: false,
             ...(job.frame_a_id ? { previous_interaction_id: job.frame_a_id } : {}),
-            input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_a!, mime_type: 'image/png' }]), { type: 'text', text: frameBPrompt(spec, job.feedback) }],
+            input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, frameFeedback(job.feedback, 'b')) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
           });
           const out = findOutput(r, 'image');
@@ -917,18 +960,22 @@ export class Library {
           return [`${tag}: fotogramma del punto più basso pronto`];
         }
         case 'frames_qc': {
-          const qc = await this.qcImages(keys, [...this.photos(), { mime: 'image/png', data: job.frame_a! }, { mime: 'image/png', data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
+          if (!this.photoCount()) dumpBlob(`${spec.id}-A-${job.frame_tries}.png`, job.frame_a!);
+          if (!this.photoCount() && job.frame_b !== job.frame_a) dumpBlob(`${spec.id}-B-${job.frame_tries}.png`, job.frame_b!);
+          const qc = await this.qcImages(keys, [...this.photos(), { mime: b64Mime(job.frame_a!), data: job.frame_a! }, { mime: b64Mime(job.frame_b!), data: job.frame_b! }], framesQcPrompt(spec, this.photoCount() > 0));
           const tries = job.frame_tries + 1;
-          if (qcPass(qc) || tries >= 3) {
+          if (qcPass(qc) || tries >= 5) {
             this.updJob(spec.id, { stage: 'video', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: '', cost: job.cost + COST.check }, now);
-            return [`${tag}: fotogrammi ${qcPass(qc) ? 'approvati' : 'accettati dopo 3 tentativi'} (${qcScore(qc).toFixed(2)})`];
+            return [`${tag}: fotogrammi ${qcPass(qc) ? 'approvati' : 'accettati dopo 5 tentativi'} (${qcScore(qc).toFixed(2)})`];
           }
-          this.updJob(spec.id, { stage: 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
-          return [`${tag}: fotogrammi da rifare (${qcScore(qc).toFixed(2)}): ${qc.issues.join('; ')}`];
+          // si rifà solo il fotogramma sbagliato (B parte da A, quindi se A è sbagliato si rifanno entrambi)
+          const redoB = qc.redo === 'B' && spec.phases.length > 1;
+          this.updJob(spec.id, { stage: redoB ? 'frame_b' : 'frame_a', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: JSON.stringify({ a: qc.issuesA?.join('; ') ?? '', b: qc.issuesB?.join('; ') ?? '' }), cost: job.cost + COST.check }, now);
+          return [`${tag}: fotogrammi da rifare (${qcScore(qc).toFixed(2)}, rifaccio ${redoB ? 'B' : 'A e B'}) ${JSON.stringify(qc)}`];
         }
         case 'video': {
-          const a = { type: 'image', data: job.frame_a!, mime_type: 'image/png' };
-          const b = { type: 'image', data: job.frame_b!, mime_type: 'image/png' };
+          const a = { type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) };
+          const b = { type: 'image', data: job.frame_b!, mime_type: b64Mime(job.frame_b!) };
           const moving = spec.phases.length > 1;
           const secs = moving ? 6 : 4;
           const r = await interact(this.fetcher, key, {
@@ -966,6 +1013,7 @@ export class Library {
           const k = `ex:${spec.id}`;
           const PART = 1_400_000;
           for (let i = 0; i * PART < bytes.byteLength; i++) this.putVideoPart(k, i, bytes.slice(i * PART, (i + 1) * PART));
+          if (!this.photoCount()) dumpBlob(`${spec.id}-video-${job.video_tries + 1}.mp4`, bytesToBase64(bytes));
           this.updJob(spec.id, { stage: 'video_qc', video_tries: job.video_tries + 1, error: null }, now);
           return [`${tag}: video scaricato (${Math.round(bytes.byteLength / 1024)} KB), lo controllo`];
         }
@@ -1370,6 +1418,406 @@ export class Library {
     const text = geminiText(body);
     if (!text) throw new Error('Gemini: risposta vuota (video privato, troppo lungo o bloccato?)');
     return parseAnalysis(text);
+  }
+
+  // ---- trascrizioni integrali di un creator -----------------------------------------
+
+  /** Mette in coda TUTTI i video di un creator (YouTube + reel Instagram). Ripetibile: aggiunge solo i nuovi. */
+  transcribeCreator(job: TranscribeJob, opts: { igLimit?: number; now?: number } = {}) {
+    const now = opts.now ?? Date.now();
+    const igLimit = Math.max(1, Math.min(2000, Math.round(opts.igLimit ?? 1000)));
+    this.sql.exec(
+      `INSERT INTO tr_jobs (id, data, created, yt_state, ig_state) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET data = excluded.data, yt_state = excluded.yt_state, ig_state = excluded.ig_state`,
+      job.id,
+      JSON.stringify(job),
+      now,
+      JSON.stringify(job.youtube ? { todo: true } : {}),
+      JSON.stringify(job.instagram ? { todo: true, limit: igLimit } : {}),
+    );
+    return this.transcribeStatus(job.id);
+  }
+
+  transcribeStatus(creator?: string) {
+    const jobs = this.sql
+      .exec<{ id: string; data: string; created: number; yt_state: string; ig_state: string }>(
+        `SELECT * FROM tr_jobs ${creator ? 'WHERE id = ?' : ''} ORDER BY created`,
+        ...(creator ? [creator] : []),
+      )
+      .toArray();
+    return jobs.map((j) => {
+      const counts = this.sql
+        .exec<{ platform: string; status: string; n: number; minutes: number; words: number; tokens_in: number; tokens_out: number }>(
+          `SELECT platform, status, COUNT(*) AS n, ROUND(SUM(COALESCE(duration_sec, 0)) / 60.0) AS minutes, SUM(COALESCE(words, 0)) AS words,
+             SUM(tokens_in) AS tokens_in, SUM(tokens_out) AS tokens_out
+           FROM tr_items WHERE creator = ? GROUP BY platform, status`,
+          j.id,
+        )
+        .toArray();
+      const errors = this.sql
+        .exec<{ id: string; title: string; error: string; attempts: number; status: string }>(
+          `SELECT id, title, error, attempts, status FROM tr_items WHERE creator = ? AND error IS NOT NULL ORDER BY status, id LIMIT 50`,
+          j.id,
+        )
+        .toArray();
+      return {
+        job: JSON.parse(j.data) as TranscribeJob,
+        youtube: JSON.parse(j.yt_state),
+        instagram: JSON.parse(j.ig_state),
+        counts,
+        errors,
+      };
+    });
+  }
+
+  /** Esporta le trascrizioni finite (a pagine). */
+  transcripts(creator: string, offset = 0, limit = 50) {
+    return this.sql
+      .exec<Record<string, SqlStorageValue>>(
+        `SELECT id, platform, url, title, caption, published, duration_sec, views, words, truncated, text, done_at
+         FROM tr_items WHERE creator = ? AND status = 'done' ORDER BY published, id LIMIT ? OFFSET ?`,
+        creator,
+        Math.max(1, Math.min(200, limit)),
+        Math.max(0, offset),
+      )
+      .toArray();
+  }
+
+  /** Rimette in coda i video in errore (o tutti, con all=true: ritrascrive da capo). */
+  transcribeRetry(creator: string, all = false) {
+    this.sql.exec(
+      `UPDATE tr_items SET status = 'queued', attempts = 0, error = NULL, parts = '[]', next_seg = 0
+       WHERE creator = ? AND ${all ? "status IN ('done', 'error')" : "status = 'error'"}`,
+      creator,
+    );
+    return this.transcribeStatus(creator);
+  }
+
+  /** Un passo della coda trascrizioni (cron ogni minuto): elenca i video dei job nuovi e trascrive un segmento. */
+  async transcribeTick(now = Date.now()): Promise<string[]> {
+    const lock = (await this.storage.get<number>('tr:lock')) ?? 0;
+    if (lock > now) return [];
+    await this.storage.put('tr:lock', now + 12 * 60_000);
+    const log: string[] = [];
+    try {
+      const keys = await this.keys();
+      log.push(...(await this.transcribeDiscover(keys, now)));
+      log.push(...(await this.transcribeNext(keys, now)));
+    } catch (e) {
+      log.push(`errore: ${String(e)}`);
+    } finally {
+      await this.storage.put('tr:last', { at: now, log: log.slice(0, 10) });
+      await this.storage.put('tr:lock', 0);
+    }
+    return log;
+  }
+
+  private async transcribeDiscover(keys: LibraryKeys, now: number): Promise<string[]> {
+    const log: string[] = [];
+    const jobs = this.sql.exec<{ id: string; data: string; yt_state: string; ig_state: string }>('SELECT * FROM tr_jobs').toArray();
+    for (const j of jobs) {
+      const job = JSON.parse(j.data) as TranscribeJob;
+      const yt = JSON.parse(j.yt_state) as { todo?: boolean; error?: string; found?: number; channelId?: string; at?: number; retryAt?: number };
+      if (yt.todo && job.youtube && (yt.retryAt ?? 0) <= now) {
+        try {
+          const { channelId, videos, via } = await this.ytAllUploads(job.youtube, keys.youtubeKey);
+          for (const v of videos) {
+            this.sql.exec(
+              `INSERT OR IGNORE INTO tr_items (creator, id, platform, url, title, published, duration_sec, views, added_at)
+               VALUES (?, ?, 'youtube', ?, ?, ?, ?, ?, ?)`,
+              job.id,
+              `yt:${v.videoId}`,
+              `https://www.youtube.com/watch?v=${v.videoId}`,
+              v.title,
+              v.published,
+              v.durationSec ?? null,
+              v.views ?? null,
+              now,
+            );
+          }
+          this.sql.exec('UPDATE tr_jobs SET yt_state = ? WHERE id = ?', JSON.stringify({ found: videos.length, channelId, via, at: now }), j.id);
+          log.push(`trascrizioni ${job.name}: ${videos.length} video YouTube in coda (${via})`);
+        } catch (e) {
+          this.sql.exec('UPDATE tr_jobs SET yt_state = ? WHERE id = ?', JSON.stringify({ todo: true, error: (e as Error).message, retryAt: now + 30 * 60_000 }), j.id);
+          log.push(`trascrizioni ${job.name}: YouTube ${(e as Error).message}`);
+        }
+      }
+      const ig = JSON.parse(j.ig_state) as SocialState & { todo?: boolean; limit?: number; found?: number; at?: number };
+      if (ig.todo && job.instagram && keys.apifyToken && (ig.next ?? 0) <= now) {
+        try {
+          if (!ig.runId) {
+            const run = ((await this.apify(`/acts/${APIFY_INSTAGRAM}/runs?maxTotalChargeUsd=3`, keys, {
+              method: 'POST',
+              body: JSON.stringify({ username: [job.instagram], resultsLimit: ig.limit ?? 1000 }),
+            })) as { data?: { id?: string; defaultDatasetId?: string } }).data;
+            if (!run?.id) throw new Error('Apify: run non avviata');
+            this.sql.exec('UPDATE tr_jobs SET ig_state = ? WHERE id = ?', JSON.stringify({ ...ig, runId: run.id, datasetId: run.defaultDatasetId, startedAt: now, error: undefined }), j.id);
+            log.push(`trascrizioni ${job.name}: cerco i reel di @${job.instagram}`);
+            continue;
+          }
+          const run = ((await this.apify(`/actor-runs/${ig.runId}`, keys)) as { data?: { status?: string; defaultDatasetId?: string } }).data ?? {};
+          if (run.status === 'SUCCEEDED' || (run.status && !['READY', 'RUNNING'].includes(run.status))) {
+            const items = (await this.apify(`/datasets/${run.defaultDatasetId ?? ig.datasetId}/items?clean=true&format=json`, keys)) as unknown[];
+            const posts = parseApifyPosts('instagram', Array.isArray(items) ? items : []);
+            for (const p of posts) {
+              this.sql.exec(
+                `INSERT OR IGNORE INTO tr_items (creator, id, platform, url, title, caption, published, duration_sec, views, media, added_at)
+                 VALUES (?, ?, 'instagram', ?, ?, ?, ?, ?, ?, ?, ?)`,
+                job.id,
+                p.id,
+                p.url,
+                p.caption.split('\n')[0].slice(0, 140),
+                p.caption,
+                p.published,
+                p.durationSec,
+                p.views,
+                p.mediaUrl,
+                now,
+              );
+              // link nuovo per i reel già in coda (quelli vecchi scadono)
+              if (p.mediaUrl) this.sql.exec(`UPDATE tr_items SET media = ? WHERE creator = ? AND id = ? AND status != 'done'`, p.mediaUrl, job.id, p.id);
+            }
+            this.sql.exec('UPDATE tr_jobs SET ig_state = ? WHERE id = ?', JSON.stringify({ found: posts.length, run: run.status, at: now }), j.id);
+            log.push(`trascrizioni ${job.name}: ${posts.length} reel Instagram in coda (run ${run.status})`);
+          } else if (now - (ig.startedAt ?? now) > 60 * 60_000) {
+            this.sql.exec('UPDATE tr_jobs SET ig_state = ? WHERE id = ?', JSON.stringify({ todo: true, limit: ig.limit, next: now + 10 * 60_000, error: 'run Apify troppo lunga' }), j.id);
+          }
+        } catch (e) {
+          this.sql.exec('UPDATE tr_jobs SET ig_state = ? WHERE id = ?', JSON.stringify({ todo: true, limit: ig.limit, next: now + 30 * 60_000, error: (e as Error).message }), j.id);
+          log.push(`trascrizioni ${job.name}: Instagram ${(e as Error).message}`);
+        }
+      }
+    }
+    return log;
+  }
+
+  /** Tutti i video caricati da un canale (handle o ID), con durata e visualizzazioni. */
+  private async ytAllUploads(handle: string, key?: string): Promise<{ channelId: string; videos: VideoInfo[]; via: string }> {
+    if (!key) return this.ytAllUploadsNoKey(handle);
+    let channelId = handle.startsWith('UC') ? handle : '';
+    if (!channelId) {
+      const r = await this.ytGet(`/channels?part=id&forHandle=${encodeURIComponent(handle)}`, key);
+      channelId = (r.items as { id: string }[] | undefined)?.[0]?.id ?? '';
+      if (!channelId) throw new Error(`Canale ${handle} non trovato`);
+    }
+    const out: VideoInfo[] = [];
+    let page = '';
+    for (let i = 0; i < 40; i++) {
+      const r = await this.ytGet(
+        `/playlistItems?part=snippet,contentDetails&maxResults=50&playlistId=${uploadsPlaylist(channelId)}${page ? `&pageToken=${page}` : ''}`,
+        key,
+      );
+      for (const it of (r.items ?? []) as { contentDetails: { videoId: string; videoPublishedAt?: string }; snippet: { title: string } }[]) {
+        out.push({ videoId: it.contentDetails.videoId, title: it.snippet.title, published: it.contentDetails.videoPublishedAt ?? '' });
+      }
+      page = (r.nextPageToken as string) ?? '';
+      if (!page) break;
+    }
+    for (let i = 0; i < out.length; i += 50) {
+      const chunk = out.slice(i, i + 50);
+      const r = await this.ytGet(`/videos?part=contentDetails,statistics&id=${chunk.map((v) => v.videoId).join(',')}`, key);
+      const byId = new Map(
+        ((r.items ?? []) as { id: string; contentDetails?: { duration?: string }; statistics?: { viewCount?: string } }[]).map((x) => [x.id, x]),
+      );
+      for (const v of chunk) {
+        const d = byId.get(v.videoId);
+        v.durationSec = isoDurationSec(d?.contentDetails?.duration);
+        v.views = d?.statistics?.viewCount ? Number(d.statistics.viewCount) : undefined;
+      }
+    }
+    return { channelId, videos: out, via: 'Data API' };
+  }
+
+  /** Senza chiave: pagina pubblica della playlist "uploads" (+ continuazioni) e feed RSS per le date. */
+  private async ytAllUploadsNoKey(handle: string): Promise<{ channelId: string; videos: VideoInfo[]; via: string }> {
+    const yt = 'https://www.youtube.com';
+    const headers = {
+      'accept-language': 'it-IT,it;q=0.9,en;q=0.8',
+      cookie: 'CONSENT=YES+1; SOCS=CAI',
+      'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+    };
+    let channelId = handle.startsWith('UC') ? handle : '';
+    if (!channelId) {
+      const page = await this.fetcher(`${yt}/${handle}`, { headers });
+      channelId = (page.ok ? channelIdFromHtml(await page.text()) : null) ?? '';
+      if (!channelId) throw new Error(`Canale ${handle} non trovato (pagina ${page.status})`);
+    }
+    const res = await this.fetcher(`${yt}/playlist?list=${uploadsPlaylist(channelId)}`, { headers });
+    if (!res.ok) throw new Error(`Playlist YouTube: ${res.status}`);
+    const html = await res.text();
+    let page = parsePlaylistData(extractJsonAfter(html, 'ytInitialData'));
+    const apiKey = /"INNERTUBE_API_KEY":"([^"]+)"/.exec(html)?.[1];
+    const clientVersion = /"INNERTUBE_CLIENT_VERSION":"([^"]+)"/.exec(html)?.[1] ?? '2.20261201.00.00';
+    const byId = new Map<string, VideoInfo>();
+    const add = (p: typeof page) => p.videos.forEach((v) => byId.has(v.videoId) || byId.set(v.videoId, { videoId: v.videoId, title: v.title, published: '', durationSec: v.durationSec }));
+    add(page);
+    for (let i = 0; i < 30 && page.continuation && apiKey; i++) {
+      const r = await this.fetcher(`${yt}/youtubei/v1/browse?key=${apiKey}&prettyPrint=false`, {
+        method: 'POST',
+        headers: { ...headers, 'content-type': 'application/json' },
+        body: JSON.stringify({ context: { client: { clientName: 'WEB', clientVersion, hl: 'it', gl: 'IT' } }, continuation: page.continuation }),
+      });
+      if (!r.ok) break;
+      page = parsePlaylistData(await r.json());
+      add(page);
+    }
+    if (!byId.size) throw new Error('Playlist YouTube: nessun video letto (pagina cambiata?)');
+    // date di pubblicazione dal feed RSS (solo gli ultimi ~15 video)
+    const rss = await this.fetcher(`${yt}/feeds/videos.xml?channel_id=${channelId}`).catch(() => null);
+    if (rss?.ok) for (const v of parseYoutubeRss(await rss.text())) {
+      const cur = byId.get(v.videoId);
+      if (cur) cur.published = v.published;
+      else byId.set(v.videoId, v);
+    }
+    return { channelId, videos: [...byId.values()], via: 'pagina playlist' };
+  }
+
+  /** Durata e data di pubblicazione dalla pagina pubblica del video (best effort). */
+  private async ytWatchMeta(url: string): Promise<{ durationSec?: number; published?: string }> {
+    try {
+      const res = await this.fetcher(url, {
+        headers: { 'accept-language': 'it-IT,it;q=0.9', cookie: 'CONSENT=YES+1; SOCS=CAI', 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' },
+      });
+      if (!res.ok) return {};
+      const html = await res.text();
+      const len = Number(/"lengthSeconds":"(\d+)"/.exec(html)?.[1]);
+      const pub = /"(?:publishDate|uploadDate)":"([^"]+)"/.exec(html)?.[1] ?? /itemprop="(?:datePublished|uploadDate)" content="([^"]+)"/.exec(html)?.[1];
+      return { ...(len > 0 ? { durationSec: len } : {}), ...(pub ? { published: pub } : {}) };
+    } catch {
+      return {};
+    }
+  }
+
+  private async transcribeNext(keys: LibraryKeys, now: number): Promise<string[]> {
+    if (!keys.geminiKey) return [];
+    if (((await this.storage.get<number>('tr:nextAt')) ?? 0) > now) return [];
+    const day = new Date(now).toISOString().slice(0, 10);
+    const used = (await this.storage.get<{ day: string; n: number }>('tr:usage')) ?? { day, n: 0 };
+    if (used.day !== day) Object.assign(used, { day, n: 0 });
+    const cap = (await this.storage.get<number>('tr:dailyCap')) ?? 1000;
+    if (used.n >= cap) return [];
+    const batch = this.sql
+      .exec<{
+        creator: string;
+        id: string;
+        platform: string;
+        url: string;
+        title: string;
+        caption: string;
+        duration_sec: number | null;
+        media: string | null;
+        attempts: number;
+        parts: string;
+        next_seg: number;
+        published: string;
+      }>(
+        `SELECT * FROM tr_items WHERE status IN ('queued', 'running') ${keys.apifyToken ? '' : "AND platform = 'youtube'"}
+         ORDER BY CASE platform WHEN 'instagram' THEN 0 ELSE 1 END, published DESC LIMIT 4`,
+      )
+      .toArray()
+      .slice(0, cap - used.n);
+    if (!batch.length) return [];
+    used.n += batch.length;
+    await this.storage.put('tr:usage', used);
+    for (const it of batch) this.sql.exec(`UPDATE tr_items SET status = 'running' WHERE creator = ? AND id = ?`, it.creator, it.id);
+    // 4 video in parallelo (quasi tutti Shorts): le chiamate a Gemini si sovrappongono
+    return (await Promise.all(batch.map((it) => this.transcribeItem(keys, now, it)))).flat();
+  }
+
+  private async transcribeItem(keys: LibraryKeys, now: number, item: TrItem): Promise<string[]> {
+    const jobRow = this.sql.exec<{ data: string }>('SELECT data FROM tr_jobs WHERE id = ?', item.creator).toArray()[0];
+    const creator = jobRow ? (JSON.parse(jobRow.data) as TranscribeJob).name : item.creator;
+    if (item.platform === 'youtube' && item.next_seg === 0 && (!item.duration_sec || !item.published)) {
+      // durata e data dalla pagina del video (la pagina della playlist non le dà sempre)
+      const meta = await this.ytWatchMeta(item.url);
+      if (meta.durationSec) item.duration_sec = meta.durationSec;
+      this.sql.exec(
+        `UPDATE tr_items SET duration_sec = COALESCE(?, duration_sec), published = CASE WHEN published = '' THEN COALESCE(?, '') ELSE published END WHERE creator = ? AND id = ?`,
+        meta.durationSec ?? null,
+        meta.published ?? null,
+        item.creator,
+        item.id,
+      );
+    }
+    const segs = item.platform === 'youtube' ? segments(item.duration_sec) : [[0, null] as [number, null]];
+    const seg = segs[Math.min(item.next_seg, segs.length - 1)];
+    const label = `${item.title || item.id}${segs.length > 1 ? ` (parte ${item.next_seg + 1}/${segs.length})` : ''}`;
+    try {
+      let body: unknown;
+      if (item.platform === 'youtube') {
+        const prompt = TRANSCRIPT_PROMPT({ creator, title: item.title, startSec: seg[0], endSec: segs.length > 1 ? seg[1] : null });
+        body = await this.gemini(keys, transcriptRequest({ fileUri: item.url }, prompt, segs.length > 1 ? { startSec: seg[0], endSec: seg[1] } : {}));
+      } else {
+        let video = item.media ? await this.download(item.media, keys) : null;
+        if (!video) {
+          const items = (await this.apify(`/acts/${APIFY_INSTAGRAM}/run-sync-get-dataset-items?timeout=180&maxTotalChargeUsd=0.05`, keys, {
+            method: 'POST',
+            body: JSON.stringify(apifySingleInput('instagram', item.url)),
+          })) as unknown[];
+          const post = parseApifyPosts('instagram', Array.isArray(items) ? items : [])[0];
+          if (!post?.mediaUrl) throw new Error('Video non trovato (post rimosso o non è un video)');
+          this.sql.exec('UPDATE tr_items SET media = ? WHERE creator = ? AND id = ?', post.mediaUrl, item.creator, item.id);
+          video = await this.download(post.mediaUrl, keys);
+          if (!video) throw new Error('Non riesco a scaricare il video');
+        }
+        const part = video.byteLength <= INLINE_MAX ? { base64: bytesToBase64(video), mime: 'video/mp4' } : { fileUri: await this.uploadToGemini(video, keys), mime: 'video/mp4' };
+        body = await this.gemini(keys, transcriptRequest(part, TRANSCRIPT_PROMPT({ creator, title: item.caption.slice(0, 300) })));
+      }
+      const usage = (body as { usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number } }).usageMetadata ?? {};
+      this.sql.exec(
+        'UPDATE tr_items SET tokens_in = tokens_in + ?, tokens_out = tokens_out + ? WHERE creator = ? AND id = ?',
+        usage.promptTokenCount ?? 0,
+        usage.candidatesTokenCount ?? 0,
+        item.creator,
+        item.id,
+      );
+      const text = cleanTranscript(geminiText(body));
+      if (!text) throw new Error(`Gemini: risposta vuota (${finishReason(body) || 'nessun motivo'})`);
+      const truncated = finishReason(body) === 'MAX_TOKENS' ? 1 : 0;
+      const parts = [...(JSON.parse(item.parts) as string[]), text];
+      const next = item.next_seg + 1;
+      if (next < segs.length) {
+        this.sql.exec(
+          `UPDATE tr_items SET status = 'running', parts = ?, next_seg = ?, truncated = MAX(truncated, ?), error = NULL WHERE creator = ? AND id = ?`,
+          JSON.stringify(parts),
+          next,
+          truncated,
+          item.creator,
+          item.id,
+        );
+        return [`trascritto ${label}`];
+      }
+      const full = parts.join('\n\n');
+      this.sql.exec(
+        `UPDATE tr_items SET status = 'done', text = ?, words = ?, parts = '[]', next_seg = ?, truncated = MAX(truncated, ?), error = NULL, done_at = ?, media = NULL
+         WHERE creator = ? AND id = ?`,
+        full,
+        wordCount(full),
+        next,
+        truncated,
+        now,
+        item.creator,
+        item.id,
+      );
+      return [`trascritto ${label}: ${wordCount(full)} parole`];
+    } catch (e) {
+      const err = e as Error & { status?: number };
+      const msg = (err.message ?? String(e)).slice(0, 500);
+      if (err.status === 429 || (err.status && err.status >= 500)) {
+        await this.storage.put('tr:nextAt', now + (err.status === 429 ? 30 : 5) * 60_000);
+        this.sql.exec(`UPDATE tr_items SET error = ? WHERE creator = ? AND id = ?`, msg, item.creator, item.id);
+        return [`trascrizioni: Gemini ${err.status}, pausa`];
+      }
+      const final = item.attempts + 1 >= 3;
+      this.sql.exec(
+        `UPDATE tr_items SET status = ?, attempts = attempts + 1, error = ? WHERE creator = ? AND id = ?`,
+        final ? 'error' : 'running',
+        msg,
+        item.creator,
+        item.id,
+      );
+      return [`trascrizioni: errore su ${label}: ${msg}`];
+    }
   }
 
   private saveAnalysis(itemId: string, a: Analysis, status: ItemStatus, now: number) {

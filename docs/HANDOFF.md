@@ -72,6 +72,16 @@ CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8
 - Local testing: `GEMINI_BASE_URL`, `YOUTUBE_BASE_URL` and `ANTHROPIC_BASE_URL` in `.dev.vars` point to a mock.
 - Knowledge and decisions: `docs/knowledge/` (LLM Wiki: start from `docs/knowledge/wiki/index.md`; rules in `docs/knowledge/CLAUDE.md`).
 
+## Creator transcripts (full archive, private)
+- Queue in the Worker: `worker/src/transcripts.ts` plus the `transcribe*` methods in `libraryStore.ts`, tables `tr_jobs` and `tr_items`. The cron transcribes one video per minute with Gemini, capped by `tr:dailyCap` (default 1000/day).
+- YouTube needs no Data API key: the video list comes from the public uploads playlist page, and duration and date from the watch page. Instagram reels come from Apify and need the Worker secret `APIFY_TOKEN`. That is a **company** key: customers never enter keys.
+- Routes, accessible with `EXPORT_TOKEN`, a Worker secret valid only for `/library/transcri*`:
+  - `POST /library/transcribe-creator`
+  - `GET /library/transcribe-status`
+  - `POST /library/transcribe-retry`
+  - `GET /library/transcripts`
+- Full transcripts live ONLY in the private repo `giorgiobelforti/fitness-coach-creator-data`, exported with its `tools/esporta_trascrizioni.py`. The skill `.claude/skills/parla-come-creator` answers "as the creator".
+
 ## Known limitations / open items
 - Waitrose pack sizes are approximate (see above). There is no price or basket total yet.
 - The exercise figures are simple and some poses are only indicative; the animations sub-chat is replacing them.

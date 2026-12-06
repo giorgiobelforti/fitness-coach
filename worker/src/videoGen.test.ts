@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findOutput, frameAPrompt, parseQc, qcPass, videoPromptOmni, type VideoSpec } from './videoGen';
+import { findOutput, frameAPrompt, frameFeedback, parseQc, qcPass, videoPromptOmni, type VideoSpec } from './videoGen';
 
 const spec: VideoSpec = {
   id: 'back-squat',
@@ -24,6 +24,15 @@ describe('videoGen', () => {
     expect(qcPass(q)).toBe(true);
     expect(qcPass(parseQc('{"samePerson":0.3,"view":1,"technique":1,"anatomy":1}'))).toBe(false);
     expect(parseQc('niente').technique).toBe(0);
+  });
+  it('correzioni separate per i due fotogrammi', () => {
+    const q = parseQc('{"samePerson":1,"view":1,"technique":0.4,"anatomy":1,"redo":"B","issuesA":[],"issuesB":["go deeper"]}');
+    expect(q.redo).toBe('B');
+    expect(q.issues).toEqual(['B: go deeper']);
+    const fb = JSON.stringify({ a: '', b: q.issuesB!.join('; ') });
+    expect(frameFeedback(fb, 'a')).toBe('');
+    expect(frameFeedback(fb, 'b')).toBe('go deeper');
+    expect(frameFeedback('camera moved', 'a')).toBe('camera moved');
   });
   it('prompt brevi, con le correzioni', () => {
     expect(frameAPrompt(spec, 'face differs').split(/\s+/).length).toBeLessThan(150);

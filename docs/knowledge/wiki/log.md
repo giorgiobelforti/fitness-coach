@@ -92,3 +92,10 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 - Fonti in `raw/design/2026-12-06-benchmark.md` (Fitbod, Hevy, Strong, Future, Ladder, MacroFactor, Yazio, Noom, Whoop, Apple Workout Buddy, coach Gemini di Fitbit, streak). Sintesi in [analisi/design.md](analisi/design.md); audit e backlog D1–D25 in `docs/azienda/audit-design.md`.
 - Trovati con screenshot 390×844: schermo bianco in modalità allenamento se `/library/frames` risponde senza `frames` (nessun error boundary); "2 x 15" letto come 2 ripetizioni in una sola serie.
 - macrofactor.com non è raggiungibile da questo container: le pagine MacroFactor sono citate dai risultati di ricerca.
+## [2026-12-06] ingest | 2026-12-06-test-mattia-pieri
+- Nuova modalità del Worker: "trascrizione completa di un creator", con YouTube senza chiave tramite la pagina della playlist e Instagram tramite Apify. Le trascrizioni vanno nel repo privato `fitness-coach-creator-data`.
+- Il canale di Mattia Pieri ha 1.184 video. Costo misurato per Short: circa 3.000 token.
+
+## [2026-12-06] decisione | Le chiavi dei servizi sono dell'azienda, non del cliente
+- L'utente: l'app sarà dei clienti, che non devono avere una chiave Apify. Il token Apify (e in prospettiva Gemini e YouTube) va solo nei segreti del Worker.
+
