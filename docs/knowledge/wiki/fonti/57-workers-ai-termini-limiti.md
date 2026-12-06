@@ -10,7 +10,7 @@ stato: attuale
 ## In breve
 - Workers AI è un'alternativa a Gemini per i contenuti pubblici dei creator. Cloudflare dichiara che non usa i dati del cliente per addestrare modelli [V].
 - Il luogo di elaborazione non è dichiarato. Per l'UE serve una risposta scritta da Cloudflare.
-- Piano gratuito: 10.000 neuroni al giorno. Oltre il limite la richiesta dà errore, senza addebito. Per di più serve Workers Paid.
+- Piano gratuito: 10.000 neuroni al giorno. Oltre il limite la richiesta dà errore, senza addebito. Per usare di più serve Workers Paid.
 - Modelli spenti: 18 tolti il 30 maggio 2026. MeloTTS risulta deprecato (prova dal vivo, errore 5028).
 - Whisper large-v3-turbo costa circa 46,7 neuroni al minuto. Conta la durata, non il peso del file.
 
