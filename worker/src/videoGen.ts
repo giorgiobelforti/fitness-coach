@@ -91,6 +91,9 @@ export function frameBPrompt(s: VideoSpec, feedback = ''): string {
     `Same photo, same person, same camera, same framing, same gym, same light, same clothes, same equipment. Change ONLY the body position:`,
     `the bottom of the ${s.name}: ${s.phases[2] ?? s.phases[s.phases.length - 1]}`,
     `This is the DEEPEST point of the movement: go all the way down exactly as described. A half or quarter position is wrong.`,
+    /squat/i.test(s.name)
+      ? `Geometry check: the hip joint is LOWER than the knee joint, so the thighs slope down from the knees towards the hips; the buttocks are well below knee height, close to the calves; shins lean forward, torso leans forward about 35-45° while the back stays straight.`
+      : '',
     `Correct technique: ${s.form.slice(0, 5).join('; ')}.`,
     feedback ? `Fix these problems from the previous attempt: ${feedback}` : '',
   ]
@@ -120,6 +123,7 @@ export function videoPromptOmni(s: VideoSpec, feedback = ''): string {
 }
 
 const QC_SCHEMA = `{"samePerson": 0-1, "view": 0-1, "technique": 0-1, "anatomy": 0-1, "redo": "none" | "A" | "B" | "both", "issues": ["short English description of each problem, as an instruction to fix it"]}`;
+const FRAMES_QC_SCHEMA = `{"samePerson": 0-1, "view": 0-1, "technique": 0-1, "anatomy": 0-1, "redo": "none" | "A" | "B" | "both", "issuesA": ["problems of image A only, each as a short English instruction to fix it"], "issuesB": ["problems of image B only, same format"]}`;
 
 export function framesQcPrompt(s: VideoSpec, withPhotos = true): string {
   return `You are a strict strength coach and image reviewer. ${withPhotos ? 'The first images are reference photos of a real person. The last two images are generated' : 'There are no reference photos: samePerson means A and B clearly show the same person. The two images are generated'}: (A) the start position and (B) ${moving(s) ? 'the bottom position' : 'the same hold'} of the exercise "${s.name}".
@@ -127,7 +131,7 @@ Required camera: ${s.view}. Required A: ${s.phases[0]} Required B: ${s.phases[2]
 Required technique: ${s.form.join('; ')}. Mistakes that must NOT appear: ${s.avoid.join('; ')}.
 Score from 0 to 1: samePerson (is it clearly the same person as the reference photos: face, hair, build), view (camera matches), technique (both A and B correct for a qualified coach), anatomy (no deformities, correct equipment, one person, whole body visible). redo: which generated image must be regenerated (B is made by editing A, so if A is wrong answer "both").
 Be strict on depth: at the bottom the hip crease must be clearly below the top of the knee.
-Reply ONLY with JSON: ${QC_SCHEMA}`;
+Reply ONLY with JSON: ${FRAMES_QC_SCHEMA}`;
 }
 
 export function videoQcPrompt(s: VideoSpec): string {
@@ -147,20 +151,35 @@ export interface Qc {
   issues: string[];
   /** Solo per i fotogrammi: quale rifare. */
   redo?: 'none' | 'A' | 'B' | 'both';
+  issuesA?: string[];
+  issuesB?: string[];
 }
 
 export function parseQc(text: string): Qc {
   const m = text.match(/\{[\s\S]*\}/);
   const o = (m ? JSON.parse(m[0]) : {}) as Partial<Qc>;
+  const list = (v: unknown) => (Array.isArray(v) ? v.map(String).slice(0, 6) : []);
   const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0);
   return {
     samePerson: n(o.samePerson),
     view: n(o.view),
     technique: n(o.technique),
     anatomy: n(o.anatomy),
-    issues: Array.isArray(o.issues) ? o.issues.map(String).slice(0, 6) : [],
+    issues: o.issues ? list(o.issues) : [...list(o.issuesA).map((x) => `A: ${x}`), ...list(o.issuesB).map((x) => `B: ${x}`)],
+    issuesA: list(o.issuesA),
+    issuesB: list(o.issuesB),
     redo: o.redo === 'A' || o.redo === 'B' || o.redo === 'none' ? o.redo : 'both',
   };
+}
+
+/** Correzioni per un solo fotogramma: il campo feedback è JSON {a,b} dopo il controllo dei fotogrammi, testo semplice dopo il video. */
+export function frameFeedback(feedback: string, which: 'a' | 'b'): string {
+  if (!feedback.startsWith('{')) return feedback;
+  try {
+    return String((JSON.parse(feedback) as Record<string, unknown>)[which] ?? '');
+  } catch {
+    return '';
+  }
 }
 
 export const qcPass = (q: Qc, min = 0.75) => q.samePerson >= min && q.view >= min - 0.1 && q.technique >= min && q.anatomy >= min;
