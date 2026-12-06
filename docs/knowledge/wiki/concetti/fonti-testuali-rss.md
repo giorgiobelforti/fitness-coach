@@ -41,7 +41,7 @@ stato: da-verificare
 
 ## Per noi
 - **Fase 1, costo zero.** Solo feed verificati, con dominio abilitato nel Worker. Ordine: Menno Henselmans, E3 Rehab, Rehab Science, Squat University. Poi Jeff Nippard e Adam Meakins, se gli articoli sono gratuiti.
-- **Non aggiungere.** Prehab Guys (a pagamento, solo clinici). EBook di terzi che dicono di essere del creator. Milo Wolf e Andy Galpin: nessuna fonte scritta trovata.
+- **Non aggiungere.** Prehab Guys (a pagamento, solo clinici). L'eBook di Tom Merrick su siti terzi (non ufficiali). Milo Wolf e Andy Galpin: nessuna fonte scritta trovata.
 - **Controllo prima di ogni recupero.** `robots.txt`, `/.well-known/tdmrep.json`, header e meta. Se c'è un opt-out, non si recupera quel sito.
 - **Limite CPU.** Il Worker gratuito ha 10 ms di CPU per richiesta: i feed lunghi vanno letti a pezzi.
 - **Nessun testo integrale nel repo.** Il coach tiene riassunto, link e consigli con fonte. Lo stesso vale per il podcast trascritto.
@@ -53,8 +53,7 @@ stato: da-verificare
 - **Header `tdm-reservation`.** Il dossier 07 lo indica come standard. La revisione [62](../fonti/62-via-del-consenso.md) dice che non è confermato.
 - **Feed "sicuri" o solo ipotesi.** Quasi tutti gli URL dei feed sono [NV]. La strategia li presenta come pronti.
 - **Feed "Stronger by Science".** Il feed Simplecast e il "Evidence Strong" sono altri show: non usarli.
-- **Scala dei dossier.** [63](../fonti/63-revisione-brief-v4.md) e [64](../fonti/64-verifica-brief-v5.md) segnalano che la strategia usa il "gratuito" per il Worker, ma il Worker deve ancora dimostrare di raggiungere i domini.
-- **Dato del dossier 20.** Blog di RP, Menno e Stronger by Science come fonte di testo "rispettando robots.txt". Per Stronger by Science non esiste un feed pubblico trovato. Questo dato è da correggere.
+- **Dossier 20.** Propone i blog di RP, Menno e Stronger by Science come fonte di testo "rispettando robots.txt". Per Stronger by Science [56](../fonti/56-newsletter-coach.md) e [35](../fonti/35-podcast-coach.md) non trovano nessun feed pubblico: la proposta va riletta.
 
 ## Collegamenti
 - Pagine wiki: [Podcast e newsletter](../entita/podcast-e-newsletter.md), [YouTube](../entita/youtube.md), [Gemini](../entita/gemini.md), [Workers AI](../entita/workers-ai.md)

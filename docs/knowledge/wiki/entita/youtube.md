@@ -38,7 +38,7 @@ stato: da-verificare
 
 ## Per noi
 - Il Worker non deve cambiare per la fonte: la Biblioteca già analizza i video. Il Worker sceglie da solo il modello flash disponibile e riprova quando trova 503.
-- Con Gemini a pagamento il limite gratuito di 20 richieste al giorno non blocca più l'app. Il tetto resta il `dailyCap` di 40 video al giorno. Il costo atteso è di pochi dollari al mese (vedi sopra).
+- Con Gemini a pagamento il limite gratuito di 20 richieste al giorno non dovrebbe più bloccare l'app (limiti del piano a pagamento da controllare in AI Studio). Il tetto resta il `dailyCap` di 40 video al giorno. Il costo atteso è di pochi dollari al mese (vedi sopra).
 - Finché non c'è una chiave YouTube vera, la scoperta dei video passa solo dal feed RSS. Con la chiave: playlist "uploads" (`UU…`), che costa 1 unità a chiamata, e cache per ID video, così lo stesso video non viene rielaborato due volte.
 - Filtro sui titoli più severo: il primo backfill ha preso vlog e classifiche di integratori. Gemini li segna come "non pertinente" o ne estrae pochi consigli.
 - Il Worker salva sintesi, consigli e timestamp. Non salvare trascrizioni integrali. Titoli e descrizioni grezzi dell'API vanno cancellati entro 30 giorni.

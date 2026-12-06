@@ -26,13 +26,13 @@ stato: da-verificare
 | Studio JMIR su Instagram e TikTok | credenziali da certificazioni non accreditate | [59](../fonti/59-qualita-consigli-griglia.md) | [V] snippet | 2026 |
 | Soglia di fiducia del coach | parte da 0,5; non sopra 0,8 senza studi verificati | proposta del progetto | proposta | 2026-12-04 |
 | Segnali della griglia | 6: credenziali, fonti, coerenza con linee guida, conflitto d'interesse, tipo di affermazione, livello di prova | [59](../fonti/59-qualita-consigli-griglia.md) | proposta | 2026-12-04 |
-| Creator con credenziali verificate | nessuno per l'Italia; Dr Idz con MRes, ma credenziali discordanti | [43](../fonti/43-fonti-nutrizione-ricette.md) | [V] MRes, [NV] resto | 2026-12-04 |
+| Creator di nutrizione con credenziali verificate | per l'Italia nessun dietista con canale gratuito verificato; Dr Idz ha un MRes, ma credenziali discordanti | [43](../fonti/43-fonti-nutrizione-ricette.md) | [V] MRes, [NV] resto | 2026-12-04 |
 
 ## Per noi
 - **I 6 segnali** per ogni video o reel: (1) credenziali verificabili (titolo, albo, laurea, PhD, DPT); (2) fonti citate (studio peer-reviewed, linea guida, solo esperienza, nessuna); (3) coerenza con linee guida ACSM, OMS, ISSN; (4) conflitto d'interesse (nessuno, dichiarato, non dichiarato con vendita); (5) tipo di affermazione (tecnica, principio, promessa, prodotto); (6) livello di prova dichiarato.
 - **Pesi.** *Spunto* con credenziali alte o medie, fonti presenti, nessun conflitto non dichiarato, affermazione di tecnica o principio. *Verifica* se mancano fonti o le credenziali sono basse. *Scarta* per promesse di risultato, vendite non dichiarate o linee guida non coerenti.
 - **Il peso di default è basso.** Si alza solo con fonti e credenziali verificabili.
-- **La regola va nel codice**, non lasciata solo al modello: il Worker applica lo scarto automatico e il peso.
+- **La regola va nel codice**, non lasciata solo al modello: il peso e lo scarto automatico vanno applicati dal Worker.
 - **Schema JSON** senza nomi di creator: id interno, credenziali, fonti, conflitto, tipo, livello di prova, peso.
 - **Test prima dell'uso.** Annotare 20–30 video a mano e misurare l'accordo tra modello e persona.
 - **Nutrizione.** Un creator con un titolo non è automaticamente affidabile. Per l'Italia non attivare un creator senza verifica dell'albo (vedi [banche dati nutrizionali](nutrizione-banche-dati.md)).

@@ -29,7 +29,7 @@ stato: da-verificare
 | Albo dei dietisti (Italia) | legge 3/2018; una nota ISTAT del 2026 dice che l'albo non è ancora istituito | [43](../fonti/43-fonti-nutrizione-ricette.md) | [V] legge, [NV] stato | 2026-12-04 |
 | Waitrose (UK) | blocca gli IP dei datacenter (Akamai); vietati gli accessi automatici nel robots.txt; dal Worker atteso 403 | [nutrizione-spesa](../../raw/ricerche-2026-12/nutrizione-spesa.md) | [NV] atteso, non provato | 2026-12-03 |
 | Waitrose, attori Apify | da 0,30 $ a 0,90 $ per 1.000 risultati; altri da 2 a 10 $ | [nutrizione-spesa](../../raw/ricerche-2026-12/nutrizione-spesa.md) | [NV] | 2026-12-03 |
-| Stima calorie da foto | errore circa 36%; con il peso in grammi circa 29% (studio 2025) | [nutrizione-spesa](../../raw/ricerche-2026-12/nutrizione-spesa.md) | [V] studio citato | 2026-12-03 |
+| Stima calorie da foto | errore circa 36%; con il peso in grammi circa 29% (studio 2025, citato da una ricerca) | [nutrizione-spesa](../../raw/ricerche-2026-12/nutrizione-spesa.md) | [NV] citato, testo non letto | 2026-12-03 |
 | Health Auto Export (Apple Health) | £1,99/mese o £6,99/anno; export REST automatico | [nutrizione-spesa](../../raw/ricerche-2026-12/nutrizione-spesa.md) | [V] prezzo UK, [NV] data | 2026-12-03 |
 
 ## Per noi
