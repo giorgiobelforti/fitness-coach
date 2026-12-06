@@ -2,6 +2,15 @@
 
 Voci più recenti in alto. Qui vanno conteggi, decisioni e titoli delle fonti nuove; i contenuti della base stanno solo nel database.
 
+## 2026-12-06 (notte) – Worker pubblicato e studio avviato
+
+- **Decisioni dell'utente dopo il pilota**: studiare prima solo l'area 1 (basi e salute generale), poi guardare consumo e qualità prima di sport e clinica; pubblicare il Worker.
+- **Worker** pubblicato con il binding `KB` (dopo aver unito `main` nel ramo); `/health` risponde. Gli strumenti di nutrizione **non sono ancora stati provati da una chat vera** del coach.
+- **Attività pianificata "Divisione Nutrizione – studio area 1"**: ogni 2 ore (minuto 33), sessione nuova ogni volta, 8 argomenti (`claim 8 <run> --area 1`). Restano 311 argomenti: circa 39 sessioni, 3–4 giorni, stima 20 milioni di token di agenti. Si disattiva da sola quando l'area 1 è finita o dopo il 2026-12-13. Lavora sul ramo `claude/clever-feynman-j969ou` (finché non è unito a `main`) e non scrive nel repo.
+- **Attività pianificata "Divisione Nutrizione – aggiornamento mensile"**: il 2 di ogni mese alle 4:23 (ora italiana); al massimo 10 fonti nuove per sessione.
+- **Le sessioni pianificate non hanno connettori** e accedono a Cloudflare e alle fonti tramite l'ambiente "fitness-coach": se l'ambiente cambia, vanno ricontrollate.
+- **Da fare a fine area 1**: riferire all'utente copertura, quota di schede verificate e consumo; pagina wiki del modulo 1.01; allineare `NUTRITION_CONSTANTS` alle schede verificate; provare le 50 domande di `golden.md`.
+
 ## 2026-12-06 (sera) – Database creato e primo pilota
 
 - **Database**: `fitness-coach-kb` creato su D1 (Europa occidentale) dopo che l'utente ha aggiunto il permesso D1 al token; schema applicato, curriculum caricato (971 argomenti).

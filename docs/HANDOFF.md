@@ -89,7 +89,7 @@ New migrations are applied one file at a time, from `worker/`:
 CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=672676e0339f7cf91eb0d8006c2c6ab1 npx wrangler d1 execute fitness-coach-kb --remote --yes --file migrations/kb/<file>.sql
 ```
 
-Still to do: deploy the Worker (the `KB` binding is already in `worker/wrangler.toml`; `worker/src/nutrition.ts` and `withNutrition()` in `worker/src/index.ts` are inert until deployed), then the study and monthly scheduled tasks. A study session follows `.claude/agents/capo-divisione-nutrizione.md`.
+State on 2026-12-06 (night): the Worker is deployed with the `KB` binding (`/health` ok; the nutrition tools have not yet been exercised by a real coach chat). Two scheduled tasks exist on claude.ai: "Divisione Nutrizione – studio area 1" (every 2 hours, fresh session, 8 topics of area 1 per run, disables itself when area 1 is done or after 2026-12-13) and "Divisione Nutrizione – aggiornamento mensile" (2nd of each month, 04:23 Europe/Rome). Both check out `claude/clever-feynman-j969ou` because `main` does not yet contain the nutrition files: once the branch is merged, they fall back to `main`. Still to do: review usage and quality after area 1 before starting areas 2–4 (a new study task with `--area N`), merge the branch so the app changes reach the phone, align `NUTRITION_CONSTANTS` with verified cards. A study session follows `.claude/agents/capo-divisione-nutrizione.md`.
 
 Scripts: `node scripts/kb/kb.mjs help`. Local trial without Cloudflare: `KB_LOCAL=/tmp/kb.sqlite node scripts/kb/kb.mjs migrate`. Tests: `node --test scripts/kb/lib.test.mjs`, and `worker/src/nutrition.test.ts` in the worker suite.
 
