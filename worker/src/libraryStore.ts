@@ -74,7 +74,7 @@ import {
 
 /** Dati dello squat da src/exercises/nanoPrompts.ts (videoSpec), per la prova automatica. */
 const SQUAT_SPEC: VideoSpec = {"id":"back-squat","name":"Barbell back squat","view":"45-degree front-side view, camera at hip height","gear":"Olympic barbell with one 20 kg plate on each side, resting on my upper back (high-bar, on the upper trapezius, not on the neck), inside a squat rack with safety bars at knee height behind me","phases":["Standing tall with the bar on my upper back, feet shoulder-width, toes turned out 15–30°, knees straight but not locked, chest up, hands gripping the bar just outside shoulders, elbows pointing down.","Quarter of the way down: hips moving back and down at the same time as the knees bend forward over the toes, torso slightly inclined, bar over mid-foot.","Bottom: thighs slightly below parallel (hip crease just below the top of the knee), knees pushed out in line with the toes, heels flat, back neutral, chest up, bar still over mid-foot.","Halfway up: driving up through the whole foot, hips and chest rising together at the same speed, knees still tracking over the toes."],"form":["bar path vertical over mid-foot in every panel","whole foot planted like a tripod (heel, base of the big toe, base of the little toe), heels and big toes never lifting","core braced: belly expanded 360° and ribs stacked over the pelvis (ribs down, no arched lower back)","neutral spine from head to pelvis, no rounding of the lower back","knees pushed out in line with the toes","torso leaning forward slightly (as much as needed to keep the bar over mid-foot), not perfectly vertical","chest and hips rising at the same speed","grip just outside the shoulders, wrists straight, elbows pointing down-back","gaze slightly down-forward, neck neutral"],"avoid":["knees caving inward","big toe or heels lifting off the floor","lower back rounding at the bottom (\"butt wink\")","ribs flared up and lower back over-arched","hips shooting up before the chest (\"good-morning\" squat)","bar on the neck","bent-back wrists"],"outfit":"plain black fitted crew-neck t-shirt, dark grey training shorts above the knee, black ankle socks, white flat-soled training shoes","mat":false};
-import { TRANSCRIPT_PROMPT, cleanTranscript, extractJsonAfter, finishReason, parsePlaylistData, segments, transcriptRequest, wordCount, type TranscribeJob } from './transcripts';
+import { TRANSCRIPT_PROMPT, cleanTranscript, dupKey, extractJsonAfter, finishReason, parsePlaylistData, segments, transcriptRequest, wordCount, type TranscribeJob } from './transcripts';
 
 /** DIAGNOSTICA TEMPORANEA (pilota video): scrive un file nei log a pezzi, per ricostruirlo e controllarlo fuori dal Worker.
  * Solo per l'atleta inventato: niente foto dell'utente. Da togliere dopo il pilota. */
@@ -1459,7 +1459,7 @@ export class Library {
         .toArray();
       const errors = this.sql
         .exec<{ id: string; title: string; error: string; attempts: number; status: string }>(
-          `SELECT id, title, error, attempts, status FROM tr_items WHERE creator = ? AND error IS NOT NULL ORDER BY status, id LIMIT 50`,
+          `SELECT id, title, error, attempts, status FROM tr_items WHERE creator = ? AND error IS NOT NULL AND status != 'duplicate' ORDER BY status, id LIMIT 50`,
           j.id,
         )
         .toArray();
@@ -1751,6 +1751,18 @@ export class Library {
         const prompt = TRANSCRIPT_PROMPT({ creator, title: item.title, startSec: seg[0], endSec: segs.length > 1 ? seg[1] : null });
         body = await this.gemini(keys, transcriptRequest({ fileUri: item.url }, prompt, segs.length > 1 ? { startSec: seg[0], endSec: seg[1] } : {}));
       } else {
+        // stesso video già pubblicato come Short su YouTube: si trascrive una volta sola
+        const key = dupKey(item.title);
+        if (key.length >= 15) {
+          const twin = this.sql
+            .exec<{ id: string; title: string }>(`SELECT id, title FROM tr_items WHERE creator = ? AND platform = 'youtube'`, item.creator)
+            .toArray()
+            .find((y) => dupKey(y.title) === key);
+          if (twin) {
+            this.sql.exec(`UPDATE tr_items SET status = 'duplicate', error = ?, media = NULL WHERE creator = ? AND id = ?`, `uguale a ${twin.id}`, item.creator, item.id);
+            return [`${label}: già su YouTube (${twin.id})`];
+          }
+        }
         let video = item.media ? await this.download(item.media, keys) : null;
         if (!video) {
           const items = (await this.apify(`/acts/${APIFY_INSTAGRAM}/run-sync-get-dataset-items?timeout=180&maxTotalChargeUsd=0.05`, keys, {
