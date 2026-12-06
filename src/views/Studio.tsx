@@ -270,7 +270,7 @@ export function Studio({ go }: { go: (t: Tab) => void }) {
             </a>{' '}
             (crediti gratuiti ogni giorno). Allega una tua foto a figura intera e una del viso, incolla il prompt e invia.
           </li>
-          <li>Controlla: 2 ripetizioni pulite, camera ferma, tecnica giusta. Se qualcosa non va, rigenera o correggi («ginocchia più verso l'esterno»).</li>
+          <li>Controlla: una ripetizione pulita, camera ferma, tecnica giusta. Se qualcosa non va, rigenera o correggi («ginocchia più verso l'esterno»).</li>
           <li>
             Scarica il video e toccalo su <b>Carica video</b>. Se lo salvi col nome indicato (es. <code>back-squat.mp4</code>) puoi caricarne tanti insieme qui sotto.
           </li>
