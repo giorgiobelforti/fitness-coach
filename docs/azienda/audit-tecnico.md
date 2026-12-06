@@ -232,8 +232,10 @@ I passi 1–3 bloccano tutto il resto.
    - un token Cloudflare limitato al Worker, come GitHub secret;
    - un `SMOKE_TOKEN` per `/diag`.
 3. **Worker di staging separato:** gratis sul piano attuale [NV].
-4. **Chiave Anthropic dell'azienda** con tetto mensile (proposta: 50 $ al mese durante la beta) e modello per funzione deciso con eval.
-5. **Passare a Workers Paid (5 $/mese)** quando arriveranno gli utenti esterni: più CPU e quote incluse.
+4. **Chiave Anthropic dell'azienda** per il coach, entro il budget di `CLAUDE.md`: massimo 25 al mese per tutti i costi esterni.
+   - Oggi Gemini costa ≈3 e Workers Paid costerebbe 5, quindi restano ≈15 al mese per il coach durante la beta (≈3–5 utenti attivi su Opus, il doppio su Sonnet).
+   - Il modello per ogni funzione si decide con eval; oltre questa cifra servono ricavi o una nuova decisione.
+5. **Passare a Workers Paid (5 $/mese)** solo quando arriveranno gli utenti esterni (più CPU e quote incluse): finché c'è un solo utente, il piano gratuito basta.
 6. **Dati in UE** (giurisdizione dei Durable Object) e dominio proprio (≈10 €/anno).
 7. **Fornitore dei pagamenti:** merchant of record (Paddle o Lemon Squeezy) oppure Stripe.
 8. **Proteggere `main`** su GitHub (PR più CI obbligatorie).
