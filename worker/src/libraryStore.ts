@@ -44,6 +44,7 @@ import {
 } from './library';
 import { DEFAULT_SOURCES } from './creators';
 import { POSES } from './poses';
+import { GEMINI_WORST_CASE_USD, geminiCost, type SpendLedger } from './spend';
 import {
   BUDGET_PER_JOB,
   COST,
@@ -175,6 +176,25 @@ export class Library {
 
   /** Copia di revisione (D1 privato dell'account) di fotogrammi e video dell'atleta INVENTATO: mai foto o video dell'utente, mai nei log. */
   reviewDb?: D1Database;
+
+  /** Registro unico della spesa AI del mese (spend.ts): ferma Gemini, immagini e video prima del tetto. */
+  spend?: SpendLedger;
+
+  /** Vero se il tetto mensile lascia spazio a un'altra chiamata (senza registro: sempre). */
+  private budgetLeft(usd = GEMINI_WORST_CASE_USD): boolean {
+    return !this.spend || this.spend.canSpend(usd);
+  }
+
+  /** Chiamata a pagamento della pipeline video: prenota il costo stimato, lo libera se la chiamata fallisce. */
+  private async paidVideo<T>(usd: number, fn: () => Promise<T>): Promise<T> {
+    const r = this.spend?.charge('video', usd);
+    try {
+      return await fn();
+    } catch (e) {
+      if (r) this.spend!.settle(r, 0);
+      throw e;
+    }
+  }
 
   constructor(
     private storage: DurableObjectStorage,
@@ -505,6 +525,7 @@ export class Library {
   async tick(now = Date.now()): Promise<string[]> {
     const lock = (await this.storage.get<number>('lib:lock')) ?? 0;
     if (lock > now) return ['busy'];
+    if (!this.budgetLeft()) return ['tetto mensile della spesa AI raggiunto: Biblioteca e video in pausa'];
     await this.storage.put('lib:lock', now + 10 * 60_000);
     const log: string[] = [];
     try {
@@ -960,6 +981,8 @@ export class Library {
       this.updJob(spec.id, { stage: 'review', error: `Tetto di spesa raggiunto (${job.cost.toFixed(2)} $)` }, now);
       return [`${tag}: tetto di spesa raggiunto, da rivedere`];
     }
+    // il passo più caro (video da 6 s + controllo) deve stare sotto il tetto mensile; altrimenti si aspetta il mese dopo
+    if (!this.budgetLeft(6 * COST.videoPerSec + GEMINI_WORST_CASE_USD)) return [`${tag}: tetto mensile della spesa AI raggiunto, in pausa`];
     try {
       switch (job.stage) {
         case 'frame_a': {
@@ -968,23 +991,23 @@ export class Library {
           const pose = moving ? POSES[`${spec.id}-bottom`] : undefined;
           if (pose) {
             // prima il punto più basso, copiato dal manichino (stage frame_a = "prima foto")
-            const r = await interact(this.fetcher, key, {
+            const r = await this.paidVideo(COST.image, () => interact(this.fetcher, key, {
               model: IMAGE_MODEL,
               stream: false,
               input: [...photos.map(imgContent), { type: 'image', data: pose, mime_type: 'image/png' }, { type: 'text', text: frameBottomFirstPrompt(spec, frameFeedback(job.feedback, 'b'), photos.length > 0) }],
               response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
-            });
+            }));
             const out = findOutput(r, 'image');
             if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
             this.updJob(spec.id, { frame_b: out.data, frame_a_id: String(r.id ?? ''), stage: 'frame_b', cost: job.cost + COST.image, error: null }, now);
             return [`${tag}: fotogramma del punto più basso pronto (dal manichino)`];
           }
-          const r = await interact(this.fetcher, key, {
+          const r = await this.paidVideo(COST.image, () => interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
             input: [...photos.map(imgContent), { type: 'text', text: frameAPrompt(spec, frameFeedback(job.feedback, 'a'), photos.length > 0) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
-          });
+          }));
           const out = findOutput(r, 'image');
           if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
           this.updJob(spec.id, { frame_a: out.data, frame_a_id: String(r.id ?? ''), frame_b: moving ? null : out.data, stage: moving ? 'frame_b' : 'frames_qc', cost: job.cost + COST.image, error: null }, now);
@@ -994,13 +1017,13 @@ export class Library {
           const pose = POSES[`${spec.id}-bottom`];
           if (pose) {
             // A = B modificato ("alzati"), nella stessa conversazione se possibile
-            const r = await interact(this.fetcher, key, {
+            const r = await this.paidVideo(COST.image, () => interact(this.fetcher, key, {
               model: IMAGE_MODEL,
               stream: false,
               ...(job.frame_a_id ? { previous_interaction_id: job.frame_a_id } : {}),
               input: [...(job.frame_a_id ? [] : [{ type: 'image', data: job.frame_b!, mime_type: b64Mime(job.frame_b!) }]), { type: 'text', text: frameStandFromBottomPrompt(spec, frameFeedback(job.feedback, 'a')) }],
               response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
-            });
+            }));
             const out = findOutput(r, 'image');
             if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
             this.updJob(spec.id, { frame_a: out.data, stage: 'frames_qc', cost: job.cost + COST.image, error: null }, now);
@@ -1008,13 +1031,13 @@ export class Library {
           }
           // senza manichino: primo tentativo = modifica di A; rifacimenti = foto nuova con A come riferimento
           const edit = !!job.frame_a_id && job.frame_tries === 0;
-          const r = await interact(this.fetcher, key, {
+          const r = await this.paidVideo(COST.image, () => interact(this.fetcher, key, {
             model: IMAGE_MODEL,
             stream: false,
             ...(edit ? { previous_interaction_id: job.frame_a_id } : {}),
             input: [...(edit ? [] : [{ type: 'image', data: job.frame_a!, mime_type: b64Mime(job.frame_a!) }]), { type: 'text', text: frameBPrompt(spec, frameFeedback(job.feedback, 'b'), !edit) }],
             response_format: { type: 'image', aspect_ratio: '16:9', image_size: '1K' },
-          });
+          }));
           const out = findOutput(r, 'image');
           if (!out?.data) throw new Error(`nessuna immagine: ${summarize(r)}`);
           this.updJob(spec.id, { frame_b: out.data, stage: 'frames_qc', cost: job.cost + COST.image, error: null }, now);
@@ -1042,12 +1065,12 @@ export class Library {
           const b = { type: 'image', data: job.frame_b!, mime_type: b64Mime(job.frame_b!) };
           const moving = spec.phases.length > 1;
           const secs = moving ? 6 : 4;
-          const r = await interact(this.fetcher, key, {
+          const r = await this.paidVideo(secs * COST.videoPerSec, () => interact(this.fetcher, key, {
             model: VIDEO_MODEL,
             background: true,
             input: [...(moving ? [a, b, a] : [a]), { type: 'text', text: videoPromptOmni(spec, job.feedback) }],
             response_format: { type: 'video', aspect_ratio: '16:9', duration: `${secs}s`, resolution: '720p', delivery: 'uri' },
-          });
+          }));
           if (!r.id) throw new Error(`nessun id: ${summarize(r)}`);
           this.updJob(spec.id, { stage: 'video_poll', interaction_id: String(r.id), cost: job.cost + secs * COST.videoPerSec, next_at: now + 60_000, error: null }, now);
           return [`${tag}: video in generazione`];
@@ -1177,8 +1200,21 @@ export class Library {
     return [sheet ? formatSheetForCoach(sheet) : '', formatTipsForCoach(tips)].filter(Boolean).join('\n\n');
   }
 
+  /** Chiamata a Gemini registrata nella spesa del mese: prenota il caso peggiore, poi il costo dai token reali. */
+  private async gemini(keys: LibraryKeys, request: unknown): Promise<unknown> {
+    const r = this.spend?.charge('gemini', GEMINI_WORST_CASE_USD);
+    try {
+      const body = await this.geminiCall(keys, request);
+      if (r) this.spend!.settle(r, geminiCost((body as { usageMetadata?: Parameters<typeof geminiCost>[0] }).usageMetadata));
+      return body;
+    } catch (e) {
+      if (r) this.spend!.settle(r, 0);
+      throw e;
+    }
+  }
+
   /** Chiamata a Gemini; se il modello non esiste più ne sceglie un altro e riprova una volta. */
-  private async gemini(keys: LibraryKeys, request: unknown, retried = false): Promise<unknown> {
+  private async geminiCall(keys: LibraryKeys, request: unknown, retried = false): Promise<unknown> {
     const model = keys.geminiModel || DEFAULT_GEMINI_MODEL;
     const base = this.envKeys.geminiBase ?? GEMINI;
     const res = await this.fetcher(`${base}/models/${model}:generateContent`, {
@@ -1192,7 +1228,7 @@ export class Library {
     const modelGone = res.status === 404 || (res.status === 400 && /model/i.test(msg) && /not (found|supported|available)|no longer/i.test(msg));
     if (modelGone && !retried) {
       const next = await this.pickModel(keys, model);
-      if (next) return this.gemini({ ...keys, geminiModel: next }, request, true);
+      if (next) return this.geminiCall({ ...keys, geminiModel: next }, request, true);
     }
     if (res.status >= 500 && !retried) {
       // modello sovraccarico: prova fino a 3 altri flash (prima i "lite", meno richiesti), senza cambiarlo per sempre
@@ -1561,6 +1597,7 @@ export class Library {
   async transcribeTick(now = Date.now()): Promise<string[]> {
     const lock = (await this.storage.get<number>('tr:lock')) ?? 0;
     if (lock > now) return [];
+    if (!this.budgetLeft()) return ['tetto mensile della spesa AI raggiunto: trascrizioni in pausa'];
     await this.storage.put('tr:lock', now + 12 * 60_000);
     const log: string[] = [];
     try {

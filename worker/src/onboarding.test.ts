@@ -4,6 +4,8 @@ import { generateOnboardingPlan, WORST_CASE_USD, type KV, type MessagesClient, t
 import { buildLocalPlan } from '../../src/onboarding/localPlan';
 import type { Answers } from '../../src/onboarding/answers';
 import type { Plan } from '../../src/planSchema';
+import { SpendLedger } from './spend';
+import { fakeSql } from './testSql';
 
 const A: Answers = { goal: 'muscle', level: 'novice', days: 4, minutes: 60, equipment: 'gym', limits: [], sex: 'm', age: 30, heightCm: 180, weightKg: 80, diet: 'omnivore', avoid: [] };
 const VEGAN: Answers = { ...A, diet: 'vegan', days: 3 };
@@ -106,6 +108,21 @@ describe('piano del primo avvio sul server', () => {
     expect((await run()).status).toBe(200);
     expect((await run()).status).toBe(200);
     expect(await run()).toMatchObject({ status: 429, body: { error: 'too-many' } });
+  });
+
+  it('registro unico del mese: la spesa del piano entra nel totale e il tetto globale ferma la chiamata', async () => {
+    const now = Date.UTC(2026, 11, 7);
+    const ledger = new SpendLedger(fakeSql(), 25, () => now);
+    const calls: unknown[] = [];
+    const ok = await generateOnboardingPlan({ answers: A }, { apiKey: 'sk', storage: memKV(), client: fakeClient(improved(A), 'end_turn', calls), ip: 'x', now, ledger });
+    expect(ok.status).toBe(200);
+    expect(ledger.summary().byKind.onboarding).toBeCloseTo(0.088, 4); // costo reale, non la prenotazione
+    // video e Gemini hanno quasi esaurito i 25 $: il piano non parte (l'app usa quello del telefono)
+    ledger.add('video', 24.8);
+    const blocked = await generateOnboardingPlan({ answers: A }, { apiKey: 'sk', storage: memKV(), client: fakeClient(improved(A), 'end_turn', calls), ip: 'y', now, ledger });
+    expect(blocked).toMatchObject({ status: 429, body: { error: 'cap' } });
+    expect(calls).toHaveLength(1);
+    expect(ledger.total()).toBeLessThan(25);
   });
 
   it('errore dell’API: 502 e nessuna spesa registrata', async () => {

@@ -1,7 +1,7 @@
 // Primo avvio: 7 domande, un tocco per risposta, poi "Il tuo piano" (allenamento + pasti + spesa).
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { DAYS, DEFAULT_BODY, MINUTES, type Answers, type Avoid, type Limit } from '../onboarding/answers';
-import { acceptPlan, generatePlan, type GeneratedPlan } from '../onboarding/generate';
+import { acceptPlan, startPlan, type GeneratedPlan } from '../onboarding/generate';
 import { buildShoppingList } from '../shopping';
 import { isoDate } from '../dates';
 import { getState } from '../store';
@@ -22,6 +22,9 @@ export function Onboarding({ onCancel }: { onCancel?: () => void }) {
   const [step, setStep] = useState<Step>('welcome');
   const [d, setD] = useState<Draft>(() => initialDraft(getState().profile));
   const [result, setResult] = useState<GeneratedPlan | null>(null);
+  /** rifinitura del server in corso (il piano mostrato è quello del telefono) */
+  const [refining, setRefining] = useState(false);
+  const refined = useRef<Promise<GeneratedPlan | null> | null>(null);
   const set = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
 
   useEffect(() => {
@@ -32,15 +35,19 @@ export function Onboarding({ onCancel }: { onCancel?: () => void }) {
     const a = { ...d, ...DEFAULT_BODY, ...pickBody(d), diet } as Answers;
     set({ diet });
     setStep('building');
-    const started = Date.now();
-    void generatePlan(a).then(async (r) => {
-      // l'animazione dura almeno un attimo, così si capisce cosa succede
-      const wait = 1200 - (Date.now() - started);
-      if (wait > 0) await new Promise((res) => setTimeout(res, wait));
-      setResult(r);
-      setD((x) => ({ ...x, ...a }));
-      setStep('plan');
+    // il piano del telefono è pronto subito; quello del coach (server, ≈ 1 minuto) lo sostituisce quando arriva
+    const run = startPlan(a);
+    refined.current = run.refined;
+    setResult(run.local);
+    setRefining(run.refining);
+    setD((x) => ({ ...x, ...a }));
+    void run.refined.then((r) => {
+      if (refined.current !== run.refined) return; // risposte cambiate nel frattempo
+      if (r) setResult(r);
+      setRefining(false);
     });
+    // l'animazione dura un attimo, così si capisce cosa succede
+    setTimeout(() => setStep((s) => (s === 'building' ? 'plan' : s)), 1200);
   };
 
   const back = () => {
@@ -50,7 +57,18 @@ export function Onboarding({ onCancel }: { onCancel?: () => void }) {
 
   if (step === 'building') return <Building />;
   if (step === 'plan' && result)
-    return <PlanReady result={result} onAccept={() => acceptPlan(result.plan, { ...(d as Answers) })} onChange={() => setStep(1)} />;
+    return (
+      <PlanReady
+        result={result}
+        refining={refining}
+        onAccept={() => acceptPlan(result.plan, { ...(d as Answers) }, result.source === 'local' && refining ? refined.current ?? undefined : undefined)}
+        onChange={() => {
+          refined.current = null;
+          setRefining(false);
+          setStep(1);
+        }}
+      />
+    );
 
   if (step === 'welcome')
     return (
@@ -263,7 +281,7 @@ function Building() {
   );
 }
 
-function PlanReady({ result, onAccept, onChange }: { result: GeneratedPlan; onAccept: () => void; onChange: () => void }) {
+function PlanReady({ result, refining, onAccept, onChange }: { result: GeneratedPlan; refining: boolean; onAccept: () => void; onChange: () => void }) {
   const p = result.plan;
   const gym = p.week.filter((d) => d.type === 'gym');
   const minutes = gym[0]?.durationMin ?? 0;
@@ -276,6 +294,22 @@ function PlanReady({ result, onAccept, onChange }: { result: GeneratedPlan; onAc
         <h1>{t('planReady.title')}</h1>
         <p className="muted ob-sub">{t('planReady.subtitle')}</p>
       </header>
+
+      {refining ? (
+        <div className="card ob-refine" role="status" aria-live="polite">
+          <span className="ob-spinner small" aria-hidden="true" />
+          <span>
+            <b>{t('planReady.refining')}</b>
+            <span className="muted small">{t('planReady.refiningHint')}</span>
+          </span>
+        </div>
+      ) : (
+        result.source === 'server' && (
+          <p className="ob-refined small" role="status">
+            {t('planReady.refined')}
+          </p>
+        )
+      )}
 
       <div className="card ob-stats">
         <div>
@@ -347,7 +381,7 @@ function PlanReady({ result, onAccept, onChange }: { result: GeneratedPlan; onAc
         </p>
       </div>
 
-      {result.source === 'local' && <p className="muted small center">{t('planReady.localNote')}</p>}
+      {result.source === 'local' && !refining && <p className="muted small center">{t('planReady.localNote')}</p>}
 
       <div className="ob-foot sticky">
         <button type="button" className="btn primary big" onClick={onAccept}>

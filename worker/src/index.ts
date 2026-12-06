@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { getTransfer, putTransfer } from './transfer';
 import { serveApp, type AppFiles } from './appHost';
+import { access } from './auth';
 // La build dell'app (npm run build:cf, lanciata da wrangler prima di ogni deploy: vedi [build] in wrangler.toml).
 // @ts-ignore: il file esiste solo dopo la build, non nei test e nel typecheck
 import appFilesJson from '../../dist-cf/app-files.json';
@@ -23,7 +24,8 @@ import { COACH_TOOLS, applyToolCall, clientWins, type PlanEdit, type ToolState }
 import { Library } from './libraryStore';
 import { normalizeJob } from './transcripts';
 import { AREAS, SEARCH_LIBRARY_TOOL, libraryPromptNote, type Area } from './library';
-import { DEFAULT_CAPS, generateOnboardingPlan, type MessagesClient } from './onboarding';
+import { DEFAULT_CAPS, generateOnboardingPlan, type MessagesClient, type SpendState } from './onboarding';
+import { MONTHLY_CAP_USD, SpendLedger, anthropicCost, anthropicWorstCase, geminiCost } from './spend';
 
 export interface Env {
   COACH: DurableObjectNamespace<CoachDO>;
@@ -51,6 +53,8 @@ export interface Env {
   /** Facoltativi: tetti di spesa del piano del primo avvio (dollari) */
   ONBOARDING_DAILY_USD?: string;
   ONBOARDING_MONTHLY_USD?: string;
+  /** Facoltativo: tetto mensile di TUTTE le chiamate AI a pagamento (dollari, predefinito 25) */
+  AI_MONTHLY_USD?: string;
 }
 
 interface Job {
@@ -86,6 +90,38 @@ const json = (data: unknown, status = 200) =>
 export class CoachDO extends DurableObject<Env> {
   private partial = new Map<string, string>();
   private _lib?: Library;
+  private _ledger?: SpendLedger;
+
+  /** Registro unico della spesa AI del mese (spend.ts). */
+  private get ledger(): SpendLedger {
+    this._ledger ??= new SpendLedger(this.ctx.storage.sql, Number(this.env.AI_MONTHLY_USD) > 0 ? Number(this.env.AI_MONTHLY_USD) : MONTHLY_CAP_USD);
+    return this._ledger;
+  }
+
+  /** Una volta sola: porta nel registro la spesa del mese già registrata altrove prima che esistesse (video, piani, trascrizioni). */
+  private async seedSpend() {
+    if (await this.ctx.storage.get('spend:seeded')) return;
+    const now = Date.now();
+    const month = new Date(now).toISOString().slice(0, 7);
+    const monthStart = Date.parse(`${month}-01T00:00:00Z`);
+    const sum = (q: string, ...p: unknown[]) => {
+      try {
+        return this.ctx.storage.sql.exec(q, ...p).toArray()[0] ?? {};
+      } catch {
+        return {}; // tabella non ancora creata
+      }
+    };
+    const video = Number(sum('SELECT COALESCE(SUM(cost), 0) AS c FROM video_jobs WHERE updated_at >= ?', monthStart).c ?? 0);
+    const tr = sum('SELECT COALESCE(SUM(tokens_in), 0) AS i, COALESCE(SUM(tokens_out), 0) AS o FROM tr_items');
+    const gemini = geminiCost({ promptTokenCount: Number(tr.i ?? 0), candidatesTokenCount: Number(tr.o ?? 0) });
+    const onb = await this.ctx.storage.get<SpendState>('onboarding:spend');
+    const onboarding = onb?.month === month ? onb.monthUsd : 0;
+    this.ledger.add('video', video);
+    this.ledger.add('gemini', gemini);
+    this.ledger.add('onboarding', onboarding);
+    await this.ctx.storage.put('spend:seeded', now);
+    console.log(`spesa AI: registro avviato con video ${video.toFixed(2)} $, Gemini ${gemini.toFixed(2)} $, piani ${onboarding.toFixed(2)} $`);
+  }
 
   private get lib(): Library {
     this._lib ??= new Library(this.ctx.storage, {
@@ -98,12 +134,14 @@ export class CoachDO extends DurableObject<Env> {
       apifyBase: this.env.APIFY_BASE_URL,
     });
     this._lib.reviewDb = this.env.REVIEW;
+    this._lib.spend = this.ledger;
     return this._lib;
   }
 
   /** Called every minute by the cron trigger. */
   async libraryTick(): Promise<string[]> {
     try {
+      await this.seedSpend();
       const tr = await this.lib.transcribeTick().catch((e) => [`trascrizioni: ${String(e)}`]);
       if (tr.length) console.log('transcripts:', tr.join(' | '));
       const log = await this.lib.tick();
@@ -281,6 +319,10 @@ export class CoachDO extends DurableObject<Env> {
     const url = new URL(req.url);
     const path = url.pathname;
     const body = req.method === 'GET' || path === '/library/video' ? null : ((await req.json().catch(() => ({}))) as Record<string, unknown>);
+    await this.seedSpend();
+
+    // Spesa AI del mese (Impostazioni › Avanzate)
+    if (path === '/spend' && req.method === 'GET') return json({ ok: true, ...this.ledger.summary() });
 
     if (path.startsWith('/library')) {
       const r = await this.libraryRoute(path, req, url, body);
@@ -297,7 +339,7 @@ export class CoachDO extends DurableObject<Env> {
       return items ? json({ items }) : json({ error: 'codice scaduto o non valido' }, 404);
     }
 
-    // Piano del primo avvio (rotta aperta, con tetto di spesa: vedi onboarding.ts)
+    // Piano del primo avvio (codice dell'app richiesto, tetti di spesa: vedi onboarding.ts e spend.ts)
     if (path === '/onboarding/plan' && req.method === 'POST') {
       const apiKey = await this.ctx.storage.get<string>('apiKey');
       const r = await generateOnboardingPlan(body, {
@@ -305,6 +347,7 @@ export class CoachDO extends DurableObject<Env> {
         storage: this.ctx.storage,
         client: (key) => new Anthropic({ apiKey: key, baseURL: this.env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1 }) as unknown as MessagesClient,
         ip: req.headers.get('cf-connecting-ip') ?? '',
+        ledger: this.ledger,
         caps: {
           ...DEFAULT_CAPS,
           ...(Number(this.env.ONBOARDING_DAILY_USD) > 0 ? { dailyUsd: Number(this.env.ONBOARDING_DAILY_USD) } : {}),
@@ -469,13 +512,23 @@ export class CoachDO extends DurableObject<Env> {
       let toolState: ToolState | null = null;
 
       for (let round = 0; ; round++) {
+        // spesa del mese: prenota il caso peggiore del giro, poi il costo reale dai token
+        const model = String(params.model ?? '');
+        const reservation = this.ledger.charge('coach', anthropicWorstCase(model, JSON.stringify({ ...params, messages }).length, Number(params.max_tokens) || 8000));
         const stream = client.beta.messages.stream({ ...params, messages });
         let partial = '';
         stream.on('text', (d) => {
           partial += d;
           this.partial.set(job.id, [...texts, partial].filter(Boolean).join('\n\n'));
         });
-        const final = await stream.finalMessage();
+        let final: Awaited<ReturnType<typeof stream.finalMessage>>;
+        try {
+          final = await stream.finalMessage();
+        } catch (e) {
+          this.ledger.settle(reservation, 0);
+          throw e;
+        }
+        this.ledger.settle(reservation, anthropicCost(model, final.usage));
         const text = final.content
           .filter((b) => b.type === 'text')
           .map((b) => (b as { text: string }).text)
@@ -632,12 +685,6 @@ function corsHeaders(req: Request, env: Env): Record<string, string> {
     : {};
 }
 
-function timingSafeEqual(a: string, b: string): boolean {
-  if (!a || !b || a.length !== b.length) return false;
-  let r = 0;
-  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -650,24 +697,11 @@ export default {
       res = app;
     } else if (url.pathname === '/health') {
       res = json({ ok: true });
-    } else if (url.pathname === '/onboarding/plan' && req.method === 'POST') {
-      // senza token: chi installa l'app non ha ancora il codice del server (tetto di spesa nel Durable Object)
-      res = await env.COACH.get(env.COACH.idFromName('main')).fetch(req);
-    } else if (url.pathname === '/transfer' && req.method === 'GET') {
-      // senza token: il codice casuale (128 bit, 24 ore) è la chiave
-      res = await env.COACH.get(env.COACH.idFromName('main')).fetch(req);
+    } else if (access(url.pathname, req.method, req.headers.get('authorization'), env) === 'unauthorized') {
+      // anche /onboarding/plan: spende con la chiave Anthropic, quindi serve il codice dell'app (vedi auth.ts)
+      res = json({ error: 'unauthorized' }, 401);
     } else {
-      const token = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
-      // ADMIN_TOKEN (facoltativo) vale solo per la Biblioteca: niente accesso ai dati personali
-      const admin = !!env.ADMIN_TOKEN && url.pathname.startsWith('/library') && timingSafeEqual(token, env.ADMIN_TOKEN);
-      // EXPORT_TOKEN (facoltativo) vale solo per le trascrizioni dei creator
-      const exporter = !!env.EXPORT_TOKEN && url.pathname.startsWith('/library/transcri') && timingSafeEqual(token, env.EXPORT_TOKEN);
-      if (!admin && !exporter && !timingSafeEqual(token, env.APP_TOKEN ?? '')) {
-        res = json({ error: 'unauthorized' }, 401);
-      } else {
-        const stub = env.COACH.get(env.COACH.idFromName('main'));
-        res = await stub.fetch(req);
-      }
+      res = await env.COACH.get(env.COACH.idFromName('main')).fetch(req);
     }
     const out = new Response(res.body, res);
     for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);

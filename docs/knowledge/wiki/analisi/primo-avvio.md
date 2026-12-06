@@ -15,9 +15,11 @@ Benvenuto → 7 domande con un tocco per risposta → "Sto costruendo la tua set
 - Utenti con dati salvati prima di S9: `onboardingDone` assente → considerato completato (nessun onboarding a sorpresa). Impostazioni › "Rifai il piano" (con Annulla); il piano precedente va nei piani precedenti.
 
 ## Generazione
-- Server: `POST /onboarding/plan` (senza token: chi installa non ha il codice del server). Il server accetta solo le risposte validate (`AnswersSchema`) e costruisce il prompt da solo; modello `claude-sonnet-5-5`, `effort: low`, `max_tokens` 20.000, output strutturato `PlanSchema`. Al modello va la **bozza del piano locale** da migliorare (stessa struttura, stessi target).
+- Server: `POST /onboarding/plan`, **solo con il codice dell'app** (`APP_TOKEN`, dal 6/12 sera: prima era aperta). Senza codice l'app non chiama il server e usa il piano locale. Il server accetta solo le risposte validate (`AnswersSchema`) e costruisce il prompt da solo; modello `claude-sonnet-5-5`, `effort: low`, `max_tokens` 20.000, output strutturato `PlanSchema`. Al modello va la **bozza del piano locale** da migliorare (stessa struttura, stessi target).
 - Validazione: `PlanSchema` + `normalizePlan` + `checkPlan` (7 giorni, giorni di allenamento = risposta, almeno un riposo, nessun ingrediente vietato dalla dieta). I target nutrizionali li fissano le regole, il modello non li può cambiare. Piano scartato → l'app usa quello locale.
 - Tetto di spesa nel Durable Object: 1 $/giorno, 10 $/mese (variabili `ONBOARDING_DAILY_USD`, `ONBOARDING_MONTHLY_USD`), 5 richieste per IP al giorno; prima della chiamata si prenota il caso peggiore (≈0,19 $), poi si registra il costo reale.
+- Spesa: oltre ai tetti del piano, la chiamata passa dal **registro unico della spesa AI** (`worker/src/spend.ts`, tetto 25 $/mese per tutte le chiamate a pagamento).
+- Velocità: il piano locale si mostra **subito** (≈1,4 s, animazione compresa) con lo stato "Il coach sta rifinendo il tuo piano…"; il piano del server lo sostituisce quando arriva (≈58 s). Se l'utente preme "Va bene" prima, il piano del server sostituisce quello attuale solo se nel frattempo non è cambiato.
 - Riserva: nessun server, nessuna chiave, rete assente, errore, tetto raggiunto, piano non valido o attesa > 120 s → piano locale da regole. Mai schermata vuota.
 
 ## Regole del coach (allenamento) – `src/onboarding/training.ts`
