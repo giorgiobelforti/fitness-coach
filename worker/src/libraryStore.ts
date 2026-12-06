@@ -946,9 +946,10 @@ export class Library {
     if (!keys.geminiKey) return [];
     // prova automatica con lo squat (atleta inventato finché non ci sono le foto dell'utente)
     // vg:seed-squat-N: riparte da zero a ogni nuova versione della pipeline (4 = manichino di posa per B)
-    if (!(await this.storage.get('vg:seed-squat-5'))) {
-      await this.storage.put('vg:seed-squat-5', now);
+    if (!(await this.storage.get('vg:seed-squat-6'))) {
+      await this.storage.put('vg:seed-squat-6', now);
       this.startVideoJob(SQUAT_SPEC, now);
+      console.log('library: Video back-squat: pilota riavviato (seed 6, manichino)');
     }
     const job = this.sql.exec<Job & Record<string, SqlStorageValue>>(`SELECT * FROM video_jobs WHERE stage NOT IN ('done','review','error') AND next_at <= ? ORDER BY updated_at LIMIT 1`, now).toArray()[0];
     if (!job) return [];
