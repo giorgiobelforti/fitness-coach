@@ -83,3 +83,7 @@ Registro cronologico, **solo in aggiunta**: ogni voce nuova va in fondo. Formato
 - Critici: la produzione gira su codice non in `main` (rami `claude/trascrizioni-creator`, `claude/jolly-mendel-mgqi1d`); immagini in base64 nei log (`VGDUMP`); `Library.migrate()` fallisce su un database nuovo (`UPDATE lib_sheets` prima del `CREATE`); `ADMIN_TOKEN` copre anche foto, video e chiavi sotto `/library`.
 - Storia git (tutti i rami): nessun segreto né dato personale trovato.
 - Proposte da approvare: `/diag` con `SMOKE_TOKEN`, Worker di staging, deploy solo da GitHub Actions, protezione di `main`, chiave Anthropic aziendale con tetto, un Durable Object per utente in UE.
+
+## [2026-12-06] ingest | business/2026-12-06-mercato (strategia per commercializzare l'app)
+- Concorrenti, prezzi, costo AI per utente (Opus ≈5 $, mix Haiku + Sonnet ≈0,65 $/mese), requisiti UE/UK (dati sanitari, Usage Policy Anthropic, AI Act art. 50, contenuti dei creator, deepfake), App Store contro PWA, repo privato.
+- Nuove pagine: [fonte](fonti/business-mercato-2026-12-06.md), [analisi/business](analisi/business.md); sintesi e decisioni per l'utente in `docs/azienda/audit-business.md`; aggiornato `costi.md`.
