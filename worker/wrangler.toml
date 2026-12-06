@@ -10,6 +10,12 @@ crons = ["* * * * *"]
 name = "COACH"
 class_name = "CoachDO"
 
+[[d1_databases]]
+binding = "KB"
+database_name = "fitness-coach-kb"
+database_id = "da325cd0-02f9-4a2d-bb59-b2443fc09158"
+migrations_dir = "migrations/kb"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["CoachDO"]
