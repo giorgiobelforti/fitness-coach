@@ -33,6 +33,14 @@ L'utente parla italiano: rispondigli in italiano.
 - **Budget (deciso dall'utente, 6/12/2026):** abbonamento Claude Max 100 al mese già pagato, da sfruttare al massimo (sessioni, agenti, lavoro programmato). Tutti gli altri costi (API Gemini, video, servizi) **massimo 25 al mese in totale**: tienine il conto in `docs/knowledge/wiki/costi.md` e fermati prima di superarlo.
 - **Lavoro autonomo:** sessioni programmate ogni giorno portano avanti lo sprint senza l'utente; la sera un riepilogo breve con le sole decisioni sì/no.
 
+## Uso dei token (deciso dall'utente, 7/12/2026)
+Il limite di 5 ore dell'abbonamento Claude è la risorsa più scarsa: va speso dove rende.
+- **Modelli degli agenti:** `cto` su Opus, perché il codice deve essere corretto al primo colpo. Gli esperti di dominio (`coach-allenamento`, `nutrizionista`, `product-designer`, `business-strategist`, `capo-divisione-social`, `esperto-video-ai`) e `qa-tester` su Sonnet. La ricerca web va sempre ai `ricercatore-social` su Haiku.
+- **Brief stretti:** un compito per agente, con file e decisioni già prese. Niente ricerche ripetute: prima si legge la wiki. Rapporti brevi.
+- **Niente lavori in parallelo che toccano gli stessi file.** Al massimo 2–3 agenti Opus insieme.
+- **Modelli nell'app** (pagati dall'azienda, entro 25 $/mese): si sceglie il modello più economico che supera la prova di qualità (S21). Si usano la cache del prompt, tetti bassi di `max_tokens` e calcoli deterministici in codice invece del modello quando possibile.
+- **Nutrizione:** scadenza estesa dall'utente (7/12). Va avanti a basso consumo: regole in codice e tabelle di alimenti, il modello solo per rifinire.
+
 ## Divisione Social (AI × Instagram/TikTok)
 - Per qualsiasi domanda o decisione su Instagram/TikTok usa l'agente **`capo-divisione-social`** (`.claude/agents/`). Lui delega la ricerca ai **`ricercatore-social`** (Haiku, economici).
 - Base di conoscenza: parti da `docs/knowledge/wiki/analisi/strategia-social.md`. I dossier dei ricercatori sono fonti grezze in `docs/knowledge/raw/divisione-social/`; le novità vanno nel registro `wiki/log.md`; le fonti da monitorare sono in `wiki/fonti-da-monitorare.md`.
