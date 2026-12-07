@@ -36,6 +36,16 @@ async function iosKeyboard(page: Page, open: boolean, offset = 0) {
   await page.waitForTimeout(150);
 }
 
+/** Intestazione: bordi, pulsante Cancella e sottotitolo (non deve essere troncato). */
+async function header(page: Page) {
+  return page.evaluate(() => {
+    const head = document.querySelector('.coach > .page-head')!.getBoundingClientRect();
+    const btn = document.querySelector('.coach > .page-head .btn')!.getBoundingClientRect();
+    const p = document.querySelector<HTMLElement>('.coach > .page-head p')!;
+    return { left: head.left, right: head.right, width: head.width, btnRight: Math.round(btn.right), cut: p.scrollWidth > p.clientWidth + 1 };
+  });
+}
+
 async function geometry(page: Page) {
   return page.evaluate(() => {
     const r = (sel: string) => document.querySelector(sel)?.getBoundingClientRect() ?? null;
@@ -91,8 +101,13 @@ test.describe('Chat del coach: layout tipo iMessage', () => {
   test('tastiera iOS (visual viewport): campo appena sopra, barra nascosta, intestazione in alto, ultimo messaggio visibile', async ({ page, open }) => {
     await open({ ...WITH_KEY, chat: CHAT }, 'coach');
     await expect(page.getByText(LAST)).toBeVisible();
+    const headClosed = await header(page);
+    expect(headClosed.cut).toBe(false);
+    expect(headClosed.right - headClosed.btnRight).toBeLessThan(4); // Cancella allineato al bordo destro
     await page.getByPlaceholder('Scrivi al tuo coach…').focus();
     await iosKeyboard(page, true, 0);
+    // stessa larghezza, stessi margini e stesso pulsante con la tastiera aperta
+    expect(await header(page)).toEqual(headClosed);
     const g = await geometry(page);
     const kbTop = 844 - KB;
     expect(g.nav).toBeNull();
