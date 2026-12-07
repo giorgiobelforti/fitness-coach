@@ -3,12 +3,13 @@
 // In più:
 // - accetta SOLO le risposte validate (AnswersSchema): il prompt lo costruisce il server;
 // - tetto di spesa giornaliero e mensile + limite di richieste per indirizzo IP al giorno;
-// - il piano del modello passa la validazione dello schema (PlanSchema) e i controlli sulle risposte (checkPlan),
+// - il piano del modello passa la validazione dello schema (PlanSchema) e i controlli sulle risposte (checkPlan:
+//   anche esercizi vietati per limiti, attrezzatura e livello, RIR, screening di salute),
 //   altrimenti l'app usa il piano costruito sul telefono;
 // - la spesa entra nel registro unico del mese (spend.ts), che ferma la chiamata prima del tetto di 25 $.
 import { PlanSchema, normalizePlan, type Plan } from '../../src/planSchema';
 import { parseAnswers } from '../../src/onboarding/answers';
-import { checkPlan } from '../../src/onboarding/localPlan';
+import { checkPlan, withSafetyTexts } from '../../src/onboarding/localPlan';
 import { targetsFor } from '../../src/onboarding/nutrition';
 import { BudgetError, type Reservation, type SpendLedger } from './spend';
 import { ONBOARDING_MAX_TOKENS, ONBOARDING_MODEL, costUsd, onboardingRequest } from '../../src/onboarding/serverRequest';
@@ -153,10 +154,14 @@ export async function generateOnboardingPlan(body: unknown, deps: Deps): Promise
   if (!parsed.success) return fail('schema', { issues: parsed.error.issues.slice(0, 5).map((i) => `${i.path.join('.')}: ${i.message}`) });
   // i target nutrizionali sono calcolati con regole fisse: il modello non li può cambiare
   const tg = targetsFor(answers);
-  const plan: Plan = normalizePlan({
-    ...parsed.data,
-    nutrition: { ...parsed.data.nutrition, calories: tg.calories, proteinG: tg.proteinG, carbsG: tg.carbsG, fatG: tg.fatG, waterL: tg.waterL },
-  });
+  // (con le regole di sicurezza: niente deficit per minorenni, sottopeso, disturbi alimentari…), e i testi di sicurezza ci sono sempre
+  const plan: Plan = withSafetyTexts(
+    normalizePlan({
+      ...parsed.data,
+      nutrition: { ...parsed.data.nutrition, calories: tg.calories, proteinG: tg.proteinG, carbsG: tg.carbsG, fatG: tg.fatG, waterL: tg.waterL },
+    }),
+    answers,
+  );
   const problems = checkPlan(plan, answers);
   if (problems.length) return fail('controlli', { problems: problems.slice(0, 8) });
 

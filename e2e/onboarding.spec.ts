@@ -1,4 +1,4 @@
-// Primo avvio: 7 domande → "Il tuo piano" (allenamento + pasti + spesa) in ≤ 10 tocchi.
+// Primo avvio: 8 domande (con lo screening di salute) → "Il tuo piano" (allenamento + pasti + spesa) in ≤ 11 tocchi.
 // Due profili diversi devono dare piani davvero diversi; senza server si usa il piano costruito sul telefono.
 import type { Page } from '@playwright/test';
 import { API, PAIRED, expect, test } from './fixtures';
@@ -40,7 +40,7 @@ function tapper(page: Page) {
 
 const rows = (page: Page) => page.locator('.ob-week li:not(.rest) .ob-wd').allTextContents();
 
-test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero, vegana, ginocchia): piani diversi in ≤ 10 tocchi', async ({ page, open, shot }) => {
+test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero, vegana, ginocchia): piani diversi in ≤ 11 tocchi', async ({ page, open, shot }) => {
   const received: Answers[] = [];
   await open(FRESH_PAIRED);
   await serverPlan(page, received);
@@ -50,7 +50,7 @@ test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero
   await expect(page.getByRole('heading', { name: 'Il tuo coach per allenamento, pasti e spesa' })).toBeVisible();
   await shot('ob-00-benvenuto');
   await tap('Iniziamo');
-  await expect(page.getByText('Domanda 1 di 7')).toBeVisible();
+  await expect(page.getByText('Domanda 1 di 8')).toBeVisible();
   await shot('ob-01-obiettivo');
   await tap(/^Mettere muscoli/);
   await tap(/^Da meno di un anno/);
@@ -60,12 +60,14 @@ test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero
   await tap(/^Palestra completa/);
   await shot('ob-05-limiti');
   await tap('Nessun limite');
-  await shot('ob-06-corpo');
+  await shot('ob-06-salute');
+  await tap('Nessuno di questi');
+  await shot('ob-06b-corpo');
   await tap('Uomo');
   await shot('ob-07-cibo');
   await tap('Mangio di tutto');
   await expect(page.getByRole('heading', { name: 'Il tuo piano' })).toBeVisible();
-  expect(count()).toBeLessThanOrEqual(10);
+  expect(count()).toBeLessThanOrEqual(11);
   await shot('ob-08-piano-A');
 
   const stats = page.locator('.ob-stats');
@@ -79,7 +81,7 @@ test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero
   await expect(page.getByText(/prodotti per 4 giorni/)).toBeVisible();
   await expect(page.getByText('✓ Piano rifinito dal coach')).toBeVisible(); // è quello del server
   await expect(page.getByText(/Piano preparato sul telefono/)).toHaveCount(0);
-  expect(received[0]).toMatchObject({ goal: 'muscle', level: 'novice', days: 4, minutes: 60, equipment: 'gym', limits: [], sex: 'm', diet: 'omnivore', avoid: [] });
+  expect(received[0]).toMatchObject({ goal: 'muscle', level: 'novice', days: 4, minutes: 60, equipment: 'gym', limits: [], sex: 'm', diet: 'omnivore', avoid: [], health: [] });
   const weekA = await page.locator('.ob-week').innerText();
 
   // ---- profilo B: "Cambia le risposte" riparte dalla prima domanda ----
@@ -94,10 +96,11 @@ test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero
   await tap(/^Corpo libero/);
   await tap(/^Ginocchia/);
   await tap('Continua');
+  await tap('Nessuno di questi');
   await tap('Donna');
   await tap('Vegano');
   await expect(page.getByRole('heading', { name: 'Il tuo piano' })).toBeVisible();
-  expect(count()).toBeLessThanOrEqual(10);
+  expect(count()).toBeLessThanOrEqual(11);
   await shot('ob-09-piano-B');
 
   await expect(stats).toContainText('2allenamenti da 30 min');
@@ -107,7 +110,8 @@ test('profilo A (massa, palestra, 4 giorni) e profilo B (dimagrire, corpo libero
   expect(await rows(page)).toEqual(['Lun', 'Gio']);
   const weekB = await page.locator('.ob-week').innerText();
   expect(weekB).not.toContain('Panca piana');
-  expect(weekB).not.toMatch(/squat|affond/i); // ginocchia
+  expect(weekB).not.toMatch(/affond|bulgar|squat a corpo libero/i); // ginocchia: niente squat profondo né affondi…
+  expect(weekB).toContain('Box squat su panca alta'); // …ma i quadricipiti restano, con una variante tollerata (C1)
   expect(weekB).toContain('Piegamenti');
   expect(weekB).not.toBe(weekA);
   const mealsB = await page.locator('.ob-meals').innerText();
@@ -136,10 +140,11 @@ test('senza server (rete assente): piano costruito sul telefono, mai una scherma
   await tap(/^Manubri a casa/);
   await tap(/^Schiena/);
   await tap('Continua');
+  await tap('Nessuno di questi');
   await tap('Uomo');
   await tap('Vegetariano');
   await expect(page.getByRole('heading', { name: 'Il tuo piano' })).toBeVisible();
-  expect(count()).toBeLessThanOrEqual(10);
+  expect(count()).toBeLessThanOrEqual(11);
   await expect(page.getByText(/Piano preparato sul telefono/)).toBeVisible();
   await expect(page.locator('.ob-stats')).toContainText('5allenamenti');
   expect(await rows(page)).toEqual(['Lun', 'Mar', 'Mer', 'Ven', 'Sab']);
@@ -158,7 +163,7 @@ test('server con piano non valido (vegano con il pollo): si usa il piano del tel
     await route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'application/json' }, body: JSON.stringify({ plan }) });
   });
   const { tap } = tapper(page);
-  for (const b of ['Iniziamo', /^Stare in forma/, /^Sono all’inizio/, '3', '45 min', /^Corpo libero/, 'Nessun limite', 'Donna', 'Vegano'] as const) await tap(b);
+  for (const b of ['Iniziamo', /^Stare in forma/, /^Sono all’inizio/, '3', '45 min', /^Corpo libero/, 'Nessun limite', 'Nessuno di questi', 'Donna', 'Vegano'] as const) await tap(b);
   await expect(page.getByText(/Piano preparato sul telefono/)).toBeVisible();
   expect(await page.locator('.ob-meals').innerText()).not.toMatch(/pollo|salmone|uova/i);
 });
@@ -180,7 +185,7 @@ test('velocità: il piano del telefono appare subito, quello del coach lo sostit
   await open(FRESH_PAIRED);
   await serverPlan(page, received, 5000); // il modello vero impiega ~58 s: qui 5 s
   const { tap } = tapper(page);
-  for (const b of ['Iniziamo', /^Mettere muscoli/, /^Da meno di un anno/, '4', '60 min', /^Palestra completa/, 'Nessun limite', 'Uomo'] as const) await tap(b);
+  for (const b of ['Iniziamo', /^Mettere muscoli/, /^Da meno di un anno/, '4', '60 min', /^Palestra completa/, 'Nessun limite', 'Nessuno di questi', 'Uomo'] as const) await tap(b);
   const t0 = Date.now();
   await tap('Mangio di tutto');
   await expect(page.getByRole('heading', { name: 'Il tuo piano' })).toBeVisible();
@@ -204,7 +209,7 @@ test('"Va bene" prima della rifinitura: si parte col piano del telefono e il pia
   await open(FRESH_PAIRED);
   await serverPlan(page, [], 3000);
   const { tap } = tapper(page);
-  for (const b of ['Iniziamo', /^Mettere muscoli/, /^Da meno di un anno/, '4', '60 min', /^Palestra completa/, 'Nessun limite', 'Uomo', 'Mangio di tutto'] as const) await tap(b);
+  for (const b of ['Iniziamo', /^Mettere muscoli/, /^Da meno di un anno/, '4', '60 min', /^Palestra completa/, 'Nessun limite', 'Nessuno di questi', 'Uomo', 'Mangio di tutto'] as const) await tap(b);
   await expect(page.getByText('Il coach sta rifinendo il tuo piano…')).toBeVisible();
   await page.getByRole('button', { name: 'Va bene, iniziamo' }).click();
   await expect(page.locator('nav.tabbar')).toBeVisible();
@@ -217,9 +222,45 @@ test('"Va bene" prima della rifinitura: si parte col piano del telefono e il pia
 test('senza il codice dell’app il server non viene chiamato (la rotta spende con la chiave): piano del telefono subito', async ({ page, open, requests }) => {
   await open('fresh');
   const { tap } = tapper(page);
-  for (const b of ['Iniziamo', /^Stare in forma/, /^Sono all’inizio/, '3', '45 min', /^Corpo libero/, 'Nessun limite', 'Donna', 'Mangio di tutto'] as const) await tap(b);
+  for (const b of ['Iniziamo', /^Stare in forma/, /^Sono all’inizio/, '3', '45 min', /^Corpo libero/, 'Nessun limite', 'Nessuno di questi', 'Donna', 'Mangio di tutto'] as const) await tap(b);
   await expect(page.getByRole('heading', { name: 'Il tuo piano' })).toBeVisible();
   await expect(page.getByText(/Piano preparato sul telefono/)).toBeVisible();
   await expect(page.getByText('Il coach sta rifinendo il tuo piano…')).toHaveCount(0);
   expect(requests.filter((r) => r.includes('/onboarding/plan'))).toEqual([]);
+});
+
+test('screening di salute con un sì (disturbo alimentare): piano senza numeri, messaggio gentile e a chi rivolgersi', async ({ page, open, shot }) => {
+  await open('fresh');
+  const { tap } = tapper(page);
+  for (const b of ['Iniziamo', /^Perdere grasso/, /^Da meno di un anno/, '3', '45 min', /^Manubri a casa/, 'Nessun limite'] as const) await tap(b);
+  await expect(page.getByRole('heading', { name: 'Qualcosa da sapere sulla tua salute?' })).toBeVisible();
+  await tap(/^Disturbo alimentare/);
+  await expect(page.getByRole('button', { name: 'Continua' })).toBeVisible();
+  await shot('ob-14-salute-si');
+  await tap('Continua');
+  await tap('Donna');
+  await tap('Mangio di tutto');
+  await expect(page.getByRole('heading', { name: 'Il tuo piano' })).toBeVisible();
+  const care = page.locator('.ob-care');
+  await expect(care).toContainText('Prima di iniziare');
+  await expect(care).toContainText('dietista');
+  await expect(care).toContainText('Beat');
+  await expect(page.locator('.ob-stats')).not.toContainText('kcal');
+  await expect(page.locator('.ob-meals')).not.toContainText('kcal');
+  await shot('ob-15-piano-salute');
+});
+
+test('16 anni con "perdere grasso": calorie di mantenimento e invito al medico', async ({ page, open, shot }) => {
+  await open('fresh');
+  const { tap } = tapper(page);
+  for (const b of ['Iniziamo', /^Perdere grasso/, /^Sono all’inizio/, '3', '45 min', /^Corpo libero/, 'Nessun limite', 'Nessuno di questi'] as const) await tap(b);
+  const less = page.getByRole('button', { name: 'Età: Meno' });
+  for (let i = 0; i < 16; i++) await less.click();
+  await expect(page.locator('.ob-slider').first()).toContainText('16 anni');
+  await tap('Donna');
+  await tap('Mangio di tutto');
+  await expect(page.locator('.ob-care')).toContainText('Sotto i 18 anni');
+  // donna 16 anni, 170 cm, 70 kg, 3 giorni: mantenimento 2200 kcal (con il deficit sarebbero 1750)
+  await expect(page.locator('.ob-stats')).toContainText(/2\.?200/);
+  await shot('ob-16-piano-16-anni');
 });

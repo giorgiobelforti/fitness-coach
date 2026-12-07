@@ -7,21 +7,25 @@
 // R3 Serie: principiante 3 sui multiarticolari e 2 sui complementari; intermedio 3/3; esperto 4/3.
 // R4 Ripetizioni: massa 8-10 / 10-15; dimagrire 10-12 / 12-15; ricomposizione 6-8 / 10-12 (principiante mai
 //    sotto 8); forma 10-12 / 12-15.
-// R5 Recupero: multiarticolari 90 s (principiante) / 120 s (intermedio) / 150 s (esperto); complementari 60 s
-//    (45 s per dimagrire).
+// R5 Recupero: multiarticolari 90 s (principiante) / 120 s (intermedio) / 150 s (esperto); complementari 60 s per tutti (C12).
 // R6 Attrezzatura: solo esercizi possibili con quello che c'è (palestra, manubri a casa, corpo libero).
 // R7 Principiante: niente squat e stacco con il bilanciere: goblet squat, pressa, stacco rumeno con manubri.
-// R8 Limiti: ginocchia → niente squat, affondi, leg extension (lavoro d'anca e femorali);
+// R8 Limiti: ginocchia → niente squat profondo, affondi, salti, leg extension (restano i quadricipiti tollerati, C1);
 //    schiena → niente stacco, squat con bilanciere, rematore con bilanciere, lento in piedi (core antiestensione);
 //    spalle → niente lento avanti, dip, panca con bilanciere, estensioni sopra la testa (manubri presa neutra, face pull).
-// R9 Dimagrire e forma con sedute da 45 min o più: l'ultimo esercizio diventa un finale cardio a intervalli.
+// R9 Dimagrire e forma con sedute da 60 min o più: finale cardio IN AGGIUNTA alla forza (C5), moderato per chi inizia,
+//    mai con lo screening di salute (A1).
+// C1 Ginocchia: si tiene almeno un esercizio di quadricipiti tollerato (box squat, leg press a range ridotto, step-up basso,
+//    wall sit) con la regola del dolore 3/10. C4 RIR scritto in ogni esercizio principale. D2 un solo stacco pesante per seduta.
+// A1 Screening di salute con un sì: 2 serie, RIR 4, niente intervalli.
 // R10 Progressione doppia scritta nel consiglio: al massimo delle ripetizioni in tutte le serie, +2,5 kg (+1-2 kg manubri).
 // R11 Obiettivo "forma" con 4 giorni o meno: il sabato diventa yoga e mobilità (30 min).
 import type { Day, Exercise, Weekday } from '../planSchema';
 import { WEEKDAYS } from '../planSchema';
 import type { Answers, Equipment, Limit } from './answers';
+import { safetyFor } from './safety';
 
-type Pattern = 'squat' | 'hinge' | 'single' | 'hpush' | 'vpush' | 'hpull' | 'vpull' | 'biceps' | 'triceps' | 'delts' | 'hams' | 'calves' | 'core';
+type Pattern = 'squat' | 'hinge' | 'single' | 'quads' | 'hpush' | 'vpush' | 'hpull' | 'vpull' | 'biceps' | 'triceps' | 'delts' | 'hams' | 'calves' | 'core';
 interface Move {
   name: string;
   media: string;
@@ -33,6 +37,8 @@ interface Move {
   cue: string;
   /** tenuta in secondi invece delle ripetizioni (plank) */
   hold?: number;
+  /** stacco o stacco rumeno col bilanciere: al massimo uno per seduta (D2 di allenamento.md) */
+  heavyHinge?: boolean;
 }
 
 const ALL: Equipment[] = ['gym', 'dumbbells', 'bodyweight'];
@@ -41,20 +47,21 @@ const GD: Equipment[] = ['gym', 'dumbbells'];
 /** Esercizi dal catalogo dell'app (nomi in inglese: l'app li traduce e mostra la figura `media`). */
 export const MOVES: Move[] = [
   { name: 'Back squat', media: 'back-squat', pattern: 'squat', eq: ['gym'], avoid: ['knees', 'back'], notBeginner: true, cue: 'Addome contratto, ginocchia in linea con le punte.' },
+
   { name: 'Goblet squat', media: 'goblet-squat', pattern: 'squat', eq: GD, avoid: ['knees'], cue: 'Gomiti dentro le ginocchia, petto alto, scendi controllato.' },
-  { name: 'Leg press', media: 'leg-press', pattern: 'squat', eq: ['gym'], avoid: ['knees'], cue: 'Schiena incollata allo schienale, non bloccare le ginocchia in alto.' },
+  { name: 'Leg press', media: 'leg-press', pattern: 'squat', eq: ['gym'], avoid: ['knees'], cue: 'Bacino e schiena incollati allo schienale, scendi solo finché la schiena non si arrotonda; non bloccare le ginocchia in alto.' },
   { name: 'Air squat', media: 'bodyweight-squat', pattern: 'squat', eq: ['bodyweight'], avoid: ['knees'], cue: 'Peso sui talloni, scendi finché la schiena resta dritta.' },
-  { name: 'Romanian deadlift', media: 'rdl', pattern: 'hinge', eq: ['gym'], avoid: ['back'], notBeginner: true, cue: 'Anche indietro, ginocchia morbide, schiena piatta.' },
-  { name: 'Deadlift (conventional or trap bar)', media: 'deadlift', pattern: 'hinge', eq: ['gym'], avoid: ['back'], notBeginner: true, cue: 'Spingi il pavimento, bilanciere vicino alle gambe.' },
+  { name: 'Romanian deadlift', media: 'rdl', pattern: 'hinge', eq: ['gym'], avoid: ['back'], notBeginner: true, heavyHinge: true, cue: 'Anche indietro, ginocchia morbide, schiena piatta.' },
+  { name: 'Deadlift (conventional or trap bar)', media: 'deadlift', pattern: 'hinge', eq: ['gym'], avoid: ['back'], notBeginner: true, heavyHinge: true, cue: 'Spingi il pavimento, bilanciere vicino alle gambe.' },
   { name: 'Dumbbell Romanian deadlift', media: 'rdl', pattern: 'hinge', eq: GD, avoid: ['back'], cue: 'Manubri lungo le cosce, anche indietro, schiena piatta.' },
   { name: 'Hip thrust', media: 'hip-thrust', pattern: 'hinge', eq: GD, cue: 'Mento verso il petto, stringi i glutei in alto.' },
   { name: 'Glute bridge', media: 'glute-bridge', pattern: 'hinge', eq: ALL, cue: 'Spingi con i talloni, costole basse, pausa in alto.' },
   { name: 'Single-leg glute bridge', media: 'glute-bridge', pattern: 'hinge', eq: ['bodyweight'], cue: 'Bacino dritto, spingi con il tallone a terra.' },
-  { name: 'Bulgarian split squat', media: 'split-squat', pattern: 'single', eq: ALL, avoid: ['knees'], cue: 'Piede davanti abbastanza lontano da tenere il tallone giù.' },
+  { name: 'Bulgarian split squat', media: 'split-squat', pattern: 'single', eq: ALL, avoid: ['knees'], notBeginner: true, cue: 'Piede davanti abbastanza lontano da tenere il tallone giù.' },
   { name: 'Walking lunges', media: 'lunge', pattern: 'single', eq: GD, avoid: ['knees'], cue: 'Passo lungo, il ginocchio dietro sfiora il pavimento.' },
   { name: 'Reverse lunge', media: 'lunge', pattern: 'single', eq: ['bodyweight'], avoid: ['knees'], cue: 'Passo indietro lungo, busto dritto.' },
   { name: 'Leg curl', media: 'leg-curl', pattern: 'hams', eq: ['gym'], cue: 'Fermati un attimo a contrazione piena.' },
-  { name: 'Leg extension', media: 'leg-extension', pattern: 'hams', eq: ['gym'], avoid: ['knees'], cue: 'Stringi in alto, scendi lento.' },
+  { name: 'Leg extension', media: 'leg-extension', pattern: 'quads', eq: ['gym'], avoid: ['knees'], cue: 'Stringi in alto, scendi lento.' },
   { name: 'Barbell bench press', media: 'bench-press', pattern: 'hpush', eq: ['gym'], avoid: ['shoulders'], notBeginner: true, cue: 'Scapole bloccate, piedi che spingono nel pavimento.' },
   { name: 'Dumbbell bench press', media: 'db-bench', pattern: 'hpush', eq: GD, cue: 'Presa neutra se senti le spalle, scendi in 2-3 secondi.' },
   { name: 'Push-up', media: 'push-up', pattern: 'hpush', eq: ALL, cue: 'Corpo in linea, gomiti a 45°; mani su un rialzo se serve.' },
@@ -68,23 +75,31 @@ export const MOVES: Move[] = [
   { name: 'Seated cable row', media: 'cable-row', pattern: 'hpull', eq: ['gym'], cue: 'Busto fermo, scapole indietro e giù.' },
   { name: 'Barbell or Pendlay row', media: 'barbell-row', pattern: 'hpull', eq: ['gym'], avoid: ['back'], notBeginner: true, cue: 'Busto fermo, tira verso la pancia.' },
   { name: 'Dumbbell row', media: 'db-row', pattern: 'hpull', eq: GD, cue: 'Mano e ginocchio sulla panca, tira il gomito verso l’anca.' },
-  { name: 'Inverted row (under a sturdy table)', media: 'none', pattern: 'hpull', eq: ['bodyweight'], cue: 'Corpo rigido, petto verso il bordo del tavolo.' },
-  { name: 'Superman hold', media: 'none', pattern: 'hpull', eq: ['bodyweight'], cue: 'Braccia e gambe sollevate di poco, sguardo a terra.', hold: 20 },
+  { name: 'Inverted row (under a sturdy table)', media: 'none', pattern: 'hpull', eq: ['bodyweight'], cue: 'Solo con un tavolo pesante e fermo: provalo prima senza tirare forte. Corpo rigido, petto verso il bordo.' },
+  { name: 'Backpack row', media: 'db-row', pattern: 'hpull', eq: ['bodyweight'], cue: 'Zaino con dentro dei libri, busto inclinato e schiena piatta, tira i gomiti verso i fianchi.' },
+  { name: 'Superman hold', media: 'none', pattern: 'core', eq: ['bodyweight'], cue: 'Braccia e gambe sollevate di poco, sguardo a terra.', hold: 20 },
   { name: 'Biceps curl', media: 'biceps-curl', pattern: 'biceps', eq: GD, cue: 'Gomiti fermi ai fianchi, scendi lento.' },
   { name: 'Incline dumbbell curl', media: 'biceps-curl', pattern: 'biceps', eq: GD, cue: 'Tieni fermo il braccio.' },
   { name: 'Rope triceps pushdown', media: 'triceps-pushdown', pattern: 'triceps', eq: ['gym'], cue: 'Gomiti incollati ai fianchi.' },
   { name: 'Overhead triceps extension', media: 'overhead-extension', pattern: 'triceps', eq: GD, avoid: ['shoulders'], cue: 'Gomiti stretti, muovi solo l’avambraccio.' },
-  { name: 'Diamond push-up', media: 'push-up', pattern: 'triceps', eq: ['bodyweight'], avoid: ['shoulders'], cue: 'Mani vicine sotto il petto, gomiti lungo il corpo.' },
-  { name: 'Lateral raise', media: 'lateral-raise', pattern: 'delts', eq: GD, cue: 'Guida con il gomito, senza slanci, fino all’altezza delle spalle.' },
+  { name: 'Diamond push-up', media: 'push-up', pattern: 'triceps', eq: ['bodyweight'], avoid: ['shoulders'], notBeginner: true, cue: 'Mani vicine sotto il petto, gomiti lungo il corpo.' },
+  { name: 'Lateral raise', media: 'lateral-raise', pattern: 'delts', eq: GD, cue: 'Guida con il gomito, senza slanci, braccia un po’ in avanti; con le spalle delicate sali solo fino a circa 70°.' },
   { name: 'Face pulls', media: 'face-pull', pattern: 'delts', eq: ['gym'], cue: 'Tira verso gli occhi, pollici indietro.' },
   { name: 'Standing calf raise', media: 'calf-raise', pattern: 'calves', eq: ALL, cue: 'Pausa di 2 secondi in basso, in allungamento.' },
   { name: 'Plank', media: 'plank', pattern: 'core', eq: ALL, cue: 'Stringi i glutei, costole basse.', hold: 40 },
   { name: 'Dead bug', media: 'dead-bug', pattern: 'core', eq: ALL, cue: 'Zona lombare a terra, espira mentre allunghi.' },
   { name: 'Side plank', media: 'side-plank', pattern: 'core', eq: ALL, cue: 'Bacino alto, corpo in linea.', hold: 30 },
+  { name: 'Bird dog', media: 'bird-dog', pattern: 'core', eq: ALL, cue: 'Schiena ferma come un tavolo, allunga braccio e gamba opposti.' },
+  // C1: con le ginocchia delicate si tiene il lavoro sui quadricipiti, con varianti tollerate (dolore massimo 3 su 10)
+  { name: 'Supported split squat', media: 'split-squat', pattern: 'single', eq: ALL, avoid: ['knees'], cue: 'Tieniti a un appoggio, scendi in verticale con il busto dritto.' },
+  { name: 'Box squat to a high bench', media: 'bodyweight-squat', pattern: 'squat', eq: ALL, cue: 'Siediti piano su una panca o sedia alta e rialzati; ginocchia in linea con le punte. Dolore massimo 3 su 10, altrimenti alza la seduta.' },
+  { name: 'Leg press (reduced range)', media: 'leg-press', pattern: 'squat', eq: ['gym'], cue: 'Scendi solo fin dove il ginocchio non fa male (dolore massimo 3 su 10), bacino incollato allo schienale.' },
+  { name: 'Low step-up', media: 'step-up', pattern: 'single', eq: ALL, cue: 'Gradino basso (20-30 cm), spingi con il tallone e scendi lento. Dolore massimo 3 su 10.' },
+  { name: 'Wall sit', media: 'chair-pose', pattern: 'quads', eq: ALL, cue: 'Schiena al muro, scendi solo fin dove il ginocchio non fa male (dolore massimo 3 su 10).', hold: 40 },
 ];
 
 /** Se un movimento non è possibile (attrezzi o limiti) si passa al sostituto. */
-const FALLBACK: Partial<Record<Pattern, Pattern>> = { squat: 'hinge', single: 'hams', hams: 'hinge', vpush: 'delts', delts: 'hpull', vpull: 'hpull', triceps: 'hpush', biceps: 'hpull' };
+const FALLBACK: Partial<Record<Pattern, Pattern>> = { quads: 'squat', squat: 'hinge', single: 'hams', hams: 'hinge', vpush: 'delts', delts: 'hpull', vpull: 'hpull', triceps: 'hpush', biceps: 'hpull' };
 
 const COMPOUND = new Set<Pattern>(['squat', 'hinge', 'single', 'hpush', 'vpush', 'hpull', 'vpull']);
 
@@ -109,12 +124,12 @@ interface Template {
 const s = (p: Pattern, alt = 0): Slot => ({ p, alt });
 const T: Record<string, Template> = {
   fullA: { title: 'Total body A – gambe e spinta', focus: 'Tutto il corpo: gambe, petto e schiena.', slots: [s('squat'), s('hpush'), s('hpull'), s('hinge', 1), s('vpush'), s('biceps'), s('core')] },
-  fullB: { title: 'Total body B – anche e tirata', focus: 'Catena posteriore, dorsali e spalle.', slots: [s('hinge', 1), s('vpull'), s('hpush', 1), s('single'), s('delts'), s('triceps'), s('core', 1)] },
+  fullB: { title: 'Total body B – anche e tirata', focus: 'Catena posteriore, dorsali e spalle.', slots: [s('hinge', 1), s('hpush', 1), s('single'), s('vpull'), s('delts'), s('triceps'), s('core', 1)] },
   fullC: { title: 'Total body C – una gamba e volume', focus: 'Lavoro su una gamba, petto e schiena con più ripetizioni.', slots: [s('single'), s('hpush', 2), s('hpull', 1), s('hinge', 2), s('vpush', 1), s('calves'), s('core', 2)] },
   upperA: { title: 'Parte alta A – forza', focus: 'Spinta e tirata orizzontali, spalle sane.', slots: [s('hpush'), s('hpull'), s('vpush'), s('vpull'), s('triceps'), s('biceps')] },
   lowerA: { title: 'Parte bassa A – quadricipiti', focus: 'Quadricipiti, glutei e core.', lower: true, slots: [s('squat'), s('hinge'), s('single'), s('hams'), s('calves'), s('core')] },
   upperB: { title: 'Parte alta B – volume', focus: 'Spalle, dorsali e braccia con più ripetizioni.', slots: [s('vpush'), s('vpull'), s('hpush', 1), s('hpull', 1), s('delts'), s('biceps', 1)] },
-  lowerB: { title: 'Parte bassa B – catena posteriore', focus: 'Catena posteriore e lavoro su una gamba.', lower: true, slots: [s('hinge', 1), s('single', 1), s('squat', 1), s('hams', 1), s('calves'), s('core', 1)] },
+  lowerB: { title: 'Parte bassa B – catena posteriore', focus: 'Catena posteriore e lavoro su una gamba.', lower: true, slots: [s('hinge', 1), s('single', 1), s('squat', 1), s('quads'), s('calves'), s('core', 1)] },
   push: { title: 'Spinta – petto, spalle, tricipiti', focus: 'Spinte orizzontali e verticali.', slots: [s('hpush'), s('vpush'), s('hpush', 1), s('delts'), s('triceps'), s('triceps', 1)] },
   pull: { title: 'Tirata – schiena e bicipiti', focus: 'Dorsali, spessore della schiena e spalle sane.', slots: [s('vpull'), s('hpull'), s('hpull', 1), s('delts', 1), s('biceps'), s('biceps', 1)] },
   legs: { title: 'Gambe e glutei', focus: 'Quadricipiti, femorali, glutei e core.', lower: true, slots: [s('squat'), s('hinge'), s('single'), s('hams'), s('calves'), s('core')] },
@@ -164,49 +179,73 @@ function cooldown(a: Answers): Exercise[] {
   ];
 }
 
+const BY_NAME = new Map(MOVES.map((m) => [m.name, m]));
+
 function pick(a: Answers, slot: Slot, used: Set<string>): Move | null {
+  // D2: al massimo un esercizio d'anca pesante (stacco o stacco rumeno col bilanciere) per seduta
+  const heavyUsed = [...used].some((n) => BY_NAME.get(n)?.heavyHinge);
+  const ok = (m: Move) => !used.has(m.name) && !(heavyUsed && m.heavyHinge);
   let p: Pattern | undefined = slot.p;
   for (let hop = 0; p && hop < 4; hop++, p = FALLBACK[p]) {
-    const list = candidates(a, p).filter((m) => !used.has(m.name));
+    const list = candidates(a, p).filter(ok);
     if (list.length) return list[(slot.alt ?? 0) % list.length];
   }
   // con pochi attrezzi le varianti finiscono: si completa la seduta con core, polpacci o lavoro d'anca
   for (const q of ['core', 'hinge', 'calves'] as Pattern[]) {
-    const list = candidates(a, q).filter((m) => !used.has(m.name));
+    const list = candidates(a, q).filter(ok);
     if (list.length) return list[0];
   }
   return null;
 }
 
+/** C4: quanto vicino al cedimento (scritto in ogni esercizio principale). */
+export function rirCue(a: Answers, compound: boolean, hold: boolean): string {
+  if (safetyFor(a).lightTraining) return ' Tieni sempre almeno 4 ripetizioni di riserva (RIR 4): deve restare facile.';
+  if (hold) return ' Fermati quando la posizione inizia a cedere (RIR 2).';
+  if (compound) return ' Settimana 1: 3 ripetizioni di riserva (RIR 3), poi RIR 2; mai fino al cedimento.';
+  return a.age < 18 ? ' Settimana 1: RIR 3, poi RIR 2.' : ' Settimana 1: RIR 3, poi RIR 1-2.';
+}
+
 function session(a: Answers, weekday: Weekday, key: keyof typeof T): Day {
   const tpl = T[key];
+  const safe = safetyFor(a);
   const n = MAIN_COUNT[a.minutes] ?? 4;
-  const cardioFinisher = (a.goal === 'fat_loss' || a.goal === 'fitness') && a.minutes >= 45;
-  const liftCount = cardioFinisher ? n - 1 : n;
+  // C5/B4: il cardio non toglie mai un esercizio di forza (in deficit è la forza che conserva il muscolo).
+  // Il finale si aggiunge solo dai 60 minuti in su; per chi inizia è moderato, mai intervalli; mai con lo screening di salute.
+  const cardioFinisher = (a.goal === 'fat_loss' || a.goal === 'fitness') && a.minutes >= 60 && !safe.lightTraining;
   const used = new Set<string>();
   const lifts: Exercise[] = [];
   const [repsC, repsA] = REPS[a.goal];
+  let warmupSetsDone = a.equipment === 'bodyweight' || safe.lightTraining;
   for (const slot of tpl.slots) {
-    if (lifts.length >= liftCount) break;
+    if (lifts.length >= n) break;
     const m = pick(a, slot, used);
     if (!m) continue;
     used.add(m.name);
     const compound = COMPOUND.has(m.pattern);
-    const sets = compound ? (a.level === 'experienced' ? 4 : 3) : a.level === 'beginner' ? 2 : 3;
+    const base = compound ? (a.level === 'experienced' ? 4 : 3) : a.level === 'beginner' ? 2 : 3;
+    const sets = safe.lightTraining ? 2 : base;
     const reps = compound ? (a.level === 'beginner' && repsC === '6-8' ? '8-10' : repsC) : repsA;
-    const rest = compound ? (a.level === 'beginner' ? 90 : a.level === 'novice' ? 120 : 150) : a.goal === 'fat_loss' ? 45 : 60;
-    const progression = compound ? ' Quando fai il massimo delle ripetizioni in tutte le serie, aggiungi 2,5 kg (1-2 kg con i manubri).' : '';
+    // C12: complementari almeno 60 s per tutti gli obiettivi (niente recuperi brevi "per bruciare di più")
+    const rest = compound ? (a.level === 'beginner' ? 90 : a.level === 'novice' ? 120 : 150) : 60;
+    const progression = compound && a.equipment !== 'bodyweight' ? ' Quando fai il massimo delle ripetizioni in tutte le serie, aggiungi 2,5 kg (1-2 kg con i manubri).' : '';
+    // C7 di allenamento.md: 2 serie di avvicinamento prima del primo multiarticolare con carico
+    const ramp = compound && !m.hold && !warmupSetsDone ? ' Prima: 2 serie di avvicinamento (circa 50 % del carico × 8, poi 75 % × 4).' : '';
+    if (ramp) warmupSetsDone = true;
+    const cue = m.cue + ramp + rirCue(a, compound, !!m.hold);
     lifts.push(
       m.hold
-        ? ex(m.name, m.media, 'main', 'strength', compound ? sets : Math.max(2, sets), '-', m.hold, 45, m.cue)
-        : ex(m.name, m.media, 'main', 'strength', sets, reps, 0, rest, m.cue + (a.equipment === 'bodyweight' ? '' : progression)),
+        ? ex(m.name, m.media, 'main', 'strength', compound ? sets : Math.max(2, sets), '-', m.hold, 45, cue)
+        : ex(m.name, m.media, 'main', 'strength', sets, reps, 0, rest, cue + progression),
     );
   }
   if (cardioFinisher)
     lifts.push(
-      a.equipment === 'gym'
-        ? ex('Bike or incline walk intervals', 'cardio', 'main', 'cardio', 6, '-', 30, 60, '30 s forte / 60 s facile.')
-        : ex('Brisk walk or easy jog intervals', 'cardio', 'main', 'cardio', 6, '-', 30, 60, '30 s veloce / 60 s facile.'),
+      a.level === 'beginner'
+        ? ex('Easy bike or brisk walk', 'cardio', 'main', 'cardio', 1, '-', 480, 0, 'Ritmo moderato: riesci a parlare ma non a cantare.')
+        : a.equipment === 'gym'
+          ? ex('Bike or incline walk intervals', 'cardio', 'main', 'cardio', 6, '-', 30, 60, '30 s forte / 60 s facile.')
+          : ex('Brisk walk or easy jog intervals', 'cardio', 'main', 'cardio', 6, '-', 30, 60, '30 s veloce / 60 s facile.'),
     );
   return {
     weekday,

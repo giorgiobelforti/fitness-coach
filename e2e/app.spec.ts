@@ -418,7 +418,7 @@ test('lingua: nessuna parola inglese nelle schermate principali', async ({ page,
   await expect(page.getByRole('button', { name: 'Iniziamo' })).toBeVisible();
   await nessunInglese(page, 'primo avvio');
   // le 7 domande e "Il tuo piano" (senza server: piano costruito sul telefono)
-  const passi = ['Iniziamo', 'Perdere grasso', 'Sono all’inizio', '3', '45 min', 'Manubri a casa', 'Nessun limite', 'Donna', 'Vegetariano'];
+  const passi = ['Iniziamo', 'Perdere grasso', 'Sono all’inizio', '3', '45 min', 'Manubri a casa', 'Nessun limite', 'Nessuno di questi', 'Donna', 'Vegetariano'];
   for (const [i, nome] of passi.entries()) {
     await page.getByRole('button', { name: nome, exact: nome.length < 3 || nome.endsWith('min') || nome === 'Iniziamo' }).first().click();
     await nessunInglese(page, `primo avvio, passo ${i + 1}`);

@@ -1,6 +1,7 @@
-// Primo avvio: 7 domande, un tocco per risposta, poi "Il tuo piano" (allenamento + pasti + spesa).
+// Primo avvio: 8 domande (con lo screening di salute), un tocco per risposta, poi "Il tuo piano" (allenamento + pasti + spesa).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { DAYS, DEFAULT_BODY, MINUTES, type Answers, type Avoid, type Limit } from '../onboarding/answers';
+import { DAYS, DEFAULT_BODY, HEALTH, MINUTES, type Answers, type Avoid, type Health, type Limit } from '../onboarding/answers';
+import { safetyFor } from '../onboarding/safety';
 import { acceptPlan, startPlan, type GeneratedPlan } from '../onboarding/generate';
 import { buildShoppingList } from '../shopping';
 import { isoDate } from '../dates';
@@ -8,14 +9,14 @@ import { getState } from '../store';
 import { Icon } from '../components/Icons';
 import { t, tn, td, fmtNum } from '../i18n';
 
-const TOTAL = 7;
-type Step = 'welcome' | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 'building' | 'plan';
+const TOTAL = 8;
+type Step = 'welcome' | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'building' | 'plan';
 
-type Draft = Partial<Answers> & { limits: Limit[]; avoid: Avoid[] };
+type Draft = Partial<Answers> & { limits: Limit[]; avoid: Avoid[]; health: Health[] };
 
 function initialDraft(prev: Answers | null): Draft {
-  if (prev) return { ...prev, limits: [...prev.limits], avoid: [...prev.avoid] };
-  return { days: 3, limits: [], avoid: [] };
+  if (prev) return { ...prev, limits: [...prev.limits], avoid: [...prev.avoid], health: [...(prev.health ?? [])] };
+  return { days: 3, limits: [], avoid: [], health: [] };
 }
 
 export function Onboarding({ onCancel }: { onCancel?: () => void }) {
@@ -60,6 +61,7 @@ export function Onboarding({ onCancel }: { onCancel?: () => void }) {
     return (
       <PlanReady
         result={result}
+        answers={d as Answers}
         refining={refining}
         onAccept={() => acceptPlan(result.plan, { ...(d as Answers) }, result.source === 'local' && refining ? refined.current ?? undefined : undefined)}
         onChange={() => {
@@ -163,9 +165,24 @@ export function Onboarding({ onCancel }: { onCancel?: () => void }) {
         </>
       )}
 
-      {n === 6 && <BodyStep d={d} set={set} next={() => setStep(7)} />}
+      {n === 6 && (
+        <>
+          <Question title={t('onboarding.healthTitle')} text={t('onboarding.healthText')}>
+            {HEALTH.map((h) => (
+              <Toggle key={h} on={d.health.includes(h)} label={t(`onboarding.health.${h}`)} onClick={() => set({ health: toggle(d.health, h) })} />
+            ))}
+          </Question>
+          <div className="ob-foot">
+            <button type="button" className="btn primary big" onClick={() => setStep(7)}>
+              {d.health.length ? t('onboarding.continue') : t('onboarding.noHealth')}
+            </button>
+          </div>
+        </>
+      )}
 
-      {n === 7 && (
+      {n === 7 && <BodyStep d={d} set={set} next={() => setStep(8)} />}
+
+      {n === 8 && (
         <Question title={t('onboarding.foodTitle')} text={t('onboarding.foodText')}>
           <div className="ob-chips">
             {(['lactose', 'gluten', 'nuts', 'fish'] as const).map((x) => (
@@ -281,8 +298,10 @@ function Building() {
   );
 }
 
-function PlanReady({ result, refining, onAccept, onChange }: { result: GeneratedPlan; refining: boolean; onAccept: () => void; onChange: () => void }) {
+function PlanReady({ result, answers, refining, onAccept, onChange }: { result: GeneratedPlan; answers: Answers; refining: boolean; onAccept: () => void; onChange: () => void }) {
   const p = result.plan;
+  const safe = safetyFor(answers);
+  const numbers = !safe.hideNumbers;
   const gym = p.week.filter((d) => d.type === 'gym');
   const minutes = gym[0]?.durationMin ?? 0;
   const day1 = p.mealPlan[0]?.meals ?? [];
@@ -311,19 +330,34 @@ function PlanReady({ result, refining, onAccept, onChange }: { result: Generated
         )
       )}
 
+      {safe.messages.length > 0 && (
+        <div className="card ob-care" role="note">
+          <h3>{t('planReady.careTitle')}</h3>
+          {safe.messages.map((m) => (
+            <p key={m} className="small">
+              {m}
+            </p>
+          ))}
+        </div>
+      )}
+
       <div className="card ob-stats">
         <div>
           <b>{gym.length}</b>
           <span>{tn(gym.length, 'planReady.workouts_one', 'planReady.workouts_other')} {t('planReady.perSession', { n: minutes })}</span>
         </div>
-        <div>
-          <b>{fmtNum(p.nutrition.calories)}</b>
-          <span>{t('planReady.kcal')}</span>
-        </div>
-        <div>
-          <b>{p.nutrition.proteinG}</b>
-          <span>{t('planReady.protein')}</span>
-        </div>
+        {numbers && (
+          <>
+            <div>
+              <b>{fmtNum(p.nutrition.calories)}</b>
+              <span>{t('planReady.kcal')}</span>
+            </div>
+            <div>
+              <b>{p.nutrition.proteinG}</b>
+              <span>{t('planReady.protein')}</span>
+            </div>
+          </>
+        )}
       </div>
 
       <div className="card">
@@ -362,14 +396,14 @@ function PlanReady({ result, refining, onAccept, onChange }: { result: Generated
               <span className="meal-slot">{t(`meal.${m.slot}`)}</span>
               <span className="row between gap">
                 <span>{td(m.name)}</span>
-                <span className="muted small nowrap">{m.kcal} kcal</span>
+                {numbers && <span className="muted small nowrap">{m.kcal} kcal</span>}
               </span>
             </li>
           ))}
         </ul>
-        <p className="small">
+        {numbers && <p className="small">
           <b>{t('planReady.mealsTotal', { kcal: fmtNum(day1.reduce((s, m) => s + m.kcal, 0)), p: day1.reduce((s, m) => s + m.proteinG, 0) })}</b>
-        </p>
+        </p>}
       </div>
 
       <div className="card">

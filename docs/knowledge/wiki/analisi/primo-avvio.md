@@ -40,6 +40,9 @@ N7 4 pasti, 4 giorni a rotazione, porzioni scalate sul target (secondo spuntino 
 ## Nota di metodo
 I sotto-agenti `coach-allenamento` e `nutrizionista` non erano lanciabili da questa sessione (nessuno strumento per avviare agenti): le regole sono scritte dal product designer seguendo i loro ruoli e le linee guida già nel prompt del coach (proteine 1,6–2,2 g/kg, massimo 6 giorni, almeno un riposo, sovraccarico progressivo). **Da far rivedere** ai due agenti; ogni regola ha un test in `src/onboarding/localPlan.test.ts`.
 
+## Stato delle correzioni (2026-12-07, S9b)
+Applicate: C1, C2, C3 (con D1/S1-S3: screening unico "Salute"), C4, C5, C10, C12 (complementari), C14 in parte, C15, A2 (T1-T4, T6, T9, T10, T12, T13, N-T1, N-T2, N-T13 sono test automatici). Da fare: C6, C7, C8, C9, C11, C13 e tutta la parte nutrizione (S9c, ramo `wip/s9c-nutrizione-alimenti`). Codice: `src/onboarding/safety.ts`, `exerciseRules.ts`.
+
 ## Revisione coach-allenamento (2026-12-06)
 Revisione della sola parte allenamento (`training.ts`, `localPlan.ts → checkPlan`, prompt in `serverRequest.ts`), fatta generando i piani locali di 8 profili. Regole di riferimento: [allenamento.md](allenamento.md). Fonti: [raw/allenamento/2026-12-06-evidenze-programmazione.md](../../raw/allenamento/2026-12-06-evidenze-programmazione.md). **Il codice non è stato toccato:** le correzioni le applica il CTO.
 

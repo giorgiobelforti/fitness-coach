@@ -7,7 +7,7 @@ import type { Plan } from '../../src/planSchema';
 import { SpendLedger } from './spend';
 import { fakeSql } from './testSql';
 
-const A: Answers = { goal: 'muscle', level: 'novice', days: 4, minutes: 60, equipment: 'gym', limits: [], sex: 'm', age: 30, heightCm: 180, weightKg: 80, diet: 'omnivore', avoid: [] };
+const A: Answers = { goal: 'muscle', level: 'novice', days: 4, minutes: 60, equipment: 'gym', limits: [], sex: 'm', age: 30, heightCm: 180, weightKg: 80, diet: 'omnivore', avoid: [], health: [] };
 const VEGAN: Answers = { ...A, diet: 'vegan', days: 3 };
 
 function memKV(): KV & { data: Map<string, unknown> } {
@@ -156,5 +156,75 @@ describe('piano del primo avvio sul server', () => {
     expect(seen[0].body.model).toBe('claude-sonnet-5-5');
     expect((seen[0].body.output_config as { format: { schema: unknown } }).format.schema).toBeTruthy();
     expect(r.body.meta).toMatchObject({ costUsd: 0.076 });
+  });
+});
+
+describe('piano del primo avvio sul server: sicurezza e controlli degli esercizi (S9b)', () => {
+  const deps = { apiKey: 'sk', ip: 'x', now: Date.UTC(2026, 11, 7) };
+
+  it('T3 ginocchia: il modello mette un back squat → piano scartato (l’app usa quello del telefono)', async () => {
+    const knees: Answers = { ...A, limits: ['knees'] };
+    const bad = () => {
+      const p = buildLocalPlan(knees);
+      const d = p.week.find((x) => x.type === 'gym' && /Parte bassa/.test(x.title))!;
+      d.exercises.find((e) => e.section === 'main' && e.kind === 'strength')!.name = 'Back squat';
+      return JSON.stringify(p);
+    };
+    const r = await generateOnboardingPlan({ answers: knees }, { ...deps, storage: memKV(), client: fakeClient(bad) });
+    expect(r.status).toBe(502);
+    expect((r.body.problems as string[]).join()).toContain('Back squat');
+  });
+
+  it('T4 corpo libero: il modello usa il bilanciere → scartato; principiante con lo stacco → scartato', async () => {
+    const bw: Answers = { ...A, equipment: 'bodyweight' };
+    const withName = (a: Answers, name: string) => () => {
+      const p = buildLocalPlan(a);
+      p.week.find((x) => x.type === 'gym')!.exercises.find((e) => e.section === 'main' && e.kind === 'strength')!.name = name;
+      return JSON.stringify(p);
+    };
+    const r = await generateOnboardingPlan({ answers: bw }, { ...deps, storage: memKV(), client: fakeClient(withName(bw, 'Barbell hip thrust')) });
+    expect(r.status).toBe(502);
+    const beg: Answers = { ...A, level: 'beginner' };
+    const r2 = await generateOnboardingPlan({ answers: beg }, { ...deps, storage: memKV(), client: fakeClient(withName(beg, 'Deadlift (conventional or trap bar)')) });
+    expect(r2.status).toBe(502);
+  });
+
+  it('minorenne con "perdere grasso": anche se il modello scrive un deficit, il server impone il mantenimento e i messaggi di sicurezza', async () => {
+    const teen: Answers = { ...A, goal: 'fat_loss', sex: 'f', age: 16, heightCm: 160, weightKg: 55, days: 3 };
+    const calls: { messages: { content: string }[] }[] = [];
+    const model = () => {
+      const p = buildLocalPlan(teen);
+      return JSON.stringify({ ...p, coachNotes: 'Forza!', nutrition: { ...p.nutrition, calories: 1400, guidelines: ['Taglia i carboidrati.'] } });
+    };
+    const r = await generateOnboardingPlan({ answers: teen }, { ...deps, storage: memKV(), client: fakeClient(model, 'end_turn', calls as unknown[]) });
+    expect(r.status).toBe(200);
+    const plan = r.body.plan as Plan;
+    expect(plan.nutrition.calories).toBe(1900); // mantenimento, non 1400
+    expect(plan.nutrition.guidelines[0]).toMatch(/18 anni/);
+    expect(plan.coachNotes).toMatch(/^Forza! .*dolore al petto/);
+    expect(calls[0].messages[0].content).toContain('No calorie deficit');
+  });
+
+  it('T13 screening di salute: il prompt chiede un piano leggero e un piano del modello con gli intervalli è scartato', async () => {
+    const heart: Answers = { ...A, goal: 'fat_loss', health: ['heart'] };
+    const calls: { messages: { content: string }[] }[] = [];
+    const ok = await generateOnboardingPlan({ answers: heart }, { ...deps, storage: memKV(), client: fakeClient(() => JSON.stringify(buildLocalPlan(heart)), 'end_turn', calls as unknown[]) });
+    expect(ok.status).toBe(200);
+    expect(calls[0].messages[0].content).toContain('light training only');
+    const intervals = () => {
+      const p = buildLocalPlan(heart);
+      p.week[0].exercises.push({ name: 'Bike intervals', section: 'main', kind: 'cardio', sets: 6, reps: '-', holdSec: 30, restSec: 60, cue: '30 s forte', media: 'cardio', howTo: [] });
+      return JSON.stringify(p);
+    };
+    const bad = await generateOnboardingPlan({ answers: heart }, { ...deps, storage: memKV(), client: fakeClient(intervals) });
+    expect(bad.status).toBe(502);
+    expect((bad.body.problems as string[]).join()).toContain('intervalli');
+  });
+
+  it('le versioni dell’app senza la domanda di salute restano valide (screening assente = nessuno)', async () => {
+    const { health: _h, ...old } = A;
+    void _h;
+    const r = await generateOnboardingPlan({ answers: old }, { ...deps, storage: memKV(), client: fakeClient(improved(A)) });
+    expect(r.status).toBe(200);
   });
 });
