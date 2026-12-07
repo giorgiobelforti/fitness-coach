@@ -50,6 +50,7 @@ import {
   COST,
   IMAGE_MODEL,
   VIDEO_MODEL,
+  VIDEO_GEN_ENABLED,
   b64Mime,
   frameFeedback,
   frameBottomFirstPrompt,
@@ -973,6 +974,7 @@ export class Library {
 
   /** Un passo della pipeline per il primo lavoro pronto. */
   async videoTick(keys: LibraryKeys, now = Date.now()): Promise<string[]> {
+    if (!VIDEO_GEN_ENABLED) return [];
     this.videoGenTables();
     if (!keys.geminiKey) return [];
     // prova automatica con lo squat (atleta inventato finché non ci sono le foto dell'utente)

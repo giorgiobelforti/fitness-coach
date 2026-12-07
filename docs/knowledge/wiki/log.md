@@ -152,3 +152,6 @@ Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTI
 ## [2026-12-07] decisione | Design: l'utente sceglie Nube
 - Scelta tra Scatto, Nube e Volt: **Nube** (pastello lilla/menta, Plus Jakarta Sans, chiaro e scuro dal telefono con scelta in Impostazioni). Le altre direzioni sono state tolte dal codice. Dettagli in [design](analisi/design.md).
 - UX da fare dopo la scelta (non iniziati): (1) onboarding con anteprima del piano che si costruisce; (2) "ultima volta" e spunta+recupero in Allenamento; (3) Oggi con un solo "prossimo passo" in alto; (4) registrare un pasto in 1-2 tocchi; (5) stati vuoti e scheletri di caricamento; (6) icone coerenti al posto delle emoji; (7) feedback tattile e record a fine allenamento; (8) obiettivo settimanale indulgente al posto della serie giornaliera.
+
+## [2026-12-07] decisione | Video generati in pausa
+- L'utente rimanda i video generati (troppo costosi). Interruttore `VIDEO_GEN_ENABLED = false` in `worker/src/videoGen.ts`: nessuna chiamata a immagini o video. Stato, lezioni e passi per ripartire in [Strategia video AI](analisi/strategia-video-ai.md).

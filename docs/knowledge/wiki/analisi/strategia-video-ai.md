@@ -1,6 +1,6 @@
 ---
 tipo: analisi
-aggiornato: 2026-12-06
+aggiornato: 2026-12-07
 fonti: [raw/video-ai/2026-12-06-pilota-squat-prove-dal-vivo.md, raw/video-ai/2026-12-06-profondita-squat.md, raw/video-ai/2026-12-06-google-omni-veo-api.md, raw/video-ai/2026-12-06-nano-banana-immagini.md, raw/video-ai/2026-12-06-motion-transfer.md, raw/video-ai/2026-12-06-controllo-qualita.md, raw/video-ai/2026-12-06-riferimenti-prompting-pilota.md, raw/ricerche-2026-12/video-esercizi.md]
 stato: attuale
 ---
@@ -20,6 +20,24 @@ stato: attuale
 
   Il **motion transfer con Kling** (piano B) resta il ripiego per gli esercizi in cui il piano A sbaglia la biomeccanica.
 - **Si parte con un pilota sul solo back squat** (circa 1–2 $). Si estende agli altri 76 solo dopo l'ok dell'utente. Costo stimato per 77 esercizi: **circa 35–50 $** una tantum.
+
+## Stato: IN PAUSA (decisione dell'utente, 7/12/2026)
+- I video generati costano troppo: rimandati a una fase successiva. Interruttore `VIDEO_GEN_ENABLED = false` in `worker/src/videoGen.ts`. Con l'interruttore spento non parte nessuna chiamata a Nano Banana, a Omni o ai controlli, nemmeno dopo una ricarica dei crediti.
+- **Per ripartire:**
+  1. Metti `VIDEO_GEN_ENABLED = true`, unisci a `main` e pubblica da `main`.
+  2. Il job `back-squat` riprende dalla fase `video` con i fotogrammi A/B buoni già salvati, quindi niente nuove immagini.
+  3. Al primo giro prova V3: circa 0,42 $ per tentativo, al massimo 2 tentativi.
+  4. Controlla il risultato sulle copie di revisione nel D1 `fitness-coach-review` (API D1 dell'account, tabella `review_files`).
+- **Cose da tenere:**
+  - **Manichino di posa:** `tools/pose/manichino.py` genera `worker/src/poses.ts`; serve un manichino per ogni esercizio in movimento.
+  - **Ordine "B prima, poi A da B".**
+  - **V3:** discesa con B come ultimo fotogramma, poi estensione.
+  - **Controlli:** `redo: none` vale come approvato; massimo 3 tentativi sui fotogrammi e 2 sui video; spesa accumulata tra un riavvio e l'altro.
+- **Da fare prima di estendere ad altri esercizi:**
+  - Verificare V3 su un solo esercizio.
+  - Valutare un'anteprima a 360p (circa 0,14 $ per 6 s [NV]) prima del 720p.
+  - Il revisore Gemini dei fotogrammi non è affidabile sulla profondità.
+- Spesa totale del pilota: circa 4 $, senza un video buono ([costi](../costi.md)).
 
 ## Risultati del pilota dal vivo (6/12, sera)
 Dettagli: [prove dal vivo](../fonti/video-ai-pilota-prove-dal-vivo.md).
