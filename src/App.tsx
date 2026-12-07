@@ -53,6 +53,9 @@ export default function App() {
   useEffect(() => {
     history.replaceState(null, '', `#${tab}`);
     window.scrollTo(0, 0);
+    // Chat: schermata a colonna fissa, il documento non scorre (vedi .chat-mode in index.css).
+    document.documentElement.classList.toggle('chat-lock', tab === 'coach');
+    return () => document.documentElement.classList.remove('chat-lock');
   }, [tab]);
 
   // Notification taps (service worker message or URL hash) and background jobs.
@@ -124,7 +127,7 @@ export default function App() {
   const base = sub ? (stack[0] ?? 'today') : tab; // scheda evidenziata nella barra
 
   return (
-    <div className={`app${sub ? ' has-topbar' : ''}`}>
+    <div className={`app${sub ? ' has-topbar' : ''}${tab === 'coach' ? ' chat-mode' : ''}`}>
       {sub && (
         <div className="topbar">
           <button type="button" className="back" onClick={goBack}>

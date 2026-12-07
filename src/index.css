@@ -167,7 +167,26 @@ label.row input[type='date'] { width: auto; }
 @keyframes pulse { 50% { opacity: 0.3; } }
 .error { color: var(--danger); background: rgba(220, 38, 38, 0.1); padding: 10px 12px; border-radius: 12px; font-size: 14px; }
 .chat-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-.composer { position: sticky; bottom: calc(var(--safe-bottom) + 72px); display: flex; gap: 8px; align-items: flex-end; background: var(--bg); padding: 8px 0; }
+/* Chat a colonna (come iMessage): intestazione ferma, messaggi che scorrono, campo sopra la tastiera.
+   Mai 100vh/sticky qui: su iOS la tastiera non riduce il layout viewport, quindi si usa --vvh/--vv-top
+   (src/viewport.ts). La barra flottante resta fixed; con la tastiera aperta (html[data-kb]) si nasconde. */
+html.chat-lock, html.chat-lock body { overflow: hidden; overscroll-behavior: none; }
+.app.chat-mode { min-height: 0; }
+.app.chat-mode main {
+  position: fixed; left: 0; right: 0; top: var(--vv-top, 0px); height: var(--vvh, 100dvh); max-width: 640px; margin: 0 auto;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding-bottom: calc(var(--safe-bottom) + 96px); /* spazio per la barra flottante */
+}
+html[data-kb] .app.chat-mode main { padding-bottom: 8px; } /* la tastiera copre già la safe-area in basso */
+html[data-kb] .tabbar { display: none; }
+.app.chat-mode main > .view { flex: 1 1 auto; min-height: 0; }
+.coach > .page-head { flex: 0 0 auto; }
+.coach .chat { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px 2px 8px; margin: 0 -2px; }
+.coach > .page-head > div:first-child { min-width: 0; }
+.coach > .page-head p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.coach .chat-actions:empty, html[data-kb] .coach .chat-actions { display: none; } /* scrivendo servono spazio e messaggi */
+html[data-kb] .coach > .page-head { padding-top: 0; }
+.composer { flex: 0 0 auto; display: flex; gap: 8px; align-items: flex-end; background: var(--bg); padding: 4px 0 0; }
 .composer textarea { resize: none; max-height: 120px; field-sizing: content; border-radius: 20px; }
 .composer .btn { border-radius: 50%; width: 42px; height: 42px; padding: 0; font-size: 20px; flex: 0 0 42px; }
 
@@ -198,7 +217,6 @@ label.row input[type='date'] { width: auto; }
 .rem-edit { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .rem-edit .row input[type='time'] { width: auto; }
 .ok { color: var(--accent); }
-.coach .page-head { padding-right: 44px; }
 
 /* ---- exercise figures ---- */
 .figure { display: block; width: 100%; height: auto; --fig: var(--text); --fig-far: color-mix(in srgb, var(--text) 40%, transparent); --fig-prop: var(--accent); }

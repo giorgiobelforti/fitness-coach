@@ -4,10 +4,12 @@ import './index.css';
 import '@fontsource-variable/plus-jakarta-sans';
 import './nube.css';
 import { applyScheme } from './scheme';
+import { startViewportTracking } from './viewport';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { receiveTransfer } from './move';
 
 applyScheme();
+startViewportTracking();
 
 // Prima il trasloco dei dati (se l'URL ha ?c=...), poi l'app: lo store legge il localStorage quando viene importato.
 void receiveTransfer().finally(async () => {

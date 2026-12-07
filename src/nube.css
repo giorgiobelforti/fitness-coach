@@ -48,7 +48,6 @@
 :root .tabbar button { border-radius: 22px; }
 :root .tabbar button.active { background: var(--accent-soft); color: var(--accent-ink); }
 :root main { padding-bottom: calc(var(--safe-bottom) + 104px); }
-:root .composer { bottom: calc(var(--safe-bottom) + 86px); }
 :root .ob-choice, :root .ob-pill, :root .ob-chip { border-color: transparent; box-shadow: var(--sh); }
 :root .ob-choice.sel, :root .ob-chip.sel { border-color: var(--accent); }
 :root .ob-pill.sel { background: var(--accent); }

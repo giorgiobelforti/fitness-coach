@@ -191,16 +191,36 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
   const s = useAppState();
   const u = useUI();
   const [draft, setDraft] = useState('');
-  const endRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const listH = useRef(0);
+  const stick = useRef(true); // l'utente è in fondo alla chat: i nuovi messaggi e la tastiera non lo spostano
   const dueIn = daysBetween(isoDate(), s.nextCheckIn);
 
   useEffect(() => {
     void resumePendingJob();
   }, []);
 
+  // Scorre solo la lista dei messaggi (mai scrollIntoView: sposterebbe anche il documento e l'intestazione).
+  const toBottom = () => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  };
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [s.chat.length, u.streaming, u.busy]);
+    const last = s.chat.at(-1);
+    if (last?.role === 'user') stick.current = true;
+    if (stick.current) toBottom();
+  }, [s.chat, u.streaming, u.busy, u.error]);
+  useEffect(() => {
+    // tastiera che si apre/chiude = la lista cambia altezza: l'ultimo messaggio resta visibile
+    const el = listRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      listH.current = el.clientHeight;
+      if (stick.current) toBottom();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [s.apiKey]);
 
   const startCheckIn = () =>
     send(
@@ -249,7 +269,15 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
         </div>
       </header>
 
-      <div className="chat">
+      <div
+        className="chat"
+        ref={listRef}
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          if (el.clientHeight !== listH.current) return; // scroll causato dal ridimensionamento, non dal dito
+          stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
+        }}
+      >
         {s.chat.length === 0 && (
           <div className="bubble assistant">
             <p>
@@ -277,7 +305,6 @@ export function Coach({ go }: { go: (t: Tab) => void }) {
           </div>
         )}
         {u.error && <div className="error">⚠️ {u.error}</div>}
-        <div ref={endRef} />
       </div>
 
       <div className="chat-actions">
