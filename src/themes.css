@@ -1,0 +1,255 @@
+/*
+  Direzioni visive in prova (non attive di default). Si attivano con l'attributo data-theme su <html>
+  (vedi src/theme.ts: ?theme=scatto | nube | volt). Cambiano solo token e aspetto: nessuna logica.
+  Contrasti verificati WCAG AA (≥ 4,5:1 per il testo) in docs/knowledge/wiki/analisi/design.md.
+*/
+
+/* Correzioni valide per ogni tema: testo colorato sempre con l'inchiostro dell'accento (leggibile), non con l'accento puro. */
+:root[data-theme] .tag,
+:root[data-theme] .link,
+:root[data-theme] .timer,
+:root[data-theme] .ok,
+:root[data-theme] .wo-section,
+:root[data-theme] .shop-amt.pack { color: var(--accent-ink); }
+:root[data-theme] .shop-amt.pack { border-bottom-color: var(--accent-ink); }
+:root[data-theme] .timer.running { color: var(--on-accent); }
+:root[data-theme] .rep-hint { opacity: 1; font-size: 11px; max-width: 110px; line-height: 1.2; }
+:root[data-theme] .rep-tap { color: var(--text); }
+:root[data-theme] .rep-tap.reached { color: var(--on-accent); }
+:root[data-theme] .check.on { color: var(--on-accent); }
+:root[data-theme] .tabbar button { font-weight: 700; }
+
+/* =====================================================================================================
+   1. SCATTO — energica e colorata (Strava / Duolingo). Crema calda, arancio acceso, viola elettrico.
+   ===================================================================================================== */
+:root[data-theme='scatto'] {
+  --bg: #fff7ec;
+  --card: #ffffff;
+  --text: #1b1530;
+  --muted: #5e5873;
+  --line: #f0dfc8;
+  --accent: #cc3d06;
+  --accent-2: #5b2ee6;
+  --accent-ink: #b83505;
+  --accent-soft: #ffe6d6;
+  --danger: #c81e3a;
+  --user: #5b2ee6;
+  --on-accent: #ffffff;
+  --on-accent-2: #ffffff;
+  --on-user: #ffffff;
+  --radius: 22px;
+  --accent-deep: #8f2a03; /* spigolo "3D" dei pulsanti */
+  color-scheme: light;
+  font-family: 'Nunito Variable', 'Nunito', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+}
+:root[data-theme='scatto'] h1 { font-weight: 900; font-size: 34px; letter-spacing: -0.03em; }
+:root[data-theme='scatto'] h2, :root[data-theme='scatto'] h3 { font-weight: 800; }
+:root[data-theme='scatto'] .page-head p:first-child { color: var(--accent-2); font-weight: 800; }
+:root[data-theme='scatto'] .card,
+:root[data-theme='scatto'] .ex-card,
+:root[data-theme='scatto'] .meal-card,
+:root[data-theme='scatto'] .wo-next { border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+:root[data-theme='scatto'] .card.session-card { border-color: var(--accent); box-shadow: 0 4px 0 var(--accent); }
+:root[data-theme='scatto'] .btn { border-width: 2px; border-radius: 16px; font-weight: 800; box-shadow: 0 3px 0 var(--line); }
+:root[data-theme='scatto'] .btn.primary { background: var(--accent); border-color: var(--accent-deep); box-shadow: 0 4px 0 var(--accent-deep); }
+:root[data-theme='scatto'] .btn.accent { border-color: #3f1bb0; box-shadow: 0 4px 0 #3f1bb0; }
+:root[data-theme='scatto'] .btn:active { transform: translateY(3px); box-shadow: none; }
+:root[data-theme='scatto'] .btn.big { font-size: 18px; letter-spacing: 0.01em; }
+:root[data-theme='scatto'] .banner { background: linear-gradient(120deg, #5b2ee6, #b3207a); border-radius: var(--radius); box-shadow: 0 4px 0 #3f1bb0; }
+:root[data-theme='scatto'] .tag { background: var(--accent-soft); color: #9a2f04; }
+:root[data-theme='scatto'] .progress, :root[data-theme='scatto'] .wo-progress { height: 12px; background: var(--line); }
+:root[data-theme='scatto'] .progress div, :root[data-theme='scatto'] .wo-progress div { background: linear-gradient(90deg, #ffb703, var(--accent)); border-radius: 99px; }
+:root[data-theme='scatto'] .targets b { color: var(--accent-2); font-weight: 900; font-size: 20px; }
+:root[data-theme='scatto'] .week-day { border: 2px solid var(--line); box-shadow: 0 3px 0 var(--line); }
+:root[data-theme='scatto'] .week-day.sel { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 3px 0 var(--accent); }
+:root[data-theme='scatto'] .week-day.today { border-color: var(--accent-2); }
+:root[data-theme='scatto'] .tabbar { border-top: 2px solid var(--line); background: #fff; }
+:root[data-theme='scatto'] .tabbar button.active { color: var(--accent-ink); }
+:root[data-theme='scatto'] .tabbar button.active .tab-icon { background: var(--accent-soft); border-radius: 14px; padding: 2px 14px; margin: -2px -14px; }
+:root[data-theme='scatto'] .ob-choice, :root[data-theme='scatto'] .ob-chip, :root[data-theme='scatto'] .ob-pill { border-width: 2px; box-shadow: 0 3px 0 var(--line); font-weight: 700; }
+:root[data-theme='scatto'] .ob-choice.sel, :root[data-theme='scatto'] .ob-chip.sel { box-shadow: 0 3px 0 var(--accent); }
+:root[data-theme='scatto'] .ob-pill.sel { box-shadow: 0 3px 0 var(--accent-deep); }
+:root[data-theme='scatto'] .ob-logo { background: linear-gradient(135deg, var(--accent), #ff8a1f); }
+:root[data-theme='scatto'] .ob-stats b { color: var(--accent-2); font-weight: 900; font-size: 28px; }
+:root[data-theme='scatto'] .ob-wd { color: var(--accent-2); }
+:root[data-theme='scatto'] .wo-name { font-weight: 900; }
+:root[data-theme='scatto'] .wo-figure { border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+:root[data-theme='scatto'] .rep-tap { background: var(--accent-soft); border-color: var(--accent); box-shadow: 0 6px 0 var(--accent-deep); }
+:root[data-theme='scatto'] .rep-tap:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--accent-deep); }
+:root[data-theme='scatto'] .rep-num { font-weight: 900; }
+:root[data-theme='scatto'] .ring-rest .ring-fg { stroke: var(--accent-2); }
+:root[data-theme='scatto'] .ring-lead .ring-fg { stroke: #ffb703; }
+:root[data-theme='scatto'] .wo-icon { border: 2px solid var(--line); background: #fff; }
+:root[data-theme='scatto'] .sheet-box.warn h4 { color: #8a4a00; }
+:root[data-theme='scatto'] .rest-card { border: 2px solid var(--line); }
+
+/* =====================================================================================================
+   2. NUBE — morbida e pastello, con modalità scura curata (Headspace / Finch / Apple Fitness).
+   Segue il telefono; si forza con ?theme=nube-chiaro | nube-scuro.
+   ===================================================================================================== */
+:root[data-theme='nube'] {
+  --bg: #f4f0ff;
+  --card: #ffffff;
+  --text: #241b4a;
+  --muted: #625b8a;
+  --line: #e6e0f7;
+  --accent: #5b3fe0;
+  --accent-2: #0a7563;
+  --accent-ink: #5b3fe0;
+  --accent-soft: #e9e3ff;
+  --danger: #c81e3a;
+  --user: #5b3fe0;
+  --on-accent: #ffffff;
+  --on-accent-2: #ffffff;
+  --on-user: #ffffff;
+  --radius: 26px;
+  --mint: #bff1e3;
+  --peach: #ffdcc8;
+  --sh: 0 10px 28px -12px rgba(91, 63, 224, 0.28);
+  color-scheme: light;
+  font-family: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+}
+:root[data-theme='nube'][data-scheme='dark'] { /* sotto, stessi valori della modalità scura di sistema */
+  --bg: #14111f; --card: #211c35; --text: #f3f0ff; --muted: #aaa4ca; --line: #322b4d;
+  --accent: #a99bff; --accent-2: #5ee0c0; --accent-ink: #bcb1ff; --accent-soft: rgba(169, 155, 255, 0.16);
+  --danger: #ff7b8f; --user: #6d52f0; --on-accent: #14111f; --on-accent-2: #10281f; --on-user: #ffffff;
+  --mint: #123a33; --peach: #4a2b2b; --sh: 0 12px 30px -14px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='nube']:not([data-scheme='light']) {
+    --bg: #14111f; --card: #211c35; --text: #f3f0ff; --muted: #aaa4ca; --line: #322b4d;
+    --accent: #a99bff; --accent-2: #5ee0c0; --accent-ink: #bcb1ff; --accent-soft: rgba(169, 155, 255, 0.16);
+    --danger: #ff7b8f; --user: #6d52f0; --on-accent: #14111f; --on-accent-2: #10281f; --on-user: #ffffff;
+    --mint: #123a33; --peach: #4a2b2b; --sh: 0 12px 30px -14px rgba(0, 0, 0, 0.7);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='nube'] body { background: var(--bg); }
+:root[data-theme='nube'] .app::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 340px; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 100% at 15% 0%, rgba(169, 155, 255, 0.45), transparent 60%), radial-gradient(90% 80% at 100% 10%, rgba(255, 200, 215, 0.45), transparent 60%); }
+:root[data-theme='nube'][data-scheme='dark'] .app::before { background: radial-gradient(120% 100% at 15% 0%, rgba(109, 82, 240, 0.35), transparent 60%), radial-gradient(90% 80% at 100% 10%, rgba(255, 120, 160, 0.14), transparent 60%); }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='nube']:not([data-scheme='light']) .app::before { background: radial-gradient(120% 100% at 15% 0%, rgba(109, 82, 240, 0.35), transparent 60%), radial-gradient(90% 80% at 100% 10%, rgba(255, 120, 160, 0.14), transparent 60%); }
+}
+:root[data-theme='nube'] h1 { font-weight: 800; letter-spacing: -0.015em; word-spacing: 0.04em; }
+:root[data-theme='nube'] h2, :root[data-theme='nube'] h3 { font-weight: 700; }
+:root[data-theme='nube'] .card,
+:root[data-theme='nube'] .ex-card,
+:root[data-theme='nube'] .meal-card,
+:root[data-theme='nube'] .wo-next,
+:root[data-theme='nube'] .ob-slider { box-shadow: var(--sh); border-radius: var(--radius); }
+:root[data-theme='nube'] .ex-card, :root[data-theme='nube'] .meal-card { border-radius: 22px; }
+:root[data-theme='nube'] .btn { border-radius: 99px; border-color: transparent; background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
+:root[data-theme='nube'] .btn.primary { background: linear-gradient(135deg, var(--accent), #7a5cff); color: var(--on-accent); box-shadow: 0 10px 22px -10px var(--accent); }
+:root[data-theme='nube'][data-scheme='dark'] .btn.primary { background: linear-gradient(135deg, #a99bff, #c4b9ff); }
+:root[data-theme='nube'] .btn.ghost { background: transparent; }
+:root[data-theme='nube'] .btn.big { padding: 17px 20px; }
+:root[data-theme='nube'] .banner { background: linear-gradient(125deg, #5b3fe0, #8a5cf0 60%, #b86bd8); border-radius: var(--radius); box-shadow: var(--sh); }
+:root[data-theme='nube'] .tag { background: var(--accent-soft); }
+:root[data-theme='nube'] .progress, :root[data-theme='nube'] .wo-progress { height: 8px; }
+:root[data-theme='nube'] .progress div, :root[data-theme='nube'] .wo-progress div { background: linear-gradient(90deg, #8a5cf0, #5b3fe0); }
+:root[data-theme='nube'][data-scheme='dark'] .progress div, :root[data-theme='nube'][data-scheme='dark'] .wo-progress div { background: linear-gradient(90deg, #6d52f0, #a99bff); }
+:root[data-theme='nube'] .week-day { box-shadow: var(--sh); border-radius: 18px; }
+:root[data-theme='nube'] .week-day.today { border-color: var(--accent-soft); }
+:root[data-theme='nube'] .week-day.sel { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+:root[data-theme='nube'] .tabbar { left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 10px); border: 0; border-radius: 30px; padding: 6px 6px; background: var(--card); box-shadow: 0 14px 34px -10px rgba(36, 27, 74, 0.38); }
+:root[data-theme='nube'] .tabbar button { border-radius: 22px; }
+:root[data-theme='nube'] .tabbar button.active { background: var(--accent-soft); color: var(--accent-ink); }
+:root[data-theme='nube'] main { padding-bottom: calc(var(--safe-bottom) + 104px); }
+:root[data-theme='nube'] .composer { bottom: calc(var(--safe-bottom) + 86px); }
+:root[data-theme='nube'] .ob-choice, :root[data-theme='nube'] .ob-pill, :root[data-theme='nube'] .ob-chip { border-color: transparent; box-shadow: var(--sh); }
+:root[data-theme='nube'] .ob-choice.sel, :root[data-theme='nube'] .ob-chip.sel { border-color: var(--accent); }
+:root[data-theme='nube'] .ob-pill.sel { background: var(--accent); }
+:root[data-theme='nube'] .ob-logo { background: linear-gradient(135deg, #8a5cf0, #ff9ec0); }
+:root[data-theme='nube'] .ob-stats b { color: var(--accent-ink); font-size: 28px; font-weight: 800; }
+:root[data-theme='nube'] .ob-wd { color: var(--accent-ink); }
+:root[data-theme='nube'] .wo-figure { background: linear-gradient(160deg, var(--card), var(--accent-soft)); box-shadow: var(--sh); border-radius: 28px; }
+:root[data-theme='nube'] .wo-icon { box-shadow: var(--sh); }
+:root[data-theme='nube'] .rep-tap { background: var(--accent-soft); border-width: 0; box-shadow: inset 0 0 0 5px var(--accent), var(--sh); }
+:root[data-theme='nube'] .rep-tap.reached { background: var(--accent); }
+:root[data-theme='nube'] .ring-rest .ring-fg { stroke: var(--accent-2); }
+:root[data-theme='nube'] .ring-lead .ring-fg { stroke: #f5a04a; }
+:root[data-theme='nube'] .rest-card { background: var(--mint); color: #0b3b33; }
+:root[data-theme='nube'][data-scheme='dark'] .rest-card { color: var(--text); }
+:root[data-theme='nube'] .rest-card .link, :root[data-theme='nube'] .rest-card .rest-icon { color: #0a6455; }
+:root[data-theme='nube'] .sheet-box.warn h4 { color: #8a4a00; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='nube']:not([data-scheme='light']) .btn.primary { background: linear-gradient(135deg, #a99bff, #c4b9ff); }
+  :root[data-theme='nube']:not([data-scheme='light']) .progress div, :root[data-theme='nube']:not([data-scheme='light']) .wo-progress div { background: linear-gradient(90deg, #6d52f0, #a99bff); }
+  :root[data-theme='nube']:not([data-scheme='light']) .rest-card { color: var(--text); }
+  :root[data-theme='nube']:not([data-scheme='light']) .rest-card .link, :root[data-theme='nube']:not([data-scheme='light']) .rest-card .rest-icon { color: #5ee0c0; }
+  :root[data-theme='nube']:not([data-scheme='light']) .sheet-box.warn h4 { color: #fbbf24; }
+}
+:root[data-theme='nube'][data-scheme='dark'] .rest-card .link, :root[data-theme='nube'][data-scheme='dark'] .rest-card .rest-icon { color: #5ee0c0; }
+:root[data-theme='nube'][data-scheme='dark'] .sheet-box.warn h4 { color: #fbbf24; }
+
+/* =====================================================================================================
+   3. VOLT — contrasto forte: nero profondo e un solo accento lime neon (Whoop / Nike Run Club / Oura).
+   Sempre scuro.
+   ===================================================================================================== */
+:root[data-theme='volt'] {
+  --bg: #0a0a0b;
+  --card: #161618;
+  --text: #f5f5f0;
+  --muted: #a3a3ab;
+  --line: #2c2c31;
+  --accent: #c8ff2e;
+  --accent-2: #ff4fa3;
+  --accent-ink: #c8ff2e;
+  --accent-soft: rgba(200, 255, 46, 0.12);
+  --danger: #ff6b6b;
+  --user: #3d3dff;
+  --on-accent: #0a0a0b;
+  --on-accent-2: #0a0a0b;
+  --on-user: #ffffff;
+  --radius: 12px;
+  color-scheme: dark;
+  font-family: 'Space Grotesk Variable', 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+}
+:root[data-theme='volt'] h1 { text-transform: uppercase; font-weight: 700; font-size: 36px; letter-spacing: -0.03em; line-height: 1; }
+:root[data-theme='volt'] h2, :root[data-theme='volt'] h3 { font-weight: 700; letter-spacing: -0.01em; }
+:root[data-theme='volt'] .page-head p:first-child { color: var(--accent); font-weight: 600; }
+:root[data-theme='volt'] .card, :root[data-theme='volt'] .ex-card, :root[data-theme='volt'] .meal-card, :root[data-theme='volt'] .wo-next, :root[data-theme='volt'] .ob-slider { border: 1px solid var(--line); box-shadow: none; border-radius: 12px; }
+:root[data-theme='volt'] .card.session-card { border-color: var(--accent); }
+:root[data-theme='volt'] .btn { border-radius: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; font-size: 14px; }
+:root[data-theme='volt'] .btn.small { font-size: 12px; }
+:root[data-theme='volt'] .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+:root[data-theme='volt'] .btn.big { font-size: 16px; padding: 16px 18px; }
+:root[data-theme='volt'] .banner { background: var(--accent); color: var(--on-accent); border-radius: 12px; }
+:root[data-theme='volt'] .banner strong { text-transform: uppercase; letter-spacing: 0.02em; }
+:root[data-theme='volt'] .tag { background: transparent; border: 1px solid var(--accent); border-radius: 6px; }
+:root[data-theme='volt'] .progress, :root[data-theme='volt'] .wo-progress { height: 4px; border-radius: 0; background: var(--line); }
+:root[data-theme='volt'] .progress div, :root[data-theme='volt'] .wo-progress div { border-radius: 0; }
+:root[data-theme='volt'] .targets b, :root[data-theme='volt'] .ob-stats b { color: var(--accent); font-weight: 700; font-size: 22px; font-variant-numeric: tabular-nums; }
+:root[data-theme='volt'] .targets span, :root[data-theme='volt'] .section-label, :root[data-theme='volt'] .meal-slot { letter-spacing: 0.1em; }
+:root[data-theme='volt'] .week-day { border: 1px solid var(--line); border-radius: 10px; }
+:root[data-theme='volt'] .week-day.sel { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+:root[data-theme='volt'] .week-day.today { border-color: var(--accent); }
+:root[data-theme='volt'] .tabbar { background: #0a0a0b; border-top: 1px solid var(--line); }
+:root[data-theme='volt'] .tabbar button { text-transform: uppercase; letter-spacing: 0.03em; }
+:root[data-theme='volt'] .tabbar button.active { color: var(--accent); position: relative; }
+:root[data-theme='volt'] .tabbar button.active::before { content: ''; position: absolute; top: -7px; left: 28%; right: 28%; height: 3px; background: var(--accent); border-radius: 0 0 3px 3px; }
+:root[data-theme='volt'] .tab-label { font-size: 10px; }
+:root[data-theme='volt'] .ob-choice, :root[data-theme='volt'] .ob-chip, :root[data-theme='volt'] .ob-pill { border-width: 1px; border-radius: 10px; }
+:root[data-theme='volt'] .ob-choice.sel, :root[data-theme='volt'] .ob-chip.sel { border-color: var(--accent); }
+:root[data-theme='volt'] .ob-pill.sel { background: var(--accent); }
+:root[data-theme='volt'] .ob-logo { background: var(--accent); color: var(--on-accent); border-radius: 14px; }
+:root[data-theme='volt'] .ob-hero h1, :root[data-theme='volt'] .ob-q h1 { text-transform: none; line-height: 1.1; }
+:root[data-theme='volt'] .ob-wd { color: var(--accent); }
+:root[data-theme='volt'] .wo-name { text-transform: uppercase; font-weight: 700; font-size: 30px; }
+:root[data-theme='volt'] .wo-target { color: var(--text); }
+:root[data-theme='volt'] .wo-figure { border: 1px solid var(--line); border-radius: 14px; background: #101012; }
+:root[data-theme='volt'] .wo-icon { border: 1px solid var(--line); }
+:root[data-theme='volt'] .rep-tap { background: transparent; border: 3px solid var(--accent); }
+:root[data-theme='volt'] .rep-tap.reached { background: var(--accent); }
+:root[data-theme='volt'] .rep-num { color: var(--accent); font-weight: 700; font-size: 80px; }
+:root[data-theme='volt'] .rep-tap.reached .rep-num { color: var(--on-accent); }
+:root[data-theme='volt'] .ring-rest .ring-fg { stroke: var(--accent-2); }
+:root[data-theme='volt'] .ring-lead .ring-fg { stroke: #ffb020; }
+:root[data-theme='volt'] .rest-card { background: var(--accent-soft); }
+:root[data-theme='volt'] .rest-card .rest-icon { background: var(--bg); color: var(--accent); }
+:root[data-theme='volt'] .sheet-box.warn h4 { color: #fbbf24; }
+:root[data-theme='volt'] .figure { --fig-prop: var(--accent); }
+:root[data-theme='volt'] .toggle:checked { background: var(--accent); }
+:root[data-theme='volt'] .error { color: #ff8a8a; }
