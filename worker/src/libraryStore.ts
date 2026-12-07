@@ -914,10 +914,13 @@ export class Library {
   startVideoJob(spec: VideoSpec, now = Date.now()) {
     this.videoGenTables();
     if (!/^[a-z0-9-]{1,60}$/.test(spec?.id ?? '') || !Array.isArray(spec.phases) || !spec.phases.length) throw new Error('Esercizio non valido');
+    // la spesa si accumula anche tra un riavvio e l'altro, così il tetto per esercizio vale davvero
+    const prev = this.sql.exec<{ cost: number }>('SELECT cost FROM video_jobs WHERE ex_id = ?', spec.id).toArray()[0]?.cost ?? 0;
     this.sql.exec(
-      `INSERT OR REPLACE INTO video_jobs (ex_id, spec, stage, frame_tries, video_tries, feedback, cost, next_at, updated_at) VALUES (?, ?, 'frame_a', 0, 0, '', 0, ?, ?)`,
+      `INSERT OR REPLACE INTO video_jobs (ex_id, spec, stage, frame_tries, video_tries, feedback, cost, next_at, updated_at) VALUES (?, ?, 'frame_a', 0, 0, '', ?, ?, ?)`,
       spec.id,
       JSON.stringify(spec),
+      prev,
       now,
       now,
     );
@@ -1062,9 +1065,9 @@ export class Library {
           const tries = job.frame_tries + 1;
           // redo "none": il revisore non vuole rifare nulla (i punteggi restano spesso ~0,7 anche su fotogrammi buoni)
           const ok = qcPass(qc) || (qc.redo === 'none' && qcScore(qc) >= 0.65);
-          if (ok || tries >= 5) {
+          if (ok || tries >= 3) {
             this.updJob(spec.id, { stage: 'video', frame_tries: tries, qc: JSON.stringify({ frames: qc }), feedback: '', cost: job.cost + COST.check }, now);
-            return [`${tag}: fotogrammi ${ok ? 'approvati' : 'accettati dopo 5 tentativi'} (${qcScore(qc).toFixed(2)})`];
+            return [`${tag}: fotogrammi ${ok ? 'approvati' : 'accettati dopo 3 tentativi'} (${qcScore(qc).toFixed(2)})`];
           }
           // si rifà solo il fotogramma sbagliato (B parte da A, quindi se A è sbagliato si rifanno entrambi)
           const poseFirst = !!POSES[`${spec.id}-bottom`] && spec.phases.length > 1;
@@ -1150,9 +1153,9 @@ export class Library {
             console.log(`library: VIDEO PRONTO ${spec.id} ${JSON.stringify(qc)}`);
             return [`${tag}: PRONTO (${qcScore(qc).toFixed(2)})`];
           }
-          if (job.video_tries >= 3) {
+          if (job.video_tries >= 2) {
             this.updJob(spec.id, { stage: 'review', qc: allQc, cost: job.cost + COST.check, error: qc.issues.join('; ') }, now);
-            return [`${tag}: dopo 3 video non perfetto, da rivedere: ${qc.issues.join('; ')}`];
+            return [`${tag}: dopo 2 video non perfetto, da rivedere: ${qc.issues.join('; ')}`];
           }
           this.updJob(spec.id, { stage: 'video', video_part: 0, qc: allQc, feedback: qc.issues.join('; '), cost: job.cost + COST.check }, now);
           return [`${tag}: video da rifare (${qcScore(qc).toFixed(2)}): ${qc.issues.join('; ')}`];

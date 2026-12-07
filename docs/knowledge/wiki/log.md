@@ -139,3 +139,6 @@ Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTI
 ## [2026-12-06] ingest | video-ai/2026-12-06-pilota-squat-prove-dal-vivo
 - Pilota back squat provato dal vivo: API Nano Banana e Omni funzionanti; profondità risolta nei fotogrammi con il manichino di posa (B prima, A da B); V1 scartata perché Omni ignora B in mezzo, in uso V3 (discesa + estensione).
 - Fermato dai crediti Gemini esauriti (402, 19:41 UTC). Spesa del pilota ≈ 3,5–4 $. Copie di revisione in D1 privato `fitness-coach-review`, mai nei log.
+
+## [2026-12-07] decisione | Video: tetto di spesa reale e meno tentativi
+- Spesa del pilota squat ricontata dai log: ≈4 $ senza un video buono (stima iniziale 1–2 $). Cause e correzioni in [costi](costi.md): costo accumulato tra i riavvi, 3 tentativi sui fotogrammi, 2 sui video.

@@ -39,7 +39,9 @@ stato: attuale
 - **Gemini API a pagamento** (attivata dall'utente il 2026-12-06): il free tier di `gemini-3.8-flash` ha un limite di **20 richieste/giorno** (errore 429 `generate_content_free_tier_requests`). Il tetto del Worker resta `dailyCap` 40 video/giorno. Stima ≈ 2–3 $/mese (vedi divisione-social/05). La fatturazione risolve anche la clausola "solo Paid Services" per gli utenti SEE/UK.
 
 ## Video AI: spesa reale del pilota back squat (2026-12-06 sera)
-- Circa 30 immagini Nano Banana + 5 video Omni da 6 s + controlli ≈ **3,5–4 $** [NV, stima dai prezzi]. Il 6/12 alle 19:41 UTC i **crediti prepagati Gemini sono finiti** (errore 402): da ricaricare in AI Studio.
+- Conteggio dai log: **32 immagini** Nano Banana (≈1,3 $) + **6 video** Omni da 6 s (≈2,5 $) + 24 controlli Gemini (≈0,2 $) ≈ **4 $** [NV, stima dai prezzi], senza un video buono. La stima iniziale era 1–2 $.
+- Perché di più: 4 video su 6 con la variante V1, che non poteva funzionare (Omni ignora il fotogramma in mezzo); 1 video ripetuto per un deploy a metà giro; fotogrammi rifatti fino a 5 volte per un revisore troppo severo; il tetto di 3 $ per esercizio non scattava perché ogni riavvio azzerava il costo.
+- Correzioni (7/12): spesa accumulata anche tra i riavvi, al massimo 3 tentativi sui fotogrammi e 2 sui video; niente deploy durante una generazione. Prossimo tentativo (V3): ≈0,5 $ (1 video) – 1 $ (2 video). Il 6/12 alle 19:41 UTC i **crediti prepagati Gemini sono finiti** (errore 402): da ricaricare in AI Studio.
 - D1 `fitness-coach-review` (copie di revisione dei video dell'atleta inventato): livello gratuito di D1, 0 $.
 - Dettagli: [prove dal vivo](fonti/video-ai-pilota-prove-dal-vivo.md).
 
