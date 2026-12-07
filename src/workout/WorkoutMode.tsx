@@ -431,7 +431,7 @@ export function WorkoutMode() {
                   {(!bodyweightLike(work.ex.name) || ballast) && (
                     <label className="wo-weight">
                       <span>{t('workout.weight', { unit: s.units })}</span>
-                      <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder={t('workout.bodyweight')} aria-label={t('workout.weight', { unit: s.units })} />
+                      <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder={s.units} aria-label={t('workout.weight', { unit: s.units })} />
                     </label>
                   )}
                 </div>
