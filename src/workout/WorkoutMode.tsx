@@ -13,7 +13,8 @@ import type { Exercise } from '../planSchema';
 import { getDailyMobility } from './routines';
 import { dayFor } from '../planEdits';
 import { sectionLabel } from '../components/Session';
-import { repsTarget, t, td } from '../i18n';
+import { fmtNum, repsTarget, t, td } from '../i18n';
+import { lastTimeFor, num, recordsBeaten, suggestedWeight } from './history';
 
 const LEAD_IN = 3;
 
@@ -49,15 +50,9 @@ function recordSet(aw: ActiveWorkout, title: string, step: WorkStep, entry: { we
   });
 }
 
-function lastWeight(name: string, aw: ActiveWorkout, exIdx: number): string {
-  const s = getState();
-  const today = s.logs[logKey(aw, exIdx)];
-  const fromToday = today?.sets.filter((x) => x.weight).at(-1)?.weight;
-  if (fromToday) return fromToday;
-  const prev = Object.values(s.logs)
-    .filter((l) => l.name === name && l.date < aw.date && l.sets.some((x) => x.weight))
-    .sort((a, b) => b.date.localeCompare(a.date))[0];
-  return prev?.sets.filter((x) => x.weight).at(-1)?.weight ?? '';
+/** Peso da proporre per la serie: quello della serie prima di oggi, altrimenti dell'ultima volta. */
+function weightFor(aw: ActiveWorkout, step: WorkStep): string {
+  return suggestedWeight(getState().logs, step.ex.name, aw.date, step.set, logKey(aw, step.exIdx));
 }
 
 function useNow(active: boolean, ms = 200) {
@@ -106,6 +101,13 @@ function Ring({ total, left, label, tone }: { total: number; left: number; label
   );
 }
 
+/** "62,5 kg × 8" (corpo libero: "8 rip."). */
+function recordLine(weight: string, reps: string, unit: string): string {
+  const r = reps.trim();
+  if (num(weight) > 0) return `${fmtNum(num(weight), 2)} ${unit}${r ? ` × ${r}` : ''}`;
+  return t('workout.repsShort', { n: r || '-' });
+}
+
 function sideLabel(step: WorkStep) {
   return step.side ? (step.side === 'left' ? t('workout.left') : t('workout.right')) : '';
 }
@@ -116,8 +118,7 @@ type Phase =
   | { k: 'lead'; endsAt: number }
   | { k: 'run'; endsAt: number; total: number }
   | { k: 'paused'; left: number; total: number; wasLead: boolean }
-  | { k: 'reps' }
-  | { k: 'log' };
+  | { k: 'reps' };
 
 export function WorkoutMode() {
   const s = useAppState();
@@ -132,6 +133,7 @@ export function WorkoutMode() {
   const [count, setCount] = useState(0);
   const [showHow, setShowHow] = useState(false);
   const [weight, setWeight] = useState('');
+  const [editing, setEditing] = useState(false);
   const [repsInput, setRepsInput] = useState('');
   const pace = s.workoutPrefs.pace;
   const tempo = s.workoutPrefs.tempo;
@@ -149,8 +151,10 @@ export function WorkoutMode() {
   useEffect(() => {
     setCount(0);
     setShowHow(false);
+    setEditing(false);
     lastBeep.current = -1;
     if (!step) return;
+    if (step.kind === 'work' && aw) setWeight(weightFor(aw, step));
     if (step.kind === 'rest') setPhase({ k: 'run', endsAt: Date.now() + step.seconds * 1000, total: step.seconds });
     else if (step.mode === 'timed') setPhase({ k: 'lead', endsAt: Date.now() + LEAD_IN * 1000 });
     else setPhase({ k: 'reps' });
@@ -228,6 +232,7 @@ export function WorkoutMode() {
       (n, exIdx) => n + (s.logs[logKey(aw, exIdx)]?.sets.filter((x) => x.done).length ?? 0),
       0,
     );
+    const records = aw.source.kind === 'mobility' ? [] : recordsBeaten(s.logs, aw.date);
     const finish = () => {
       if (aw.source.kind === 'mobility') setState((st) => ({ mobilityDone: { ...st.mobilityDone, [`${aw.date}|mobility`]: true } }));
       setState({ activeWorkout: null });
@@ -243,6 +248,20 @@ export function WorkoutMode() {
             <div><b>{new Set(exercises.map((e) => e.name)).size}</b><span>{t('workout.exercises')}</span></div>
             <div><b>{doneSets}</b><span>{t('workout.sets')}</span></div>
           </div>
+          {records.length > 0 && (
+            <div className="wo-records card">
+              <h3>🏆 {records.length === 1 ? t('workout.recordOne') : t('workout.recordMany', { n: records.length })}</h3>
+              <ul>
+                {records.map((r) => (
+                  <li key={r.name}>
+                    <b>{td(r.name)}</b>
+                    <span>{recordLine(r.weight, r.reps, s.units)}</span>
+                    <span className="muted small">{t('workout.recordBefore', { what: recordLine(r.prevWeight, r.prevReps, s.units) })}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <button type="button" className="btn primary big" onClick={finish}>{t('workout.finish')}</button>
         </div>
       </div>
@@ -267,18 +286,17 @@ export function WorkoutMode() {
     }
   };
 
-  const openLog = () => {
+  /** "Serie fatta": registra subito (peso proposto, ripetizioni contate o da obiettivo) e parte il recupero. */
+  const finishSet = () => {
     if (!work) return;
-    setWeight(lastWeight(work.ex.name, aw, work.exIdx));
-    setRepsInput(String(count || work.targetReps || ''));
-    setPhase({ k: 'log' });
-  };
-  const saveSet = () => {
-    if (!work) return;
-    recordSet(aw, title, work, { weight: weight.trim(), reps: repsInput.trim() });
+    const reps = String(count || work.targetReps || '');
+    recordSet(aw, title, work, { weight: weight.trim(), reps });
     beep('done');
     goTo(i + 1);
   };
+  const prevWork = i > 0 && steps[i - 1].kind === 'work' ? (steps[i - 1] as WorkStep) : undefined;
+  const prevLog = prevWork ? s.logs[logKey(aw, prevWork.exIdx)]?.sets[prevWork.set - 1] : undefined;
+  const lastTime = work && work.mode === 'reps' ? lastTimeFor(s.logs, work.ex.name, aw.date, work.set) : null;
 
   return (
     <div className="workout">
@@ -308,6 +326,47 @@ export function WorkoutMode() {
             </button>
             <button type="button" className="btn primary" onClick={() => goTo(i + 1)}>{t('workout.skipRest')}</button>
           </div>
+          {prevWork && prevLog?.done && (
+            <div className="wo-saved">
+              {editing ? (
+                <div className="row gap">
+                  <label className="wo-field">
+                    <span className="muted small">{t('workout.weight', { unit: s.units })}</span>
+                    <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder={t('workout.bodyweight')} />
+                  </label>
+                  <label className="wo-field">
+                    <span className="muted small">{t('workout.reps')}</span>
+                    <input inputMode="numeric" value={repsInput} onChange={(e) => setRepsInput(e.target.value)} />
+                  </label>
+                  <button
+                    type="button"
+                    className="btn small"
+                    onClick={() => {
+                      recordSet(aw, title, prevWork, { weight: weight.trim(), reps: repsInput.trim() });
+                      setEditing(false);
+                    }}
+                  >
+                    {t('workout.saveEdit')}
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <span>✓ {t('workout.saved', { n: prevWork.set, what: recordLine(prevLog.weight, prevLog.reps, s.units) })}</span>
+                  <button
+                    type="button"
+                    className="link small"
+                    onClick={() => {
+                      setWeight(prevLog.weight);
+                      setRepsInput(prevLog.reps);
+                      setEditing(true);
+                    }}
+                  >
+                    {t('workout.edit')}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           {nextStep && (
             <div className="wo-next">
               <span className="muted small">{t('workout.nextUp')}</span>
@@ -332,12 +391,16 @@ export function WorkoutMode() {
               {sideLabel(work) ? ` · ${sideLabel(work)}` : ''}
             </p>
             <h1 className="wo-name">{td(work.ex.name)}</h1>
-            <p className="wo-target">
-              {work.mode === 'timed' ? fmtSec(work.seconds) : repsTarget(work.repsLabel)}
-              {work.mode === 'reps' && lastWeight(work.ex.name, aw, work.exIdx)
-                ? t('workout.last', { w: lastWeight(work.ex.name, aw, work.exIdx).replace('.', ','), unit: s.units })
-                : ''}
-            </p>
+            <p className="wo-target">{work.mode === 'timed' ? fmtSec(work.seconds) : repsTarget(work.repsLabel)}</p>
+            {work.mode === 'reps' && (
+              <p className="wo-last">
+                {lastTime
+                  ? lastTime.weight
+                    ? t('workout.lastTime', { what: recordLine(lastTime.weight, lastTime.reps, s.units) })
+                    : t('workout.lastTimeBw', { reps: lastTime.reps })
+                  : t('workout.firstTime')}
+              </p>
+            )}
 
             {info && info.kind !== 'none' ? (
               <div className="wo-figure">
@@ -393,28 +456,12 @@ export function WorkoutMode() {
                     </div>
                   )}
                 </div>
-                <button type="button" className="btn primary big" onClick={openLog}>{t('workout.setDone')}</button>
+                <label className="wo-weight">
+                  <span>{t('workout.weight', { unit: s.units })}</span>
+                  <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder={t('workout.bodyweight')} aria-label={t('workout.weight', { unit: s.units })} />
+                </label>
+                <button type="button" className="btn primary big" onClick={finishSet}>{t('workout.setDone')}</button>
               </>
-            )}
-
-            {work.mode === 'reps' && phase.k === 'log' && (
-              <div className="wo-log card">
-                <h3>{t('workout.logSet', { n: work.set })}</h3>
-                <div className="row gap">
-                  <label className="wo-field">
-                    <span className="muted small">{t('workout.weight', { unit: s.units })}</span>
-                    <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder={t('workout.bodyweight')} />
-                  </label>
-                  <label className="wo-field">
-                    <span className="muted small">{t('workout.reps')}</span>
-                    <input inputMode="numeric" value={repsInput} onChange={(e) => setRepsInput(e.target.value)} />
-                  </label>
-                </div>
-                <button type="button" className="btn primary big" onClick={saveSet}>
-                  {steps[i + 1]?.kind === 'rest' ? t('workout.saveRest') : t('workout.saveNext')}
-                </button>
-                <button type="button" className="btn ghost small" onClick={() => setPhase({ k: 'reps' })}>{t('common.back')}</button>
-              </div>
             )}
 
             {work.mode === 'timed' && (

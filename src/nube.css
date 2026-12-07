@@ -87,3 +87,35 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px
 /* riquadro dei totali: 1, 2 o 3 voci, sempre centrato e a tutta larghezza */
 .ob-stats { display: flex; justify-content: space-around; gap: 8px; }
 .ob-stats div { flex: 1; align-items: center; }
+
+/* ---- Oggi: un solo prossimo passo, il resto compatto ---- */
+.hero { display: flex; flex-direction: column; gap: 6px; padding: 18px; }
+.hero.rest-card { flex-direction: row; }
+.hero h2 { font-size: 24px; line-height: 1.2; margin: 2px 0 0; }
+.hero p { margin: 0; }
+.hero-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-ink); }
+.hero-meta { font-weight: 600; font-variant-numeric: tabular-nums; }
+.hero .btn.big { margin-top: 8px; }
+.hero .link { align-self: center; margin-top: 2px; }
+.hero-workout { border: 2px solid var(--accent-soft); }
+.today-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; text-align: left; }
+.today-ico { font-size: 22px; flex: none; }
+.today-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-align: left; }
+.today-txt h3 { margin: 0; }
+.today-txt b, .today-txt h3, .today-txt .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.targets-card { padding: 10px 14px; }
+.targets-card h3 { margin-bottom: 4px; font-size: 14px; }
+
+/* ---- modalità allenamento: ultima volta, peso proposto, record ---- */
+.wo-last { margin: -4px 0 0; font-size: 15px; font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 4px 12px; border-radius: 99px; }
+.wo-weight { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+.wo-weight span { font-weight: 600; color: var(--muted); }
+.wo-weight input { width: 120px; font-size: 24px; font-weight: 700; text-align: center; }
+.wo-saved { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--card); border-radius: 16px; padding: 10px 14px; text-align: left; font-weight: 600; box-shadow: var(--sh); }
+.wo-saved .row { width: 100%; align-items: flex-end; }
+.wo-records { width: 100%; text-align: left; }
+.wo-records ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.wo-records li { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; }
+.wo-records li b { grid-column: 1 / 2; }
+.wo-records li span:nth-of-type(1) { grid-column: 2; font-weight: 800; color: var(--accent-ink); }
+.wo-records li span:nth-of-type(2) { grid-column: 1 / 3; }

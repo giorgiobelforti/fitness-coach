@@ -90,17 +90,16 @@ test.describe('Allenamento', () => {
     await page.locator('.rep-tap').click();
     await expect(page.locator('.rep-num')).toHaveText('2');
     await shot('06-workout-ripetizioni');
-    await page.getByRole('button', { name: '✓ Serie fatta' }).click();
-    await expect(page.getByText('Registra la serie 1')).toBeVisible();
-    await page.getByPlaceholder('corpo libero').fill('62.5');
+    await page.getByLabel('Peso (kg)').fill('62.5');
     await shot('07-workout-registra-serie');
-    await page.getByRole('button', { name: 'Salva e recupera' }).click();
-    await expect(page.getByText('Respira e recupera')).toBeVisible();
+    await page.getByRole('button', { name: '✓ Serie fatta' }).click();
+    await expect(page.getByText('Respira e recupera')).toBeVisible(); // il recupero parte da solo
+    await expect(page.locator('.wo-saved')).toContainText('Serie 1: 62,5 kg × 2');
     await shot('08-workout-riposo');
     await page.getByRole('button', { name: 'Salta il recupero' }).click();
     await expect(page.getByText(/Serie 2 di 4/)).toBeVisible();
-    // il peso della serie prima, in formato italiano
-    await expect(page.locator('.wo-target')).toContainText('ultima volta 62,5 kg');
+    // il peso della serie prima è già nel campo
+    await expect(page.getByLabel('Peso (kg)')).toHaveValue('62.5');
     // vado alla fine
     for (let n = 0; n < 80 && !(await page.getByText('Allenamento completato').count()); n++) {
       await page.getByRole('button', { name: 'Avanti ▶' }).click();
@@ -363,7 +362,6 @@ test('giorno di riposo: presentato come un successo, senza "Inizia allenamento" 
   await expect(page.getByRole('heading', { name: 'Oggi recuperi' })).toBeVisible();
   await expect(page.getByRole('button', { name: /Inizia allenamento/ })).toHaveCount(0);
   await expect(page.locator('main')).not.toContainText(/\d+ di \d+ fatti/);
-  await expect(page.locator('main .session-card')).toHaveCount(0);
   await shot('25-oggi-riposo');
   await page.getByRole('button', { name: /camminata e allungamenti/ }).click();
   await expect(page.getByRole('button', { name: /Recupero guidato/ })).toBeVisible();
@@ -449,9 +447,8 @@ test('lingua: nessuna parola inglese nella modalità allenamento', async ({ page
     }
     if (nome === 'Panca piana con bilanciere' && !visti.has('registra')) {
       visti.add('registra');
-      await page.getByRole('button', { name: '✓ Serie fatta' }).click();
       await nessunInglese(page, 'allenamento: registra la serie');
-      await page.getByRole('button', { name: 'Salva e recupera' }).click();
+      await page.getByRole('button', { name: '✓ Serie fatta' }).click();
       await expect(page.getByText('Respira e recupera')).toBeVisible();
       await nessunInglese(page, 'allenamento: recupero');
       continue;
@@ -460,4 +457,122 @@ test('lingua: nessuna parola inglese nella modalità allenamento', async ({ page
   }
   await expect(page.getByRole('heading', { name: 'Allenamento completato' })).toBeVisible();
   await nessunInglese(page, 'riepilogo allenamento');
+});
+
+// ---- Oggi con un solo prossimo passo (S10) ------------------------------------------------------
+
+test('Oggi: un solo pulsante principale con l’allenamento, il resto sotto e compatto', async ({ page, open, shot }) => {
+  await open(PAIRED);
+  const hero = page.locator('.hero');
+  await expect(hero).toHaveCount(1);
+  await expect(hero.getByText('Il tuo prossimo passo')).toBeVisible();
+  await expect(hero.getByRole('button', { name: '▶ Inizia allenamento' })).toBeVisible();
+  await expect(page.locator('main .btn.primary')).toHaveCount(1); // un solo pulsante pieno nella schermata
+  // l'azione principale sta sopra la piega (390x844)
+  const box = await hero.getByRole('button', { name: '▶ Inizia allenamento' }).boundingBox();
+  expect(box!.y + box!.height).toBeLessThan(844 - 100);
+  // la riga della mobilità sta su una riga sola
+  const mob = page.locator('.mob-open');
+  await expect(mob).toContainText('esercizi · ~10 min');
+  await expect(mob).not.toContainText('vedi tutti');
+  const lines = await mob.locator(".small").evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  expect(lines).toBeLessThanOrEqual(20); // una sola riga di 13 px
+  await shot('26-oggi-prossimo-passo');
+});
+
+test('Oggi: finito l’allenamento il prossimo passo è il pasto giusto per l’ora', async ({ page, open, shot }) => {
+  const logs: Record<string, unknown> = {};
+  for (let k = 0; k < 30; k++) logs[`2026-12-07|${k}`] = { date: '2026-12-07', dayTitle: 'Push', name: `E${k}`, done: true, sets: [] };
+  await page.clock.setSystemTime(new Date('2026-12-07T12:30:00')); // dopo le 10 e prima delle 14: pranzo
+  await open({ ...PAIRED, logs });
+  const hero = page.locator('.hero');
+  await expect(hero.getByText('Prossimo pasto')).toBeVisible();
+  await expect(hero.getByRole('heading')).toContainText('Pranzo');
+  await expect(page.getByRole('button', { name: '▶ Inizia allenamento' })).toHaveCount(0);
+  await shot('27-oggi-prossimo-pasto');
+  await hero.getByRole('button', { name: 'Vedi la ricetta' }).click();
+  await expect(page.getByRole('heading', { name: 'Alimentazione', level: 1 })).toBeVisible();
+});
+
+test('Oggi: sabato con la spesa da fare, la spesa è il prossimo passo', async ({ page, open }) => {
+  await page.clock.setSystemTime(new Date('2026-12-12T10:00:00')); // sabato (piano: giorno di riposo? no, si controlla il tipo)
+  await open({ ...PAIRED, sessionOverrides: { '2026-12-12': { weekday: 'Sat', type: 'mobility', title: 'x', focus: 'y', durationMin: 10, exercises: [] } } });
+  const hero = page.locator('.hero');
+  await expect(hero.getByRole('heading')).toContainText('Spesa da fare');
+  await hero.getByRole('button', { name: 'Apri la lista' }).click();
+  await expect(page.getByRole('heading', { name: 'Spesa', level: 1 })).toBeVisible();
+});
+
+// ---- Modalità allenamento: ultima volta, recupero automatico, record (S12) ----------------------
+
+const prevBench = {
+  '2026-11-30|0': {
+    date: '2026-11-30',
+    dayTitle: 'Push',
+    name: 'Barbell bench press',
+    done: true,
+    sets: [
+      { weight: '60', reps: '8', done: true },
+      { weight: '60', reps: '7', done: true },
+    ],
+  },
+};
+
+async function toBench(page: import('@playwright/test').Page) {
+  for (let n = 0; n < 20 && !(await page.locator('.wo-name').filter({ hasText: 'Panca piana con bilanciere' }).count()); n++) {
+    await page.getByRole('button', { name: 'Avanti ▶' }).click();
+  }
+}
+
+test('allenamento: "l’ultima volta" accanto alla serie, peso proposto, recupero che parte da solo', async ({ page, open, shot }) => {
+  await open({ ...PAIRED, logs: prevBench }, 'train');
+  await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+  await toBench(page);
+  await expect(page.locator('.wo-last')).toHaveText('L’ultima volta: 60 kg × 8');
+  await expect(page.getByLabel('Peso (kg)')).toHaveValue('60');
+  await shot('28-workout-ultima-volta');
+  await page.getByLabel('Peso (kg)').fill('62,5');
+  await page.getByRole('button', { name: '✓ Serie fatta' }).click(); // un solo tocco: registra e parte il recupero
+  await expect(page.getByText('Respira e recupera')).toBeVisible();
+  await expect(page.locator('.ring-num')).toBeVisible();
+  await expect(page.locator('.wo-saved')).toContainText('Serie 1: 62,5 kg × 8'); // ripetizioni = obiettivo
+  // correzione dopo il fatto
+  await page.locator('.wo-saved').getByRole('button', { name: 'Correggi' }).click();
+  await page.locator('.wo-saved input').first().fill('65');
+  await page.locator('.wo-saved').getByRole('button', { name: 'Salva' }).click();
+  await expect(page.locator('.wo-saved')).toContainText('Serie 1: 65 kg × 8');
+  await page.getByRole('button', { name: 'Salta il recupero' }).click();
+  // serie 2: l'ultima volta della serie 2, peso della serie appena fatta
+  await expect(page.locator('.wo-last')).toHaveText('L’ultima volta: 60 kg × 7');
+  await expect(page.getByLabel('Peso (kg)')).toHaveValue('65');
+});
+
+test('allenamento: a fine seduta compaiono i record personali battuti', async ({ page, open, shot }) => {
+  await open({ ...PAIRED, logs: prevBench }, 'train');
+  await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+  await toBench(page);
+  await page.getByLabel('Peso (kg)').fill('62,5');
+  await page.getByRole('button', { name: '✓ Serie fatta' }).click();
+  for (let n = 0; n < 80 && !(await page.getByText('Allenamento completato').count()); n++) {
+    await page.getByRole('button', { name: 'Avanti ▶' }).click();
+  }
+  const rec = page.locator('.wo-records');
+  await expect(rec).toContainText('Nuovo record personale');
+  await expect(rec).toContainText('Panca piana con bilanciere');
+  await expect(rec).toContainText('62,5 kg × 8');
+  await expect(rec).toContainText('prima: 60 kg × 8');
+  await shot('29-workout-record');
+});
+
+test('allenamento: senza storia non ci sono record e il testo invita a scegliere un peso', async ({ page, open }) => {
+  await open(PAIRED, 'train');
+  await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+  await toBench(page);
+  await expect(page.locator('.wo-last')).toContainText('Prima volta');
+  await page.getByLabel('Peso (kg)').fill('40');
+  await page.getByRole('button', { name: '✓ Serie fatta' }).click();
+  for (let n = 0; n < 80 && !(await page.getByText('Allenamento completato').count()); n++) {
+    await page.getByRole('button', { name: 'Avanti ▶' }).click();
+  }
+  await expect(page.locator('.wo-records')).toHaveCount(0);
 });
