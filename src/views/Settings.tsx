@@ -8,6 +8,7 @@ import { sendApiKeyToServer } from '../server';
 import type { Tab } from '../App';
 import { Icon } from '../components/Icons';
 import { t, td } from '../i18n';
+import { getScheme, setScheme, type Scheme } from '../scheme';
 
 let advancedOpen = false; // resta aperto tornando da Biblioteca o Studio
 
@@ -16,6 +17,7 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
   const [key, setKey] = useState(s.apiKey);
   const [msg, setMsg] = useState('');
   const [backupMsg, setBackupMsg] = useState('');
+  const [scheme, setSchemeState] = useState<Scheme>(getScheme());
   const fileRef = useRef<HTMLInputElement>(null);
 
   const download = () => {
@@ -43,6 +45,24 @@ export function Settings({ go }: { go: (t: Tab) => void }) {
             {(['kg', 'lb'] as const).map((u) => (
               <button type="button" key={u} className={s.units === u ? 'sel' : ''} onClick={() => setState({ units: u })}>
                 {u}
+              </button>
+            ))}
+          </div>
+        </label>
+        <label className="row between">
+          <span>{t('settings.appearance')}</span>
+          <div className="seg">
+            {(['auto', 'light', 'dark'] as const).map((m) => (
+              <button
+                type="button"
+                key={m}
+                className={scheme === m ? 'sel' : ''}
+                onClick={() => {
+                  setScheme(m);
+                  setSchemeState(m);
+                }}
+              >
+                {t(`settings.appearance_${m}`)}
               </button>
             ))}
           </div>

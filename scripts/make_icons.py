@@ -6,7 +6,7 @@ out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 S = 1024
 img = Image.new("RGB", (S, S))
-top, bot = (34, 197, 140), (14, 116, 144)
+top, bot = (138, 92, 240), (91, 63, 224)
 d = ImageDraw.Draw(img)
 for y in range(S):
     t = y / S

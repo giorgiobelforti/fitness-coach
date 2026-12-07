@@ -23,6 +23,7 @@ export default defineConfig({
     hasTouch: true,
     serviceWorkers: 'block',
     locale: 'it-IT',
+    colorScheme: process.env.E2E_SCHEME === 'dark' ? 'dark' : 'light',
     timezoneId: 'Europe/Rome',
     launchOptions: existsSync(LOCAL_CHROMIUM) ? { executablePath: LOCAL_CHROMIUM } : {},
   },
