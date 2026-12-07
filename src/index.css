@@ -254,7 +254,7 @@ html[data-kb] .coach > .page-head { padding-top: 0; }
 .wo-name { font-size: 30px; line-height: 1.15; margin: 0; letter-spacing: -0.02em; }
 .wo-target { margin: 0; font-size: 20px; font-weight: 600; color: var(--muted); }
 .wo-figure { width: 100%; background: var(--card); border-radius: 20px; padding: 4px 0; }
-.wo-figure .figure { max-height: 26vh; }
+.wo-figure .figure { max-height: 28vh; }
 .wo-cardio { font-size: 90px; line-height: 1.2; }
 .wo-row { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; }
 .wo-info { width: 100%; text-align: left; }
@@ -281,12 +281,6 @@ html[data-kb] .coach > .page-head { padding-top: 0; }
 .ring-num { font-size: 52px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
 .ring-label { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-top: 4px; }
 
-.rep-tap { width: 172px; height: 172px; border-radius: 50%; background: var(--accent-soft); border: 4px solid var(--accent); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
-.rep-tap:active { transform: scale(0.97); }
-.rep-tap.reached { background: var(--accent); color: var(--on-accent); }
-.rep-num { font-size: 72px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-.rep-of { font-size: 18px; font-weight: 600; }
-.rep-hint { font-size: 12px; opacity: 0.7; margin-top: 4px; }
 .mob-open { flex: 1; min-width: 0; text-align: left; }
 
 /* ---- shop: store packs ---- */

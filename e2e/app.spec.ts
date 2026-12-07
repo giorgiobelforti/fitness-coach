@@ -86,15 +86,17 @@ test.describe('Allenamento', () => {
     }
     await expect(page.locator('.wo-name')).toHaveText('Panca piana con bilanciere');
     await expect(page.getByText(/Serie 1 di 4/)).toBeVisible();
-    await page.locator('.rep-tap').click();
-    await page.locator('.rep-tap').click();
-    await expect(page.locator('.rep-num')).toHaveText('2');
+    await expect(page.locator('.rep-tap')).toHaveCount(0); // niente conteggio a tocchi
+    await expect(page.locator('.stepper-num')).toHaveText('8'); // ripetizioni già pronte (obiettivo)
+    await page.getByRole('button', { name: 'Una ripetizione in meno' }).click();
+    await page.getByRole('button', { name: 'Una ripetizione in meno' }).click();
+    await expect(page.locator('.stepper-num')).toHaveText('6');
     await shot('06-workout-ripetizioni');
     await page.getByLabel('Peso (kg)').fill('62.5');
     await shot('07-workout-registra-serie');
     await page.getByRole('button', { name: '✓ Serie fatta' }).click();
     await expect(page.getByText('Respira e recupera')).toBeVisible(); // il recupero parte da solo
-    await expect(page.locator('.wo-saved')).toContainText('Serie 1: 62,5 kg × 2');
+    await expect(page.locator('.wo-saved')).toContainText('Serie 1: 62,5 kg × 6');
     await shot('08-workout-riposo');
     await page.getByRole('button', { name: 'Salta il recupero' }).click();
     await expect(page.getByText(/Serie 2 di 4/)).toBeVisible();
@@ -129,7 +131,7 @@ test.describe('Allenamento', () => {
     await expect(timer).toHaveText('↻ Di nuovo');
   });
 
-  test('Aperture con elastico (band pull-aparts): 2 serie da 15 e contatore "0 di 15"', async ({ page, open, shot }) => {
+  test('Aperture con elastico (band pull-aparts): 2 serie da 15 e obiettivo 15 ripetizioni', async ({ page, open, shot }) => {
     await open(PAIRED, 'train');
     await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
     const titolo = page.getByRole('heading', { name: 'Aperture con elastico', level: 1 });
@@ -138,7 +140,8 @@ test.describe('Allenamento', () => {
     }
     await expect(titolo).toBeVisible();
     await expect(page.getByText('Serie 1 di 2').first()).toBeVisible();
-    await expect(page.locator('.rep-of')).toHaveText('di 15');
+    await expect(page.locator('.wo-target')).toContainText('15 ripetizioni');
+    await expect(page.locator('.stepper-num')).toHaveText('15');
     await shot('s4-pull-aparts');
   });
 
@@ -575,4 +578,108 @@ test('allenamento: senza storia non ci sono record e il testo invita a scegliere
     await page.getByRole('button', { name: 'Avanti ▶' }).click();
   }
   await expect(page.locator('.wo-records')).toHaveCount(0);
+});
+
+// ---- Serie intera: ripetizioni con −/+, corpo libero senza peso, esercizi a tempo ------------------
+
+const pullDay = (exercises: unknown[]) => ({
+  '2026-12-07': { weekday: 'Mon', type: 'strength', title: 'Schiena', focus: 'trazioni', durationMin: 30, exercises },
+});
+
+test('allenamento: trazioni a corpo libero, serie intera con −/+ e zavorra facoltativa', async ({ page, open, shot }) => {
+  await page.clock.setSystemTime(new Date('2026-12-07T10:00:00'));
+  await open(
+    {
+      ...PAIRED,
+      sessionOverrides: pullDay([{ name: 'Trazioni alla sbarra', section: 'main', sets: 3, reps: '6-8', restSec: 90, holdSec: 0, cue: 'Petto verso la sbarra.', kind: 'strength' }]),
+    },
+    'train',
+  );
+  await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+  await expect(page.locator('.wo-name')).toHaveText('Trazioni alla sbarra');
+  await expect(page.locator('.rep-tap')).toHaveCount(0);
+  await expect(page.locator('.wo-target')).toContainText('8 ripetizioni');
+  await expect(page.locator('.stepper-num')).toHaveText('8');
+  await expect(page.getByLabel('Peso (kg)')).toHaveCount(0); // corpo libero
+  await shot('30-workout-trazioni');
+  await page.getByRole('button', { name: 'Una ripetizione in meno' }).click();
+  await page.getByRole('button', { name: '✓ Serie fatta' }).click();
+  await expect(page.locator('.wo-saved')).toContainText('Serie 1: 7 rip.');
+  // correzione dal recupero
+  await page.locator('.wo-saved').getByRole('button', { name: 'Correggi' }).click();
+  await page.locator('.wo-saved input').nth(1).fill('9');
+  await page.locator('.wo-saved').getByRole('button', { name: 'Salva' }).click();
+  await expect(page.locator('.wo-saved')).toContainText('Serie 1: 9 rip.');
+  await page.getByRole('button', { name: 'Salta il recupero' }).click();
+  await expect(page.getByText(/Serie 2 di 3/)).toBeVisible();
+  await page.getByRole('button', { name: '+ zavorra' }).click();
+  await page.getByLabel('Peso (kg)').fill('5');
+  await page.getByRole('button', { name: '✓ Serie fatta' }).click();
+  await expect(page.locator('.wo-saved')).toContainText('Serie 2: 5 kg × 8');
+});
+
+test('allenamento: esercizio a tempo con timer e senza selettore', async ({ page, open, shot }) => {
+  await page.clock.setSystemTime(new Date('2026-12-07T10:00:00'));
+  await open(
+    {
+      ...PAIRED,
+      sessionOverrides: pullDay([{ name: 'Plank', section: 'main', sets: 2, reps: '-', restSec: 30, holdSec: 30, cue: 'Corpo in linea.', kind: 'strength' }]),
+    },
+    'train',
+  );
+  await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+  await expect(page.locator('.wo-name')).toHaveText('Plank');
+  await expect(page.locator('.ring')).toBeVisible();
+  await expect(page.locator('.stepper')).toHaveCount(0);
+  await shot('31-workout-a-tempo');
+});
+
+const scapular = (extra: object = {}) => ({
+  ...PAIRED,
+  ...extra,
+  sessionOverrides: pullDay([{ name: 'Scapular pull-up', section: 'warmup', sets: 2, reps: '8', restSec: 45, holdSec: 0, cue: 'Spalle lontane dalle orecchie.', kind: 'strength' }]),
+});
+
+test('allenamento: oltre l’obiettivo è chiaro ("+2 sull’obiettivo") e c’è un massimo', async ({ page, open }) => {
+  await page.clock.setSystemTime(new Date('2026-12-07T10:00:00'));
+  await open(scapular(), 'train');
+  await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+  await expect(page.locator('.stepper-diff')).toHaveText('come da obiettivo');
+  await page.getByRole('button', { name: 'Una ripetizione in più' }).click();
+  await page.getByRole('button', { name: 'Una ripetizione in più' }).click();
+  await expect(page.locator('.stepper-num')).toHaveText('10');
+  await expect(page.locator('.stepper-diff')).toHaveText('+2 sull’obiettivo');
+  for (let n = 0; n < 30; n++) if (await page.getByRole('button', { name: 'Una ripetizione in più' }).isEnabled()) await page.getByRole('button', { name: 'Una ripetizione in più' }).click();
+  await expect(page.locator('.stepper-num')).toHaveText('20');
+  await expect(page.getByRole('button', { name: 'Una ripetizione in più' })).toBeDisabled();
+});
+
+test('allenamento: corpo libero senza peso precompilato (anche con 80 kg nei dati vecchi) e senza record', async ({ page, open }) => {
+  await page.clock.setSystemTime(new Date('2026-12-07T10:00:00'));
+  const old = { '2026-12-01|0': { date: '2026-12-01', dayTitle: 'Schiena', name: 'Scapular pull-up', done: true, sets: [{ weight: '80', reps: '8', done: true }, { weight: '80', reps: '8', done: true }] } };
+  await open(scapular({ logs: old }), 'train');
+  await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+  await expect(page.locator('.wo-name')).toHaveText('Scapular pull-up');
+  await expect(page.getByLabel('Peso (kg)')).toHaveCount(0);
+  await expect(page.locator('.wo-last')).toHaveText('L’ultima volta: 8 ripetizioni');
+  await page.getByRole('button', { name: '✓ Serie fatta' }).click();
+  await expect(page.locator('.wo-saved')).toContainText('Serie 1: 8 rip.');
+  await page.getByRole('button', { name: 'Salta il recupero' }).click();
+  await page.getByRole('button', { name: '✓ Serie fatta' }).click();
+  for (let n = 0; n < 10 && !(await page.getByText('Allenamento completato').count()); n++) {
+    await page.getByRole('button', { name: 'Avanti ▶' }).click();
+  }
+  await expect(page.locator('.wo-records')).toHaveCount(0);
+});
+
+test('allenamento: "Serie fatta" sempre sullo schermo, anche su iPhone 393×852 e con testi lunghi', async ({ page, open, shot }) => {
+  await page.setViewportSize({ width: 393, height: 852 });
+  await page.clock.setSystemTime(new Date('2026-12-07T10:00:00'));
+  await open(scapular(), 'train');
+  await page.getByRole('button', { name: '▶ Inizia allenamento' }).click();
+  const btn = page.getByRole('button', { name: '✓ Serie fatta' });
+  await expect(btn).toBeInViewport({ ratio: 1 });
+  await shot('32-workout-serie-fatta-in-vista');
+  await page.setViewportSize({ width: 375, height: 667 }); // iPhone più piccolo
+  await expect(btn).toBeInViewport({ ratio: 1 });
 });
