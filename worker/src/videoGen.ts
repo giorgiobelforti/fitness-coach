@@ -6,6 +6,10 @@
 //   4. Polling, download, controllo del video con Gemini; se non va si rigenera (max 3 tentativi).
 // Le foto e i fotogrammi dell'utente restano nel Durable Object (mai nel repo).
 
+/** Interruttore della generazione automatica di immagini e video (decisione dell'utente, 7/12/2026: costa troppo,
+ * rimandata a una fase successiva). Spento: nessuna chiamata a Nano Banana, Omni o al controllo video. Per riaccendere: true. */
+export const VIDEO_GEN_ENABLED = false;
+
 export const IMAGE_MODEL = 'gemini-nano-banana-2.1';
 export const VIDEO_MODEL = 'gemini-omni-1.2-flash';
 const INTERACTIONS = 'https://generativelanguage.googleapis.com/v1beta/interactions';

@@ -1,6 +1,6 @@
 ---
 tipo: operativo
-aggiornato: 2026-12-06
+aggiornato: 2026-12-07
 fonti: []
 stato: attuale
 ---
