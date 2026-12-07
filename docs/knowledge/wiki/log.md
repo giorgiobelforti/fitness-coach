@@ -155,3 +155,4 @@ Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTI
 
 ## [2026-12-07] decisione | Video generati in pausa
 - L'utente rimanda i video generati (troppo costosi). Interruttore `VIDEO_GEN_ENABLED = false` in `worker/src/videoGen.ts`: nessuna chiamata a immagini o video. Stato, lezioni e passi per ripartire in [Strategia video AI](analisi/strategia-video-ai.md).
+- Verifica in produzione (deploy da main `346e8c9`, versione 3315976d): app servita con Nube, font Plus Jakarta Sans, sfondo #f4f0ff chiaro e #14111f scuro; Oggi, Allenamento, Pasti e Spesa a 390×844 controllati in chiaro e scuro, nessun errore JS.
