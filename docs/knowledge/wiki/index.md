@@ -1,6 +1,6 @@
 ---
 tipo: operativo
-aggiornato: 2026-12-07
+aggiornato: 2026-12-09
 fonti: []
 stato: attuale
 ---
@@ -20,7 +20,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Panoramica](panoramica.md) | Lo stato delle cose in una pagina. Dettagli nelle pagine collegate; elenco completo in index.md. | attuale |
 | [Roadmap – 2026-12-03](roadmap.md) | 1. Worker: tabella fonti (creator seguiti) + coda contenuti + archivio consigli distillati (D1 o SQLite del Durable Object). | attuale |
 
-## Analisi e decisioni (11)
+## Analisi e decisioni (12)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
@@ -32,6 +32,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Nutrizione e spesa: regole del nutrizionista (2026-12-06)](analisi/nutrizione.md) | Regole brevi e verificabili per calorie, macro, vincoli, pasti e lista della spesa, pensate per la "settimana pronta" nel Regno Unito (Tesco, Waitrose). | attuale |
 | [Piano di test per l'utente (aggiornato al 2026-12-06)](analisi/piano-test-utente.md) | La Fase 1 ha un passo già chiuso (Gemini) e due aperti (token Apify, permessi per le prove dal vivo). | attuale |
 | [Primo avvio e piano personalizzato (S9, 2026-12-06)](analisi/primo-avvio.md) | Codice: `src/onboarding/`, `src/views/Onboarding.tsx`, `worker/src/onboarding.ts`. | attuale |
+| [Prompt per Gemini: estrarre la conoscenza dai video dei trainer](analisi/prompt-gemini-trainer.md) | Perché.** YouTube è bloccato nell'ambiente di Claude e le API Gemini sono senza crediti. L'utente usa l'app Gemini, che guarda i video YouTube, e salva le… | attuale |
 | [Proposte di modifica all'app (Worker)](analisi/proposte-app.md) | Il Worker oggi fa già: Apify con tetto per run (`maxTotalChargeUsd`, 0,5 $ in `libraryStore.ts`), Gemini con modello scelto da `chooseFlashModel`… | attuale |
 | [Strategia social – AI × Instagram/TikTok (ex brief del capo divisione, v5)](analisi/strategia-social.md) | Aggiornato il **2026-12-04**, v2. Lavoro svolto: | attuale |
 | [Strategia video AI: l'utente che esegue ogni esercizio (2026-12-06)](analisi/strategia-video-ai.md) | Obiettivo: per ognuno dei 77 esercizi di `NANO_SPECS`, un video di 4–8 s in cui l'utente fa **una** ripetizione perfetta, riprodotto in loop. Tutto… | attuale |
