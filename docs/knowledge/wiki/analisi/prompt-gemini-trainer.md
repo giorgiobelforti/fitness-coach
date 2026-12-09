@@ -3,44 +3,245 @@ tipo: operativo
 aggiornato: 2026-12-09
 stato: attuale
 ---
-# Prompt per Gemini: estrarre la conoscenza dai video dei trainer
+# Prompt Gemini per trainer (9/12/2026)
+Uno per chat; risposta salvata nel Google Doc "Coach – <trainer>" nella cartella Drive "Coach trainer". Trascrizioni integrali solo in Drive o nel repo privato, mai qui.
 
-**Perché.** YouTube è bloccato nell'ambiente di Claude e le API Gemini sono senza crediti. L'utente usa l'app Gemini, che guarda i video YouTube, e salva le risposte in Google Docs. Il CEO le legge con il connettore Google Drive e le importa sul server (database Cloudflare o repo privato), mai in questo repo pubblico.
+## Palestra
 
-**Cosa chiediamo:** conoscenza strutturata nello schema delle schede esercizio, non trascrizioni integrali. Per le immagini chiediamo i minutaggi delle posizioni chiave (partenza, punto più basso, metà della risalita) e una descrizione del corpo in quelle posizioni.
-
-**Trainer prioritari** (dettagli in [creator.md](../creator.md)):
-- **Palestra:** Jeff Nippard, Squat University, E3 Rehab, Dr. Milo Wolf, Mike Israetel / RP Strength.
-- **Calisthenics** [NV, da verificare]: FitnessFAQs, Calisthenicmovement, Hybrid Calisthenics, Antranik.
-- **Yoga e mobilità:** Yoga With Adriene, Yoga with Kassandra, Tom Merrick.
-
-Il prompt da incollare è nella risposta del CEO del 9/12/2026 ed è ripetuto sotto.
-
+### Jeff Nippard
 ```text
-Sei un preparatore atletico esperto. Ti do un canale YouTube: {CANALE}.
+Canale YouTube: Jeff Nippard (area: palestra).
 
-1. Cerca sul canale i 15 video più utili per insegnare gli esercizi: tecnica di un esercizio, errori comuni, progressioni e regressioni, programmazione (serie, ripetizioni, frequenza, progressione del carico), riscaldamento e mobilità. Escludi vlog, reazioni, pubblicità e video senza contenuto tecnico. Elenca titolo, link e data prima di iniziare.
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
 
-2. Guarda ogni video (audio e immagini) e per ogni ESERCIZIO trattato scrivi una scheda con questi campi:
-   - Esercizio (nome inglese e italiano), video (titolo e link), area (palestra / calisthenics / yoga-mobilità)
-   - Muscoli principali
-   - Attrezzatura
-   - Livello (principiante / intermedio / avanzato)
-   - Setup: posizione di partenza passo per passo
-   - Esecuzione: le fasi del movimento, con respirazione e tempo
-   - Cue: le frasi brevi che il trainer usa per correggere, parafrasate
-   - Errori comuni e come correggerli
-   - Regressioni (più facili) e progressioni (più difficili), in ordine
-   - Sicurezza: dolori, controindicazioni, quando fermarsi
-   - Programmazione consigliata: serie, ripetizioni o tempo, recupero, RIR, frequenza
-   - Immagini chiave: per 3–4 momenti (partenza, punto critico, fine) indica il minutaggio esatto (mm:ss) e descrivi la posizione del corpo: angoli di anca, ginocchio, gomito, schiena, piedi, sguardo, presa. Descrivi anche il punto di vista della camera.
-   - Livello di certezza: se il trainer cita studi, riportali (autore, anno); se è opinione sua, scrivilo
+### Jeremy Ethier (Built With Science)
+```text
+Canale YouTube: Jeremy Ethier (Built With Science) (area: palestra).
 
-3. Alla fine aggiungi "Principi generali del trainer": le sue regole di programmazione, progressione, recupero e riscaldamento che valgono per più esercizi, ciascuna con il video da cui viene.
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
 
-Regole:
-- Non trascrivere il video parola per parola: riassumi con parole tue, in modo completo e preciso.
-- Non inventare: se un dato non è nel video, scrivi "non indicato".
-- Scrivi in inglese, in Markdown, una sezione per video.
-- Se superi la lunghezza massima, fermati alla fine di un video e scrivi "CONTINUA": ti chiederò di proseguire.
+### Squat University (Dr. Aaron Horschig)
+```text
+Canale YouTube: Squat University (Dr. Aaron Horschig) (area: palestra).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### E3 Rehab
+```text
+Canale YouTube: E3 Rehab (area: palestra).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Dr. Milo Wolf
+```text
+Canale YouTube: Dr. Milo Wolf (area: palestra).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Renaissance Periodization (Dr. Mike Israetel)
+```text
+Canale YouTube: Renaissance Periodization (Dr. Mike Israetel) (area: palestra).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Menno Henselmans
+```text
+Canale YouTube: Menno Henselmans (area: palestra).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+## Calisthenics
+
+### FitnessFAQs (Daniel Vadnal)
+```text
+Canale YouTube: FitnessFAQs (Daniel Vadnal) (area: calisthenics).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Calisthenicmovement (Sven e Alex)
+```text
+Canale YouTube: Calisthenicmovement (Sven e Alex) (area: calisthenics).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Hybrid Calisthenics (Harold Hampton)
+```text
+Canale YouTube: Hybrid Calisthenics (Harold Hampton) (area: calisthenics).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Antranik
+```text
+Canale YouTube: Antranik (area: calisthenics).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Simonster Strength
+```text
+Canale YouTube: Simonster Strength (area: calisthenics).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Tom Merrick (Bodyweight Warrior)
+```text
+Canale YouTube: Tom Merrick (Bodyweight Warrior) (area: calisthenics).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+## Yoga e mobilità
+
+### Yoga With Adriene
+```text
+Canale YouTube: Yoga With Adriene (area: yoga e mobilità).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Yoga with Kassandra
+```text
+Canale YouTube: Yoga with Kassandra (area: yoga e mobilità).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Yoga With Tim
+```text
+Canale YouTube: Yoga With Tim (area: yoga e mobilità).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Breathe and Flow
+```text
+Canale YouTube: Breathe and Flow (area: yoga e mobilità).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
+```
+
+### Dr. Ariele Foster (Yoga Anatomy Academy)
+```text
+Canale YouTube: Dr. Ariele Foster (Yoga Anatomy Academy) (area: yoga e mobilità).
+
+1. Trova sul canale i 15 video più utili per imparare: tecnica degli esercizi, errori comuni, progressioni, programmazione, riscaldamento e mobilità. Escludi vlog, reazioni e pubblicità. Elenca titolo, link e data.
+2. Poi, UN VIDEO PER RISPOSTA, nell'ordine dell'elenco, scrivi:
+   A. TRASCRIZIONE INTEGRALE parola per parola nella lingua originale, con il minutaggio [mm:ss] ogni 20–30 secondi. Non riassumere e non saltare parti.
+   B. IMMAGINI CHIAVE: per ogni esercizio mostrato, 3–4 momenti (partenza, punto critico, fine) con minutaggio esatto e descrizione del corpo: angoli di anca, ginocchio, gomito e schiena, piedi, presa, sguardo, punto di vista della camera.
+   C. SCHEDA per ogni esercizio: nome (inglese e italiano), muscoli, attrezzatura, livello, setup, esecuzione con respirazione e tempo, cue, errori comuni e correzioni, regressioni e progressioni in ordine, sicurezza, programmazione (serie, ripetizioni o tempo, recupero, RIR, frequenza), studi citati (autore, anno) oppure "opinione del trainer".
+3. Alla fine di ogni risposta scrivi "CONTINUA – prossimo video: <titolo>". Quando ti scrivo "continua" passa al video successivo. Dopo l'ultimo video scrivi i "Principi generali del trainer", ciascuno con il video da cui viene.
+Non inventare nulla: se un dato non c'è nel video, scrivi "non indicato".
 ```
