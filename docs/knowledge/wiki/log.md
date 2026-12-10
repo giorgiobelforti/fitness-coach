@@ -169,3 +169,6 @@ Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTI
 
 ## [2026-12-09] decisione | Estrazione della conoscenza dei trainer con l'app Gemini dell'utente
 Prompt in `wiki/analisi/prompt-gemini-trainer.md`: schede esercizio strutturate con i minutaggi delle posizioni chiave, niente trascrizioni integrali. I risultati arrivano in Google Docs e vanno sul server, mai nel repo. Elenco dei calisthenics [NV].
+
+## [2026-12-10] ricerca | App per personal trainer in Italia (B2B)
+Fonte: `raw/business/2026-12-10-app-per-personal-trainer.md`. Italiane: EvolutionFit PRO (TeamSystem), FitSuite, REVOO, APP Palestre, Fitnessitaly. Internazionali: Trainerize, Everfit, TrueCoach, PT Distinction, My PT Hub, Hevy Coach, Harbiz. Prezzi quasi tutti [NV]: i siti ufficiali non erano raggiungibili dalla sessione. Buchi: poche app cliente in italiano con prezzo chiaro; nutrizione e spesa quasi sempre a pagamento extra.
