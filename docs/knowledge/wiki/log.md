@@ -172,3 +172,7 @@ Prompt in `wiki/analisi/prompt-gemini-trainer.md`: schede esercizio strutturate 
 
 ## [2026-12-10] ingest | Metodo Giacomo Spazzini
 Domanda dell'utente. Dossier da soli snippet (tutto [NV]): metodo = libro sulla longevità (Rizzoli 2025) e consulenza GS Loft; nessun parametro tecnico di allenamento né canale social trovato. Non adottato come fonte del coach.
+
+## [2026-12-10] ingest | Spazzini: fonti primarie
+Aperti 8 domini nella rete dell'ambiente (gsloft.it, rizzolilibri.it, macrolibrarsi.it, dilei.it, goodreads, atoka, trustpilot). Dati principali passati a [V]: 7 pilastri, test di "medicina di precisione", membership da 6, 12 o 24 mesi senza prezzi pubblici, nessun parametro tecnico, Instagram @gs_loft.
+- **Lezione:** il WebFetch dei ricercatori non usa la rete della sessione (ENOTFOUND anche su host consentiti). Per i siti aperti solo all'ambiente, scaricare con curl dalla sessione principale.
