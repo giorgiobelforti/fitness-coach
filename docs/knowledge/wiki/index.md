@@ -1,6 +1,6 @@
 ---
 tipo: operativo
-aggiornato: 2026-12-09
+aggiornato: 2026-12-10
 fonti: []
 stato: attuale
 ---
@@ -32,7 +32,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Nutrizione e spesa: regole del nutrizionista (2026-12-06)](analisi/nutrizione.md) | Regole brevi e verificabili per calorie, macro, vincoli, pasti e lista della spesa, pensate per la "settimana pronta" nel Regno Unito (Tesco, Waitrose). | attuale |
 | [Piano di test per l'utente (aggiornato al 2026-12-06)](analisi/piano-test-utente.md) | La Fase 1 ha un passo già chiuso (Gemini) e due aperti (token Apify, permessi per le prove dal vivo). | attuale |
 | [Primo avvio e piano personalizzato (S9, 2026-12-06)](analisi/primo-avvio.md) | Codice: `src/onboarding/`, `src/views/Onboarding.tsx`, `worker/src/onboarding.ts`. | attuale |
-| [Prompt per Gemini: estrarre la conoscenza dai video dei trainer](analisi/prompt-gemini-trainer.md) | Perché.** YouTube è bloccato nell'ambiente di Claude e le API Gemini sono senza crediti. L'utente usa l'app Gemini, che guarda i video YouTube, e salva le… | attuale |
+| [Prompt Gemini per trainer (9/12/2026)](analisi/prompt-gemini-trainer.md) | Uno per chat; risposta salvata nel Google Doc "Coach – <trainer>" nella cartella Drive "Coach trainer". Trascrizioni integrali solo in Drive o nel repo… | attuale |
 | [Proposte di modifica all'app (Worker)](analisi/proposte-app.md) | Il Worker oggi fa già: Apify con tetto per run (`maxTotalChargeUsd`, 0,5 $ in `libraryStore.ts`), Gemini con modello scelto da `chooseFlashModel`… | attuale |
 | [Strategia social – AI × Instagram/TikTok (ex brief del capo divisione, v5)](analisi/strategia-social.md) | Aggiornato il **2026-12-04**, v2. Lavoro svolto: | attuale |
 | [Strategia video AI: l'utente che esegue ogni esercizio (2026-12-06)](analisi/strategia-video-ai.md) | Obiettivo: per ognuno dei 77 esercizi di `NANO_SPECS`, un video di 4–8 s in cui l'utente fa **una** ripetizione perfetta, riprodotto in loop. Tutto… | attuale |
@@ -92,7 +92,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [La via del consenso: chiedere ai creator il permesso](concetti/via-del-consenso.md) | Chiedere per iscritto un permesso limitato è l'unico modo per avere un "sì" chiaro. **Il silenzio non è un sì**: i video di chi dice no o non risponde non… | da-verificare |
 | [Video degli esercizi con l'utente](concetti/video-esercizi.md) | Obiettivo: per ogni esercizio, una scheda con il video dell'utente che fa il movimento bene, gli errori comuni e i consigli dei trainer. La persona nei… | da-verificare |
 
-## Fonti (una pagina per fonte grezza) (83)
+## Fonti (una pagina per fonte grezza) (84)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
@@ -117,6 +117,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Crediti gratuiti dei fornitori (Instagram e TikTok)](fonti/19-crediti-gratuiti.md) | Per circa 300 video al mese (Instagram e TikTok, con URL), l'unico credito gratuito ricorrente adatto ai video è **Apify**: 5 $ al mese, senza carta. | attuale |
 | [Strategie ibride a costo zero (ondata 3)](fonti/20-strategie-ibride.md) | Il canale YouTube dei creator conta più del previsto: Nippard, RP (rpstrength) e Squat University pubblicano Shorts. Per questi si può usare YouTube Data… | attuale |
 | [Test: archivio completo di Mattia Pieri (2026-12-06)](fonti/2026-12-06-test-mattia-pieri.md) | Il Worker ora trascrive per intero **tutti** i video di un creator. YouTube si legge senza chiave dalla pagina della playlist, Instagram tramite Apify. | attuale |
+| [Metodo Giacomo Spazzini (ricerca del 2026-12-10)](fonti/2026-12-10-metodo-giacomo-spazzini.md) | Giacomo Spazzini si presenta come coach, biohacker e imprenditore. Ha fondato GS Loft (Loft Srl, Desenzano del Garda), un servizio di consulenza a percorso… | da-verificare |
 | [Crosspost da Instagram a YouTube Shorts: verifica (versione a)](fonti/21a-crosspost-youtube.md) | Esito: **non verificato**. Nessun reel Instagram è stato confrontato con uno Short. | da-verificare |
 | [Crosspost da reel a YouTube Shorts: verifica (versione b)](fonti/21b-crosspost-youtube.md) | Esito: **nessun crosspost verificato**. YouTube non è raggiungibile dalla sessione, quindi non si sono lette né le pagine Shorts né i feed dei canali. | da-verificare |
 | [Creator solo su Instagram: quanto perdiamo senza Instagram](fonti/22-creator-solo-instagram.md) | La premessa era in parte sbagliata: Dr. Ariele Foster ed Eric Helms (3DMJ) hanno già un canale YouTube in `worker/src/creators.ts`. | attuale |

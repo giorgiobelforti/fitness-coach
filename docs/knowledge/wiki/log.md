@@ -169,3 +169,6 @@ Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTI
 
 ## [2026-12-09] decisione | Estrazione della conoscenza dei trainer con l'app Gemini dell'utente
 Prompt in `wiki/analisi/prompt-gemini-trainer.md`: schede esercizio strutturate con i minutaggi delle posizioni chiave, niente trascrizioni integrali. I risultati arrivano in Google Docs e vanno sul server, mai nel repo. Elenco dei calisthenics [NV].
+
+## [2026-12-10] ingest | Metodo Giacomo Spazzini
+Domanda dell'utente. Dossier da soli snippet (tutto [NV]): metodo = libro sulla longevità (Rizzoli 2025) e consulenza GS Loft; nessun parametro tecnico di allenamento né canale social trovato. Non adottato come fonte del coach.
