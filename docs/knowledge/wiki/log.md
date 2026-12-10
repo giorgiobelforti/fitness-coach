@@ -176,3 +176,6 @@ Domanda dell'utente. Dossier da soli snippet (tutto [NV]): metodo = libro sulla 
 ## [2026-12-10] ingest | Spazzini: fonti primarie
 Aperti 8 domini nella rete dell'ambiente (gsloft.it, rizzolilibri.it, macrolibrarsi.it, dilei.it, goodreads, atoka, trustpilot). Dati principali passati a [V]: 7 pilastri, test di "medicina di precisione", membership da 6, 12 o 24 mesi senza prezzi pubblici, nessun parametro tecnico, Instagram @gs_loft.
 - **Lezione:** il WebFetch dei ricercatori non usa la rete della sessione (ENOTFOUND anche su host consentiti). Per i siti aperti solo all'ambiente, scaricare con curl dalla sessione principale.
+
+## [2026-12-10] ingest | Prezzi in Italia degli esami di longevità
+Domanda dell'utente sui test del metodo Spazzini. Pacchetto completo circa 600–1.900 € (tipico ~1.100 €), tutti i prezzi [NV]. VO2max (~150 €) ed esami ormonali mirati sono i più utili; genetica, epigenetica e microbiota hanno poca utilità clinica.
