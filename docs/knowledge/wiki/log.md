@@ -174,3 +174,6 @@ Prompt in `wiki/analisi/prompt-gemini-trainer.md`: schede esercizio strutturate 
 - Tre dossier dei ricercatori (Haiku) in `raw/business/2026-12-14-italia-*.md`; sintesi in [analisi/mercato-italia.md](analisi/mercato-italia.md).
 - Quasi tutto [NV]: App Store e siti ufficiali non raggiungibili dalla sessione (DNS).
 - Decisioni della conversazione: la conoscenza si costruisce valida per Italia e Regno Unito (raccomandazioni nazionali etichettate `it`/`uk`), il paese si sceglie prima del lancio a pagamento; per la dieta personalizzata in Italia serve un professionista nel processo (da confermare con un legale).
+
+## [2026-12-14] ingest | 2026-12-14-metryc-ai
+- Metryc AI: piccola app iOS di coach AI (allenamento + pasti), sviluppatore Humuli LLC, pochissime recensioni, prezzi in conflitto, nessuna spesa. Aggiunta a [analisi/mercato-italia.md](analisi/mercato-italia.md). Tutto [NV]: sito e App Store non raggiungibili.

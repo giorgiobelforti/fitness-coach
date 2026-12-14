@@ -1,7 +1,7 @@
 ---
 tipo: analisi
 aggiornato: 2026-12-14
-fonti: [raw/business/2026-12-14-italia-app-nutrizione.md, raw/business/2026-12-14-italia-app-allenamento.md, raw/business/2026-12-14-italia-costo-nutrizionista.md]
+fonti: [raw/business/2026-12-14-italia-app-nutrizione.md, raw/business/2026-12-14-italia-app-allenamento.md, raw/business/2026-12-14-italia-costo-nutrizionista.md, raw/business/2026-12-14-metryc-ai.md]
 stato: da-verificare
 ---
 # Mercato italiano: app, prezzi e costo dei nutrizionisti (2026-12-14)
@@ -20,6 +20,7 @@ stato: da-verificare
 | Melarossa (italiana, dieta da algoritmo) | ≈2,99 €/mese; altre fonti fino a 9,99 € | [NV], in conflitto |
 | Fitia (piano pasti, ricette AI, spesa; tradotta in italiano) | 19,99 $/mese, 59,99 $/anno | [NV]; il dossier la dice "italiana", probabilmente non lo è: da verificare |
 | Noom | programmi 47,99–229,99 € | [NV] |
+| Metryc AI (iOS, Humuli LLC; coach AI allenamento + pasti con foto/voce/barcode) | gratis + abbonamento: 2,99 €/settimana o 19,99 €/anno, prezzi in conflitto; 10 valutazioni USA; niente spesa né contenuti dei trainer | [NV], [dossier](../../raw/business/2026-12-14-metryc-ai.md) |
 | Google Health Premium (Health Coach) | da 8,99 €/mese | [V] Google Store IT |
 | Apple Fitness+ | 9,99 €/mese, 79,99 €/anno (dato 2021) | [NV] |
 | Freeletics | 39,99 € (12 settimane), 79,99 € (12 mesi) | [NV] |
