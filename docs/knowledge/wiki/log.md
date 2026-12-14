@@ -169,3 +169,8 @@ Fonte: raw/video-ai/2026-12-06-profondita-squat.md. Ordine proposto: B come ULTI
 
 ## [2026-12-09] decisione | Estrazione della conoscenza dei trainer con l'app Gemini dell'utente
 Prompt in `wiki/analisi/prompt-gemini-trainer.md`: schede esercizio strutturate con i minutaggi delle posizioni chiave, niente trascrizioni integrali. I risultati arrivano in Google Docs e vanno sul server, mai nel repo. Elenco dei calisthenics [NV].
+
+## [2026-12-14] ingest | Mercato italiano: app di nutrizione e allenamento, prezzi, costo dei nutrizionisti
+- Tre dossier dei ricercatori (Haiku) in `raw/business/2026-12-14-italia-*.md`; sintesi in [analisi/mercato-italia.md](analisi/mercato-italia.md).
+- Quasi tutto [NV]: App Store e siti ufficiali non raggiungibili dalla sessione (DNS).
+- Decisioni della conversazione: la conoscenza si costruisce valida per Italia e Regno Unito (raccomandazioni nazionali etichettate `it`/`uk`), il paese si sceglie prima del lancio a pagamento; per la dieta personalizzata in Italia serve un professionista nel processo (da confermare con un legale).

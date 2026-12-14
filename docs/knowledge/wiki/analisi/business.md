@@ -20,4 +20,4 @@ Documento completo: `docs/azienda/audit-business.md` (attenzione: il repo è pub
 - I numeri di utenti dei concorrenti sono quasi tutti dichiarati dalle aziende.
 
 ## Collegamenti
-- [Fonte: mercato 2026-12-06](../fonti/business-mercato-2026-12-06.md), [costi](../costi.md), [gemini free tier UE](../concetti/gemini-free-tier-ue.md), [strategia video AI](strategia-video-ai.md).
+- [Mercato italiano (2026-12-14)](mercato-italia.md), [Fonte: mercato 2026-12-06](../fonti/business-mercato-2026-12-06.md), [costi](../costi.md), [gemini free tier UE](../concetti/gemini-free-tier-ue.md), [strategia video AI](strategia-video-ai.md).

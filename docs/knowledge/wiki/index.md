@@ -1,6 +1,6 @@
 ---
 tipo: operativo
-aggiornato: 2026-12-09
+aggiornato: 2026-12-14
 fonti: []
 stato: attuale
 ---
@@ -20,7 +20,7 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Panoramica](panoramica.md) | Lo stato delle cose in una pagina. Dettagli nelle pagine collegate; elenco completo in index.md. | attuale |
 | [Roadmap – 2026-12-03](roadmap.md) | 1. Worker: tabella fonti (creator seguiti) + coda contenuti + archivio consigli distillati (D1 o SQLite del Durable Object). | attuale |
 
-## Analisi e decisioni (12)
+## Analisi e decisioni (13)
 
 | Pagina | Sintesi | Stato |
 |---|---|---|
@@ -29,10 +29,11 @@ Catalogo di tutte le pagine (generato da `tools/genera_indice.py`). Si legge **p
 | [Classifica delle strade di accesso (stato al 2026-12-06)](analisi/classifica-strade-accesso.md) | Il piano A è **YouTube (Data API) + Gemini a pagamento** per i creator attivi, e **Apify Free** per Instagram e TikTok. Il tetto per run è già in codice… | attuale |
 | [Contraddizioni aperte (lint del 2026-12-06)](analisi/contraddizioni-aperte.md) | Raccolta dei punti in cui le fonti non concordano, emersi durante la compilazione della wiki. Si chiude un punto quando una fonte nuova o una prova lo… | attuale |
 | [Design dell'app: principi, benchmark e stato (2026-12-06)](analisi/design.md) | Voto design attuale **3/10**; obiettivo 9/10 il 20/12/2026. Audit completo, flussi ridisegnati, design system e backlog D1–D25 in… | attuale |
+| [Mercato italiano: app, prezzi e costo dei nutrizionisti (2026-12-14)](analisi/mercato-italia.md) | Quasi tutti i dati sono **[NV]**: dalle sessioni non si raggiungono App Store, Yazio, Melarossa, MyFitnessPal, Freeletics, Hevy, fnob.it (DNS). Prezzi e… | da-verificare |
 | [Nutrizione e spesa: regole del nutrizionista (2026-12-06)](analisi/nutrizione.md) | Regole brevi e verificabili per calorie, macro, vincoli, pasti e lista della spesa, pensate per la "settimana pronta" nel Regno Unito (Tesco, Waitrose). | attuale |
 | [Piano di test per l'utente (aggiornato al 2026-12-06)](analisi/piano-test-utente.md) | La Fase 1 ha un passo già chiuso (Gemini) e due aperti (token Apify, permessi per le prove dal vivo). | attuale |
 | [Primo avvio e piano personalizzato (S9, 2026-12-06)](analisi/primo-avvio.md) | Codice: `src/onboarding/`, `src/views/Onboarding.tsx`, `worker/src/onboarding.ts`. | attuale |
-| [Prompt per Gemini: estrarre la conoscenza dai video dei trainer](analisi/prompt-gemini-trainer.md) | Perché.** YouTube è bloccato nell'ambiente di Claude e le API Gemini sono senza crediti. L'utente usa l'app Gemini, che guarda i video YouTube, e salva le… | attuale |
+| [Prompt Gemini per trainer (9/12/2026)](analisi/prompt-gemini-trainer.md) | Uno per chat; risposta salvata nel Google Doc "Coach – <trainer>" nella cartella Drive "Coach trainer". Trascrizioni integrali solo in Drive o nel repo… | attuale |
 | [Proposte di modifica all'app (Worker)](analisi/proposte-app.md) | Il Worker oggi fa già: Apify con tetto per run (`maxTotalChargeUsd`, 0,5 $ in `libraryStore.ts`), Gemini con modello scelto da `chooseFlashModel`… | attuale |
 | [Strategia social – AI × Instagram/TikTok (ex brief del capo divisione, v5)](analisi/strategia-social.md) | Aggiornato il **2026-12-04**, v2. Lavoro svolto: | attuale |
 | [Strategia video AI: l'utente che esegue ogni esercizio (2026-12-06)](analisi/strategia-video-ai.md) | Obiettivo: per ognuno dei 77 esercizi di `NANO_SPECS`, un video di 4–8 s in cui l'utente fa **una** ripetizione perfetta, riprodotto in loop. Tutto… | attuale |
