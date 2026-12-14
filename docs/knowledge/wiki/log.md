@@ -177,3 +177,8 @@ Prompt in `wiki/analisi/prompt-gemini-trainer.md`: schede esercizio strutturate 
 
 ## [2026-12-14] ingest | 2026-12-14-metryc-ai
 - Metryc AI: piccola app iOS di coach AI (allenamento + pasti), sviluppatore Humuli LLC, pochissime recensioni, prezzi in conflitto, nessuna spesa. Aggiunta a [analisi/mercato-italia.md](analisi/mercato-italia.md). Tutto [NV]: sito e App Store non raggiungibili.
+
+## [2026-12-14] ingest | librerie di esercizi già pronte
+- Fonte: `raw/video-ai/2026-12-14-librerie-esercizi.md`; sezione "Librerie già pronte" in [analisi/strategia-video-ai.md](analisi/strategia-video-ai.md).
+- free-exercise-db: dati pubblico dominio, copertura 50/77 per nome [V], ma immagini di provenienza dubbia (non usabili). MuscleWiki API da 10 $/mese ma video non archiviabili. Gymvisual: licenza una tantum, GIF 0,9 $ ciascuna (77 ~69 $), copertura stimata 45-55/77 [NV]. Yoga e mobilità scoperti ovunque.
+- Siti commerciali non raggiungibili dalla sessione: licenze e prezzi da snippet [NV]. Raccomandazione: prova da 10 GIF Gymvisual (~9 $) dopo ok dell'utente.

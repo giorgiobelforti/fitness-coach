@@ -1,7 +1,7 @@
 ---
 tipo: analisi
-aggiornato: 2026-12-07
-fonti: [raw/video-ai/2026-12-06-pilota-squat-prove-dal-vivo.md, raw/video-ai/2026-12-06-profondita-squat.md, raw/video-ai/2026-12-06-google-omni-veo-api.md, raw/video-ai/2026-12-06-nano-banana-immagini.md, raw/video-ai/2026-12-06-motion-transfer.md, raw/video-ai/2026-12-06-controllo-qualita.md, raw/video-ai/2026-12-06-riferimenti-prompting-pilota.md, raw/ricerche-2026-12/video-esercizi.md]
+aggiornato: 2026-12-14
+fonti: [raw/video-ai/2026-12-06-pilota-squat-prove-dal-vivo.md, raw/video-ai/2026-12-06-profondita-squat.md, raw/video-ai/2026-12-06-google-omni-veo-api.md, raw/video-ai/2026-12-06-nano-banana-immagini.md, raw/video-ai/2026-12-06-motion-transfer.md, raw/video-ai/2026-12-06-controllo-qualita.md, raw/video-ai/2026-12-06-riferimenti-prompting-pilota.md, raw/ricerche-2026-12/video-esercizi.md, raw/video-ai/2026-12-14-librerie-esercizi.md]
 stato: attuale
 ---
 
@@ -46,6 +46,26 @@ Dettagli: [prove dal vivo](../fonti/video-ai-pilota-prove-dal-vivo.md).
 - **Video:** V1 (A, B, A in un colpo) **scartata**: Omni ignora B in mezzo e fa mezzo squat (4 video su 4). In uso **V3**: discesa A→B con B come ultimo fotogramma (3 s) + estensione con la risalita (3 s). Da verificare dopo la ricarica dei crediti.
 - **Controllo qualità:** affidabile sui video (ha bocciato tutti i mezzi squat), poco affidabile sulla profondità dei fotogrammi.
 - **Spesa del pilota:** ≈ 3,5–4 $ [NV]. Crediti prepagati Gemini esauriti alle 19:41 UTC: la pipeline aspetta la ricarica.
+
+## Librerie già pronte (2026-12-14)
+Alternativa economica ai video AI (in pausa). Fonte e tabella completa: [raw/video-ai/2026-12-14-librerie-esercizi.md](../../raw/video-ai/2026-12-14-librerie-esercizi.md). Metodo: nomi di free-exercise-db confrontati con i 77 id [V]; tutto il resto da snippet di ricerca, perché i siti commerciali non erano raggiungibili [NV].
+
+| Libreria | Licenza e uso commerciale | Formato | Costo | Copertura sui 77 |
+|---|---|---|---|---|
+| free-exercise-db | Dati: Unlicense [V]. **Immagini: provenienza dubbia** (forse ExRx.net, richieste di rimozione, issue #13) [V]: non usabili in un'app a pagamento | 2 foto per esercizio | 0 | 50/77 (42 esatti + 8 approssimati) [V]; mancano quasi tutti yoga e mobilità |
+| wger | Dati CC-BY-SA per singolo esercizio: attribuzione e share-alike [NV] | immagini | 0 | non misurata |
+| ExerciseDB | Tutti i diritti riservati, licenza solo finché si paga, vietato archiviare [NV] | GIF/video | prezzi non pubblici | non misurata |
+| MuscleWiki API | Commerciale incluso nei piani a pagamento; **vietato scaricare o ospitare i video**; attribuzione obbligatoria [NV] | video MP4 (uomo/donna, fronte/lato) | **10 $/mese** (1.000 chiamate, solo inglese); 39,99 $ per 14 lingue | stima 45-55/77 [NV] |
+| **Gymvisual** | Licenza commerciale perpetua, una tantum, file nostri; vietati uso per addestrare/generare con AI e white-label [NV] | GIF, video, illustrazioni (uomo/donna, ~10.000 voci) | GIF 0,9 $ (da 10 in su), video 6 $ (da 5 in su): **77 GIF ~69 $ una tantum**, 77 video ~462 $ | stima 45-55/77 [NV] |
+| Muscle & Motion, ExRx, WorkoutLabs, Hyperhuman | solo preventivo, prezzi alti o non pubblici [NV] | video/illustrazioni | fuori budget probabile | n.d. |
+
+### Raccomandazione
+- **Gymvisual, GIF animate** per gli esercizi che corrispondono (circa 45-55 su 77). Il costo è una tantum (45-70 $), i file sono nostri e restano anche se il fornitore cambia, nessun canone. Si servono dal nostro storage, senza hotlink.
+- MuscleWiki è la seconda scelta: video migliori e due angolazioni, ma 10 $/mese per sempre, nulla in nostro possesso, niente cache dei video e obblighi di attribuzione.
+- free-exercise-db: usare solo i **dati** (nomi, muscoli, istruzioni in inglese) e **non le immagini**, finché la provenienza non è chiarita.
+- **Cosa manca:** yoga e mobilità (circa 25-30 esercizi) probabilmente non coperti da nessuna libreria; sono quelli che nelle librerie gratuite non esistono. Restano testo, illustrazioni o la pipeline AI quando ripartirà. Nessuna libreria mostra l'utente stesso né gli errori comuni.
+- **Prossimo passo (richiede un sì dell'utente):** acquistare un pacchetto di prova di 10 GIF Gymvisual (circa 9 $), controllare qualità, stile e licenza (leggere `gymvisual.com/content/9-license` e le condizioni d'uso, oggi non raggiungibili da qui), e solo dopo comprare il resto. In parallelo, far verificare i 77 nomi sul sito (ricerca per nome) per sostituire la stima con un conteggio vero.
+- **Rischi:** licenze e prezzi non verificati sulle pagine ufficiali; Gymvisual vieta l'uso con AI (non usare le GIF come riferimento per Nano Banana/Omni) e le istanze white-label; stile generico (non l'utente).
 
 ## Cosa è cambiato rispetto alle pagine precedenti
 - [Video degli esercizi](../concetti/video-esercizi.md) consigliava Wan-Animate con clip di YouTube, e `costi.md` riportava prezzi Veo 3.1. Entrambi sono **superati**:
